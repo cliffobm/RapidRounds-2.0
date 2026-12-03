@@ -128,11 +128,9 @@ export function finishRotation(
   next.lastFamily = event.roundId
   next.lastCompletedAt = event.completedAt
   if (next.active?.sessionId === event.id) next.active = null
-  if (
-    next.offer?.roundId === event.roundId &&
-    next.offer.variantId === event.variantId
-  )
-    next.offer = null
+  // Another open page may have reserved a different presentation while this
+  // patient was finishing. It must not leave the same family queued next.
+  if (next.offer?.roundId === event.roundId) next.offer = null
   return next
 }
 export function dealRound(
@@ -141,7 +139,11 @@ export function dealRound(
   concept?: string | null,
   rng: Random = random
 ): { state: RoundRotation; offer: RoundOffer } {
-  if (state.offer && (!preferred || state.offer.roundId === preferred))
+  if (
+    state.offer &&
+    (!preferred || state.offer.roundId === preferred) &&
+    (preferred || state.offer.roundId !== state.lastFamily)
+  )
     return { state, offer: state.offer }
   const next = structuredClone(state)
   if (!next.families.some((id) => id !== next.lastFamily))

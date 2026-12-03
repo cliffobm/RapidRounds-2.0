@@ -71,6 +71,29 @@ describe('saved patient selection', () => {
     expect(initial.offer).toBeNull()
     expect(first.state.families).toEqual(initial.families)
   })
+  it('invalidates a stale offer from another page when that scenario family finishes', () => {
+    const dealt = dealRound(newRoundRotation(rng()))
+    const pending = {
+      ...dealt.offer,
+      variantId:
+        dealt.offer.variantId === 'v01' ? ('v02' as const) : ('v01' as const),
+    }
+    const done = finishRotation(
+      { ...dealt.state, offer: pending },
+      {
+        ...dealt.offer,
+        id: crypto.randomUUID(),
+        completedAt: '2026-12-03T20:00:00.000Z',
+      }
+    )
+    expect(done.offer).toBeNull()
+    const stale = { ...done, offer: pending }
+    expect(dealRound(stale).offer.roundId).not.toBe(dealt.offer.roundId)
+    // An explicit family choice remains available after automatic selection.
+    expect(dealRound(stale, pending.roundId).offer.roundId).toBe(
+      pending.roundId
+    )
+  })
   it('consumes a completion once and does not rewind the current bag for imported older history', () => {
     const dealt = dealRound(newRoundRotation(rng()))
     const event = {
