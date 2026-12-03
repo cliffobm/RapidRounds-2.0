@@ -1,4 +1,5 @@
 'use client'
+import { learningStorage as localStorage } from '@/lib/learning/storage'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -240,7 +241,10 @@ export default function UnifiedPractice({
   }
 
   return (
-    <div className="rr-experience unified-practice page-enter">
+    <div
+      className="rr-experience unified-practice page-enter"
+      data-learning-active={Boolean(session && !session.complete)}
+    >
       <p className="eyebrow">PRACTICE</p>
       <h1 tabIndex={-1} ref={heading}>
         {session?.complete

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@/store/useAuth'
+import { ClinicalReviewPanel } from './ContentReview'
 import {
   feedbackReasons,
   feedbackStatuses,
@@ -97,6 +98,7 @@ function FeedbackReportList() {
         Showing the latest 200 visible reports. Refreshes while this page is
         open.
       </p>
+      {reviewer && <ClinicalReviewPanel />}
     </div>
   )
 }
@@ -162,6 +164,20 @@ function Report({
           <p>{report.reviewer_note}</p>
         </div>
       )}
+      {report.status === 'updated' &&
+        (report.published_revision &&
+        report.resolution_href?.startsWith('/rapid-rounds?') ? (
+          <p>
+            <Link className="text-link" href={report.resolution_href}>
+              View revised encounter · {report.published_revision} →
+            </Link>
+          </p>
+        ) : (
+          <p className="quiet-label">
+            This earlier report was marked updated without a recorded revision
+            link.
+          </p>
+        ))}
       {reviewer && (
         <div className="reviewer-controls">
           <label>
@@ -188,6 +204,13 @@ function Report({
               maxLength={4000}
             />
           </label>
+          {status === 'updated' && (
+            <p className="quiet-label">
+              Use Updated only after checking that the newer published item
+              addresses this report. The app attaches its actual revision and
+              encounter link; it will reject an unchanged version.
+            </p>
+          )}
           <button
             className="rr-button-secondary"
             disabled={busy || note.trim().length < 3}

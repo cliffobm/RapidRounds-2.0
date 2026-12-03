@@ -18,7 +18,8 @@ import {
   getRapidRound,
   roundCategories,
   roundSkills,
-  rotateRoundOptions,
+  orderRoundOptions,
+  rapidRoundRevision,
   gradeRoundPrompt,
   roundSelectionReady,
   type RapidRound,
@@ -33,13 +34,29 @@ import {
   type RapidRoundSession,
 } from '@/lib/learning/rapid-round-session'
 import ItemFeedback from './ItemFeedback'
+import { learningStorage as localStorage } from '@/lib/learning/storage'
+import {
+  ROUND_SESSIONS_KEY,
+  recordRoundCompletion,
+} from '@/lib/learning/round-history'
+import {
+  nextRoundTarget,
+  conceptPractice,
+  conceptLabels,
+} from '@/lib/learning/rapid-round-path'
+import { readAttempts, historyKey } from '@/lib/learning/attempt-history'
+import { rapidRoundAttempt } from '@/lib/learning/rapid-round-session'
+import { LearningSyncStatus } from './LearnerDataProvider'
+import { ContentReviewStatus } from './ContentReview'
 
 export default function BlueprintRapidRounds({
   initialRoundId = '',
   initialSessionId = '',
+  initialRevision = rapidRoundRevision,
 }: {
   initialRoundId?: string
   initialSessionId?: string
+  initialRevision?: string
 }) {
   const userId = useAuth((s) => s.user?.id)
   return (
@@ -48,6 +65,7 @@ export default function BlueprintRapidRounds({
       scope={userId ?? 'offline'}
       initialRoundId={initialRoundId}
       initialSessionId={initialSessionId}
+      initialRevision={initialRevision}
     />
   )
 }
@@ -57,12 +75,18 @@ function RoundExperience({
   scope,
   initialRoundId,
   initialSessionId,
+  initialRevision,
 }: {
   scope: string
   initialRoundId: string
   initialSessionId: string
+  initialRevision: string
 }) {
-  const storageKey = `rr.blueprint.rounds.v1:${scope}`
+  const storageKey = ROUND_SESSIONS_KEY
+  const requestedRevision = getRapidRound(initialRoundId, initialRevision)
+    ? initialRevision
+    : rapidRoundRevision
+  const [contentRevision, setContentRevision] = useState(requestedRevision)
   const [roundId, setRoundId] = useState(
     getRapidRound(initialRoundId)?.id ?? rapidRounds[0]!.id
   )
@@ -74,12 +98,14 @@ function RoundExperience({
   const [notice, setNotice] = useState('')
   const [reportOpen, setReportOpen] = useState(false)
   const [clueOpen, setClueOpen] = useState(false)
+  const [showClock, setShowClock] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const focusNext = useRef(false)
   useEffect(() => {
     try {
       const records = readRoundSessions(localStorage.getItem(storageKey))
       setSaved(records)
+      records.filter((s) => s.complete).forEach(recordRoundCompletion)
       const resumed = records.find((s) => s.id === initialSessionId)
       if (resumed) {
         setSession(resumed)
@@ -105,6 +131,7 @@ function RoundExperience({
         storageKey,
         JSON.stringify([...records, session].slice(-30))
       )
+      if (session.complete) recordRoundCompletion(session)
       window.dispatchEvent(new Event('rr-blueprint-progress'))
     } catch {
       setNotice(
@@ -157,7 +184,10 @@ function RoundExperience({
     document.addEventListener('visibilitychange', pause)
     return () => document.removeEventListener('visibilitychange', pause)
   }, [])
-  const round = getRapidRound(session?.roundId ?? roundId, session?.revision)!
+  const round = getRapidRound(
+    session?.roundId ?? roundId,
+    session?.revision ?? contentRevision
+  )!
   const item = session ? round.steps[session.index]! : null
   const answer = session?.answers[session.index]
   const patch = (v: Partial<RapidRoundSession>) =>
@@ -168,7 +198,10 @@ function RoundExperience({
     focusNext.current = true
     setClueOpen(false)
     setReportOpen(false)
-    setSession(createRoundSession(round.id, mode, budget))
+    setShowClock(budget !== null)
+    const created = createRoundSession(round.id, mode, budget, contentRevision)
+    setSession(created)
+    window.history.replaceState(null, '', `/rapid-rounds?resume=${created.id}`)
   }
   const leave = () => {
     if (session)
@@ -179,6 +212,8 @@ function RoundExperience({
     setSession(null)
     setReportOpen(false)
     setClueOpen(false)
+    setContentRevision(rapidRoundRevision)
+    window.history.replaceState(null, '', '/rapid-rounds')
   }
   const itemReport = (
     prompt: RoundPrompt,
@@ -199,18 +234,21 @@ function RoundExperience({
         'blueprint-rounds-active': session && !session.complete,
       })}
     >
-      <div className="round-toplinks">
-        <Link href="/home" className="text-link">
-          <ArrowLeft size={16} /> Home
-        </Link>
-        <div>
-          <Link href="/rr">Case library</Link>
-          <Link href="/blueprint">Learning blueprint</Link>
-          <Link href="/feedback">
-            <Flag size={15} /> Your feedback
+      {(!session || session.complete) && (
+        <div className="round-toplinks">
+          <Link href="/home" className="text-link">
+            <ArrowLeft size={16} /> Home
           </Link>
+          <div>
+            <Link href="/rr">More practice</Link>
+            <Link href="/blueprint">Learning blueprint</Link>
+            <Link href="/feedback">
+              <Flag size={15} /> Your feedback
+            </Link>
+          </div>
         </div>
-      </div>
+      )}
+      {(!session || session.complete) && <LearningSyncStatus />}
       {!session ? (
         <>
           <section className="round-welcome">
@@ -301,6 +339,11 @@ function RoundExperience({
                     onClick={() => {
                       focusNext.current = true
                       setSession({ ...s, paused: true })
+                      window.history.replaceState(
+                        null,
+                        '',
+                        `/rapid-rounds?resume=${s.id}`
+                      )
                     }}
                   >
                     {getRapidRound(s.roundId, s.revision)?.title} · Prompt{' '}
@@ -318,7 +361,10 @@ function RoundExperience({
                 <button
                   key={r.id}
                   className={r.id === round.id ? 'is-selected' : ''}
-                  onClick={() => setRoundId(r.id)}
+                  onClick={() => {
+                    setRoundId(r.id)
+                    setContentRevision(rapidRoundRevision)
+                  }}
                   aria-pressed={r.id === round.id}
                 >
                   <small>{r.patient}</small>
@@ -332,9 +378,10 @@ function RoundExperience({
             </div>
           </details>
           <p className="review-note">
-            Original educational cases for newly licensed nurses · Clinical
-            review pending · Progress saves on this device
+            Original educational cases for newly licensed nurses · Your first
+            responses stay attached to the content version you used
           </p>
+          <ContentReviewStatus roundId={round.id} revision={contentRevision} />
         </>
       ) : session.complete ? (
         <>
@@ -364,107 +411,115 @@ function RoundExperience({
             >
               {clueOpen ? 'Close activity' : 'Try the clue challenge'}
             </button>
-            {clueOpen && (
-              <>
-                <fieldset className="scenario-question">
-                  <legend>{round.clue.prompt}</legend>
-                  <div className="answer-list">
-                    {rotateRoundOptions(
-                      round.clue.options,
-                      `${session.id}:clue`
-                    ).map((o) => (
-                      <label
-                        className={`answer-option ${session.clueSelected === o.id ? 'is-chosen' : ''}`}
-                        key={o.id}
+            {clueOpen && round.workshop ? (
+              <ScenarioWorkshop round={round} session={session} patch={patch} />
+            ) : (
+              clueOpen && (
+                <>
+                  <fieldset className="scenario-question">
+                    <legend>{round.clue.prompt}</legend>
+                    <div className="answer-list">
+                      {orderRoundOptions(
+                        round.clue.options,
+                        `${session.id}:clue`,
+                        session.revision
+                      ).map((o) => (
+                        <label
+                          className={`answer-option ${session.clueSelected === o.id ? 'is-chosen' : ''}`}
+                          key={o.id}
+                        >
+                          <input
+                            type="radio"
+                            name="clue"
+                            checked={session.clueSelected === o.id}
+                            disabled={session.clueChecked}
+                            onChange={() => patch({ clueSelected: o.id })}
+                          />
+                          <span>{o.text}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  {session.clueChecked ? (
+                    <div className="round-coaching" role="status">
+                      <h3>
+                        {session.clueSelected === round.clue.correct
+                          ? 'That clue challenges the explanation.'
+                          : 'Try weighing the new evidence.'}
+                      </h3>
+                      <p>
+                        {
+                          round.clue.options.find(
+                            (o) => o.id === session.clueSelected
+                          )?.explanation
+                        }
+                      </p>
+                      <p>
+                        <strong>A fitting clue:</strong>{' '}
+                        {
+                          round.clue.options.find(
+                            (o) => o.id === round.clue.correct
+                          )!.text
+                        }
+                      </p>
+                      <p>{round.clue.takeaway}</p>
+                      <button
+                        className="text-link"
+                        onClick={() =>
+                          patch({ clueChecked: false, clueSelected: null })
+                        }
                       >
-                        <input
-                          type="radio"
-                          name="clue"
-                          checked={session.clueSelected === o.id}
-                          disabled={session.clueChecked}
-                          onChange={() => patch({ clueSelected: o.id })}
-                        />
-                        <span>{o.text}</span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                {session.clueChecked ? (
-                  <div className="round-coaching" role="status">
-                    <h3>
-                      {session.clueSelected === round.clue.correct
-                        ? 'That clue challenges the explanation.'
-                        : 'Try weighing the new evidence.'}
-                    </h3>
-                    <p>
-                      {
-                        round.clue.options.find(
-                          (o) => o.id === session.clueSelected
-                        )?.explanation
-                      }
-                    </p>
-                    <p>
-                      <strong>A fitting clue:</strong>{' '}
-                      {
-                        round.clue.options.find(
-                          (o) => o.id === round.clue.correct
-                        )!.text
-                      }
-                    </p>
-                    <p>{round.clue.takeaway}</p>
+                        Try again
+                      </button>
+                    </div>
+                  ) : (
                     <button
-                      className="text-link"
+                      className="rr-button-secondary"
+                      disabled={session.clueSelected === null}
                       onClick={() =>
-                        patch({ clueChecked: false, clueSelected: null })
+                        patch({
+                          clueChecked: true,
+                          clueFirst: session.clueFirst ?? session.clueSelected,
+                        })
                       }
                     >
-                      Try again
+                      Check the clue
                     </button>
-                  </div>
-                ) : (
-                  <button
-                    className="rr-button-secondary"
-                    disabled={session.clueSelected === null}
-                    onClick={() =>
-                      patch({
-                        clueChecked: true,
-                        clueFirst: session.clueFirst ?? session.clueSelected,
-                      })
-                    }
-                  >
-                    Check the clue
-                  </button>
-                )}
-                <p className="quiet-label">
-                  This optional activity is separate from the four first
-                  responses. Retries do not replace your first choice.
-                </p>
-                <ItemFeedback
-                  item={{
-                    itemId: `${round.id}:clue`,
-                    activity: 'rapid-round',
-                    revision: session.revision,
-                    prompt: round.clue.prompt,
-                    patientContext: round.handoff,
-                    selected:
-                      session.clueSelected === null
-                        ? []
-                        : [session.clueSelected],
-                    phase: session.clueChecked ? 'after' : 'before',
-                  }}
-                />
-              </>
+                  )}
+                  <p className="quiet-label">
+                    This optional activity is separate from the four first
+                    responses. Retries do not replace your first choice.
+                  </p>
+                  <ItemFeedback
+                    item={{
+                      itemId: `${round.id}:clue`,
+                      activity: 'rapid-round',
+                      revision: session.revision,
+                      prompt: round.clue.prompt,
+                      patientContext: round.handoff,
+                      selected:
+                        session.clueSelected === null
+                          ? []
+                          : [session.clueSelected],
+                      phase: session.clueChecked ? 'after' : 'before',
+                    }}
+                  />
+                </>
+              )
             )}
           </section>
           <div className="round-next">
             <button
               className="rr-button rr-button-mint"
               onClick={() => {
-                const next =
-                  rapidRounds[
-                    (rapidRounds.findIndex((r) => r.id === round.id) + 1) %
-                      rapidRounds.length
-                  ]!
+                let history = [] as ReturnType<typeof readAttempts>
+                try {
+                  history = readAttempts(localStorage.getItem(historyKey))
+                } catch {}
+                const next = nextRoundTarget(
+                  [...history, rapidRoundAttempt(session)],
+                  round.id
+                ).round
                 leave()
                 setRoundId(next.id)
               }}
@@ -478,6 +533,9 @@ function RoundExperience({
               Explore a reasoning skill
             </Link>
           </div>
+          <p className="round-next-reason">
+            {nextRoundTarget([rapidRoundAttempt(session)], round.id).reason}
+          </p>
           <section className="round-full-review">
             <h2>Review each prompt</h2>
             {round.steps.map((p, i) => (
@@ -496,7 +554,7 @@ function RoundExperience({
               </details>
             ))}
           </section>
-          <RoundSources round={round} />
+          <RoundSources round={round} revision={session.revision} />
         </>
       ) : item ? (
         <>
@@ -541,11 +599,21 @@ function RoundExperience({
             ))}
           </div>
           <div className="round-clock">
-            <span>
-              {session.budgetMs === null
-                ? `Active time ${duration(session.elapsedMs)}`
-                : `Time target ${duration(Math.max(0, session.budgetMs - session.elapsedMs))}`}
-            </span>
+            {(showClock || session.budgetMs !== null) && (
+              <span>
+                {session.budgetMs === null
+                  ? `Active time ${duration(session.elapsedMs)}`
+                  : `Time target ${duration(Math.max(0, session.budgetMs - session.elapsedMs))}`}
+              </span>
+            )}
+            {session.budgetMs === null && (
+              <button
+                className="text-link"
+                onClick={() => setShowClock(!showClock)}
+              >
+                {showClock ? 'Hide elapsed time' : 'Show elapsed time'}
+              </button>
+            )}
             <button
               type="button"
               className="text-link"
@@ -597,7 +665,23 @@ function RoundExperience({
             </section>
           ) : (
             <>
-              <details className="round-handoff" open={session.index === 0}>
+              {round.summary && (
+                <section
+                  className="round-patient-summary"
+                  aria-label="Patient baseline"
+                >
+                  <p>{round.summary.situation}</p>
+                  <dl>
+                    {round.summary.baseline.map((v) => (
+                      <div key={v.label}>
+                        <dt>{v.label}</dt>
+                        <dd>{v.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
+              <details className="round-handoff">
                 <summary>Patient handoff</summary>
                 <p>{round.handoff}</p>
               </details>
@@ -616,6 +700,7 @@ function RoundExperience({
                   selected={session.selected}
                   disabled={Boolean(answer)}
                   seed={`${session.id}:${session.index}`}
+                  revision={session.revision}
                   onChange={(selected) => patch({ selected })}
                 />
                 {!answer && session.mode === 'guided' && (
@@ -730,12 +815,14 @@ function RoundInput({
   selected,
   disabled,
   seed,
+  revision,
   onChange,
 }: {
   item: RoundPrompt
   selected: string[]
   disabled: boolean
   seed: string
+  revision: string
   onChange: (v: string[]) => void
 }) {
   return (
@@ -745,7 +832,7 @@ function RoundInput({
         <>
           <p>Choose one response.</p>
           <div className="answer-list">
-            {rotateRoundOptions(item.options, seed).map((o, i) => (
+            {orderRoundOptions(item.options, seed, revision).map((o, i) => (
               <label
                 key={o.id}
                 className={`answer-option ${selected.includes(o.id) ? 'is-chosen' : ''}`}
@@ -824,6 +911,16 @@ function RoundExplanation({
   return (
     <div className="round-explanation">
       <p>{item.brief}</p>
+      {item.format === 'choice' && selected.length > 0 && (
+        <p className="round-selected-explanation">
+          <strong>
+            {selected[0] === item.correct
+              ? 'Your connection:'
+              : 'Why your choice needs another look:'}
+          </strong>{' '}
+          {item.options.find((o) => o.id === selected[0])?.explanation}
+        </p>
+      )}
       {item.format === 'matrix' && credit !== null && (
         <p className="quiet-label">
           {credit * item.rows.length} of {item.rows.length} classifications
@@ -839,7 +936,26 @@ function RoundExplanation({
       )}
       <details open={!compact}>
         <summary>Understand the why</summary>
-        <p>{item.mechanism}</p>
+        {item.trace ? (
+          <dl className="round-reasoning-trace">
+            {(
+              [
+                ['Normal physiology', item.trace.normal],
+                ['What changed', item.trace.change],
+                ['Connect the findings', item.trace.findings],
+                ['Why this decision', item.trace.decision],
+                ['What to reassess', item.trace.reassess],
+              ] as const
+            ).map(([label, text]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p>{item.mechanism}</p>
+        )}
         {item.format === 'choice' ? (
           <ul className="round-option-review">
             {item.options.map((o) => (
@@ -920,6 +1036,23 @@ function RoundDebrief({
             Explore the explanation below, then try the idea with another
             patient.
           </p>
+          {revisit[0]?.item.concept &&
+            conceptPractice[revisit[0].item.concept] && (
+              <div className="question-actions">
+                <Link
+                  className="rr-button-secondary"
+                  href={`/practice?collection=${conceptPractice[revisit[0].item.concept]!.collection}&count=5&mode=guided`}
+                >
+                  Practice: {conceptLabels[revisit[0].item.concept]} →
+                </Link>
+                <Link
+                  className="text-link"
+                  href={`/study?pillar=${conceptPractice[revisit[0].item.concept]!.pillar}`}
+                >
+                  Study this reasoning skill →
+                </Link>
+              </div>
+            )}
         </div>
       )}
       <p className="quiet-label">
@@ -954,7 +1087,134 @@ function RoundDebrief({
     </section>
   )
 }
-function RoundSources({ round }: { round: RapidRound }) {
+function ScenarioWorkshop({
+  round,
+  session,
+  patch,
+}: {
+  round: RapidRound
+  session: RapidRoundSession
+  patch: (value: Partial<RapidRoundSession>) => void
+}) {
+  const workshop = round.workshop!,
+    alternative = workshop.alternatives.find(
+      (a) => a.id === session.workshopVariant
+    )
+  return (
+    <div className="scenario-workshop">
+      <p>
+        <strong>Working explanation:</strong> {workshop.hypothesis}
+      </p>
+      <fieldset disabled={session.workshopRevealed}>
+        <legend>1. Choose a different patient update</legend>
+        {workshop.alternatives.map((a) => (
+          <label className="workshop-choice" key={a.id}>
+            <input
+              type="radio"
+              name="workshop-variant"
+              checked={session.workshopVariant === a.id}
+              onChange={() => patch({ workshopVariant: a.id })}
+            />
+            {a.label}
+          </label>
+        ))}
+      </fieldset>
+      {alternative && (
+        <>
+          <blockquote>{alternative.update}</blockquote>
+          <fieldset disabled={session.workshopRevealed}>
+            <legend>2. How does it change the working explanation?</legend>
+            {(['supports', 'challenges'] as const).map((effect) => (
+              <label className="workshop-choice" key={effect}>
+                <input
+                  type="radio"
+                  name="workshop-effect"
+                  checked={session.workshopEffect === effect}
+                  onChange={() => patch({ workshopEffect: effect })}
+                />
+                {effect === 'supports' ? 'Supports it' : 'Challenges it'}
+              </label>
+            ))}
+          </fieldset>
+          <label className="workshop-writing">
+            3. Write your own next clue for a fictional patient. Explain what it
+            would change and what you would reassess.
+            <textarea
+              rows={4}
+              maxLength={1200}
+              value={session.workshopText}
+              disabled={session.workshopRevealed}
+              onChange={(e) => patch({ workshopText: e.target.value })}
+            />
+          </label>
+          {session.workshopRevealed ? (
+            <section className="round-coaching">
+              <h3>Compare your reasoning</h3>
+              <p>
+                <strong>Your interpretation:</strong>{' '}
+                {session.workshopEffect === 'supports'
+                  ? 'Supports'
+                  : 'Challenges'}{' '}
+                the working explanation.
+              </p>
+              <p>
+                <strong>Authored interpretation:</strong> This update{' '}
+                {alternative.effect} it. {alternative.connection}
+              </p>
+              <p>
+                <strong>A next assessment:</strong> {alternative.next}
+              </p>
+              <p>
+                Read your own clue again: does it fit the physiology, change the
+                explanation for a reason, and lead to a specific reassessment?
+              </p>
+              <p className="quiet-label">
+                Your writing is a self-comparison, with no automatic grade or
+                predicted patient outcome. It does not change the four first
+                responses.
+              </p>
+            </section>
+          ) : (
+            <button
+              className="rr-button-secondary"
+              disabled={
+                !session.workshopEffect ||
+                session.workshopText.trim().length < 20
+              }
+              onClick={() => patch({ workshopRevealed: true })}
+            >
+              Compare with the authored reasoning
+            </button>
+          )}
+          <ItemFeedback
+            item={{
+              itemId: `${round.id}:clue`,
+              revision: session.revision,
+              activity: 'rapid-round',
+              prompt: 'Build the next clue: ' + workshop.hypothesis,
+              patientContext: alternative.update,
+              selected: session.workshopEffect
+                ? [alternative.id, session.workshopEffect]
+                : [alternative.id],
+              phase: session.workshopRevealed ? 'after' : 'before',
+            }}
+          />
+        </>
+      )}
+      <p className="quiet-label">
+        Your fictional draft stays with this encounter. Use “Suggest a change”
+        if you want to send an idea to a reviewer.
+      </p>
+    </div>
+  )
+}
+function RoundSources({
+  round,
+  revision,
+}: {
+  round: RapidRound
+  revision: string
+}) {
   return (
     <details className="round-sources">
       <summary>Evidence behind this encounter</summary>
@@ -968,9 +1228,10 @@ function RoundSources({ round }: { round: RapidRound }) {
         ))}
       </ul>
       <p className="quiet-label">
-        Original fictional practice case. Clinical review pending. Local
-        protocols and the stated patient context govern the authored decisions.
+        Original fictional practice case. Local protocols and the stated patient
+        context govern the authored decisions.
       </p>
+      <ContentReviewStatus roundId={round.id} revision={revision} />
     </details>
   )
 }

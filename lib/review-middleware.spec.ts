@@ -1,5 +1,6 @@
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -17,6 +18,7 @@ const mock = vi.hoisted(() => ({
 }))
 
 vi.mock('@/lib/env', () => ({
+  REVIEW_AUTH_ONLY: true,
   get DATABASE_CONFIGURED() {
     return mock.configured
   },
@@ -46,6 +48,7 @@ beforeAll(() => {
   )
 })
 afterAll(() => vi.unstubAllGlobals())
+afterEach(() => vi.unstubAllEnvs())
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -61,6 +64,47 @@ beforeEach(() => {
 })
 
 describe('review account session middleware', () => {
+  it('keeps all three exact tester data endpoints behind verified invitations', async () => {
+    vi.stubEnv('RR_REQUIRE_TESTER_LOGIN', 'true')
+    vi.stubEnv('RR_TESTER_USER_IDS', 'tester')
+    for (const path of [
+      '/api/item-feedback',
+      '/api/learning-progress',
+      '/api/content-review',
+    ]) {
+      mock.getUser.mockResolvedValue({ data: { user: null }, error: null })
+      expect(
+        (await middleware(new NextRequest('https://review.example' + path)))
+          .status
+      ).toBe(401)
+      mock.getUser.mockResolvedValue({
+        data: { user: { id: 'uninvited' } },
+        error: null,
+      })
+      expect(
+        (await middleware(new NextRequest('https://review.example' + path)))
+          .status
+      ).toBe(403)
+      mock.getUser.mockResolvedValue({
+        data: { user: { id: 'tester' } },
+        error: null,
+      })
+      expect(
+        (await middleware(new NextRequest('https://review.example' + path)))
+          .status
+      ).toBe(200)
+    }
+    for (const path of [
+      '/api/learning-progress/extra',
+      '/api/content-review-export',
+      '/api/profile',
+      '/api/create-checkout',
+    ])
+      expect(
+        (await middleware(new NextRequest('https://review.example' + path)))
+          .status
+      ).toBe(503)
+  })
   it('covers Account alongside the existing protected routes', () => {
     expect(config.matcher).toContain('/:path*')
   })

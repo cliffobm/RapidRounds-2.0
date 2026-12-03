@@ -196,6 +196,8 @@ test('the review API surface is disabled for every method, including unknown rou
     '/api/profile',
     '/api/questions',
     '/api/new-private-endpoint',
+    '/api/learning-progress/extra',
+    '/api/content-review-export',
   ]) {
     for (const method of [
       'GET',
@@ -217,6 +219,22 @@ test('the review API surface is disabled for every method, including unknown rou
         expect(response.headers()['content-type']).toContain('application/json')
         expect(await response.json()).toHaveProperty('error')
       }
+    }
+  }
+})
+
+test('the exact feedback, learning and clinical-review APIs still require a tester session', async ({
+  request,
+}) => {
+  for (const path of [
+    '/api/item-feedback',
+    '/api/learning-progress',
+    '/api/content-review',
+  ]) {
+    for (const method of ['GET', 'POST', 'PATCH']) {
+      const result = await request.fetch(path, { method, maxRedirects: 0 })
+      expect(result.status()).toBe(401)
+      expectPrivateHeaders(result)
     }
   }
 })

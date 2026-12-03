@@ -1,4 +1,5 @@
 'use client'
+import { learningStorage as localStorage } from '@/lib/learning/storage'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
@@ -155,7 +156,10 @@ export default function QuickCheck({
     ? reasoningQuestions.find((q) => q.id === session.ids[session.index])!
     : null
   return (
-    <div className="rr-experience pathway-layout page-enter">
+    <div
+      className="rr-experience pathway-layout page-enter"
+      data-learning-active={Boolean(session && !session.complete)}
+    >
       <Link className="back-link" href="/practice">
         ← Practice
       </Link>

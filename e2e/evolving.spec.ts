@@ -206,9 +206,14 @@ test('focus interface streamlines entry and a ten-question check saves progress 
     )
   ).toBeVisible()
   await expect(page.locator('.home-modes .intro-copy').first()).toBeHidden()
+  await page.getByRole('link', { name: 'Practice', exact: true }).click()
   await page
-    .getByRole('link', { name: '10-question check', exact: true })
+    .getByRole('button', {
+      name: 'Check Results after the last question',
+      exact: true,
+    })
     .click()
+  await page.getByRole('button', { name: '10 questions', exact: true }).click()
   await page.getByRole('button', { name: 'Start 10-question check' }).click()
   for (let index = 0; index < 10; index++) {
     const ids = await page.evaluate(
@@ -250,7 +255,11 @@ test('focus interface streamlines entry and a ten-question check saves progress 
   await expect(page.getByText(/10 of 10 questions correct/)).toBeVisible()
   await page.goto('/rr')
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Case room', exact: true })
+    page.getByRole('heading', {
+      level: 1,
+      name: 'One place to start. More ways to go deeper.',
+      exact: true,
+    })
   ).toBeVisible()
   await page.screenshot({
     path: '../evolving-focus-library-390.png',

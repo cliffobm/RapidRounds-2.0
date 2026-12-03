@@ -1,24 +1,58 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { readProgress, type ResumeActivity } from '@/lib/learning/progress'
+import type { ResumeActivity } from '@/lib/learning/progress'
+import { learningStorage } from '@/lib/learning/storage'
 export default function ContinueLearning() {
   const [snapshot, setSnapshot] = useState({
     links: [] as ResumeActivity[],
     unavailable: false,
   })
   useEffect(() => {
-    const read = () => {
-      const progress = readProgress()
-      setSnapshot({
-        links: progress.unfinished,
-        unavailable: progress.storageUnavailable,
-      })
+    let active = true,
+      refresh = () => {}
+    const hasOther = () =>
+      Array.from({ length: learningStorage.length }, (_, i) =>
+        learningStorage.key(i)
+      ).some(
+        (key) =>
+          key &&
+          ![
+            'rr.blueprint.rounds.v1',
+            'rr.round-completions.v1',
+            'rapidrounds-attempt-history-v1',
+          ].includes(key)
+      )
+    const load = () => {
+      try {
+        if (!hasOther()) return
+        void import('@/lib/learning/progress').then(({ readProgress }) => {
+          if (!active) return
+          refresh = () => {
+            const progress = readProgress()
+            if (active)
+              setSnapshot({
+                links: progress.unfinished.filter(
+                  (item) => item.kind !== 'rapid-round'
+                ),
+                unavailable: progress.storageUnavailable,
+              })
+          }
+          refresh()
+        })
+      } catch {
+        if (active) setSnapshot({ links: [], unavailable: true })
+      }
     }
-    read()
+    const read = () => {
+      refresh()
+      load()
+    }
+    load()
     window.addEventListener('storage', read)
     window.addEventListener('rapidrounds-progress', read)
     return () => {
+      active = false
       window.removeEventListener('storage', read)
       window.removeEventListener('rapidrounds-progress', read)
     }
@@ -35,7 +69,7 @@ export default function ContinueLearning() {
       aria-label="Your next learning activity"
     >
       <div>
-        <p className="eyebrow">SAVED ON THIS DEVICE</p>
+        <p className="eyebrow">OTHER SAVED ACTIVITIES</p>
         <h2>Continue learning</h2>
         <p>Pick up where you left off.</p>
       </div>

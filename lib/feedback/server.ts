@@ -24,9 +24,14 @@ export async function feedbackClient() {
       url.origin !== new URL(SUPABASE_CONFIG.url).origin ||
       !(
         url.pathname.startsWith('/auth/v1/') ||
-        ['/rest/v1/rr_item_feedback', '/rest/v1/rr_feedback_members'].includes(
-          url.pathname
-        )
+        [
+          '/rest/v1/rr_item_feedback',
+          '/rest/v1/rr_feedback_members',
+          '/rest/v1/rr_learning_attempts',
+          '/rest/v1/rr_learning_records',
+          '/rest/v1/rpc/rr_learning_summary',
+          '/rest/v1/rr_content_reviews',
+        ].includes(url.pathname)
       )
     )
       throw new Error('This request is outside the tester feedback service')

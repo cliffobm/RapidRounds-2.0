@@ -45,11 +45,22 @@ describe('guided Rapid Round experience', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Try the clue challenge' })
     )
-    fireEvent.click(screen.getByLabelText(story.clue.options[0]!.text))
-    fireEvent.click(screen.getByRole('button', { name: 'Check the clue' }))
-    expect(
-      screen.getByText('That clue challenges the explanation.')
-    ).toBeInTheDocument()
+    const alternative = story.workshop!.alternatives[0]!
+    fireEvent.click(screen.getByLabelText(alternative.label))
+    fireEvent.click(screen.getByLabelText('Challenges it'))
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: {
+        value:
+          'A new fall in respiratory rate after a dose change would make me reassess ventilation and alertness.',
+      },
+    })
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Compare with the authored reasoning',
+      })
+    )
+    expect(screen.getByText('Compare your reasoning')).toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toBeDisabled()
     expect(
       screen.getByText(/3 of 4 answered prompts fully matched/)
     ).toBeInTheDocument()
@@ -103,6 +114,8 @@ describe('guided Rapid Round experience', () => {
     })
     render(<BlueprintRapidRounds />)
     fireEvent.click(screen.getByRole('button', { name: 'Start guided round' }))
+    expect(screen.queryByText('Active time 0:00')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Show elapsed time' }))
     act(() => vi.advanceTimersByTime(2000))
     expect(screen.getByText('Active time 0:02')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Flag this item' }))

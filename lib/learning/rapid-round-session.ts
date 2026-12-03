@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import type { AttemptRecord } from './attempt-history'
+import type { PillarId } from './pillars'
 import {
   getRapidRound,
   gradeRoundPrompt,
@@ -21,6 +23,7 @@ const sessionSchema = z.object({
   assisted: z.boolean(),
   answers: z.array(answerSchema).max(4),
   complete: z.boolean(),
+  completedAt: z.string().datetime().nullable().default(null),
   elapsedMs: z.number().int().min(0).max(86400000),
   budgetMs: z.number().int().min(60000).max(3600000).nullable(),
   exceeded: z.boolean(),
@@ -30,25 +33,31 @@ const sessionSchema = z.object({
   clueSelected: z.string().nullable(),
   clueFirst: z.string().nullable(),
   clueChecked: z.boolean(),
+  workshopVariant: z.string().nullable().default(null),
+  workshopEffect: z.enum(['supports', 'challenges']).nullable().default(null),
+  workshopText: z.string().max(1200).default(''),
+  workshopRevealed: z.boolean().default(false),
 })
 export type RapidRoundSession = z.infer<typeof sessionSchema>
 export function createRoundSession(
   roundId: string,
   mode: RapidRoundSession['mode'] = 'guided',
-  budgetMs: number | null = null
+  budgetMs: number | null = null,
+  revision = rapidRoundRevision
 ): RapidRoundSession {
-  if (!getRapidRound(roundId)) throw new Error('Unknown round')
+  if (!getRapidRound(roundId, revision)) throw new Error('Unknown round')
   const now = new Date().toISOString()
   return {
     id: crypto.randomUUID(),
     roundId,
-    revision: rapidRoundRevision,
+    revision,
     mode,
     index: 0,
     selected: [],
     assisted: false,
     answers: [],
     complete: false,
+    completedAt: null,
     elapsedMs: 0,
     budgetMs,
     exceeded: false,
@@ -58,6 +67,68 @@ export function createRoundSession(
     clueSelected: null,
     clueFirst: null,
     clueChecked: false,
+    workshopVariant: null,
+    workshopEffect: null,
+    workshopText: '',
+    workshopRevealed: false,
+  }
+}
+export function rapidRoundAttempt(s: RapidRoundSession): AttemptRecord {
+  const round = getRapidRound(s.roundId, s.revision)!,
+    results = summarizeRound(s),
+    answered = results.filter((r) => r.credit !== null)
+  const ids: Record<string, PillarId> = {
+    recognize: 'recognize_cues',
+    analyze: 'analyze_cues',
+    prioritize: 'prioritize_hypotheses',
+    generate: 'generate_solutions',
+    act: 'take_action',
+    evaluate: 'evaluate_outcomes',
+  }
+  const skills = new Map<PillarId, { correct: number; answered: number }>()
+  for (const r of results) {
+    if (!r.item.skill || r.credit === null) continue
+    const key = ids[r.item.skill]!,
+      value = skills.get(key) ?? { correct: 0, answered: 0 }
+    value.answered++
+    if (r.credit === 1) value.correct++
+    skills.set(key, value)
+  }
+  return {
+    id: `rapid-round:${s.id}`,
+    kind: 'rapid-round',
+    contentId: s.roundId,
+    title: round.title,
+    revision: s.revision,
+    level: 'unclassified',
+    mode: s.mode === 'guided' ? 'guided' : 'check',
+    variant: [
+      s.answers.some((a) => a.skipped) ? 'Warm-up skipped' : '',
+      answered.some((r) => r.answer?.assisted) ? 'Thinking prompts used' : '',
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    correct: answered.filter((r) => r.credit === 1).length,
+    answered: answered.length,
+    skipped: results.filter((r) => r.answer?.skipped).length,
+    assisted: answered.filter((r) => r.answer?.assisted).length,
+    completedAt: s.completedAt ?? s.updatedAt,
+    source: 'tracked',
+    href: `/rapid-rounds?resume=${s.id}`,
+    skills: [...skills].map(([skill, value]) => ({ skill, ...value })),
+    credit: {
+      earned: answered.reduce((n, r) => n + (r.credit ?? 0), 0),
+      possible: answered.length || 1,
+    },
+    concepts: results
+      .filter((r) => r.item.skill && r.credit !== null && r.item.concept)
+      .map((r) => ({ id: r.item.concept!, matched: r.credit === 1 })),
+    timing: {
+      activeMs: s.elapsedMs,
+      budgetMs: s.budgetMs,
+      mode: s.budgetMs === null ? 'untimed' : 'challenge',
+      exceededBudget: s.exceeded,
+    },
   }
 }
 export function readRoundSessions(raw: string | null): RapidRoundSession[] {
@@ -95,8 +166,26 @@ export function readRoundSessions(raw: string | null): RapidRoundSession[] {
           )
         )
           return []
+        if (
+          s.workshopVariant !== null &&
+          !round.workshop?.alternatives.some((a) => a.id === s.workshopVariant)
+        )
+          return []
+        if (
+          s.workshopRevealed &&
+          (!s.workshopVariant ||
+            !s.workshopEffect ||
+            s.workshopText.trim().length < 20)
+        )
+          return []
         seen.add(s.id)
-        return [{ ...s, paused: !s.complete }]
+        return [
+          {
+            ...s,
+            completedAt: s.complete ? (s.completedAt ?? s.updatedAt) : null,
+            paused: !s.complete,
+          },
+        ]
       })
       .slice(-30)
   } catch {
@@ -135,7 +224,12 @@ export function submitRoundChoice(
   const updated = { ...s, answers, updatedAt: new Date().toISOString() }
   if (s.mode === 'independent')
     return s.index === 3
-      ? { ...updated, complete: true, paused: true }
+      ? {
+          ...updated,
+          complete: true,
+          completedAt: updated.updatedAt,
+          paused: true,
+        }
       : { ...updated, index: s.index + 1, selected: [], assisted: false }
   return updated
 }
@@ -145,6 +239,7 @@ export function nextRoundPrompt(s: RapidRoundSession): RapidRoundSession {
     ? {
         ...s,
         complete: true,
+        completedAt: new Date().toISOString(),
         paused: true,
         updatedAt: new Date().toISOString(),
       }

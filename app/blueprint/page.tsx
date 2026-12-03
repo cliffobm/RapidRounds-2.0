@@ -112,8 +112,9 @@ export default function Page() {
         The development blueprint adapts the categories and cognitive balance in
         the supplied NR723 Week 4 assessment-design paper to formative practice
         for newly licensed nurses. Optional clue construction is an adaptation
-        of scenario-writing principles, not a replication of the research
-        intervention.
+        of scenario-writing principles: choose a contrasting update, interpret
+        it, write a fictional clue and compare the reasoning. It is not a
+        replication of the research intervention.
       </p>
       <p>
         <a

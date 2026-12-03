@@ -1,0 +1,234 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
+import LearnerDataProvider, {
+  useLearningSync,
+  LearningSyncStatus,
+} from './LearnerDataProvider'
+import {
+  hydrateLearningRecord,
+  learnerStorage,
+  learningStorage,
+  setLearnerScope,
+} from '@/lib/learning/storage'
+import { checkpointHash } from '@/lib/learning/sync-checkpoint'
+const state = vi.hoisted(() => ({
+  user: { id: 'a' } as { id: string } | null,
+  fetch: vi.fn(),
+}))
+vi.mock('@/lib/env', () => ({ DATABASE_CONFIGURED: true }))
+vi.mock('@/store/useAuth', () => ({
+  useAuth: (selector: any) => selector({ user: state.user, loading: false }),
+}))
+vi.mock('next/navigation', () => ({ usePathname: () => '/home' }))
+const key = 'rapidrounds-session-v1:case:tavr'
+const response = (owner = 'a', records: unknown[] = []) =>
+  new Response(
+    JSON.stringify({
+      owner,
+      attempts: [],
+      records,
+      summary: { attempts: 0, roundIds: [] },
+    }),
+    { status: 200, headers: { 'content-type': 'application/json' } }
+  )
+function Probe() {
+  const sync = useLearningSync()
+  return (
+    <>
+      <p>Owned workspace</p>
+      <output aria-label="Account attempt total">
+        {sync.summary?.attempts ?? 'Unknown'}
+      </output>
+      <LearningSyncStatus />
+      <button
+        onClick={() => {
+          learningStorage.setItem(key, JSON.stringify({ index: 2 }))
+        }}
+      >
+        Save draft
+      </button>
+      <button onClick={sync.retry}>Flush now</button>
+    </>
+  )
+}
+beforeEach(() => {
+  localStorage.clear()
+  setLearnerScope(null)
+  state.user = { id: 'a' }
+  state.fetch.mockReset()
+  vi.stubGlobal('fetch', state.fetch)
+})
+afterEach(() => {
+  setLearnerScope(null)
+  vi.unstubAllGlobals()
+})
+describe('learner data lifecycle', () => {
+  it('clears the previous account summary when the next account cannot load', async () => {
+    state.fetch
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            owner: 'a',
+            attempts: [],
+            records: [],
+            summary: { attempts: 37, roundIds: ['a-change-in-breathing'] },
+          })
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: 'Unavailable' }), { status: 503 })
+      )
+    const view = render(
+      <LearnerDataProvider>
+        <Probe />
+      </LearnerDataProvider>
+    )
+    await waitFor(() =>
+      expect(screen.getByLabelText('Account attempt total')).toHaveTextContent(
+        '37'
+      )
+    )
+    state.user = { id: 'b' }
+    view.rerender(
+      <LearnerDataProvider>
+        <Probe />
+      </LearnerDataProvider>
+    )
+    await screen.findByText('Account sync unavailable · device mode')
+    expect(screen.getByLabelText('Account attempt total')).toHaveTextContent(
+      'Unknown'
+    )
+  })
+  it('hydrates an account before mounting learning controls without claiming shared device history', async () => {
+    localStorage.setItem(key, JSON.stringify({ index: 99 }))
+    let finish!: (r: Response) => void
+    state.fetch.mockReturnValue(
+      new Promise<Response>((resolve) => {
+        finish = resolve
+      })
+    )
+    render(
+      <LearnerDataProvider>
+        <Probe />
+      </LearnerDataProvider>
+    )
+    expect(screen.queryByText('Owned workspace')).not.toBeInTheDocument()
+    await act(async () =>
+      finish(response('a', [{ key, value: { index: 1 }, version: 3 }]))
+    )
+    expect(await screen.findByText('Owned workspace')).toBeInTheDocument()
+    expect(learnerStorage('a').getItem(key)).toBe('{"index":1}')
+    expect(learnerStorage(null).getItem(key)).toBe('{"index":99}')
+  })
+  it('does not let a late response from the previous account write into the next account', async () => {
+    let finish!: (r: Response) => void
+    state.fetch
+      .mockImplementationOnce(
+        () =>
+          new Promise<Response>((resolve) => {
+            finish = resolve
+          })
+      )
+      .mockResolvedValueOnce(
+        response('b', [{ key, value: { index: 3 }, version: 1 }])
+      )
+    const view = render(
+      <LearnerDataProvider>
+        <Probe />
+      </LearnerDataProvider>
+    )
+    state.user = { id: 'b' }
+    view.rerender(
+      <LearnerDataProvider>
+        <Probe />
+      </LearnerDataProvider>
+    )
+    await screen.findByText('Owned workspace')
+    await act(async () =>
+      finish(response('a', [{ key, value: { index: 1 }, version: 1 }]))
+    )
+    expect(learningStorage.getItem(key)).toBe('{"index":3}')
+    expect(learnerStorage('a').getItem(key)).toBeNull()
+  })
+  it('queues local changes with the server checkpoint version and acknowledges only confirmed saves', async () => {
+    state.fetch
+      .mockResolvedValueOnce(
+        response('a', [{ key, value: { index: 1 }, version: 2 }])
+      )
+      .mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            saved: [{ key, version: 3 }],
+            conflicts: [],
+            summary: { attempts: 0, roundIds: [] },
+          })
+        )
+      )
+    render(
+      <LearnerDataProvider>
+        <Probe />
+      </LearnerDataProvider>
+    )
+    await screen.findByText('Owned workspace')
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }))
+    expect(screen.getByText('Saving to your account…')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Flush now' }))
+    await screen.findByText('Saved to your account')
+    const body = JSON.parse(state.fetch.mock.calls[1]![1].body)
+    expect(body.records).toEqual([{ key, value: { index: 2 }, version: 2 }])
+    expect(body).not.toHaveProperty('user_id')
+  })
+  it('requires a checkpoint choice when both devices changed instead of silently overwriting', async () => {
+    hydrateLearningRecord('a', key, '{"index":2}')
+    localStorage.setItem(
+      'rr.learning.sync.v1:a',
+      JSON.stringify({
+        [key]: { version: 1, hash: checkpointHash('{"index":0}') },
+      })
+    )
+    state.fetch
+      .mockResolvedValueOnce(
+        response('a', [{ key, value: { index: 3 }, version: 2 }])
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ saved: [{ key, version: 3 }], conflicts: [] })
+        )
+      )
+    render(
+      <LearnerDataProvider>
+        <Probe />
+      </LearnerDataProvider>
+    )
+    await screen.findByText('The account has a different checkpoint')
+    expect(learningStorage.getItem(key)).toBe('{"index":2}')
+    expect(state.fetch).toHaveBeenCalledTimes(1)
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Keep this device checkpoint' })
+    )
+    await waitFor(() => expect(state.fetch).toHaveBeenCalledTimes(2))
+    expect(JSON.parse(state.fetch.mock.calls[1]![1].body).records[0]).toEqual({
+      key,
+      value: { index: 2 },
+      version: 2,
+    })
+  })
+  it('can recover a failed bootstrap rather than leaving an empty device permanently offline', async () => {
+    state.fetch
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: 'Unavailable' }), { status: 503 })
+      )
+      .mockResolvedValueOnce(response())
+    render(
+      <LearnerDataProvider>
+        <Probe />
+      </LearnerDataProvider>
+    )
+    await screen.findByText('Account sync unavailable · device mode')
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Retry account saving' })
+    )
+    await screen.findByText('Saved to your account')
+    expect(state.fetch).toHaveBeenCalledTimes(2)
+  })
+})

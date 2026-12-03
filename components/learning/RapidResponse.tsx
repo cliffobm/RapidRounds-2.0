@@ -1,4 +1,5 @@
 'use client'
+import { learningStorage as localStorage } from '@/lib/learning/storage'
 
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -309,7 +310,10 @@ export default function RapidResponse({
   }
 
   return (
-    <div className="rr-experience pathway-layout rapid-response page-enter">
+    <div
+      className="rr-experience pathway-layout rapid-response page-enter"
+      data-learning-active={Boolean(session && !session.complete)}
+    >
       {story ? (
         <button className="back-link" type="button" onClick={leaveCase}>
           ← All response cases

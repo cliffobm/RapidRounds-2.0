@@ -1,3 +1,4 @@
+import { learningStorage as localStorage } from '@/lib/learning/storage'
 import { z } from 'zod'
 import { historyKey, readAttempts, type AttemptRecord } from './attempt-history'
 import { guidedCases } from './cases'
@@ -36,6 +37,9 @@ import {
   readClinicalStudySession,
   clinicalStudyAttempt,
 } from './clinical-study-session'
+import { readRoundSessions, rapidRoundAttempt } from './rapid-round-session'
+import { getRapidRound } from './rapid-rounds'
+import { ROUND_SESSIONS_KEY } from './round-history'
 
 export type ResumeActivity = {
   id: string
@@ -67,6 +71,21 @@ export function readProgress(storage?: ProgressStorage): ProgressSnapshot {
     const add = (record: AttemptRecord) => {
       if (!result.attempts.some((item) => item.id === record.id))
         result.attempts.push(record)
+    }
+    for (const session of readRoundSessions(
+      saved.getItem(ROUND_SESSIONS_KEY)
+    )) {
+      const round = getRapidRound(session.roundId, session.revision)!
+      if (session.complete) add(rapidRoundAttempt(session))
+      else
+        result.unfinished.push({
+          id: session.id,
+          title: round.title,
+          href: `/rapid-rounds?resume=${session.id}`,
+          kind: 'rapid-round',
+          detail: `Rapid Round · Prompt ${session.index + 1} of 4 · Paused`,
+          updatedAt: session.updatedAt,
+        })
     }
     for (const session of readRapidResponseSessions(
       saved.getItem(RAPID_RESPONSE_KEY)

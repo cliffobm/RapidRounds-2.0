@@ -1,4 +1,5 @@
-export const rapidRoundRevision = '2026-11-24.1'
+export const rapidRoundRevision = '2026-12-03.1'
+export const firstRapidRoundRevision = '2026-11-24.1'
 export const roundCategories = {
   respiratory: { title: 'Respiratory deterioration', target: 8 },
   perfusion: { title: 'Perfusion and cardiac changes', target: 8 },
@@ -47,6 +48,14 @@ export type RoundPrompt = {
   brief: string
   mechanism: string
   carryForward: string
+  concept?: string
+  trace?: {
+    normal: string
+    change: string
+    findings: string
+    decision: string
+    reassess: string
+  }
 } & (RoundChoice | RoundMatrix)
 export type ClueActivity = {
   prompt: string
@@ -63,6 +72,18 @@ export type RapidRound = {
   sources: { title: string; url: string }[]
   steps: RoundPrompt[]
   clue: ClueActivity
+  summary?: { situation: string; baseline: { label: string; value: string }[] }
+  workshop?: {
+    hypothesis: string
+    alternatives: {
+      id: string
+      label: string
+      update: string
+      effect: 'supports' | 'challenges'
+      connection: string
+      next: string
+    }[]
+  }
 }
 export function gradeRoundPrompt(item: RoundPrompt, selected: string[]) {
   if (item.format === 'choice')
@@ -91,4 +112,29 @@ export function rotateRoundOptions<T>(options: T[], seed: string) {
   const offset =
     [...seed].reduce((n, c) => n + c.charCodeAt(0), 0) % options.length
   return [...options.slice(offset), ...options.slice(0, offset)]
+}
+// Independent per-question shuffles, stable for a saved attempt. The original
+// pilot ordering remains available when reviewing an older revision.
+export function orderRoundOptions<T>(
+  options: T[],
+  seed: string,
+  revision = rapidRoundRevision
+) {
+  if (revision === firstRapidRoundRevision)
+    return rotateRoundOptions(options, seed)
+  let state = 2166136261
+  for (const c of seed) state = Math.imul(state ^ c.charCodeAt(0), 16777619)
+  const random = () => {
+    state = (state + 0x6d2b79f5) | 0
+    let t = state
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+  const values = [...options]
+  for (let i = values.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[values[i], values[j]] = [values[j]!, values[i]!]
+  }
+  return values
 }
