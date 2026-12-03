@@ -22,7 +22,8 @@ async function expectReachable(control: Locator, page: Page) {
   const bounds = await control.boundingBox()
   expect(bounds).not.toBeNull()
   expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(
-    page.viewportSize()!.height
+    // Browsers can round scroll positions to a fractional CSS pixel.
+    page.viewportSize()!.height + 1
   )
 }
 
