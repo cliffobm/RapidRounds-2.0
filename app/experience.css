@@ -2025,7 +2025,7 @@ html[data-rr-interface='focus'] .rr-app .case-card-copy > p:not(.eyebrow) {
     display: none;
   }
   .rr-experience {
-    padding: 23px 20px 110px;
+    padding: 23px 20px calc(110px + env(safe-area-inset-bottom));
   }
   .rr-experience > section {
     margin-bottom: 32px;

@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './e2e',
   testMatch: [
+    'blueprint-mobile.spec.ts',
     'cjis-practice.spec.ts',
     'settings.spec.ts',
     'readiness.spec.ts',

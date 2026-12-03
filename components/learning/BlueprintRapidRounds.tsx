@@ -113,7 +113,8 @@ function RoundExperience({
   }, [ready, session, storageKey])
   useEffect(() => {
     if (focusNext.current) {
-      heading.current?.focus()
+      heading.current?.focus({ preventScroll: true })
+      heading.current?.scrollIntoView?.({ block: 'start' })
       focusNext.current = false
     }
   }, [session?.id, session?.index, session?.complete])
@@ -192,7 +193,9 @@ function RoundExperience({
     phase,
   })
   return (
-    <div className="rr-experience blueprint-rounds">
+    <div
+      className={`rr-experience blueprint-rounds${session && !session.complete ? 'blueprint-rounds-active' : ''}`}
+    >
       <div className="round-toplinks">
         <Link href="/home" className="text-link">
           <ArrowLeft size={16} /> Home
@@ -506,12 +509,15 @@ function RoundExperience({
             </button>
           </header>
           <div
-            className="round-progress"
+            className="blueprint-round-progress"
+            role="list"
             aria-label={`Prompt ${session.index + 1} of 4`}
           >
             {round.steps.map((_, i) => (
               <span
                 key={i}
+                role="listitem"
+                aria-current={i === session.index ? 'step' : undefined}
                 className={
                   i < session.answers.length
                     ? 'is-done'
