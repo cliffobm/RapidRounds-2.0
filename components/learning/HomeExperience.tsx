@@ -12,8 +12,8 @@ import { Logo } from '@/components/ui/Logo'
 import JudgmentPillars from './JudgmentPillars'
 import LearningIntention from './LearningIntention'
 import ContinueLearning from './ContinueLearning'
-import { QuickLaunch } from './QuickCheck'
 import RapidRoundProgress from './RapidRoundProgress'
+import FeedbackUpdates from './FeedbackUpdates'
 import { rapidRoundsBrand as brand } from '@/lib/brand'
 export default function HomeExperience() {
   return (
@@ -30,14 +30,6 @@ export default function HomeExperience() {
           </h1>
           <p>{brand.supporting}</p>
           <p className="intro-copy">{brand.summary}</p>
-          <div className="hero-actions">
-            <Link href="/rapid-rounds" className="rr-button rr-button-mint">
-              Start a Rapid Round <ArrowRight size={18} />
-            </Link>
-            <Link href="/practice" className="hero-text-link">
-              Practice questions <ArrowUpRight size={17} />
-            </Link>
-          </div>
         </div>
         <div className="brand-stage">
           <div className="brand-halo" />
@@ -47,14 +39,14 @@ export default function HomeExperience() {
           </span>
         </div>
       </section>
-      <QuickLaunch />
-      <RapidRoundProgress />
+      <RapidRoundProgress showEmpty />
+      <FeedbackUpdates />
       <ContinueLearning />
       <LearningIntention />
       <section className="home-modes" aria-labelledby="home-modes-title">
         <div className="section-heading">
           <div>
-            <h2 id="home-modes-title">Choose how to learn</h2>
+            <h2 id="home-modes-title">Build on your round</h2>
           </div>
         </div>
         <div className="mode-grid">
@@ -77,7 +69,7 @@ export default function HomeExperience() {
             <span className="topic-meta">QUICK QUESTIONS</span>
             <h3>Practice</h3>
             <p className="intro-copy">
-              Answer focused questions and review the reasoning.
+              Focus on one topic or decision skill from your last encounter.
             </p>
             <span className="text-link">
               Choose a topic <ArrowRight size={17} />
@@ -88,7 +80,7 @@ export default function HomeExperience() {
             <span className="topic-meta">CLINICAL JUDGMENT</span>
             <h3>Study</h3>
             <p className="intro-copy">
-              Build a reasoning skill with a short lesson.
+              Explore the physiology and reasoning behind your decisions.
             </p>
             <span className="text-link">
               Choose a skill <ArrowRight size={17} />

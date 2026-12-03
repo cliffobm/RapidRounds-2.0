@@ -6,6 +6,9 @@ import type { AttemptRecord } from '@/lib/learning/attempt-history'
 import { formatResponseTime } from '@/lib/learning/rapid-response-session'
 import { readProgress, type ProgressSnapshot } from '@/lib/learning/progress'
 import RapidRoundProgress from './RapidRoundProgress'
+import { useLearningSync, LearningSyncStatus } from './LearnerDataProvider'
+import { useAuth } from '@/store/useAuth'
+import { readAttempts } from '@/lib/learning/attempt-history'
 import {
   comparePracticeAttempt,
   missedPracticeSkills,
@@ -14,6 +17,7 @@ import {
 } from '@/lib/learning/progress-view'
 
 const kinds: Record<AttemptRecord['kind'], string> = {
+  'rapid-round': 'Rapid Round',
   'rapid-response': 'Rapid Response',
   study: 'Clinical study',
   practice: 'Practice questions',
@@ -84,9 +88,19 @@ function ResultCard({
           </p>
         </div>
         <div className="progress-result-score">
-          <strong>{percentage === null ? '—' : `${percentage}%`}</strong>
+          <strong>
+            {attempt.kind === 'rapid-round'
+              ? `${attempt.skills.reduce((n, s) => n + s.correct, 0)} connections`
+              : percentage === null
+                ? '—'
+                : `${percentage}%`}
+          </strong>
           <span>
-            {percentage === null ? 'No scored answers' : 'Practice score'}
+            {attempt.kind === 'rapid-round'
+              ? 'Judgment decisions matched'
+              : percentage === null
+                ? 'No scored answers'
+                : 'Practice score'}
           </span>
         </div>
       </div>
@@ -101,7 +115,11 @@ function ResultCard({
       </p>
       <dl className="progress-result-counts">
         <div>
-          <dt>Correct</dt>
+          <dt>
+            {attempt.kind === 'rapid-round'
+              ? 'Prompts fully matched'
+              : 'Correct'}
+          </dt>
           <dd>
             {attempt.correct} of {attempt.answered} answered
           </dd>
@@ -167,6 +185,14 @@ function ResultCard({
       )}
       <details className="progress-record-details">
         <summary>Result details</summary>
+        {attempt.kind === 'rapid-round' && attempt.credit && (
+          <p>
+            Prompt credit: {attempt.credit.earned.toFixed(2)} of{' '}
+            {attempt.credit.possible}. Matrix rows contribute equally. These
+            totals include any answered knowledge warm-up; judgment connections
+            are shown separately above. Optional scenario writing is ungraded.
+          </p>
+        )}
         <p>
           Content revision: {attempt.revision}. Comparisons use the same
           activity, content version, case variant, reasoning level, practice
@@ -182,6 +208,14 @@ function ResultCard({
 }
 
 export default function ProgressExperience() {
+  const sync = useLearningSync()
+  const userId = useAuth((s) => s.user?.id)
+  const [earlier, setEarlier] = useState<AttemptRecord[]>([]),
+    [historyPage, setHistoryPage] = useState(1),
+    [historyBusy, setHistoryBusy] = useState(false),
+    [historyEnd, setHistoryEnd] = useState(false),
+    [historyNotice, setHistoryNotice] = useState('')
+  const [ownsDeviceHistory, setOwnsDeviceHistory] = useState(false)
   const [snapshot, setSnapshot] = useState<ProgressSnapshot>(emptySnapshot)
   const [loaded, setLoaded] = useState(false)
   const [activity, setActivity] = useState('all')
@@ -202,7 +236,12 @@ export default function ProgressExperience() {
     }
   }, [])
 
-  const available = snapshot.attempts.filter(
+  const allAttempts = [
+    ...new Map(
+      [...snapshot.attempts, ...earlier].map((a) => [a.id, a])
+    ).values(),
+  ]
+  const available = allAttempts.filter(
     (attempt) => activity === 'all' || attempt.kind === activity
   )
   const topics = [
@@ -213,35 +252,77 @@ export default function ProgressExperience() {
       ])
     ).values(),
   ].sort((a, b) => a.title.localeCompare(b.title))
-  const filtered = snapshot.attempts.filter(
+  const filtered = allAttempts.filter(
     (attempt) =>
       (activity === 'all' || attempt.kind === activity) &&
       (topic === 'all' || topicKey(attempt) === topic) &&
       (level === 'all' || attempt.level === level)
   )
   const tracked = recentPracticeAttempts(filtered).filter(
-    (attempt) =>
-      comparePracticeAttempt(attempt, snapshot.attempts).label !== 'saved'
+    (attempt) => comparePracticeAttempt(attempt, allAttempts).label !== 'saved'
   )
   const saved = filtered.filter(
-    (attempt) =>
-      comparePracticeAttempt(attempt, snapshot.attempts).label === 'saved'
+    (attempt) => comparePracticeAttempt(attempt, allAttempts).label === 'saved'
   )
   const review = missedPracticeSkills(filtered).slice(0, 3)
-  const trackedTotal = snapshot.attempts.filter(
-    (attempt) =>
-      comparePracticeAttempt(attempt, snapshot.attempts).label !== 'saved'
+  const trackedTotal = allAttempts.filter(
+    (attempt) => comparePracticeAttempt(attempt, allAttempts).label !== 'saved'
   ).length
 
-  function exportProgress() {
+  async function loadEarlier() {
+    setHistoryBusy(true)
+    setHistoryNotice('')
     try {
+      const r = await fetch(`/api/learning-progress?page=${historyPage}`, {
+          cache: 'no-store',
+        }),
+        data = await r.json()
+      if (!r.ok || data.owner !== userId)
+        throw Error(data.error ?? 'Earlier account history is unavailable.')
+      setEarlier((v) => [
+        ...new Map(
+          [...v, ...readAttempts(JSON.stringify(data.attempts))].map((a) => [
+            a.id,
+            a,
+          ])
+        ).values(),
+      ])
+      setHistoryPage((p) => p + 1)
+      setHistoryEnd(!data.hasMore)
+    } catch (e) {
+      setHistoryNotice(
+        e instanceof Error ? e.message : 'Earlier history could not be loaded.'
+      )
+    } finally {
+      setHistoryBusy(false)
+    }
+  }
+  async function exportProgress() {
+    try {
+      setExportNotice('Preparing your progress export…')
+      const exported = new Map(allAttempts.map((a) => [a.id, a]))
+      if (userId && sync.summary) {
+        let page = 0
+        for (;;) {
+          const response = await fetch(`/api/learning-progress?page=${page}`, {
+              cache: 'no-store',
+            }),
+            data = await response.json()
+          if (!response.ok || data.owner !== userId)
+            throw Error('Account export unavailable')
+          for (const a of readAttempts(JSON.stringify(data.attempts)))
+            exported.set(a.id, a)
+          if (!data.hasMore) break
+          page++
+        }
+      }
       const blob = new Blob(
         [
           JSON.stringify(
             {
               format: 'rapidrounds-progress-export-v1',
               exportedAt: new Date().toISOString(),
-              attempts: snapshot.attempts,
+              attempts: [...exported.values()],
               unfinished: snapshot.unfinished,
             },
             null,
@@ -261,7 +342,7 @@ export default function ProgressExperience() {
       setExportNotice('Your progress export is ready in your downloads.')
     } catch {
       setExportNotice(
-        'The export could not be downloaded in this browser. Your saved progress is unchanged.'
+        'The complete export could not be prepared. Your saved progress is unchanged; retry when account history is available.'
       )
     }
   }
@@ -275,9 +356,33 @@ export default function ProgressExperience() {
         Pick up where you left off. See what to practice next.
       </p>
       <p className="progress-local-note">
-        Saved in this browser on this device. Practice results describe these
-        attempts, not clinical competence.
+        Review your first responses and choose a specific next practice target.
       </p>
+      {sync.importAvailable && (
+        <section className="learning-history-import">
+          <h2>Earlier history on this browser</h2>
+          <p>
+            Older unassigned activities may belong to someone else who used this
+            device. Import only your own work. Existing account checkpoints are
+            kept.
+          </p>
+          <label>
+            <input
+              type="checkbox"
+              checked={ownsDeviceHistory}
+              onChange={(e) => setOwnsDeviceHistory(e.target.checked)}
+            />{' '}
+            These earlier activities are mine.
+          </label>
+          <button
+            className="rr-button-secondary"
+            disabled={!ownsDeviceHistory}
+            onClick={() => void sync.importHistory()}
+          >
+            Import my earlier history
+          </button>
+        </section>
+      )}
       {!loaded ? (
         <p role="status">Loading your saved progress…</p>
       ) : (
@@ -293,7 +398,9 @@ export default function ProgressExperience() {
             aria-label="Your activity summary"
           >
             <div>
-              <strong>{trackedTotal}</strong>
+              <strong>
+                {Math.max(trackedTotal, sync.summary?.attempts ?? 0)}
+              </strong>
               <span>Completed practice attempts</span>
             </div>
             <div>
@@ -301,7 +408,7 @@ export default function ProgressExperience() {
               <span>Activities to continue</span>
             </div>
             <div>
-              <strong>{snapshot.attempts.length - trackedTotal}</strong>
+              <strong>{allAttempts.length - trackedTotal}</strong>
               <span>Earlier saved results</span>
             </div>
           </section>
@@ -367,14 +474,17 @@ export default function ProgressExperience() {
                 <details className="progress-history-method">
                   <summary>About this history</summary>
                   <p>
-                    Up to 200 recorded practice attempts are retained in this
-                    browser. First recorded means the earliest comparable result
-                    still available here, not your first exposure to the
-                    content. Repeated cases can become familiar. Scores across
-                    different cases, levels or modes are not combined into an
-                    average. Study activities appear under Continue learning
-                    while they are unfinished; they are not included in practice
-                    scores.
+                    This browser caches the latest 200 attempts. Load earlier
+                    account history below to expand this view. Account-saved
+                    completed attempts are retained separately from that cache,
+                    and lifetime totals do not reset when old checkpoints leave
+                    the recent list. First recorded means the earliest
+                    comparable result loaded here, not your first exposure to
+                    the content. Repeated cases can become familiar. Scores
+                    across different cases, levels or modes are not combined
+                    into an average. Study activities appear under Continue
+                    learning while they are unfinished; they are not included in
+                    practice scores.
                   </p>
                 </details>
                 {exportNotice && <p role="status">{exportNotice}</p>}
@@ -466,7 +576,7 @@ export default function ProgressExperience() {
                       <ResultCard
                         key={attempt.id}
                         attempt={attempt}
-                        attempts={snapshot.attempts}
+                        attempts={allAttempts}
                       />
                     ))}
                   </div>
@@ -489,7 +599,7 @@ export default function ProgressExperience() {
                         <ResultCard
                           key={attempt.id}
                           attempt={attempt}
-                          attempts={snapshot.attempts}
+                          attempts={allAttempts}
                         />
                       ))}
                     </div>
@@ -502,6 +612,20 @@ export default function ProgressExperience() {
                   </p>
                 )}
               </section>
+              {sync.summary &&
+                sync.summary.attempts > allAttempts.length &&
+                !historyEnd && (
+                  <button
+                    className="rr-button-secondary"
+                    disabled={historyBusy}
+                    onClick={() => void loadEarlier()}
+                  >
+                    {historyBusy
+                      ? 'Loading earlier attempts…'
+                      : 'Load earlier account history'}
+                  </button>
+                )}
+              {historyNotice && <p role="status">{historyNotice}</p>}
             </>
           )}
         </>

@@ -1,6 +1,6 @@
 'use client'
 
-import { LEGACY_DATABASE_ENABLED } from '@/lib/env'
+import { DATABASE_CONFIGURED, LEGACY_DATABASE_ENABLED } from '@/lib/env'
 import { useEffect, ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ToastProvider } from '@/components/ui/Toast'
@@ -11,6 +11,7 @@ import {
 } from '@/components/settings/PreferencesProvider'
 import { useAuth } from '@/store/useAuth'
 import { useProgress } from '@/store/useProgress'
+import LearnerDataProvider from '@/components/learning/LearnerDataProvider'
 
 // Create React Query client
 const queryClient = new QueryClient({
@@ -38,7 +39,7 @@ function Providers({ children }: { children: ReactNode }) {
     try {
       // Initialize auth state
       const authStore = useAuth.getState()
-      authStore.setLoading(false)
+      if (!DATABASE_CONFIGURED) authStore.setLoading(false)
 
       // Initialize progress sync
       const progressStore = useProgress.getState()
@@ -66,7 +67,7 @@ function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <PreferencesProvider>
         <ToastProvider>
-          {children}
+          <LearnerDataProvider>{children}</LearnerDataProvider>
           <Toaster
             position="top-right"
             toastOptions={{

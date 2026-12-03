@@ -1,4 +1,5 @@
 'use client'
+import { learningStorage as localStorage } from '@/lib/learning/storage'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePreferences } from '@/components/settings/PreferencesProvider'
@@ -300,7 +301,10 @@ export default function EvolvingCaseExperience({
   const answer = session?.answers[session.index]
   const title = story.title
   return (
-    <div className="rr-experience pathway-layout scenario-layout page-enter">
+    <div
+      className="rr-experience pathway-layout scenario-layout page-enter"
+      data-learning-active={Boolean(session && !session.complete)}
+    >
       <Link className="back-link" href="/rr">
         ← Case room
       </Link>

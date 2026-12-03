@@ -84,4 +84,6 @@ export type FeedbackReport = {
   reviewer_note: string
   created_at: string
   reviewed_at: string | null
+  published_revision?: string
+  resolution_href?: string
 }

@@ -98,7 +98,7 @@ describe('feedback identity and isolated service', () => {
       reviewer: true,
     })
   })
-  it('restricts transport to Auth and the exact two feedback tables', async () => {
+  it('restricts transport to Auth and the exact tester learning and feedback services', async () => {
     await feedbackClient()
     const restrictedFetch = mock.create.mock.calls[0]![2].global
       .fetch as typeof fetch
@@ -106,14 +106,25 @@ describe('feedback identity and isolated service', () => {
     await restrictedFetch(
       'https://ztjudfbsvwqnmqqgkknn.supabase.co/rest/v1/rr_item_feedback?select=id'
     )
+    for (const path of [
+      'rr_learning_attempts',
+      'rr_learning_records',
+      'rr_content_reviews',
+      'rpc/rr_learning_summary',
+    ])
+      await restrictedFetch(
+        'https://ztjudfbsvwqnmqqgkknn.supabase.co/rest/v1/' + path
+      )
     for (const url of [
       'https://ztjudfbsvwqnmqqgkknn.supabase.co/rest/v1/profiles',
       'https://ztjudfbsvwqnmqqgkknn.supabase.co/storage/v1/object',
       'https://another-project.supabase.co/rest/v1/rr_item_feedback',
+      'https://ztjudfbsvwqnmqqgkknn.supabase.co/rest/v1/rr_learning_records_extra',
+      'https://ztjudfbsvwqnmqqgkknn.supabase.co/rest/v1/rpc/execute_sql',
     ])
       await expect(restrictedFetch(url)).rejects.toThrow(
         'outside the tester feedback service'
       )
-    expect(mock.fetch).toHaveBeenCalledOnce()
+    expect(mock.fetch).toHaveBeenCalledTimes(5)
   })
 })

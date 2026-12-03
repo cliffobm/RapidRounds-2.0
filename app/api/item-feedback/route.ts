@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { feedbackIdentity } from '@/lib/feedback/server'
+import { publishedResolution } from '@/lib/feedback/content-review'
 import {
   feedbackInputSchema,
   feedbackReviewSchema,
@@ -108,13 +109,14 @@ export async function POST(request: NextRequest) {
     )
   }
 }
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const identity = await feedbackIdentity()
     if (!identity.client) return unavailable(identity.status)
-    const result = await identity.client
-      .from('rr_item_feedback')
-      .select('*')
+    let query = identity.client.from('rr_item_feedback').select('*')
+    if (request?.nextUrl.searchParams.get('mine') === '1' && identity.user)
+      query = query.eq('user_id', identity.user.id)
+    const result = await query
       .order('created_at', { ascending: false })
       .limit(200)
     if (result.error) return unavailable(503)
@@ -142,14 +144,42 @@ export async function PATCH(request: NextRequest) {
         { error: 'Choose a status and add a reviewer explanation.' },
         400
       )
+    let resolution: { revision: string; href: string } | null = null
+    if (parsed.data.status === 'updated') {
+      const original = await identity.client
+        .from('rr_item_feedback')
+        .select('activity,item_id,item_revision')
+        .eq('id', parsed.data.id)
+        .maybeSingle()
+      if (original.error) return unavailable(503)
+      if (!original.data)
+        return reply({ error: 'That report is unavailable.' }, 404)
+      resolution = publishedResolution(
+        original.data.activity,
+        original.data.item_id,
+        original.data.item_revision
+      )
+      if (!resolution)
+        return reply(
+          {
+            error:
+              'Updated requires a changed item in a newer published revision. Use Under review or Explanation provided until that revision is available.',
+          },
+          409
+        )
+    }
     const result = await identity.client
       .from('rr_item_feedback')
       .update({
         status: parsed.data.status,
         reviewer_note: parsed.data.reviewerNote,
+        published_revision: resolution?.revision ?? '',
+        resolution_href: resolution?.href ?? '',
       })
       .eq('id', parsed.data.id)
-      .select('id,status,reviewer_note,reviewed_at')
+      .select(
+        'id,status,reviewer_note,reviewed_at,published_revision,resolution_href'
+      )
       .single()
     if (result.error) return unavailable(503)
     return reply({ report: result.data })

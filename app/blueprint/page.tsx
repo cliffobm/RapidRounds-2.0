@@ -17,16 +17,24 @@ export default function Page() {
       <h1>A clearer learning blueprint.</h1>
       <p>
         This pilot is designed for newly licensed nurses practising adult
-        acute-care reasoning. Ten patient encounters contain 40 prompts. Each
-        prompt has one primary content category and one dominant cognitive
-        demand. The six prerequisite checks are recorded separately from the 34
-        clinical judgment decisions.
+        acute-care reasoning. Ten scenario families each have ten authored
+        patient presentations: 100 encounters and {blueprint.bankTotal} core
+        prompts. Each parallel presentation set retains the original 40-prompt
+        blueprint. Each prompt has one primary content category and one dominant
+        cognitive demand. The six prerequisite checks are recorded separately
+        from the 34 clinical judgment decisions.
+      </p>
+      <p>
+        There are also {blueprint.challengeCount} optional challenge questions
+        with competing cues and extra reasoning. They are separate from the core
+        blueprint and do not change a completed round’s first-response credit.
       </p>
       <h2>Content coverage</h2>
       <div className="blueprint-table-wrap">
         <table>
           <caption>
-            Current pilot coverage · revision {rapidRoundRevision}
+            Coverage in each set of ten encounters · revision{' '}
+            {rapidRoundRevision}
           </caption>
           <thead>
             <tr>
@@ -112,8 +120,9 @@ export default function Page() {
         The development blueprint adapts the categories and cognitive balance in
         the supplied NR723 Week 4 assessment-design paper to formative practice
         for newly licensed nurses. Optional clue construction is an adaptation
-        of scenario-writing principles, not a replication of the research
-        intervention.
+        of scenario-writing principles: choose a contrasting update, interpret
+        it, write a fictional clue and compare the reasoning. It is not a
+        replication of the research intervention.
       </p>
       <p>
         <a

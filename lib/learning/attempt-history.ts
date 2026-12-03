@@ -1,9 +1,11 @@
 import { z } from 'zod'
 import { pillars } from './pillars'
+import { learningStorage as localStorage } from './storage'
 
 export const historyKey = 'rapidrounds-attempt-history-v1'
 export const progressEvent = 'rapidrounds-progress'
 const kinds = [
+  'rapid-round',
   'rapid-response',
   'study',
   'practice',
@@ -25,7 +27,7 @@ export function isLearningHref(value: string) {
     const url = new URL(value, 'https://rapidrounds.local')
     return (
       url.origin === 'https://rapidrounds.local' &&
-      /^\/(rapid-response|practice|quick-check|quiz|study|study\/topics\/(medications-safety|renal-metabolic|assessment-safety|person-centered-genetics)|pathway\/transfer|rr\/(sepsis|tavr|chest-pain|neuro-change|respiratory-change|fluid-loss)|evolving\/(fever-neuro|pancreas-balance|skin-systemic|leg-to-lung|abdomen-turn|nutrition-context|medication-shift|kidney-trend))$/.test(
+      /^\/(rapid-rounds|rapid-response|practice|quick-check|quiz|study|study\/topics\/(medications-safety|renal-metabolic|assessment-safety|person-centered-genetics)|pathway\/transfer|rr\/(sepsis|tavr|chest-pain|neuro-change|respiratory-change|fluid-loss)|evolving\/(fever-neuro|pancreas-balance|skin-systemic|leg-to-lung|abdomen-turn|nutrition-context|medication-shift|kidney-trend))$/.test(
         url.pathname
       ) &&
       value.length <= 500
@@ -35,7 +37,7 @@ export function isLearningHref(value: string) {
   }
 }
 const count = z.number().int().min(0).max(100)
-const recordSchema = z
+export const attemptRecordSchema = z
   .object({
     id: z.string().min(1).max(240),
     kind: z.enum(kinds),
@@ -45,10 +47,46 @@ const recordSchema = z
     level: z.enum(levels),
     mode: z.enum(['guided', 'check', 'case']),
     variant: z.string().max(150),
+    variantId: z
+      .enum([
+        'v01',
+        'v02',
+        'v03',
+        'v04',
+        'v05',
+        'v06',
+        'v07',
+        'v08',
+        'v09',
+        'v10',
+      ])
+      .optional(),
     correct: count,
     answered: count,
     skipped: count,
     assisted: count,
+    credit: z
+      .object({
+        earned: z.number().min(0).max(100),
+        possible: z.number().positive().max(100),
+      })
+      .refine((v) => v.earned <= v.possible)
+      .optional(),
+    concepts: z
+      .array(z.object({ id: z.string().min(1).max(100), matched: z.boolean() }))
+      .max(100)
+      .optional(),
+    responses: z
+      .array(
+        z.object({
+          itemId: z.string().min(1).max(180),
+          selected: z.array(z.string().max(180)).max(20),
+          assisted: z.boolean(),
+          skipped: z.boolean(),
+        })
+      )
+      .max(100)
+      .optional(),
     completedAt: z.string().datetime().nullable(),
     source: z.enum(['tracked', 'saved']),
     href: z.string().refine(isLearningHref),
@@ -86,7 +124,7 @@ const recordSchema = z
       new Set(record.skills.map((skill) => skill.skill)).size ===
         record.skills.length
   )
-export type AttemptRecord = z.infer<typeof recordSchema>
+export type AttemptRecord = z.infer<typeof attemptRecordSchema>
 export function readAttempts(raw: string | null): AttemptRecord[] {
   try {
     const values: unknown = JSON.parse(raw ?? '[]')
@@ -94,7 +132,7 @@ export function readAttempts(raw: string | null): AttemptRecord[] {
     const seen = new Set<string>()
     return values
       .flatMap((value) => {
-        const parsed = recordSchema.safeParse(value)
+        const parsed = attemptRecordSchema.safeParse(value)
         if (!parsed.success || seen.has(parsed.data.id)) return []
         seen.add(parsed.data.id)
         return [parsed.data]
@@ -105,7 +143,7 @@ export function readAttempts(raw: string | null): AttemptRecord[] {
   }
 }
 export function recordAttempt(record: AttemptRecord): boolean {
-  const parsed = recordSchema.safeParse(record)
+  const parsed = attemptRecordSchema.safeParse(record)
   if (!parsed.success) return false
   try {
     const existing = readAttempts(localStorage.getItem(historyKey))
@@ -114,7 +152,6 @@ export function recordAttempt(record: AttemptRecord): boolean {
       historyKey,
       JSON.stringify([...existing, parsed.data].slice(-200))
     )
-    window.dispatchEvent(new Event(progressEvent))
     return true
   } catch {
     return false

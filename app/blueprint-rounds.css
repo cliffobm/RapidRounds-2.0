@@ -591,7 +591,8 @@
 @media (max-width: 760px) {
   /* Keep the question and its actions clear while an encounter is active.
      Home, Case library and Save and leave remain available in the round. */
-  .rr-app:has(.blueprint-rounds-active) .rr-mobile-nav {
+  .rr-app:has(:is(.blueprint-rounds-active, [data-learning-active='true']))
+    .rr-mobile-nav {
     display: none;
   }
   .blueprint-rounds-active {
@@ -657,4 +658,254 @@
   .round-blueprint td {
     padding: 12px;
   }
+}
+
+/* A round is a focused task. Keep branding and appearance available without
+   competing global destinations around the question. */
+.rr-app:has(:is(.blueprint-rounds-active, [data-learning-active='true']))
+  .rr-topbar-inner {
+  min-height: 56px;
+  padding-block: 8px;
+}
+.rr-app:has(:is(.blueprint-rounds-active, [data-learning-active='true']))
+  .rr-desktop-nav,
+.rr-app:has(:is(.blueprint-rounds-active, [data-learning-active='true']))
+  .rr-header-actions
+  > a,
+.rr-app:has(:is(.blueprint-rounds-active, [data-learning-active='true']))
+  .rr-review-badge,
+.rr-app:has(:is(.blueprint-rounds-active, [data-learning-active='true']))
+  .rr-wordmark
+  small {
+  display: none;
+}
+.rr-app:has(:is(.blueprint-rounds-active, [data-learning-active='true']))
+  .rr-original-logo {
+  width: 32px;
+  height: 32px;
+}
+.rr-app:has(:is(.blueprint-rounds-active, [data-learning-active='true']))
+  .rr-wordmark {
+  font-size: 18px;
+}
+.blueprint-rounds-active {
+  max-width: 850px;
+  padding-top: 22px;
+}
+.round-patient-summary {
+  margin: 14px 0;
+}
+.round-patient-summary > p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.round-patient-summary dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.round-patient-summary dl > div {
+  padding: 12px;
+  background: var(--rr-surface);
+  border: 1px solid var(--rr-line);
+  border-radius: 12px;
+}
+.round-patient-summary dt {
+  color: var(--rr-muted);
+  font-size: 0.75rem;
+  margin-bottom: 6px;
+}
+.round-patient-summary dd {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.round-reasoning-trace {
+  margin: 18px 0;
+}
+.round-reasoning-trace > div {
+  border-left: 2px solid #29967b;
+  padding: 0 0 0 16px;
+  margin: 20px 0;
+}
+.round-reasoning-trace dt {
+  font-weight: 650;
+  margin-bottom: 7px;
+}
+.round-reasoning-trace dd {
+  margin: 0;
+  line-height: 1.8;
+}
+.round-selected-explanation {
+  border-left: 3px solid var(--rr-line);
+  padding-left: 14px;
+}
+.round-next-reason {
+  max-width: 70ch;
+  color: var(--rr-muted);
+  line-height: 1.7;
+}
+.round-path-card .learning-sync {
+  margin-top: 12px;
+}
+.learning-sync {
+  color: var(--rr-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  margin: 14px 0;
+}
+.learning-sync > button {
+  margin-left: 12px;
+}
+.learning-conflict,
+.learning-history-import,
+.clinical-review-panel,
+.feedback-updates {
+  background: var(--rr-surface);
+  border: 1px solid var(--rr-line);
+  border-radius: 18px;
+  padding: 22px;
+  margin: 24px 0;
+}
+.learning-conflict button {
+  margin: 8px 12px 8px 0;
+}
+.learning-history-import label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 18px 0;
+}
+.scenario-workshop {
+  margin-top: 24px;
+}
+.scenario-workshop fieldset {
+  border: 0;
+  padding: 0;
+  margin: 20px 0;
+}
+.scenario-workshop legend {
+  font-weight: 650;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.scenario-workshop blockquote {
+  border-left: 3px solid #29967b;
+  margin: 18px 0;
+  padding: 4px 0 4px 16px;
+  line-height: 1.8;
+}
+.workshop-choice,
+.review-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 0;
+  line-height: 1.6;
+}
+.workshop-writing {
+  display: block;
+  font-weight: 600;
+  line-height: 1.7;
+  margin: 24px 0;
+}
+.workshop-writing textarea,
+.reviewer-controls input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--rr-line);
+  border-radius: 10px;
+  background: var(--rr-surface);
+  color: var(--rr-ink);
+  font: inherit;
+  font-size: 16px;
+  margin-top: 10px;
+}
+.workshop-writing textarea {
+  resize: vertical;
+}
+.clinical-review-panel > details {
+  margin: 24px 0;
+}
+.clinical-review-panel summary {
+  padding: 12px 0;
+  cursor: pointer;
+}
+.content-review-status details {
+  margin: 12px 0;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+.content-review-status summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+.feedback-updates article {
+  border-top: 1px solid var(--rr-line);
+  padding: 16px 0;
+}
+.round-catalog-grid > a {
+  display: block;
+  padding: 20px;
+  border: 1px solid var(--rr-line);
+  border-radius: 16px;
+  background: var(--rr-surface);
+}
+@media (max-width: 760px) {
+  .round-patient-summary dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .round-active-heading {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .round-active-heading h1 {
+    font-size: 1.45rem;
+    line-height: 1.35;
+    margin-top: 8px;
+  }
+  .round-active-heading > button {
+    padding: 8px 0;
+    min-height: 44px;
+    font-size: 0.8rem;
+  }
+  .blueprint-rounds-active {
+    padding-top: 18px;
+  }
+  .clinical-review-panel,
+  .learning-history-import {
+    padding: 18px;
+  }
+  .learning-conflict button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  [data-learning-active='true'] {
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+}
+
+.round-challenge {
+  border-color: color-mix(in srgb, var(--rr-line) 45%, #8b75bb);
+}
+.round-challenge .round-pill {
+  background: #ede5fb;
+  color: #45305e;
+}
+.challenge-question {
+  margin-top: 24px;
+}
+.challenge-question > h3 {
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+.challenge-question .round-question {
+  margin-bottom: 24px;
 }

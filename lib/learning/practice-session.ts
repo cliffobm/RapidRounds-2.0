@@ -1,3 +1,4 @@
+import { learningStorage as localStorage } from '@/lib/learning/storage'
 import { z } from 'zod'
 import type { AttemptRecord } from './attempt-history'
 import type { PillarId } from './pillars'

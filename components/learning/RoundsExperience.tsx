@@ -30,141 +30,60 @@ import { guidedAttempt } from '@/lib/learning/attempt-adapters'
 export function RoundsLobby() {
   return (
     <div className="rr-experience page-enter">
-      <h1 className="focus-only">Case room</h1>
-      <section className="round-recommended" aria-label="New Rapid Rounds">
-        <span className="round-pill">
-          NEW · BUILT FOR NEWLY LICENSED NURSES
-        </span>
+      <p className="eyebrow">RAPID ROUNDS</p>
+      <h1>One place to start. More ways to go deeper.</h1>
+      <section className="round-recommended">
         <h2>One patient. Four focused prompts.</h2>
         <p>
-          Bring what you know into a short encounter, explore the reasoning, and
-          build your next connection.
+          Notice a change, connect the findings, choose your response and
+          reassess. Start here for a short encounter and a specific next
+          practice target.
         </p>
         <Link href="/rapid-rounds" className="rr-button rr-button-mint">
           Start a Rapid Round <ArrowRight size={18} />
         </Link>
       </section>
-      <section className="rr-hero rounds-hero learning-hero-compact mode-introduction">
-        <div className="hero-copy">
-          <span className="hero-kicker">
-            <Activity size={16} /> RAPID ROUNDS / CASE ROOM
-          </span>
-          <h1>
-            Meet the patient.
-            <br />
-            <em>Make the connection.</em>
-          </h1>
-          <p>
-            Step into an unfolding story. Notice the change, make your call, and
-            discover the reasoning behind every decision.
-          </p>
-          <Link className="rr-button rr-button-mint" href="/rr/sepsis">
-            Enter the case room <ArrowRight size={18} />
+      <section className="home-modes">
+        <h2>Build on a connection</h2>
+        <div className="mode-grid">
+          <Link className="mode-card tone-mint" href="/practice">
+            <h3>Focused practice</h3>
+            <p>Work on one clinical topic or decision skill.</p>
           </Link>
-          <span className="hero-footnote">
-            {guidedCases.length} guided cases · 6 decisions in each · Your pace
-          </span>
-        </div>
-        <div className="case-preview" aria-hidden="true">
-          <div className="monitor-label">
-            <span className="live-dot" /> THE NEXT HANDOVER
-          </div>
-          <div className="mini-trace">
-            <svg viewBox="0 0 300 75">
-              <path d="M0 40h65l12-8 11 13 16-35 18 57 17-27h161" />
-            </svg>
-          </div>
-          <div className="monitor-stats">
-            <div>
-              <small>HR</small>
-              <strong>118</strong>
-            </div>
-            <div>
-              <small>BP</small>
-              <strong>88/52</strong>
-            </div>
-            <div>
-              <small>RR</small>
-              <strong>28</strong>
-            </div>
-          </div>
-          <p>“He was chatting an hour ago.”</p>
-          <span>What would you notice first?</span>
-        </div>
-      </section>
-      <section className="rapid-entry" aria-labelledby="rapid-entry-title">
-        <div>
-          <p className="eyebrow">RECOGNIZE · PRIORITIZE · RESPOND</p>
-          <h2 id="rapid-entry-title">Rapid Response</h2>
-          <p>
-            Short deterioration cases. ECGs, changing observations and an
-            optional clock.
-          </p>
-        </div>
-        <div className="practice-actions">
-          <Link href="/rapid-response" className="rr-button rr-button-mint">
-            Start Rapid Response
+          <Link className="mode-card tone-violet" href="/study">
+            <h3>Study the why</h3>
+            <p>Review mechanisms and explanations behind your decisions.</p>
           </Link>
-          <Link href="/ecg" className="rr-button-secondary">
-            Explore ECG rhythms
+          <Link className="mode-card tone-coral" href="/ecg">
+            <h3>ECG reference</h3>
+            <p>Compare rhythms and their clinical context.</p>
           </Link>
         </div>
       </section>
-      <EvolvingCaseGallery />
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">PATIENT STORIES, WITH PURPOSE</p>
-          <h2>Your next shift starts here.</h2>
-        </div>
-        <span className="quiet-label">
-          Every case follows all six judgment skills
-        </span>
-      </div>
-      <div className="case-grid">
-        {guidedCases.map((story) => (
-          <Link
-            href={`/rr/${story.id}`}
-            key={story.id}
-            className={`case-card tone-${story.color}`}
-          >
-            <div className="case-art">
-              <span className="case-category">{story.category}</span>
-              <div className="patient-avatar">{story.initials}</div>
-              <HeartPulse size={90} className="case-watermark" />
-              <span className="case-duration">
-                <Clock3 size={14} /> At your pace
-              </span>
-            </div>
-            <div className="case-card-copy">
-              <p className="eyebrow">{story.subtitle}</p>
+      <details className="round-catalog">
+        <summary>Longer cases and earlier practice formats</summary>
+        <p>
+          Continue a saved activity or choose a longer encounter. Earlier routes
+          and first responses remain available.
+        </p>
+        <Link href="/progress" className="text-link">
+          Find a saved activity →
+        </Link>
+        <div className="round-catalog-grid">
+          <Link href="/rapid-response">
+            <h3>Rapid Response</h3>
+            <p>ECG and deterioration cases with an optional clock.</p>
+          </Link>
+          {guidedCases.map((story) => (
+            <Link key={story.id} href={`/rr/${story.id}`}>
               <h3>{story.title}</h3>
               <p>{story.summary}</p>
-              <div className="case-card-bottom">
-                <span>
-                  <Layers3 size={16} /> 6 guided decisions
-                </span>
-                <span className="case-cta">
-                  Meet your patient <ArrowRight size={17} />
-                </span>
-              </div>
-            </div>
-          </Link>
-        ))}
-      </div>
-      <div className="method-note">
-        <CheckCircle2 size={22} />
-        <div>
-          <h3>A complete learning loop.</h3>
-          <p>
-            Patient context → your decision → explanation → a changing situation
-            → a reflective debrief.
-          </p>
+              <span>Six guided decisions →</span>
+            </Link>
+          ))}
         </div>
-      </div>
-      <p className="review-note">
-        Fictional educational drafts, pending clinical review. These guided
-        cases are not treatment instructions or validated assessments.
-      </p>
+        <EvolvingCaseGallery />
+      </details>
     </div>
   )
 }
@@ -188,7 +107,10 @@ export function GuidedRound({ story }: { story: GuidedCase }) {
   const step = story.stages[index]!
   const pillar = pillars.find((entry) => entry.id === step.competency)!
   return (
-    <div className="rr-experience round-layout page-enter">
+    <div
+      className="rr-experience round-layout page-enter"
+      data-learning-active={!complete}
+    >
       <Link href="/rr" className="back-link">
         <ArrowLeft size={17} /> Case room
       </Link>

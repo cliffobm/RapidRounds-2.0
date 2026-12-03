@@ -2,8 +2,11 @@ import type { AttemptRecord } from './attempt-history'
 import { pillars } from './pillars'
 
 export function practicePercentage(
-  attempt: Pick<AttemptRecord, 'correct' | 'answered'>
+  attempt: Pick<AttemptRecord, 'correct' | 'answered'> &
+    Pick<Partial<AttemptRecord>, 'credit'>
 ) {
+  if (attempt.credit)
+    return Math.round((attempt.credit.earned / attempt.credit.possible) * 100)
   return attempt.answered
     ? Math.round((attempt.correct / attempt.answered) * 100)
     : null

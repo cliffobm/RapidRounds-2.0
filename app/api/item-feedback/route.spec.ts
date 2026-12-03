@@ -1,3 +1,4 @@
+import { rapidRoundRevision } from '@/lib/learning/rapid-rounds-model'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 import { GET, POST, PATCH } from './route'
@@ -156,7 +157,7 @@ describe('shared item feedback endpoint', () => {
     })
     expect((await PATCH(patch)).status).toBe(403)
     expect(db.update).not.toHaveBeenCalled()
-    const r = await GET()
+    const r = await GET(request())
     expect(r.status).toBe(200)
     expect(await r.json()).toEqual({ reports: [], reviewer: false })
   })
@@ -183,10 +184,20 @@ describe('shared item feedback endpoint', () => {
         }),
       })
     expect((await PATCH(mutation({ comment: 'overwrite' }))).status).toBe(400)
+    db.query.maybeSingle.mockResolvedValue({
+      data: {
+        activity: 'rapid-round',
+        item_id: input.itemId,
+        item_revision: input.revision,
+      },
+      error: null,
+    })
     expect((await PATCH(mutation({}))).status).toBe(200)
     expect(db.update).toHaveBeenCalledWith({
       status: 'updated',
       reviewer_note: 'Baseline clarified.',
+      published_revision: rapidRoundRevision,
+      resolution_href: `/rapid-rounds?case=a-change-in-breathing&revision=${rapidRoundRevision}&variant=v01`,
     })
   })
 })
