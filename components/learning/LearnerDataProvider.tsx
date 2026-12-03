@@ -33,6 +33,7 @@ import {
 import {
   checkpointDecision,
   checkpointHash,
+  checkpointLabel,
   type CheckpointReceipt,
 } from '@/lib/learning/sync-checkpoint'
 import {
@@ -209,6 +210,7 @@ export default function LearnerDataProvider({
         return
       }
       busy = true
+      let successful = false
       update({ state: 'saving', notice: '' })
       try {
         const response = await fetch('/api/learning-progress', {
@@ -221,6 +223,20 @@ export default function LearnerDataProvider({
         if (!response.ok)
           throw Error(data.error ?? 'Account saving is unavailable.')
         if (cancelled) return
+        const canonical = readAttempts(JSON.stringify(data.attempts ?? []))
+        if (canonical.length) {
+          hydrateLearningRecord(
+            id,
+            historyKey,
+            JSON.stringify(
+              mergeAttempts(
+                canonical,
+                readAttempts(storage.getItem(historyKey))
+              )
+            )
+          )
+          notify()
+        }
         attempts.forEach((a) => acknowledged.add(a.id))
         for (const item of data.saved ?? []) {
           versions.set(item.key, item.version)
@@ -267,6 +283,7 @@ export default function LearnerDataProvider({
           conflicts: [...conflicts.values()],
           ...(data.summary ? { summary: data.summary } : {}),
         })
+        successful = true
       } catch (error) {
         update({
           state: 'offline',
@@ -278,11 +295,13 @@ export default function LearnerDataProvider({
       } finally {
         busy = false
       }
+      if (successful && !bootstrapped) void bootstrap()
     }
     const bootstrap = async () => {
       if (busy) return
       busy = true
-      update({ ready: false, state: 'loading', notice: '' })
+      const background = ready
+      update({ ready, state: 'loading', notice: '' })
       try {
         const response = await fetch('/api/learning-progress', {
             cache: 'no-store',
@@ -357,12 +376,19 @@ export default function LearnerDataProvider({
             record.version,
             receipts[record.key]
           )
-          if (decision === 'account') {
+          if (
+            decision === 'account' &&
+            !(background && local !== null && local !== remote)
+          ) {
             hydrateLearningRecord(id, record.key, remote)
             receipt(record.key, record.version, remote)
           } else {
             dirty.add(record.key)
-            if (decision === 'conflict') conflicts.set(record.key, record)
+            if (
+              decision === 'conflict' ||
+              (background && decision === 'account')
+            )
+              conflicts.set(record.key, record)
           }
         }
         for (const key of list()) if (!versions.has(key)) dirty.add(key)
@@ -404,6 +430,16 @@ export default function LearnerDataProvider({
       const detail = (event as CustomEvent).detail
       if (detail?.owner !== id) return
       if (detail.key && detail.key !== historyKey) dirty.add(detail.key)
+      const conflict = conflicts.get(detail.key)
+      if (
+        conflict &&
+        storage.getItem(detail.key) === JSON.stringify(conflict.value)
+      ) {
+        conflicts.delete(detail.key)
+        dirty.delete(detail.key)
+        receipt(detail.key, conflict.version, JSON.stringify(conflict.value))
+        update({ conflicts: [...conflicts.values()] })
+      }
       if (!busy) update({ state: conflicts.size ? 'conflict' : 'saving' })
     }
     actions.current = {
@@ -519,8 +555,8 @@ export function LearningSyncStatus() {
         <div key={record.key} className="learning-conflict">
           <p>
             Choose which checkpoint to continue for{' '}
-            {record.key.replace(/^rapidrounds-|^rr\./, '')}. Completed attempts
-            already recorded in your account are kept.
+            {checkpointLabel(record.key)}. Completed attempts already recorded
+            in your account are kept.
           </p>
           <button
             className="rr-button-secondary"

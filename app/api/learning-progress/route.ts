@@ -13,6 +13,28 @@ export async function GET(request: NextRequest) {
     const { client, user, status } = await feedbackIdentity()
     if (!client || !user)
       return reply({ error: 'Sign in to load your learning history.' }, status)
+    const attemptId = request.nextUrl.searchParams.get('attempt')
+    if (attemptId !== null) {
+      if (!/^rapid-round:[0-9a-f-]{36}$/i.test(attemptId))
+        return reply({ error: 'Invalid attempt reference.' }, 400)
+      const result = await client
+        .from('rr_learning_attempts')
+        .select('payload')
+        .eq('user_id', user.id)
+        .eq('id', attemptId)
+        .maybeSingle()
+      if (result.error)
+        return reply(
+          { error: 'This completed attempt is temporarily unavailable.' },
+          503
+        )
+      if (!result.data)
+        return reply(
+          { error: 'That completed attempt is not available in this account.' },
+          404
+        )
+      return reply({ owner: user.id, attempt: result.data.payload })
+    }
     const pageText = request.nextUrl.searchParams.get('page') ?? '0'
     if (!/^\d{1,5}$/.test(pageText))
       return reply({ error: 'Invalid history page.' }, 400)
@@ -92,6 +114,7 @@ export async function POST(request: NextRequest) {
         { error: 'The learning record could not be validated.' },
         400
       )
+    let canonicalAttempts: unknown[] = []
     if (parsed.data.attempts.length) {
       const rows = parsed.data.attempts.map((a) => ({
         user_id: user.id,
@@ -109,6 +132,20 @@ export async function POST(request: NextRequest) {
           { error: 'Your completed attempts could not be saved yet.' },
           503
         )
+      const canonical = await client
+        .from('rr_learning_attempts')
+        .select('payload')
+        .eq('user_id', user.id)
+        .in(
+          'id',
+          parsed.data.attempts.map((a) => a.id)
+        )
+      if (canonical.error)
+        return reply(
+          { error: 'The saved first responses could not be verified yet.' },
+          503
+        )
+      canonicalAttempts = (canonical.data ?? []).map((a) => a.payload)
     }
     const saved: { key: string; version: number }[] = [],
       conflicts: unknown[] = []
@@ -173,6 +210,7 @@ export async function POST(request: NextRequest) {
     return reply({
       saved,
       conflicts,
+      attempts: canonicalAttempts,
       ...(!summary.error ? { summary: summary.data } : {}),
     })
   } catch {

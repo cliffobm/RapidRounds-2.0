@@ -11,6 +11,13 @@ import {
   setLearnerScope,
 } from '@/lib/learning/storage'
 import { checkpointHash } from '@/lib/learning/sync-checkpoint'
+import {
+  createRoundSession,
+  submitRoundChoice,
+  rapidRoundAttempt,
+} from '@/lib/learning/rapid-round-session'
+import { rapidRounds } from '@/lib/learning/rapid-rounds'
+import { historyKey, readAttempts } from '@/lib/learning/attempt-history'
 const state = vi.hoisted(() => ({
   user: { id: 'a' } as { id: string } | null,
   fetch: vi.fn(),
@@ -63,6 +70,52 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 describe('learner data lifecycle', () => {
+  it('keeps the first account completion canonical when another device submits different responses for the same attempt', async () => {
+    let session = createRoundSession(rapidRounds[0]!.id, 'independent')
+    for (const p of rapidRounds[0]!.steps)
+      session = submitRoundChoice({
+        ...session,
+        selected:
+          p.format === 'choice'
+            ? [p.correct]
+            : p.rows.map((r) => `${r.id}:${r.urgent ? 'urgent' : 'monitor'}`),
+      })
+    const canonical = rapidRoundAttempt(session),
+      device = rapidRoundAttempt({
+        ...session,
+        answers: session.answers.map((a, i) =>
+          i === 0
+            ? {
+                ...a,
+                selected: ['0:monitor', '1:monitor', '2:monitor', '3:monitor'],
+              }
+            : a
+        ),
+      })
+    hydrateLearningRecord('a', historyKey, JSON.stringify([device]))
+    state.fetch
+      .mockResolvedValueOnce(response())
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ attempts: [canonical], saved: [], conflicts: [] })
+        )
+      )
+    render(
+      <LearnerDataProvider>
+        <Probe />
+      </LearnerDataProvider>
+    )
+    await screen.findByText('Owned workspace')
+    fireEvent.click(screen.getByRole('button', { name: 'Flush now' }))
+    await waitFor(() =>
+      expect(
+        readAttempts(learningStorage.getItem(historyKey))[0]?.responses
+      ).toEqual(canonical.responses)
+    )
+    expect(
+      readAttempts(learningStorage.getItem(historyKey))[0]?.credit
+    ).toEqual(canonical.credit)
+  })
   it('clears the previous account summary when the next account cannot load', async () => {
     state.fetch
       .mockResolvedValueOnce(

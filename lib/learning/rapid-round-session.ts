@@ -123,6 +123,12 @@ export function rapidRoundAttempt(s: RapidRoundSession): AttemptRecord {
     concepts: results
       .filter((r) => r.item.skill && r.credit !== null && r.item.concept)
       .map((r) => ({ id: r.item.concept!, matched: r.credit === 1 })),
+    responses: results.map((r) => ({
+      itemId: r.item.id,
+      selected: r.answer?.selected ?? [],
+      assisted: r.answer?.assisted ?? false,
+      skipped: r.answer?.skipped ?? false,
+    })),
     timing: {
       activeMs: s.elapsedMs,
       budgetMs: s.budgetMs,
@@ -130,6 +136,49 @@ export function rapidRoundAttempt(s: RapidRoundSession): AttemptRecord {
       exceededBudget: s.exceeded,
     },
   }
+}
+export function restoreCompletedRoundAttempt(
+  attempt: AttemptRecord
+): RapidRoundSession | null {
+  if (
+    attempt.kind !== 'rapid-round' ||
+    !attempt.responses ||
+    !attempt.completedAt
+  )
+    return null
+  const round = getRapidRound(attempt.contentId, attempt.revision),
+    id = attempt.id.replace(/^rapid-round:/, '')
+  if (
+    !round ||
+    attempt.responses.length !== 4 ||
+    attempt.responses.some((r, i) => r.itemId !== round.steps[i]!.id)
+  )
+    return null
+  const session = {
+    ...createRoundSession(
+      round.id,
+      attempt.mode === 'guided' ? 'guided' : 'independent',
+      attempt.timing?.budgetMs ?? null,
+      attempt.revision
+    ),
+    id,
+    index: 3,
+    selected: attempt.responses[3]!.selected,
+    assisted: attempt.responses[3]!.assisted,
+    answers: attempt.responses.map(({ selected, assisted, skipped }) => ({
+      selected,
+      assisted,
+      skipped,
+    })),
+    complete: true,
+    completedAt: attempt.completedAt,
+    createdAt: attempt.completedAt,
+    updatedAt: attempt.completedAt,
+    elapsedMs: attempt.timing?.activeMs ?? 0,
+    exceeded: attempt.timing?.exceededBudget ?? false,
+    paused: true,
+  }
+  return readRoundSessions(JSON.stringify([session]))[0] ?? null
 }
 export function readRoundSessions(raw: string | null): RapidRoundSession[] {
   try {

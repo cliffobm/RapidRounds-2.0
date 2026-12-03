@@ -25,6 +25,12 @@ perfusion 8, infection 6, fluids 6, medication 6, communication 4 and reassessme
 There are 32 single-best-answer prompts and 8 four-row matrices; a matrix is one
 point with equal row credit. Six prerequisites have no primary CJMM label.
 
+Completed Rapid Round records include the original selected response IDs as
+well as the result. A completed encounter can therefore be reconstructed after
+its recent checkpoint expires. Older account attempts are fetched by an
+owner-filtered reference. If two devices submit the same completion ID, the
+first account record is canonical; a later save cannot replace its responses.
+
 The original `2026-11-24.1` bank is archived as immutable source. New sessions
 use `2026-12-03.1`. Resume selects content by the saved revision, never by the
 latest answer key. A completed attempt keeps its completion time even if the

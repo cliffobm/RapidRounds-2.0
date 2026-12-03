@@ -1,4 +1,15 @@
 export type CheckpointReceipt = { version: number; hash: string }
+export function checkpointLabel(key: string) {
+  if (key === 'rr.blueprint.rounds.v1') return 'Rapid Round checkpoints'
+  if (key === 'rapidrounds-practice-sessions-v1') return 'focused practice'
+  if (key === 'rapidrounds-rapid-response-v1') return 'Rapid Response cases'
+  if (key.includes('study')) return 'study activities'
+  if (key.includes('evolving')) return 'an evolving case'
+  if (key.includes('quick')) return 'a quick check'
+  if (key.startsWith('rapidrounds-session-v1:case:'))
+    return `the ${key.split(':').pop()!.replace(/-/g, ' ')} case`
+  return 'a saved learning activity'
+}
 export function checkpointHash(raw: string) {
   let hash = 2166136261
   for (let i = 0; i < raw.length; i++)

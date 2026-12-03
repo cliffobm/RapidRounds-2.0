@@ -62,6 +62,17 @@ export const attemptRecordSchema = z
       .array(z.object({ id: z.string().min(1).max(100), matched: z.boolean() }))
       .max(100)
       .optional(),
+    responses: z
+      .array(
+        z.object({
+          itemId: z.string().min(1).max(180),
+          selected: z.array(z.string().max(180)).max(20),
+          assisted: z.boolean(),
+          skipped: z.boolean(),
+        })
+      )
+      .max(100)
+      .optional(),
     completedAt: z.string().datetime().nullable(),
     source: z.enum(['tracked', 'saved']),
     href: z.string().refine(isLearningHref),

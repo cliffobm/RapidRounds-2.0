@@ -2,13 +2,42 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import BlueprintRapidRounds from './BlueprintRapidRounds'
 import { rapidRounds } from '@/lib/learning/rapid-rounds'
+import {
+  createRoundSession,
+  submitRoundChoice,
+  rapidRoundAttempt,
+} from '@/lib/learning/rapid-round-session'
+import { historyKey } from '@/lib/learning/attempt-history'
 vi.mock('@/store/useAuth', () => ({
   useAuth: (selector: (s: unknown) => unknown) =>
     selector({ user: { id: 'tester-a' } }),
 }))
+vi.mock('./ContentReview', () => ({ ContentReviewStatus: () => null }))
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.useRealTimers())
 describe('guided Rapid Round experience', () => {
+  it('reopens original responses after the recent round checkpoint has expired', () => {
+    const story = rapidRounds[0]!
+    let s = createRoundSession(story.id, 'independent')
+    for (const p of story.steps)
+      s = submitRoundChoice({
+        ...s,
+        selected:
+          p.format === 'choice'
+            ? [p.correct]
+            : p.rows.map((r) => `${r.id}:${r.urgent ? 'urgent' : 'monitor'}`),
+      })
+    localStorage.setItem(historyKey, JSON.stringify([rapidRoundAttempt(s)]))
+    render(<BlueprintRapidRounds initialSessionId={s.id} />)
+    expect(
+      screen.getByRole('heading', {
+        name: 'Take the next connection with you.',
+      })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/4 of 4 answered prompts fully matched/)
+    ).toBeInTheDocument()
+  })
   it('lets the learner continue after an incorrect response and preserves the first choice in the debrief', () => {
     const story = rapidRounds.find(
       (r) => r.id === 'comfortable-or-too-sedated'

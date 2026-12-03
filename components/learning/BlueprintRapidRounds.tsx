@@ -31,6 +31,7 @@ import {
   submitRoundChoice,
   nextRoundPrompt,
   summarizeRound,
+  restoreCompletedRoundAttempt,
   type RapidRoundSession,
 } from '@/lib/learning/rapid-round-session'
 import ItemFeedback from './ItemFeedback'
@@ -44,7 +45,11 @@ import {
   conceptPractice,
   conceptLabels,
 } from '@/lib/learning/rapid-round-path'
-import { readAttempts, historyKey } from '@/lib/learning/attempt-history'
+import {
+  readAttempts,
+  historyKey,
+  attemptRecordSchema,
+} from '@/lib/learning/attempt-history'
 import { rapidRoundAttempt } from '@/lib/learning/rapid-round-session'
 import { LearningSyncStatus } from './LearnerDataProvider'
 import { ContentReviewStatus } from './ContentReview'
@@ -106,13 +111,53 @@ function RoundExperience({
       const records = readRoundSessions(localStorage.getItem(storageKey))
       setSaved(records)
       records.filter((s) => s.complete).forEach(recordRoundCompletion)
-      const resumed = records.find((s) => s.id === initialSessionId)
+      const completed = readAttempts(localStorage.getItem(historyKey)).find(
+        (a) => a.id === `rapid-round:${initialSessionId}`
+      )
+      const resumed =
+        records.find((s) => s.id === initialSessionId) ??
+        (completed ? restoreCompletedRoundAttempt(completed) : null)
       if (resumed) {
         setSession(resumed)
         setRoundId(resumed.roundId)
+      } else if (initialSessionId && scope !== 'offline') {
+        setNotice('Loading the original completed round from your account…')
+        let active = true
+        void fetch(
+          `/api/learning-progress?attempt=${encodeURIComponent(`rapid-round:${initialSessionId}`)}`,
+          { cache: 'no-store' }
+        )
+          .then(async (r) => {
+            const data = await r.json()
+            if (!active) return
+            const parsed = attemptRecordSchema.safeParse(data.attempt)
+            const original = parsed.success
+              ? restoreCompletedRoundAttempt(parsed.data)
+              : null
+            if (!r.ok || data.owner !== scope || !original)
+              throw Error(
+                data.error ??
+                  'That round has no saved original-response detail.'
+              )
+            setSession(original)
+            setRoundId(original.roundId)
+            setNotice('')
+          })
+          .catch((error) => {
+            if (active)
+              setNotice(
+                error instanceof Error
+                  ? error.message
+                  : 'That round could not be opened.'
+              )
+          })
+        setReady(true)
+        return () => {
+          active = false
+        }
       } else if (initialSessionId)
         setNotice(
-          'That saved round is unavailable in this account on this device. You can start a new encounter.'
+          'That saved round is unavailable on this device. You can start a new encounter.'
         )
     } catch {
       setNotice(
@@ -120,6 +165,7 @@ function RoundExperience({
       )
     }
     setReady(true)
+    return undefined
   }, [storageKey, initialSessionId])
   useEffect(() => {
     if (!ready || !session) return
@@ -139,6 +185,39 @@ function RoundExperience({
       )
     }
   }, [ready, session, storageKey])
+  useEffect(() => {
+    const original = () => {
+      setSession((current) => {
+        if (!current?.complete) return current
+        try {
+          const attempt = readAttempts(localStorage.getItem(historyKey)).find(
+              (a) => a.id === `rapid-round:${current.id}`
+            ),
+            restored = attempt ? restoreCompletedRoundAttempt(attempt) : null
+          if (
+            restored &&
+            JSON.stringify(restored.answers) !== JSON.stringify(current.answers)
+          ) {
+            setNotice(
+              'Another device completed this attempt first. These are the original responses saved to your account.'
+            )
+            return {
+              ...current,
+              answers: restored.answers,
+              selected: restored.selected,
+              assisted: restored.assisted,
+              completedAt: restored.completedAt,
+              elapsedMs: restored.elapsedMs,
+              updatedAt: restored.updatedAt,
+            }
+          }
+        } catch {}
+        return current
+      })
+    }
+    window.addEventListener('rapidrounds-progress', original)
+    return () => window.removeEventListener('rapidrounds-progress', original)
+  }, [])
   useEffect(() => {
     if (focusNext.current) {
       heading.current?.focus({ preventScroll: true })

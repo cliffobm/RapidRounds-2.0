@@ -91,6 +91,23 @@ for (const story of rapidRounds) {
       .click()
     await expect(page.getByRole('textbox')).toHaveValue(writing)
     await expect(page.getByRole('textbox')).toBeDisabled()
+    if (story.id === 'a-change-in-breathing') {
+      await page.evaluate(() =>
+        localStorage.removeItem('rr.blueprint.rounds.v1')
+      )
+      await page.goto(`/rapid-rounds?resume=${after.id}`)
+      await expect(
+        page.getByRole('heading', {
+          name: 'Take the next connection with you.',
+          exact: true,
+        })
+      ).toBeVisible()
+      await expect(
+        page.getByText('4 of 4 answered prompts fully matched the key.', {
+          exact: false,
+        })
+      ).toHaveCount(1)
+    }
     await page.goto('/progress')
     await expect(
       page.locator('.progress-result').filter({ hasText: story.title })
@@ -105,6 +122,33 @@ for (const story of rapidRounds) {
     ).toBe(true)
   })
 }
+
+test('refresh preserves a selected draft through the saved round URL', async ({
+  page,
+}) => {
+  await page.goto('/rapid-rounds')
+  await page
+    .getByRole('button', { name: 'Start guided round', exact: true })
+    .click()
+  await expect(page).toHaveURL(/\/rapid-rounds\?resume=[0-9a-f-]{36}$/)
+  const row = rapidRounds[0]!.steps[0]!
+  if (row.format !== 'matrix') throw Error('Matrix fixture expected')
+  await page
+    .getByRole('group', { name: row.rows[0]!.text, exact: true })
+    .getByRole('radio', { name: 'Prompt follow-up', exact: true })
+    .check()
+  await page.reload()
+  await page.getByRole('button', { name: 'Resume round', exact: true }).click()
+  await expect(
+    page
+      .getByRole('group', { name: row.rows[0]!.text, exact: true })
+      .getByRole('radio', { name: 'Prompt follow-up', exact: true })
+  ).toBeChecked()
+  await page
+    .getByRole('button', { name: 'Save and leave', exact: true })
+    .click()
+  await expect(page).toHaveURL(/\/rapid-rounds$/)
+})
 
 test('an earlier pilot resumes with its original matrix key and can be reviewed without rescoring', async ({
   page,

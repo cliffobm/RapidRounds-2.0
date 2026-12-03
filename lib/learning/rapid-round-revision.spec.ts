@@ -12,6 +12,7 @@ import {
   submitRoundChoice,
   readRoundSessions,
   rapidRoundAttempt,
+  restoreCompletedRoundAttempt,
 } from './rapid-round-session'
 import { nextRoundTarget } from './rapid-round-path'
 import { recordRoundCompletion, ROUND_COMPLETIONS_KEY } from './round-history'
@@ -93,6 +94,10 @@ describe('revised clinical reasoning encounters', () => {
               ),
       })
     const attempt = rapidRoundAttempt(session)
+    const restored = restoreCompletedRoundAttempt(attempt)!
+    expect(restored.id).toBe(session.id)
+    expect(restored.answers).toEqual(session.answers)
+    expect(restored.revision).toBe(session.revision)
     expect(nextRoundTarget([attempt], round.id).round.id).toBe(
       'comfortable-or-too-sedated'
     )

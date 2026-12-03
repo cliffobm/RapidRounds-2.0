@@ -27,6 +27,7 @@ function db({
         table,
         select: vi.fn(() => q),
         eq: vi.fn(() => q),
+        in: vi.fn(() => q),
         order: vi.fn(() => q),
         range: vi.fn(() => q),
         limit: vi.fn(() => q),
@@ -97,6 +98,20 @@ function db({
 }
 beforeEach(() => identity.mockReset())
 describe('private account-owned learning API', () => {
+  it('fetches an older completed attempt by an owner-filtered reference without loading unrelated checkpoints', async () => {
+    const { queries } = db()
+    const id = 'rapid-round:b8c495e6-959a-4cd7-8572-f3952f376a4c'
+    const response = await GET(
+      new NextRequest(
+        'https://review.example/api/learning-progress?attempt=' + id
+      )
+    )
+    expect(response.status).toBe(200)
+    expect(queries).toHaveLength(1)
+    expect(queries[0].eq).toHaveBeenCalledWith('user_id', 'owner-a')
+    expect(queries[0].eq).toHaveBeenCalledWith('id', id)
+    expect(queries[0].range).not.toHaveBeenCalled()
+  })
   it('rejects cross-origin saves before reading identity', async () => {
     expect((await POST(req({}, 'https://other.example'))).status).toBe(403)
     expect(identity).not.toHaveBeenCalled()
