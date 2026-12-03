@@ -10,8 +10,8 @@ async function expectReachable(control: Locator, page: Page) {
     await control.evaluate((element) => {
       const box = element.getBoundingClientRect()
       return [
-          [box.left + 12, box.top + 12],
-          [box.right - 12, box.bottom - 12],
+        [box.left + 12, box.top + 12],
+        [box.right - 12, box.bottom - 12],
         [box.left + box.width / 2, box.top + box.height / 2],
       ].every(([x, y]) => {
         const hit = document.elementFromPoint(x!, y!)
@@ -55,7 +55,7 @@ for (const width of [320, 393, 430]) {
         const story = rapidRounds.find(
           (r) => r.id === 'the-target-is-not-the-whole-story'
         )!
-        await page.goto(`/rapid-rounds?case=${story.id}`)
+        await page.goto(`/rapid-rounds?case=${story.id}&variant=v01`)
         if (mode === 'independent')
           await page.getByRole('radio', { name: /Independent round/ }).check()
         await page.getByRole('button', { name: `Start ${mode} round` }).click()
@@ -138,7 +138,7 @@ test('saving and leaving restores mobile navigation without losing the round', a
   page,
 }) => {
   await page.setViewportSize({ width: 393, height: 740 })
-  await page.goto('/rapid-rounds')
+  await page.goto('/rapid-rounds?case=a-change-in-breathing&variant=v01')
   const nav = page.getByRole('navigation', { name: 'Mobile navigation' })
   await expect(nav).toBeVisible()
   await page

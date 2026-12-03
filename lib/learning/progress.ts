@@ -75,7 +75,11 @@ export function readProgress(storage?: ProgressStorage): ProgressSnapshot {
     for (const session of readRoundSessions(
       saved.getItem(ROUND_SESSIONS_KEY)
     )) {
-      const round = getRapidRound(session.roundId, session.revision)!
+      const round = getRapidRound(
+        session.roundId,
+        session.revision,
+        session.variantId
+      )!
       if (session.complete) add(rapidRoundAttempt(session))
       else
         result.unfinished.push({

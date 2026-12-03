@@ -1,5 +1,19 @@
-export const rapidRoundRevision = '2026-12-03.1'
+export const rapidRoundRevision = '2026-12-03.2'
+export const previousRapidRoundRevision = '2026-12-03.1'
 export const firstRapidRoundRevision = '2026-11-24.1'
+export const roundVariantIds = [
+  'v01',
+  'v02',
+  'v03',
+  'v04',
+  'v05',
+  'v06',
+  'v07',
+  'v08',
+  'v09',
+  'v10',
+] as const
+export type RoundVariantId = (typeof roundVariantIds)[number]
 export const roundCategories = {
   respiratory: { title: 'Respiratory deterioration', target: 8 },
   perfusion: { title: 'Perfusion and cardiac changes', target: 8 },
@@ -71,6 +85,9 @@ export type RapidRound = {
   focus: string
   sources: { title: string; url: string }[]
   steps: RoundPrompt[]
+  variantId?: RoundVariantId
+  variantLabel?: string
+  challenges?: RoundChallenge[]
   clue: ClueActivity
   summary?: { situation: string; baseline: { label: string; value: string }[] }
   workshop?: {
@@ -85,6 +102,8 @@ export type RapidRound = {
     }[]
   }
 }
+export type RoundChallenge = RoundPrompt &
+  RoundChoice & { roundId: string; title: string; difficulty: 'challenge' }
 export function gradeRoundPrompt(item: RoundPrompt, selected: string[]) {
   if (item.format === 'choice')
     return selected.length === 1 && selected[0] === item.correct ? 1 : 0

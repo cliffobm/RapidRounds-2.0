@@ -1,3 +1,4 @@
+import { rapidRoundRevision } from '@/lib/learning/rapid-rounds-model'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NextRequest } from 'next/server'
 import { GET, POST, PATCH } from './route'
@@ -195,9 +196,8 @@ describe('shared item feedback endpoint', () => {
     expect(db.update).toHaveBeenCalledWith({
       status: 'updated',
       reviewer_note: 'Baseline clarified.',
-      published_revision: '2026-12-03.1',
-      resolution_href:
-        '/rapid-rounds?case=a-change-in-breathing&revision=2026-12-03.1',
+      published_revision: rapidRoundRevision,
+      resolution_href: `/rapid-rounds?case=a-change-in-breathing&revision=${rapidRoundRevision}&variant=v01`,
     })
   })
 })

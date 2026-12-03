@@ -16,7 +16,7 @@ Earlier activity routes and saved content versions remain available.
 | Scenario writing      | Two contrasting authored updates per encounter, interpretation, a fictional learner-written clue and self-comparison. Writing is ungraded and does not alter first responses.                                                          |
 | Durable progress      | Account-owned immutable completed attempts, versioned checkpoints, explicit conflict resolution, lifetime account counts and paginated history/export. Unassigned earlier device history is imported only after the learner claims it. |
 | Next practice         | A missed concept selects a contrasting patient and links to a relevant five-question practice set and reasoning lesson. Guided, independent, skipped warm-up and thinking-prompt conditions stay visible.                              |
-| Review accountability | Reviewer membership, exact-revision review records, clinical checks, feedback responses and links to changed published items. Home shows responses to the signed-in learner's own reports.                                             |
+| Review accountability | Reviewer membership, exact-revision and presentation review records, clinical checks, feedback responses and links to changed published items. Home shows responses to the signed-in learner's own reports.                            |
 
 ## Blueprint and content versions
 
@@ -31,8 +31,8 @@ its recent checkpoint expires. Older account attempts are fetched by an
 owner-filtered reference. If two devices submit the same completion ID, the
 first account record is canonical; a later save cannot replace its responses.
 
-The original `2026-11-24.1` bank is archived as immutable source. New sessions
-use `2026-12-03.1`. Resume selects content by the saved revision, never by the
+The original `2026-11-24.1` bank is archived as immutable source. The earlier `2026-12-03.1` bank is also preserved. New sessions
+use `2026-12-03.2` and a saved presentation ID (`v01`–`v10`). Resume selects content by the saved revision, never by the
 latest answer key. A completed attempt keeps its completion time even if the
 learner later writes a clue. The first completion record is insert-only.
 
@@ -40,6 +40,64 @@ Scenario writing adapts principles from the 2025 gamified scenario-writing
 trial (doi:10.1186/s12909-025-07079-w). The app does not reproduce the trial's
 team intervention, duration or facilitator debrief. The activity provides
 authored comparisons rather than automatic evaluation of clinical prose.
+
+## Patient variety, shuffle and optional challenge questions
+
+The bank now contains ten scenario families with ten authored presentations each:
+100 patient encounters and 400 core prompts. Presentation 01 retains the prior
+revised encounter. Presentations 02–10 change the symptom pattern, timeline,
+reliability or actual treatment response, rather than randomly swapping vital
+signs or patient names. Each parallel set of ten encounters keeps the same
+40-item category, cognitive and response-format blueprint described above.
+The 400 prompts are learning opportunities, not 400 independent validated items.
+
+| Scenario family            | Contrasting presentations include                                                                         |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Pneumonia and breathing    | Rising support needs, fatigue, unreliable oximetry, pain-related splinting, coordinated recovery          |
+| Individual oxygen targets  | New sedation, acute gas changes, chronic compensated results, delivery problems, ordinary rest            |
+| Heart failure              | Congestion, possible volume depletion after diuresis, measurement error, mixed responses, recovery        |
+| Postoperative change       | Compensated changes, pain response, positional symptoms, retention, rate-limiting medication              |
+| Infection and circulation  | Perfusion decline, hypothermia, partial symptom relief, concurrent losses, improving trajectory           |
+| Infection and baseline     | Corroborated functional change, stable baseline, hearing-related assessment error, reassuring temperature |
+| Renal and medicines        | Fluid loss, altered clearance, OTC exposure, retention, congestion, collection problems                   |
+| Potassium                  | Hemolysis, severe concentration with a normal ECG, conduction changes, verified repeat, rebound           |
+| Analgesia and ventilation  | New sedation, shallow breathing despite a normal rate, recurrence, safe response, exposure timing         |
+| Infection and new exposure | No-rash reactions, skin-only findings, pre-existing deterioration, recovery, recurrence, airway concerns  |
+
+`rr.round-rotation.v1` is an account-owned checkpoint with separate shuffled
+bags for families and each family's presentations. A pending offer is saved
+without consuming a presentation. Only finishing the four-prompt round consumes
+it. Automatic selection uses every family in a bag and all ten presentations
+in each family's bag before refilling, excludes the last completed family and
+avoids a presentation repeat at refill. Missed-concept matching can change order
+within the remaining family bag. Optional challenges have their own per-family
+bags. No queue uses predictable round-robin order.
+
+Home and Rounds offer the latest unfinished attempt first. Every draft selection,
+confirmed answer and prompt transition is saved immediately on the device.
+Backgrounding or pagehide also saves and pauses the active encounter. Account
+saving follows the existing sync status and conflict handling; simultaneous
+offline devices cannot guarantee a single global draw order. Learners can
+explicitly choose a family, and reviewers can pin `?case=...&variant=v03`;
+those intentional selections may revisit a family. Automatic selection does not.
+
+Twenty self-contained optional challenge questions (two per family) appear after
+the core debrief. They ask users to reconcile competing clues, temporal evidence,
+verification, incomplete treatment responses and alternatives. They use original
+fictional patients and specific rationales for every choice. Challenge difficulty
+is an authored intention, not a calibrated estimate. They are optional, untimed,
+separate from the core score, and do not alter the 40-item blueprint or CJMM
+summary. An opened challenge and its draft/first response stay in the recent
+round checkpoint through navigation and reload; revisiting does not replace its
+first response or the immutable core completion.
+
+For presentations 02–10, the optional writing comparison explicitly introduces a
+separate counterfactual patient context so its hypothesis is not mistaken for a
+diagnosis of the current variant. All new presentations and challenges remain
+pending named human clinical review. Review records use `family:vNN` plus the
+revision; approval of one presentation cannot approve the other nine. The review
+workspace displays the selected presentation, keys, explanations, writing context
+and both optional challenges. No previous sign-off is inherited.
 
 ## Progress and privacy
 
@@ -80,14 +138,14 @@ published bank. The server derives its revision and encounter link. A reviewer
 must still check that the change addresses the report. The current version,
 unknown versions and unversioned legacy items cannot be marked updated through
 this workflow; an explanation can be provided while a revision is prepared.
-Clinical review status is shown for the exact revision and remains pending until
+Clinical review status is shown for the exact revision and presentation and remains pending until
 a human records a review.
 
 ## Verification and release
 
 Run `npm test`, `npm run typecheck`, `npm run build`, `npm run test:cjis`,
 `npm run cjis:check`, and both Playwright configurations. Browser coverage
-includes phone light/dark layouts, guided/independent modes, every new encounter,
+includes phone light/dark layouts, guided/independent modes, all ten original encounters plus new presentations from every family, saved shuffle selection, challenge controls,
 writing persistence, archived keys and existing activity routes. Server tests
 cover identity boundaries, stale checkpoint conflicts, reviewer restrictions
 and immutable responses. Database checks run inside a rolled-back transaction.

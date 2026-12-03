@@ -1,6 +1,16 @@
-import { rapidRoundsV1 } from './rapid-rounds-content.v1'
-import { refineRapidRound } from './rapid-round-refinements'
+import { rapidRoundsV2 } from './rapid-rounds-content.v2'
+import { buildRoundVariation } from './rapid-round-variations'
+import { roundVariantIds } from './rapid-rounds-model'
+import { challengesForRound } from './round-challenges'
 
-// The original pilot is immutable. New encounters get a distinct revision,
-// preserving the exact questions, keys and option order of saved attempts.
-export const rapidRounds = rapidRoundsV1.map(refineRapidRound)
+// Parallel presentations are authored data, never random combinations of vital
+// signs. A saved attempt always resolves its exact revision and presentation.
+export const allRapidRoundVariants = rapidRoundsV2.flatMap((base) =>
+  roundVariantIds.map((id) => ({
+    ...buildRoundVariation(base, id),
+    challenges: challengesForRound(base.id),
+  }))
+)
+export const rapidRounds = allRapidRoundVariants.filter(
+  (round) => round.variantId === 'v01'
+)

@@ -891,3 +891,21 @@
     padding-bottom: calc(32px + env(safe-area-inset-bottom));
   }
 }
+
+.round-challenge {
+  border-color: color-mix(in srgb, var(--rr-line) 45%, #8b75bb);
+}
+.round-challenge .round-pill {
+  background: #ede5fb;
+  color: #45305e;
+}
+.challenge-question {
+  margin-top: 24px;
+}
+.challenge-question > h3 {
+  font-size: 1.3rem;
+  line-height: 1.5;
+}
+.challenge-question .round-question {
+  margin-bottom: 24px;
+}

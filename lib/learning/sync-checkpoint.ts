@@ -1,5 +1,7 @@
 export type CheckpointReceipt = { version: number; hash: string }
 export function checkpointLabel(key: string) {
+  if (key === 'rr.round-rotation.v1')
+    return 'patient selection and shuffle history'
   if (key === 'rr.blueprint.rounds.v1') return 'Rapid Round checkpoints'
   if (key === 'rapidrounds-practice-sessions-v1') return 'focused practice'
   if (key === 'rapidrounds-rapid-response-v1') return 'Rapid Response cases'

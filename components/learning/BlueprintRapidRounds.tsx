@@ -20,6 +20,9 @@ import {
   roundSkills,
   orderRoundOptions,
   rapidRoundRevision,
+  roundVariantIds,
+  roundReviewReference,
+  type RoundVariantId,
   gradeRoundPrompt,
   roundSelectionReady,
   type RapidRound,
@@ -39,7 +42,14 @@ import { learningStorage as localStorage } from '@/lib/learning/storage'
 import {
   ROUND_SESSIONS_KEY,
   recordRoundCompletion,
+  saveRoundCheckpoint,
 } from '@/lib/learning/round-history'
+import {
+  reserveRoundOffer,
+  registerRoundStart,
+  drawChallenge,
+} from '@/lib/learning/round-rotation'
+import { getRoundChallenge } from '@/lib/learning/round-challenges'
 import {
   nextRoundTarget,
   conceptPractice,
@@ -58,10 +68,12 @@ export default function BlueprintRapidRounds({
   initialRoundId = '',
   initialSessionId = '',
   initialRevision = rapidRoundRevision,
+  initialVariantId = '',
 }: {
   initialRoundId?: string
   initialSessionId?: string
   initialRevision?: string
+  initialVariantId?: string
 }) {
   const userId = useAuth((s) => s.user?.id)
   return (
@@ -71,6 +83,7 @@ export default function BlueprintRapidRounds({
       initialRoundId={initialRoundId}
       initialSessionId={initialSessionId}
       initialRevision={initialRevision}
+      initialVariantId={initialVariantId}
     />
   )
 }
@@ -81,28 +94,39 @@ function RoundExperience({
   initialRoundId,
   initialSessionId,
   initialRevision,
+  initialVariantId,
 }: {
   scope: string
   initialRoundId: string
   initialSessionId: string
   initialRevision: string
+  initialVariantId: string
 }) {
   const storageKey = ROUND_SESSIONS_KEY
   const requestedRevision = getRapidRound(initialRoundId, initialRevision)
     ? initialRevision
     : rapidRoundRevision
   const [contentRevision, setContentRevision] = useState(requestedRevision)
+  const [variantId, setVariantId] = useState<RoundVariantId>(
+    roundVariantIds.includes(initialVariantId as RoundVariantId) &&
+      (requestedRevision === rapidRoundRevision || initialVariantId === 'v01')
+      ? (initialVariantId as RoundVariantId)
+      : 'v01'
+  )
   const [roundId, setRoundId] = useState(
     getRapidRound(initialRoundId)?.id ?? rapidRounds[0]!.id
   )
   const [mode, setMode] = useState<'guided' | 'independent'>('guided')
   const [budget, setBudget] = useState<number | null>(null)
   const [session, setSession] = useState<RapidRoundSession | null>(null)
+  const latest = useRef<RapidRoundSession | null>(null)
+  latest.current = session
   const [saved, setSaved] = useState<RapidRoundSession[]>([])
   const [ready, setReady] = useState(false)
   const [notice, setNotice] = useState('')
   const [reportOpen, setReportOpen] = useState(false)
   const [clueOpen, setClueOpen] = useState(false)
+  const [challengeOpen, setChallengeOpen] = useState(false)
   const [showClock, setShowClock] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const focusNext = useRef(false)
@@ -114,12 +138,20 @@ function RoundExperience({
       const completed = readAttempts(localStorage.getItem(historyKey)).find(
         (a) => a.id === `rapid-round:${initialSessionId}`
       )
+      const unfinished = [...records]
+        .filter(
+          (s) =>
+            !s.complete && (!initialRoundId || s.roundId === initialRoundId)
+        )
+        .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))[0]
       const resumed =
         records.find((s) => s.id === initialSessionId) ??
-        (completed ? restoreCompletedRoundAttempt(completed) : null)
+        (completed ? restoreCompletedRoundAttempt(completed) : null) ??
+        (!initialSessionId && !initialVariantId ? unfinished : null)
       if (resumed) {
         setSession(resumed)
         setRoundId(resumed.roundId)
+        setVariantId(resumed.variantId)
       } else if (initialSessionId && scope !== 'offline') {
         setNotice('Loading the original completed round from your account…')
         let active = true
@@ -141,6 +173,7 @@ function RoundExperience({
               )
             setSession(original)
             setRoundId(original.roundId)
+            setVariantId(original.variantId)
             setNotice('')
           })
           .catch((error) => {
@@ -159,6 +192,11 @@ function RoundExperience({
         setNotice(
           'That saved round is unavailable on this device. You can start a new encounter.'
         )
+      else if (requestedRevision === rapidRoundRevision && !initialVariantId) {
+        const offer = reserveRoundOffer(initialRoundId || undefined)
+        setRoundId(offer.roundId)
+        setVariantId(offer.variantId)
+      }
     } catch {
       setNotice(
         'Browser storage is unavailable. You can still practice during this visit.'
@@ -170,15 +208,7 @@ function RoundExperience({
   useEffect(() => {
     if (!ready || !session) return
     try {
-      const records = readRoundSessions(
-        localStorage.getItem(storageKey)
-      ).filter((s) => s.id !== session.id)
-      localStorage.setItem(
-        storageKey,
-        JSON.stringify([...records, session].slice(-30))
-      )
-      if (session.complete) recordRoundCompletion(session)
-      window.dispatchEvent(new Event('rr-blueprint-progress'))
+      saveRoundCheckpoint(session)
     } catch {
       setNotice(
         'Progress is available in this visit, but could not be saved on this device.'
@@ -203,6 +233,9 @@ function RoundExperience({
             )
             return {
               ...current,
+              variantId: restored.variantId,
+              roundId: restored.roundId,
+              revision: restored.revision,
               answers: restored.answers,
               selected: restored.selected,
               assisted: restored.assisted,
@@ -256,42 +289,119 @@ function RoundExperience({
     return () => window.clearInterval(tick)
   }, [session?.id, session?.paused, session?.complete, answered, reportOpen])
   useEffect(() => {
-    const pause = () => {
-      if (document.visibilityState === 'hidden')
-        setSession((s) => (s && !s.complete ? { ...s, paused: true } : s))
+    const pause = (event: Event) => {
+      if (document.visibilityState === 'hidden' || event.type === 'pagehide') {
+        const current = latest.current
+        if (current && !current.complete) {
+          const paused = {
+            ...current,
+            paused: true,
+            updatedAt: new Date().toISOString(),
+          }
+          try {
+            saveRoundCheckpoint(paused)
+          } catch {}
+          latest.current = paused
+          setSession(paused)
+        }
+      }
     }
     document.addEventListener('visibilitychange', pause)
-    return () => document.removeEventListener('visibilitychange', pause)
+    window.addEventListener('pagehide', pause)
+    return () => {
+      document.removeEventListener('visibilitychange', pause)
+      window.removeEventListener('pagehide', pause)
+    }
   }, [])
   const round = getRapidRound(
     session?.roundId ?? roundId,
-    session?.revision ?? contentRevision
+    session?.revision ?? contentRevision,
+    session?.variantId ?? variantId
   )!
   const item = session ? round.steps[session.index]! : null
   const answer = session?.answers[session.index]
-  const patch = (v: Partial<RapidRoundSession>) =>
-    setSession((s) =>
-      s ? { ...s, ...v, updatedAt: new Date().toISOString() } : s
+  const selectedSaved = [...saved]
+    .reverse()
+    .find(
+      (s) =>
+        !s.complete &&
+        s.roundId === roundId &&
+        s.variantId === variantId &&
+        s.revision === contentRevision
     )
+  const commit = (next: RapidRoundSession) => {
+    latest.current = next
+    try {
+      saveRoundCheckpoint(next)
+    } catch {
+      setNotice(
+        'Your current work is open, but browser storage could not save it. Keep this page open.'
+      )
+    }
+    setSession(next)
+  }
+  const patch = (v: Partial<RapidRoundSession>) => {
+    const current = latest.current
+    if (current)
+      commit({ ...current, ...v, updatedAt: new Date().toISOString() })
+  }
   const start = () => {
     focusNext.current = true
     setClueOpen(false)
     setReportOpen(false)
     setShowClock(budget !== null)
-    const created = createRoundSession(round.id, mode, budget, contentRevision)
-    setSession(created)
+    if (selectedSaved) {
+      commit({ ...selectedSaved, paused: false })
+      window.history.replaceState(
+        null,
+        '',
+        `/rapid-rounds?resume=${selectedSaved.id}`
+      )
+      return
+    }
+    const created = createRoundSession(
+      round.id,
+      mode,
+      budget,
+      contentRevision,
+      variantId
+    )
+    commit(created)
+    registerRoundStart(created)
     window.history.replaceState(null, '', `/rapid-rounds?resume=${created.id}`)
   }
-  const leave = () => {
-    if (session)
+  const leave = (concept?: string | null) => {
+    if (session) {
+      try {
+        saveRoundCheckpoint({
+          ...session,
+          paused: !session.complete,
+          updatedAt: session.complete
+            ? session.updatedAt
+            : new Date().toISOString(),
+        })
+      } catch {}
       setSaved((v) => [
         ...v.filter((s) => s.id !== session.id),
         { ...session, paused: !session.complete },
       ])
+    }
+    latest.current = null
     setSession(null)
     setReportOpen(false)
     setClueOpen(false)
-    setContentRevision(rapidRoundRevision)
+    if (session && !session.complete) {
+      setContentRevision(session.revision)
+      setRoundId(session.roundId)
+      setVariantId(session.variantId)
+    } else {
+      setContentRevision(rapidRoundRevision)
+      try {
+        const offer = reserveRoundOffer(undefined, concept)
+        setRoundId(offer.roundId)
+        setVariantId(offer.variantId)
+      } catch {}
+    }
     window.history.replaceState(null, '', '/rapid-rounds')
   }
   const itemReport = (
@@ -310,7 +420,8 @@ function RoundExperience({
   return (
     <div
       className={clsx('rr-experience', 'blueprint-rounds', {
-        'blueprint-rounds-active': session && !session.complete,
+        'blueprint-rounds-active':
+          session && (!session.complete || challengeOpen),
       })}
     >
       {(!session || session.complete) && (
@@ -328,7 +439,9 @@ function RoundExperience({
         </div>
       )}
       {(!session || session.complete) && <LearningSyncStatus />}
-      {!session ? (
+      {!ready ? (
+        <p role="status">Preparing your saved patient and next presentation…</p>
+      ) : !session ? (
         <>
           <section className="round-welcome">
             <p className="eyebrow">RAPID ROUNDS · SEE MORE. MISS LESS.</p>
@@ -347,6 +460,10 @@ function RoundExperience({
               <p className="quiet-label">
                 {round.patient} · About 4–5 minutes plus your debrief · Your
                 pace
+              </p>
+              <p className="quiet-label">
+                Presentation {variantId.slice(1)} of 10 · Your selection stays
+                the same until this round is finished.
               </p>
               <fieldset className="round-mode">
                 <legend>How would you like to practice?</legend>
@@ -399,7 +516,9 @@ function RoundExperience({
                 disabled={!ready}
                 onClick={start}
               >
-                Start {mode === 'guided' ? 'guided' : 'independent'} round{' '}
+                {selectedSaved
+                  ? 'Continue saved round'
+                  : `Start ${mode === 'guided' ? 'guided' : 'independent'} round`}{' '}
                 <ArrowRight size={18} />
               </button>
             </div>
@@ -417,7 +536,7 @@ function RoundExperience({
                     className="rr-button-secondary"
                     onClick={() => {
                       focusNext.current = true
-                      setSession({ ...s, paused: true })
+                      commit({ ...s, paused: true })
                       window.history.replaceState(
                         null,
                         '',
@@ -425,8 +544,8 @@ function RoundExperience({
                       )
                     }}
                   >
-                    {getRapidRound(s.roundId, s.revision)?.title} · Prompt{' '}
-                    {s.index + 1}
+                    {getRapidRound(s.roundId, s.revision, s.variantId)?.title} ·
+                    Prompt {s.index + 1}
                   </button>
                 ))}
             </section>
@@ -441,8 +560,22 @@ function RoundExperience({
                   key={r.id}
                   className={r.id === round.id ? 'is-selected' : ''}
                   onClick={() => {
-                    setRoundId(r.id)
-                    setContentRevision(rapidRoundRevision)
+                    const paused = [...saved]
+                      .reverse()
+                      .find((s) => s.roundId === r.id && !s.complete)
+                    if (paused) {
+                      commit({ ...paused, paused: true })
+                      window.history.replaceState(
+                        null,
+                        '',
+                        `/rapid-rounds?resume=${paused.id}`
+                      )
+                    } else {
+                      const offer = reserveRoundOffer(r.id)
+                      setRoundId(r.id)
+                      setVariantId(offer.variantId)
+                      setContentRevision(rapidRoundRevision)
+                    }
                   }}
                   aria-pressed={r.id === round.id}
                 >
@@ -460,7 +593,10 @@ function RoundExperience({
             Original educational cases for newly licensed nurses · Your first
             responses stay attached to the content version you used
           </p>
-          <ContentReviewStatus roundId={round.id} revision={contentRevision} />
+          <ContentReviewStatus
+            roundId={roundReviewReference(round.id, contentRevision, variantId)}
+            revision={contentRevision}
+          />
         </>
       ) : session.complete ? (
         <>
@@ -474,6 +610,15 @@ function RoundExperience({
             Take the next connection with you.
           </h1>
           <RoundDebrief round={round} session={session} />
+          {round.challenges?.length ? (
+            <RoundChallengeActivity
+              key={session.id}
+              round={round}
+              session={session}
+              patch={patch}
+              onOpenChange={setChallengeOpen}
+            />
+          ) : null}
           <section className="round-build">
             <span className="round-pill">
               <Sparkles size={16} /> Optional extra
@@ -591,21 +736,16 @@ function RoundExperience({
             <button
               className="rr-button rr-button-mint"
               onClick={() => {
-                let history = [] as ReturnType<typeof readAttempts>
-                try {
-                  history = readAttempts(localStorage.getItem(historyKey))
-                } catch {}
-                const next = nextRoundTarget(
-                  [...history, rapidRoundAttempt(session)],
+                const concept = nextRoundTarget(
+                  [rapidRoundAttempt(session)],
                   round.id
-                ).round
-                leave()
-                setRoundId(next.id)
+                ).concept
+                leave(concept)
               }}
             >
               Meet another patient <ArrowRight size={18} />
             </button>
-            <button className="rr-button-secondary" onClick={leave}>
+            <button className="rr-button-secondary" onClick={() => leave()}>
               Choose an encounter
             </button>
             <Link className="text-link" href="/study">
@@ -644,7 +784,7 @@ function RoundExperience({
                 {round.title}
               </h1>
             </div>
-            <button className="text-link" onClick={leave}>
+            <button className="text-link" onClick={() => leave()}>
               Save and leave
             </button>
           </header>
@@ -826,7 +966,8 @@ function RoundExperience({
                       onClick={() => {
                         focusNext.current = true
                         setReportOpen(false)
-                        setSession((s) => (s ? nextRoundPrompt(s) : s))
+                        latest.current &&
+                          commit(nextRoundPrompt(latest.current))
                       }}
                     >
                       {session.index === 3
@@ -845,7 +986,8 @@ function RoundExperience({
                       }
                       onClick={() => {
                         focusNext.current = session.mode === 'independent'
-                        setSession((s) => (s ? submitRoundChoice(s) : s))
+                        latest.current &&
+                          commit(submitRoundChoice(latest.current))
                       }}
                     >
                       {session.mode === 'guided'
@@ -858,9 +1000,8 @@ function RoundExperience({
                         className="text-link"
                         disabled={reportOpen}
                         onClick={() =>
-                          setSession((s) =>
-                            s ? submitRoundChoice(s, true) : s
-                          )
+                          latest.current &&
+                          commit(submitRoundChoice(latest.current, true))
                         }
                       >
                         Skip this warm-up
@@ -1166,6 +1307,146 @@ function RoundDebrief({
     </section>
   )
 }
+function RoundChallengeActivity({
+  round,
+  session,
+  patch,
+  onOpenChange,
+}: {
+  round: RapidRound
+  session: RapidRoundSession
+  patch: (value: Partial<RapidRoundSession>) => void
+  onOpenChange: (open: boolean) => void
+}) {
+  const [open, setOpen] = useState(session.challengeId !== null)
+  const challenge = session.challengeId
+    ? getRoundChallenge(session.challengeId)
+    : null
+  useEffect(() => {
+    onOpenChange(open && !session.challengeChecked)
+    return () => onOpenChange(false)
+  }, [open, session.challengeChecked, onOpenChange])
+  return (
+    <section
+      className="round-build round-challenge"
+      aria-label="Optional challenge question"
+    >
+      <span className="round-pill">CHALLENGE · EXTRA REASONING</span>
+      <h2>Want a tougher decision?</h2>
+      <p>
+        Untangle competing clues, timelines and partial responses. This optional
+        question stays separate from your four-prompt round.
+      </p>
+      <button
+        className="rr-button-secondary"
+        aria-expanded={open}
+        onClick={() => {
+          if (!challenge) {
+            const id = drawChallenge(
+              round.id,
+              round.challenges!.map((c) => c.id)
+            )
+            patch({ challengeId: id })
+          }
+          setOpen(!open)
+        }}
+      >
+        {open
+          ? 'Close challenge'
+          : challenge
+            ? 'Reopen challenge'
+            : 'Try a challenge question'}
+      </button>
+      {open && challenge && (
+        <div className="challenge-question">
+          <h3>{challenge.title}</h3>
+          <div className="round-update">
+            <p>{challenge.update}</p>
+          </div>
+          <RoundInput
+            item={challenge}
+            selected={
+              session.challengeSelected ? [session.challengeSelected] : []
+            }
+            disabled={session.challengeChecked}
+            seed={`${session.id}:${challenge.id}`}
+            revision={session.revision}
+            onChange={(v) => patch({ challengeSelected: v[0] ?? null })}
+          />
+          {session.challengeChecked ? (
+            <div className="round-coaching">
+              <h3>
+                {session.challengeSelected === challenge.correct
+                  ? 'That interpretation accounts for the clues.'
+                  : 'Here is the connection to examine.'}
+              </h3>
+              <RoundExplanation
+                item={challenge}
+                selected={
+                  session.challengeSelected ? [session.challengeSelected] : []
+                }
+              />
+              <p className="quiet-label">
+                Your first challenge response is kept separately. It does not
+                change the completed round’s credit.
+              </p>
+              <button
+                className="text-link"
+                onClick={() =>
+                  patch({ challengeChecked: false, challengeSelected: null })
+                }
+              >
+                Revisit this challenge
+              </button>
+            </div>
+          ) : (
+            <button
+              className="rr-button rr-button-mint"
+              disabled={session.challengeSelected === null}
+              onClick={() =>
+                patch({
+                  challengeChecked: true,
+                  challengeFirst:
+                    session.challengeFirst ?? session.challengeSelected,
+                })
+              }
+            >
+              Explore the challenge
+            </button>
+          )}
+          <ItemFeedback
+            item={{
+              itemId: challenge.id,
+              revision: session.revision,
+              activity: 'rapid-round',
+              prompt: challenge.prompt,
+              patientContext:
+                challenge.update +
+                '\n' +
+                challenge.options
+                  .map(
+                    (o) =>
+                      `${o.id === session.challengeSelected ? 'Selected' : 'Option'}: ${o.text}`
+                  )
+                  .join('\n') +
+                (session.challengeChecked
+                  ? '\nExplanation shown: ' + challenge.mechanism
+                  : ''),
+              selected: session.challengeSelected
+                ? [session.challengeSelected]
+                : [],
+              phase: session.challengeChecked ? 'after' : 'before',
+            }}
+          />
+        </div>
+      )}
+      <p className="quiet-label">
+        Difficulty reflects the authored reasoning demands. It is not a
+        calibrated difficulty estimate. There are no time penalties.
+      </p>
+    </section>
+  )
+}
 function ScenarioWorkshop({
   round,
   session,
@@ -1310,7 +1591,10 @@ function RoundSources({
         Original fictional practice case. Local protocols and the stated patient
         context govern the authored decisions.
       </p>
-      <ContentReviewStatus roundId={round.id} revision={revision} />
+      <ContentReviewStatus
+        roundId={roundReviewReference(round.id, revision, round.variantId)}
+        revision={revision}
+      />
     </details>
   )
 }

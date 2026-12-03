@@ -12,7 +12,7 @@ export function currentLearnerScope() {
 export function isLearningRecordKey(key: string) {
   return (
     key.length <= 240 &&
-    /^(?:rapidrounds-(?:attempt-history-v1|activity-v1|practice-sessions-v1|rapid-response-v1|study-v1|quick-attempt)|rapidrounds-(?:session-v1|evolving-v1|evolving-archive|quick-v1|study-session-v1|clinical-study-v1):[a-zA-Z0-9:_-]+|rr\.(?:blueprint\.rounds|round-completions)\.v1|scenario_(?:progress|completion)_[a-zA-Z0-9_-]+|scenario_completions)$/.test(
+    /^(?:rapidrounds-(?:attempt-history-v1|activity-v1|practice-sessions-v1|rapid-response-v1|study-v1|quick-attempt)|rapidrounds-(?:session-v1|evolving-v1|evolving-archive|quick-v1|study-session-v1|clinical-study-v1):[a-zA-Z0-9:_-]+|rr\.(?:blueprint\.rounds|round-completions|round-rotation)\.v1|scenario_(?:progress|completion)_[a-zA-Z0-9_-]+|scenario_completions)$/.test(
       key
     )
   )

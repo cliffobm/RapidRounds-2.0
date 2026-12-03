@@ -54,6 +54,7 @@ describe('accountable clinical review', () => {
       { ...review, checks: { ...review.checks, evidence: false } },
       { ...review, revision: 'unknown' },
       { ...review, reviewer_id: 'forged' },
+      { ...review, roundId: `${review.roundId}:v11` },
     ])
       expect((await POST(request(value))).status).toBe(400)
     expect(insert).not.toHaveBeenCalled()
@@ -74,10 +75,18 @@ describe('accountable clinical review', () => {
     expect(insert).toHaveBeenCalledWith(
       expect.objectContaining({
         reviewer_id: 'verified-reviewer',
+        round_id: `${review.roundId}:v01`,
         revision: rapidRoundRevision,
         reviewer_name: 'Test reviewer',
         checks: review.checks,
       })
+    )
+    expect(
+      (await POST(request({ ...review, roundId: `${review.roundId}:v02` })))
+        .status
+    ).toBe(201)
+    expect(insert).toHaveBeenLastCalledWith(
+      expect.objectContaining({ round_id: `${review.roundId}:v02` })
     )
   })
 })

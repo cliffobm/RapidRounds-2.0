@@ -12,7 +12,7 @@ for (const story of rapidRounds) {
   }) => {
     await page.setViewportSize({ width: 393, height: 800 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto(`/rapid-rounds?case=${story.id}`)
+    await page.goto(`/rapid-rounds?case=${story.id}&variant=v01`)
     await page.getByRole('radio', { name: /Independent round/ }).check()
     await page
       .getByRole('button', { name: 'Start independent round', exact: true })
@@ -126,7 +126,7 @@ for (const story of rapidRounds) {
 test('refresh preserves a selected draft through the saved round URL', async ({
   page,
 }) => {
-  await page.goto('/rapid-rounds')
+  await page.goto('/rapid-rounds?case=a-change-in-breathing&variant=v01')
   await page
     .getByRole('button', { name: 'Start guided round', exact: true })
     .click()
@@ -221,7 +221,7 @@ test('a missed ventilation concept recommends a contrasting patient and specific
   page,
 }) => {
   const story = getRapidRound('the-target-is-not-the-whole-story')!
-  await page.goto(`/rapid-rounds?case=${story.id}`)
+  await page.goto(`/rapid-rounds?case=${story.id}&variant=v01`)
   await page.getByRole('radio', { name: /Independent round/ }).check()
   await page.getByRole('button', { name: 'Start independent round' }).click()
   for (const prompt of story.steps) {

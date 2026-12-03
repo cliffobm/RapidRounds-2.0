@@ -47,6 +47,20 @@ export const attemptRecordSchema = z
     level: z.enum(levels),
     mode: z.enum(['guided', 'check', 'case']),
     variant: z.string().max(150),
+    variantId: z
+      .enum([
+        'v01',
+        'v02',
+        'v03',
+        'v04',
+        'v05',
+        'v06',
+        'v07',
+        'v08',
+        'v09',
+        'v10',
+      ])
+      .optional(),
     correct: count,
     answered: count,
     skipped: count,

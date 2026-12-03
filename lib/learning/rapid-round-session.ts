@@ -7,7 +7,10 @@ import {
   rapidRoundRevision,
   roundSelectionReady,
   type RoundPrompt,
+  roundVariantIds,
+  type RoundVariantId,
 } from './rapid-rounds'
+import { getRoundChallenge } from './round-challenges'
 const answerSchema = z.object({
   selected: z.array(z.string()).max(4),
   assisted: z.boolean(),
@@ -17,6 +20,7 @@ const sessionSchema = z.object({
   id: z.string().uuid(),
   roundId: z.string(),
   revision: z.string(),
+  variantId: z.enum(roundVariantIds).default('v01'),
   mode: z.enum(['guided', 'independent']),
   index: z.number().int().min(0).max(3),
   selected: z.array(z.string()).max(4),
@@ -37,20 +41,27 @@ const sessionSchema = z.object({
   workshopEffect: z.enum(['supports', 'challenges']).nullable().default(null),
   workshopText: z.string().max(1200).default(''),
   workshopRevealed: z.boolean().default(false),
+  challengeId: z.string().nullable().default(null),
+  challengeSelected: z.string().nullable().default(null),
+  challengeFirst: z.string().nullable().default(null),
+  challengeChecked: z.boolean().default(false),
 })
 export type RapidRoundSession = z.infer<typeof sessionSchema>
 export function createRoundSession(
   roundId: string,
   mode: RapidRoundSession['mode'] = 'guided',
   budgetMs: number | null = null,
-  revision = rapidRoundRevision
+  revision = rapidRoundRevision,
+  variantId: RoundVariantId = 'v01'
 ): RapidRoundSession {
-  if (!getRapidRound(roundId, revision)) throw new Error('Unknown round')
+  if (!getRapidRound(roundId, revision, variantId))
+    throw new Error('Unknown round')
   const now = new Date().toISOString()
   return {
     id: crypto.randomUUID(),
     roundId,
     revision,
+    variantId,
     mode,
     index: 0,
     selected: [],
@@ -71,10 +82,14 @@ export function createRoundSession(
     workshopEffect: null,
     workshopText: '',
     workshopRevealed: false,
+    challengeId: null,
+    challengeSelected: null,
+    challengeFirst: null,
+    challengeChecked: false,
   }
 }
 export function rapidRoundAttempt(s: RapidRoundSession): AttemptRecord {
-  const round = getRapidRound(s.roundId, s.revision)!,
+  const round = getRapidRound(s.roundId, s.revision, s.variantId)!,
     results = summarizeRound(s),
     answered = results.filter((r) => r.credit !== null)
   const ids: Record<string, PillarId> = {
@@ -103,11 +118,15 @@ export function rapidRoundAttempt(s: RapidRoundSession): AttemptRecord {
     level: 'unclassified',
     mode: s.mode === 'guided' ? 'guided' : 'check',
     variant: [
+      ...(s.revision === rapidRoundRevision
+        ? [`Presentation ${s.variantId.slice(1)}`]
+        : []),
       s.answers.some((a) => a.skipped) ? 'Warm-up skipped' : '',
       answered.some((r) => r.answer?.assisted) ? 'Thinking prompts used' : '',
     ]
       .filter(Boolean)
       .join(' · '),
+    variantId: s.variantId,
     correct: answered.filter((r) => r.credit === 1).length,
     answered: answered.length,
     skipped: results.filter((r) => r.answer?.skipped).length,
@@ -146,7 +165,11 @@ export function restoreCompletedRoundAttempt(
     !attempt.completedAt
   )
     return null
-  const round = getRapidRound(attempt.contentId, attempt.revision),
+  const round = getRapidRound(
+      attempt.contentId,
+      attempt.revision,
+      attempt.variantId ?? 'v01'
+    ),
     id = attempt.id.replace(/^rapid-round:/, '')
   if (
     !round ||
@@ -159,7 +182,8 @@ export function restoreCompletedRoundAttempt(
       round.id,
       attempt.mode === 'guided' ? 'guided' : 'independent',
       attempt.timing?.budgetMs ?? null,
-      attempt.revision
+      attempt.revision,
+      attempt.variantId ?? 'v01'
     ),
     id,
     index: 3,
@@ -190,7 +214,7 @@ export function readRoundSessions(raw: string | null): RapidRoundSession[] {
         const parsed = sessionSchema.safeParse(value)
         if (!parsed.success) return []
         const s = parsed.data,
-          round = getRapidRound(s.roundId, s.revision)
+          round = getRapidRound(s.roundId, s.revision, s.variantId)
         if (
           !round ||
           seen.has(s.id) ||
@@ -227,6 +251,24 @@ export function readRoundSessions(raw: string | null): RapidRoundSession[] {
             s.workshopText.trim().length < 20)
         )
           return []
+        if (s.challengeId !== null) {
+          const challenge = getRoundChallenge(s.challengeId)
+          if (
+            s.revision !== rapidRoundRevision ||
+            challenge?.roundId !== s.roundId ||
+            [s.challengeSelected, s.challengeFirst].some(
+              (id) => id !== null && !challenge.options.some((o) => o.id === id)
+            ) ||
+            (s.challengeChecked &&
+              (s.challengeSelected === null || s.challengeFirst === null))
+          )
+            return []
+        } else if (
+          s.challengeSelected !== null ||
+          s.challengeFirst !== null ||
+          s.challengeChecked
+        )
+          return []
         seen.add(s.id)
         return [
           {
@@ -257,7 +299,7 @@ export function submitRoundChoice(
   s: RapidRoundSession,
   skip = false
 ): RapidRoundSession {
-  const round = getRapidRound(s.roundId, s.revision)
+  const round = getRapidRound(s.roundId, s.revision, s.variantId)
   if (!round || s.complete || s.paused || s.answers.length > s.index) return s
   const item = round.steps[s.index]!
   if (skip ? item.skill !== null : !roundSelectionReady(item, s.selected))
@@ -301,7 +343,7 @@ export function nextRoundPrompt(s: RapidRoundSession): RapidRoundSession {
       }
 }
 export function summarizeRound(s: RapidRoundSession) {
-  const round = getRapidRound(s.roundId, s.revision)!
+  const round = getRapidRound(s.roundId, s.revision, s.variantId)!
   return round.steps.map((item, i) => ({
     item,
     answer: s.answers[i],

@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { feedbackIdentity } from '@/lib/feedback/server'
 import { contentReviewSchema } from '@/lib/feedback/content-review'
-import { getRapidRound } from '@/lib/learning/rapid-rounds'
+import {
+  getRapidRound,
+  roundReviewReference,
+} from '@/lib/learning/rapid-rounds'
 export const dynamic = 'force-dynamic'
 const reply = (body: unknown, status = 200) =>
   NextResponse.json(body, {
@@ -80,10 +83,15 @@ export async function POST(request: NextRequest) {
         400
       )
     const v = parsed.data
+    const inspected = getRapidRound(v.roundId, v.revision)!
     const result = await identity.client
       .from('rr_content_reviews')
       .insert({
-        round_id: v.roundId,
+        round_id: roundReviewReference(
+          inspected.id,
+          v.revision,
+          inspected.variantId
+        ),
         revision: v.revision,
         verdict: v.verdict,
         reviewer_id: identity.user.id,

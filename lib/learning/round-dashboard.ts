@@ -1,6 +1,8 @@
 import { learningStorage } from './storage'
 import { historyKey, readAttempts } from './attempt-history'
 import { roundPath, nextRoundTarget } from './rapid-round-path'
+import { reserveRoundOffer } from './round-rotation'
+import { roundVariantIds, type RoundVariantId } from './rapid-rounds-model'
 export const ROUND_SESSIONS_KEY = 'rr.blueprint.rounds.v1'
 export const ROUND_COMPLETIONS_KEY = 'rr.round-completions.v1'
 export function readCompletedRoundIds(raw: string | null): string[] {
@@ -31,6 +33,7 @@ export function readRoundDashboard() {
     roundId: string
     index: number
     updatedAt: string
+    variantId: RoundVariantId
   }[] = []
   let saved: unknown[] = []
   try {
@@ -50,7 +53,8 @@ export function readRoundDashboard() {
       typeof s.index !== 'number' ||
       !Number.isInteger(s.index) ||
       s.index < 0 ||
-      s.index > 3
+      s.index > 3 ||
+      !roundVariantIds.includes((s.variantId ?? 'v01') as RoundVariantId)
     )
       continue
     if (s.complete === true) complete.add(s.roundId as string)
@@ -60,15 +64,30 @@ export function readRoundDashboard() {
         roundId: s.roundId as string,
         index: s.index,
         updatedAt: s.updatedAt,
+        variantId: (s.variantId ?? 'v01') as RoundVariantId,
       })
   }
   unfinished.sort(
     (a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0)
   )
+  const recommendation = nextRoundTarget(attempts)
+  const offer = unfinished.length
+    ? null
+    : reserveRoundOffer(undefined, recommendation.concept)
+  const chosen = offer
+    ? roundPath.find((r) => r.id === offer.roundId)!
+    : recommendation.round
   return {
     attempts,
     complete: [...complete],
     unfinished,
-    target: nextRoundTarget(attempts),
+    offer,
+    target: {
+      ...recommendation,
+      round: chosen,
+      reason: attempts.some((a) => a.kind === 'rapid-round')
+        ? `A different patient presentation. ${chosen.contrast}`
+        : 'A short patient encounter with a fresh combination of clinical clues.',
+    },
   }
 }

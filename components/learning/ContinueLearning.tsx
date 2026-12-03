@@ -20,6 +20,7 @@ export default function ContinueLearning() {
           ![
             'rr.blueprint.rounds.v1',
             'rr.round-completions.v1',
+            'rr.round-rotation.v1',
             'rapidrounds-attempt-history-v1',
           ].includes(key)
       )

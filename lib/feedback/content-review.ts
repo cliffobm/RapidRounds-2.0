@@ -1,5 +1,9 @@
 import { z } from 'zod'
-import { getRapidRound, rapidRoundRevision } from '@/lib/learning/rapid-rounds'
+import {
+  getRapidRound,
+  rapidRoundRevision,
+  roundVariantIds,
+} from '@/lib/learning/rapid-rounds'
 
 export const clinicalReviewChecks = {
   scope: 'Fits a newly licensed RN and the stated care setting',
@@ -62,20 +66,28 @@ export function publishedResolution(
     'comfortable-or-too-sedated',
     'the-new-clue-changes-the-plan',
   ]) {
-    const current = getRapidRound(id)!,
-      old = getRapidRound(id, reportedRevision)
-    const now = current.steps.find((p) => p.id === itemId),
-      before = old?.steps.find((p) => p.id === itemId)
-    if (now && before && JSON.stringify(now) !== JSON.stringify(before))
-      return {
-        revision: rapidRoundRevision,
-        href: `/rapid-rounds?case=${id}&revision=${rapidRoundRevision}`,
-      }
-    if (itemId === `${id}:clue` && old && current.workshop)
-      return {
-        revision: rapidRoundRevision,
-        href: `/rapid-rounds?case=${id}&revision=${rapidRoundRevision}`,
-      }
+    for (const variantId of roundVariantIds) {
+      const current = getRapidRound(id, rapidRoundRevision, variantId)!,
+        old = getRapidRound(id, reportedRevision, variantId)
+      const now = current.steps.find((p) => p.id === itemId),
+        before = old?.steps.find((p) => p.id === itemId)
+      if (now && before && JSON.stringify(now) !== JSON.stringify(before))
+        return {
+          revision: rapidRoundRevision,
+          href: `/rapid-rounds?case=${id}&revision=${rapidRoundRevision}&variant=${variantId}`,
+        }
+      if (
+        itemId === `${id}:clue` &&
+        old &&
+        current.workshop &&
+        JSON.stringify(old.workshop ?? old.clue) !==
+          JSON.stringify(current.workshop)
+      )
+        return {
+          revision: rapidRoundRevision,
+          href: `/rapid-rounds?case=${id}&revision=${rapidRoundRevision}&variant=${variantId}`,
+        }
+    }
   }
   return null
 }

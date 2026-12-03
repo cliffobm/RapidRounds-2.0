@@ -5,6 +5,7 @@ export default defineConfig({
   testMatch: [
     'blueprint-mobile.spec.ts',
     'rapid-round-experience.spec.ts',
+    'round-rotation.spec.ts',
     'cjis-practice.spec.ts',
     'settings.spec.ts',
     'readiness.spec.ts',

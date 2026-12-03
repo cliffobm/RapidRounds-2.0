@@ -8,6 +8,10 @@ import {
   rapidRounds,
   rapidRoundRevision,
   firstRapidRoundRevision,
+  previousRapidRoundRevision,
+  roundVariantIds,
+  roundReviewReference,
+  type RoundVariantId,
   getRapidRound,
 } from '@/lib/learning/rapid-rounds'
 export function ContentReviewStatus({
@@ -66,6 +70,7 @@ export function ContentReviewStatus({
 }
 export function ClinicalReviewPanel() {
   const [roundId, setRoundId] = useState(rapidRounds[0]!.id),
+    [variantId, setVariantId] = useState<RoundVariantId>('v01'),
     [revision, setRevision] = useState(rapidRoundRevision),
     [name, setName] = useState(''),
     [credentials, setCredentials] = useState(''),
@@ -77,7 +82,7 @@ export function ClinicalReviewPanel() {
     [notice, setNotice] = useState(''),
     [busy, setBusy] = useState(false),
     [refresh, setRefresh] = useState(0)
-  const round = getRapidRound(roundId, revision)!
+  const round = getRapidRound(roundId, revision, variantId)!
   async function save() {
     setBusy(true)
     setNotice('')
@@ -86,7 +91,7 @@ export function ClinicalReviewPanel() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            roundId,
+            roundId: roundReviewReference(roundId, revision, variantId),
             revision,
             verdict,
             reviewerName: name,
@@ -143,23 +148,49 @@ export function ClinicalReviewPanel() {
             value={revision}
             onChange={(e) => {
               setRevision(e.target.value)
+              setVariantId('v01')
               setChecks({})
               setNote('')
             }}
           >
             <option>{rapidRoundRevision}</option>
+            <option>{previousRapidRoundRevision}</option>
             <option>{firstRapidRoundRevision}</option>
           </select>
         </label>
+        {revision === rapidRoundRevision && (
+          <label>
+            Patient presentation
+            <select
+              value={variantId}
+              onChange={(e) => {
+                setVariantId(e.target.value as RoundVariantId)
+                setChecks({})
+                setNote('')
+              }}
+            >
+              {roundVariantIds.map((id) => (
+                <option key={id} value={id}>
+                  Presentation {id.slice(1)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       <ContentReviewStatus
-        key={`${roundId}:${revision}:${refresh}`}
-        roundId={roundId}
+        key={`${roundId}:${revision}:${variantId}:${refresh}`}
+        roundId={roundReviewReference(roundId, revision, variantId)}
         revision={revision}
       />
       <details>
         <summary>Inspect the encounter and answer keys</summary>
         <p>{round.handoff}</p>
+        <p className="quiet-label">
+          This record applies to this exact presentation and revision, including
+          the optional challenges displayed below. It does not approve the other
+          nine presentations.
+        </p>
         {round.steps.map((item, i) => (
           <article key={item.id} className="feedback-report">
             <p>
@@ -208,6 +239,27 @@ export function ClinicalReviewPanel() {
             ))}
           </article>
         )}
+        {round.challenges?.map((item) => (
+          <article key={item.id} className="feedback-report">
+            <p className="eyebrow">OPTIONAL CHALLENGE · {item.id}</p>
+            <h3>{item.title}</h3>
+            <p>{item.update}</p>
+            <strong>{item.prompt}</strong>
+            <ul>
+              {item.options.map((o) => (
+                <li key={o.id}>
+                  <strong>
+                    {o.id === item.correct ? 'KEY: ' : ''}
+                    {o.text}
+                  </strong>
+                  <p>{o.explanation}</p>
+                </li>
+              ))}
+            </ul>
+            <p>{item.mechanism}</p>
+            <p>{item.carryForward}</p>
+          </article>
+        ))}
         <ul>
           {round.sources.map((s) => (
             <li key={s.url}>

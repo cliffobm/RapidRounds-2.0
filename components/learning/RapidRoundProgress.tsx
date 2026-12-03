@@ -53,7 +53,7 @@ export default function RapidRoundProgress({
         </h2>
         <p>
           {unfinished
-            ? `Prompt ${unfinished.index + 1} of 4 · Your saved first responses are kept.`
+            ? `Presentation ${unfinished.variantId.slice(1)} · Prompt ${unfinished.index + 1} of 4 · Your exact patient and responses are kept.`
             : (target?.reason ??
               'Start with one patient and build from what you know.')}
         </p>
@@ -62,6 +62,11 @@ export default function RapidRoundProgress({
             ? `${complete.size} of ${roundPath.length} patient encounters explored`
             : 'One patient · Four focused prompts · Your pace'}
         </p>
+        {!unfinished && (
+          <p className="quiet-label">
+            10 presentations per scenario · Shuffled without consecutive repeats
+          </p>
+        )}
         {unavailable && (
           <p>Saved round progress is unavailable in this browser.</p>
         )}
