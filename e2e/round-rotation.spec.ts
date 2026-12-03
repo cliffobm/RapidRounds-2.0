@@ -85,7 +85,10 @@ test('automatic patient survives Home, refresh and backgrounding; completion adv
   expect(resumed.variantId).toBe(initial.variantId)
   expect(resumed.selected).toEqual(draft)
   await complete(page, round)
-  await page.goto('/home')
+  await page
+    .locator('.round-toplinks')
+    .getByRole('link', { name: 'Home', exact: true })
+    .click()
   const next = page.getByRole('link', { name: /Meet your next patient/ })
   await expect(next).not.toHaveAttribute(
     'href',

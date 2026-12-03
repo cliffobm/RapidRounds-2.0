@@ -552,7 +552,7 @@ function RoundExperience({
           )}
           <details className="round-catalog">
             <summary>
-              Explore all {rapidRounds.length} patient encounters
+              Explore all {rapidRounds.length} scenario families
             </summary>
             <div className="round-catalog-grid">
               {rapidRounds.map((r) => (

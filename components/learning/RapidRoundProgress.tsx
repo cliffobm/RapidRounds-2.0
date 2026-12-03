@@ -59,7 +59,7 @@ export default function RapidRoundProgress({
         </p>
         <p className="quiet-label">
           {complete.size
-            ? `${complete.size} of ${roundPath.length} patient encounters explored`
+            ? `${complete.size} of ${roundPath.length} scenario families explored`
             : 'One patient · Four focused prompts · Your pace'}
         </p>
         {!unfinished && (

@@ -78,8 +78,6 @@ describe('saved patient selection', () => {
       id: crypto.randomUUID(),
       completedAt: '2026-12-03T20:00:00.000Z',
     }
-    // An encounter's session UUID, rather than the offer UUID, identifies completion.
-    event.id = crypto.randomUUID()
     const done = finishRotation(dealt.state, event)
     expect(finishRotation(done, event)).toBe(done)
     expect(done.variants[event.roundId]!.remaining).not.toContain(

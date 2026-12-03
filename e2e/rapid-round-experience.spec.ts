@@ -113,7 +113,7 @@ for (const story of rapidRounds) {
       page.locator('.progress-result').filter({ hasText: story.title })
     ).toHaveCount(1)
     await expect(
-      page.getByText('1 of 10 patient encounters explored')
+      page.getByText('1 of 10 scenario families explored')
     ).toBeVisible()
     expect(
       await page.evaluate(

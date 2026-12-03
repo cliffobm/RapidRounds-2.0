@@ -98,7 +98,7 @@ const prerequisiteTerms: Record<string, Explanation[]> = {
       'Anuria',
       'Absent or extremely low urine production, requiring assessment in its clinical context.',
     ],
-    ['Hypovolemia', 'Reduced effective circulating fluid volume.'],
+    ['Hypovolemia', 'Reduced circulating blood volume.'],
   ],
   'potassium-in-context': [
     [
