@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
@@ -194,7 +195,9 @@ function RoundExperience({
   })
   return (
     <div
-      className={`rr-experience blueprint-rounds${session && !session.complete ? 'blueprint-rounds-active' : ''}`}
+      className={clsx('rr-experience', 'blueprint-rounds', {
+        'blueprint-rounds-active': session && !session.complete,
+      })}
     >
       <div className="round-toplinks">
         <Link href="/home" className="text-link">
