@@ -78,6 +78,10 @@ test('automatic patient survives Home, refresh and backgrounding; completion adv
   await expect(page.getByRole('region', { name: 'Round paused' })).toBeVisible()
   await page.goto('/home')
   await page.getByRole('link', { name: /Continue your round/ }).click()
+  await expect(page).toHaveURL(
+    new RegExp(`/rapid-rounds\\?resume=${initial.id}$`)
+  )
+  await expect(page.getByRole('region', { name: 'Round paused' })).toBeVisible()
   await page.reload()
   await page.getByRole('button', { name: 'Resume round', exact: true }).click()
   const resumed = await current(page)
