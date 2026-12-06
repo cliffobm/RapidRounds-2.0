@@ -128,6 +128,19 @@ const decemberQuestionsById = new Map(
   decemberLibraryQuestions.map((q) => [q.id, q])
 )
 
+// The published 320 definitions remain an exact, hash-checked prefix. New
+// content is appended, so restoring that revision adds no duplicate JSON bank.
+// Archive these definitions before any future edit to a published prefix item.
+export const NCJMM_PRACTICE_LIBRARY_REVISION = 'practice-1:73e13ea1'
+const ncjmmLibraryQuestions = generatedQualityQuestions.slice(
+  0,
+  320
+) as UnifiedPracticeQuestion[]
+const ncjmmLibraryUnchanged =
+  `practice-1:${contentRevision(ncjmmLibraryQuestions)}` ===
+  NCJMM_PRACTICE_LIBRARY_REVISION
+const ncjmmQuestionsById = new Map(ncjmmLibraryQuestions.map((q) => [q.id, q]))
+
 export const qualityPracticeQuestions =
   generatedQualityQuestions as UnifiedPracticeQuestion[]
 // Fresh attempts use the reviewed authoring contract. Original imported items
@@ -173,6 +186,8 @@ export function getPracticeQuestion(
   revision = PRACTICE_LIBRARY_REVISION
 ) {
   if (revision === PRACTICE_LIBRARY_REVISION) return questionsById.get(id)
+  if (revision === NCJMM_PRACTICE_LIBRARY_REVISION && ncjmmLibraryUnchanged)
+    return ncjmmQuestionsById.get(id)
   if (
     revision === DECEMBER_PRACTICE_LIBRARY_REVISION &&
     decemberLibraryUnchanged

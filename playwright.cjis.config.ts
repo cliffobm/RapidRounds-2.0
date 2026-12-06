@@ -4,6 +4,7 @@ export default defineConfig({
   testDir: './e2e',
   testMatch: [
     'ncjmm-pilot.spec.ts',
+    'medication-pack.spec.ts',
     'blueprint-mobile.spec.ts',
     'rapid-round-experience.spec.ts',
     'round-rotation.spec.ts',

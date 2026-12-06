@@ -1,5 +1,6 @@
 import type { SourceId } from './sources'
 import { ncjmmStudyTopics } from './ncjmm-study'
+import { medicationToxicityStudyTopics } from './medication-toxicity-study'
 export type ClinicalTopic = {
   id: string
   title: string
@@ -297,4 +298,5 @@ export const materialStudyTopics: ClinicalTopic[] = [
     ],
   },
   ...ncjmmStudyTopics,
+  ...medicationToxicityStudyTopics,
 ]

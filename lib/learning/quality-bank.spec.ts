@@ -82,7 +82,7 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
         examples.some((example) => example.id === q.id)
       )
     )
-    expect(result.canonical).toHaveLength(320)
+    expect(result.canonical).toHaveLength(340)
     expect(qualityCollections).toHaveLength(20)
     expect(
       result.audits.every(
@@ -99,14 +99,14 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
     }
     expect(
       new Set(qualityDrafts.map((q) => `${q.scenario}|${q.question}`)).size
-    ).toBe(320)
+    ).toBe(340)
     expect(
       new Set(
         qualityDrafts.map((q) =>
           JSON.stringify(q.options.map((o) => o.text).sort())
         )
       ).size
-    ).toBe(320)
+    ).toBe(340)
   })
   it('holds flagged wording out of the curated learner bank without automatically changing its reasoning level', () => {
     const draft = qualityDrafts[0]!
@@ -196,7 +196,7 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
       answered: 5,
       revision: PREVIOUS_PRACTICE_LIBRARY_REVISION,
     })
-    expect(practiceLibrary).toHaveLength(320)
+    expect(practiceLibrary).toHaveLength(340)
     expect(practiceLibrary.every((q) => !ids.includes(q.id))).toBe(true)
   })
 })

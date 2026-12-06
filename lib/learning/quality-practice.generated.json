@@ -22231,5 +22231,1509 @@
         }
       ]
     }
+  },
+  {
+    "id": "v2-medtox-lithium-changing-neurology",
+    "revision": "2.0:2026-12-06.1",
+    "context": "Harper takes lithium at an unchanged prescribed dose and normally walks independently. After two days of diarrhea, Harper develops a coarse hand tremor and needs support to walk. Speech is newly slurred, although there is no unilateral weakness. The morning lithium dose is due and a serum concentration has been requested.",
+    "prompt": "Which finding should lead the immediate medication-safety handoff?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Fine tremor expected during maintenance treatment without a recent dose increase",
+        "explanation": "This is a coarse new tremor accompanied by gait and speech change, not simply a longstanding fine tremor. An unchanged prescription does not exclude accumulation or increased sensitivity during illness."
+      },
+      {
+        "id": "B",
+        "text": "General weakness from reduced intake requiring an initial nutritional assessment",
+        "explanation": "Reduced intake may contribute to weakness and dehydration, but it does not safely explain the new coordination and speech pattern in a person taking lithium. Nutritional assessment belongs alongside, rather than ahead of, the urgent medication review."
+      },
+      {
+        "id": "C",
+        "text": "New ataxia and slurred speech during an illness causing fluid loss",
+        "explanation": "The new neurologic findings, exposure and gastrointestinal losses raise concern for lithium toxicity. A prescribed stable dose does not ensure stable exposure when hydration and kidney handling change. Obtain urgent clinical assessment, prevent falls and clarify the due dose under the medication-safety pathway rather than waiting for the concentration to define whether symptoms matter."
+      },
+      {
+        "id": "D",
+        "text": "Diarrhea as an isolated gastrointestinal adverse effect of the current prescription",
+        "explanation": "Diarrhea can be a drug effect or an intercurrent illness, but treating it as isolated misses the newly impaired coordination and speech. The combination, rather than a single gastrointestinal symptom, drives the urgent concern."
+      }
+    ],
+    "correct": [
+      "C"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "challenge",
+    "sources": [
+      "lithiumLabel",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "recognize_cues",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Chronic lithium exposure at an unchanged dose",
+        "Two days of diarrhea",
+        "New coarse tremor with gait instability",
+        "New slurred speech before the next dose"
+      ],
+      "reasoning": [
+        "Distinguish a new neurologic cluster from expected maintenance effects",
+        "Connect fluid loss with altered medication risk despite an unchanged dose"
+      ],
+      "debrief": "Medication harm can emerge because the patient changes, even when the prescription does not. Report the new functions affected and the illness timeline rather than relying on the dose history alone.",
+      "references": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c4973d87-d014-42f4-ba13-ae628ca1a451",
+          "title": "DailyMed: lithium carbonate prescribing information"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1c320bff-b4d5-42f2-b2b5-238564fe9589",
+          "title": "Clinical reference — dailymed.nlm.nih.gov"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-lithium-new-nsaid",
+    "revision": "2.0:2026-12-06.1",
+    "context": "A patient whose lithium regimen has been stable starts regular ibuprofen for a back strain. Four days later nausea and tremor are worse, and creatinine has increased from 0.9 to 1.5 mg/dL. The patient reports taking the same lithium dose and no additional tablets. The nurse reviews which new information could change exposure.",
+    "prompt": "Which mechanism best connects the recent changes?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Reduced renal lithium clearance after the new NSAID exposure",
+        "explanation": "NSAIDs can reduce renal lithium clearance and increase concentrations; a concurrent kidney-function decline strengthens the concern. The symptoms need prompt assessment and medication review, including nonprescription use. The history does not prove ibuprofen is the sole cause, but no extra lithium dose is required for exposure to rise."
+      },
+      {
+        "id": "B",
+        "text": "Greater neurologic sensitivity to lithium without a change in drug elimination",
+        "explanation": "A pharmacodynamic change can amplify a drug response without altering its concentration. Here the new NSAID exposure and documented kidney-function decline more directly support impaired lithium clearance; symptom sensitivity alone does not account for that renal trend."
+      },
+      {
+        "id": "C",
+        "text": "Reduced lithium absorption from the gastrointestinal effects of ibuprofen",
+        "explanation": "Reduced absorption would not be the expected explanation for increasing lithium exposure. Gastrointestinal symptoms do not establish reduced absorption, especially with a new renal risk and neurologic change."
+      },
+      {
+        "id": "D",
+        "text": "An unrelated gastrointestinal illness without a medication-exposure change",
+        "explanation": "An intercurrent illness remains possible, but the new NSAID and kidney trend make an exposure change important to evaluate. Stable dosing does not establish stable clearance."
+      }
+    ],
+    "correct": [
+      "A"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "challenge",
+    "sources": [
+      "lithiumLabel",
+      "aki",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "analyze_cues",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Stable prescribed lithium regimen",
+        "Regular ibuprofen started four days earlier",
+        "New nausea and worsening tremor",
+        "Creatinine rises from 0.9 to 1.5 mg/dL"
+      ],
+      "reasoning": [
+        "Link the new interaction and renal trend to lithium elimination",
+        "Separate prescribed dose from the resulting exposure"
+      ],
+      "debrief": "Ask about actual nonprescription use. A familiar analgesic can change the safety of a narrow-therapeutic-index medicine through kidney effects.",
+      "references": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c4973d87-d014-42f4-ba13-ae628ca1a451",
+          "title": "DailyMed: lithium carbonate prescribing information"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations",
+          "title": "NICE NG148: acute kidney injury"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1c320bff-b4d5-42f2-b2b5-238564fe9589",
+          "title": "Clinical reference — dailymed.nlm.nih.gov"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-lithium-illness-plan",
+    "revision": "2.0:2026-12-06.1",
+    "context": "An adult taking lithium plans several long outdoor work shifts during hot weather. The person usually drinks little during work and recently started a strict low-salt diet without discussing it with the prescriber. Kidney function and the latest correctly timed lithium concentration are currently stable. The nurse is arranging anticipatory teaching rather than responding to current toxicity.",
+    "prompt": "Which plan best addresses the foreseeable exposure risk?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Move lithium to bedtime and retain the present workday intake pattern",
+        "explanation": "Changing administration time does not remove the exposure risk from dehydration or a marked sodium change. Timing may be discussed for other reasons, but it does not solve the identified problem."
+      },
+      {
+        "id": "B",
+        "text": "Use the last stable concentration to guide the unchanged plan through the workweek",
+        "explanation": "The earlier concentration describes the earlier conditions. It does not predict exposure after substantial sweating, reduced intake or sodium restriction; the prospective plan must address those changes."
+      },
+      {
+        "id": "C",
+        "text": "Plan routine salt supplementation without reviewing the existing diet or other conditions",
+        "explanation": "Blanket supplementation is not an individualized sodium or hydration plan. Consistency and clinical review matter; indiscriminate supplementation could conflict with another condition and does not address monitoring or an illness contingency."
+      },
+      {
+        "id": "D",
+        "text": "Agree a hydration, sodium-consistency and illness-contact plan with the clinical team",
+        "explanation": "Fluid and sodium depletion can alter lithium handling. Build a realistic plan for intake during work, avoid abrupt unsupervised dietary sodium changes, and specify whom to contact for prolonged sweating, vomiting, diarrhea or neurologic symptoms. Individual intake and medication instructions require the treating team, particularly if other conditions restrict fluid or sodium."
+      }
+    ],
+    "correct": [
+      "D"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "challenge",
+    "sources": [
+      "lithiumLabel",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "generate_solutions",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Maintenance lithium with currently stable monitoring",
+        "Planned prolonged work in heat",
+        "Habitually low fluid intake during work",
+        "New unsupervised marked dietary sodium restriction"
+      ],
+      "reasoning": [
+        "Anticipate altered lithium handling from the planned environment and diet",
+        "Build an individualized preventive plan with a clear response to illness"
+      ],
+      "debrief": "Prevention should fit the person’s actual day. Replace general advice to be careful with a workable intake, dietary consistency and contact plan.",
+      "references": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c4973d87-d014-42f4-ba13-ae628ca1a451",
+          "title": "DailyMed: lithium carbonate prescribing information"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1c320bff-b4d5-42f2-b2b5-238564fe9589",
+          "title": "Clinical reference — dailymed.nlm.nih.gov"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-lithium-level-context",
+    "revision": "2.0:2026-12-06.1",
+    "context": "After several days of poor intake, a long-term lithium user develops worsening gait instability and confusion. The lithium result is 1.1 mmol/L, drawn twelve hours after the last dose, and the laboratory flags a reference interval extending to 1.2. Creatinine has risen from 1.0 to 2.0 mg/dL and sodium is 133 mmol/L. Glucose is 116 mg/dL and no sedative was added. The due lithium dose is awaiting clinical review.",
+    "prompt": "Which interpretation should guide the review of the laboratory result?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Sodium depletion is the complete explanation and lithium need not affect the differential",
+        "explanation": "Sodium and volume changes can contribute to symptoms and increase lithium risk. They do not establish an isolated metabolic explanation or remove lithium from the assessment."
+      },
+      {
+        "id": "B",
+        "text": "Clinically important lithium toxicity remains possible despite the displayed laboratory interval",
+        "explanation": "A serum value must be interpreted with symptoms, chronic exposure and renal and fluid changes; clinically important toxicity can occur near conventionally therapeutic concentrations. The result does not clear the next dose or establish a sole diagnosis. Continue urgent evaluation of the neurologic change and altered clearance with the clinical team, including other causes as indicated."
+      },
+      {
+        "id": "C",
+        "text": "A correctly timed concentration within range makes lithium an unlikely contributor",
+        "explanation": "Correct timing improves interpretation but does not make a reference interval an exclusion test. The new neurologic findings and acute kidney dysfunction still require assessment for lithium-related harm."
+      },
+      {
+        "id": "D",
+        "text": "The concentration establishes a safe dose because the renal decline is recent",
+        "explanation": "An acute clearance change can alter ongoing exposure, and the clinical abnormalities are already present. A recent renal change is a reason for reassessment, not evidence that the next dose remains safe."
+      }
+    ],
+    "correct": [
+      "B"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "advanced",
+    "sources": [
+      "lithiumLabel",
+      "aki",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "evaluate_outcomes",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "New confusion and progressive gait instability",
+        "Chronic lithium use",
+        "Correctly timed concentration 1.1 mmol/L within the displayed interval",
+        "Creatinine doubles during poor intake",
+        "Sodium 133 mmol/L",
+        "No hypoglycemia or new sedative identified"
+      ],
+      "reasoning": [
+        "Integrate the clinical trajectory with timed serum and renal data",
+        "Recognize the limits of a laboratory interval",
+        "Preserve urgent evaluation without claiming one confirmed cause"
+      ],
+      "debrief": "A reference interval is context, not a safety certificate. Interpretation must explain the patient’s new function and how clearance has changed.",
+      "conflict": "The displayed lithium interval appears reassuring while neurologic function and renal clearance worsen.",
+      "anticipation": "Reassess consciousness, coordination, renal/electrolyte trends and the authorized medication plan; escalate further neurologic deterioration.",
+      "uncertainty": "The concentration and symptoms do not establish lithium as the sole cause or determine a dialysis indication.",
+      "references": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c4973d87-d014-42f4-ba13-ae628ca1a451",
+          "title": "DailyMed: lithium carbonate prescribing information"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations",
+          "title": "NICE NG148: acute kidney injury"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1c320bff-b4d5-42f2-b2b5-238564fe9589",
+          "title": "Clinical reference — dailymed.nlm.nih.gov"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-lithium-dilute-polyuria",
+    "revision": "2.0:2026-12-06.1",
+    "context": "A patient taking lithium for several years is hospitalized with poor access to drinking water because of weakness. Urine output reaches 4.8 L over twenty-four hours and the urine remains very dilute. Sodium rises from 143 to 151 mmol/L while glucose remains 108 mg/dL. The patient is increasingly thirsty and inattentive, with creatinine rising from 1.1 to 1.6 mg/dL. No diuretic or intravenous glucose infusion is being given.",
+    "prompt": "Which mechanism deserves priority in the urgent fluid-balance assessment?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Impaired renal urine concentration with water loss associated with chronic lithium exposure",
+        "explanation": "Lithium can impair renal concentrating ability. High-volume dilute urine despite rising sodium supports loss of water in excess of solute, particularly when access to replacement water is limited. This needs urgent clinical assessment and an individualized fluid and lithium plan; the data favor a concentrating defect but do not alone prove its precise cause or treatment response."
+      },
+      {
+        "id": "B",
+        "text": "Glucose-driven osmotic diuresis causing the observed high output and rising sodium",
+        "explanation": "Glucose-mediated osmotic loss is less supported with a glucose of 108 mg/dL and no glucose infusion. A urine-solute assessment may add information, but the lithium history and dilute output point toward a concentrating defect."
+      },
+      {
+        "id": "C",
+        "text": "Inappropriate antidiuresis causing the sodium rise during the current hospitalization",
+        "explanation": "Inappropriate water retention would tend toward concentrated urine and dilutional low sodium, not the described high-volume dilute output and hypernatremia. The direction of water handling is central to distinguishing these mechanisms."
+      },
+      {
+        "id": "D",
+        "text": "Primary excess water intake causing the dilute urine independently of renal drug effects",
+        "explanation": "Excess water intake can produce dilute urine, but restricted access and rising sodium conflict with that explanation. Thirst is a response to the water deficit here rather than evidence that intake caused it."
+      }
+    ],
+    "correct": [
+      "A"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "advanced",
+    "sources": [
+      "lithiumLabel",
+      "aki",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "prioritize_hypotheses",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Long-term lithium exposure",
+        "High-volume persistently dilute urine",
+        "Sodium rises to 151 mmol/L",
+        "Normal glucose without glucose infusion",
+        "Limited access to water with thirst and inattention",
+        "Rising creatinine without a diuretic exposure"
+      ],
+      "reasoning": [
+        "Distinguish free-water loss from osmotic diuresis and water retention",
+        "Integrate lithium exposure with paired urine and serum findings",
+        "Anticipate worsening dehydration when water access is limited"
+      ],
+      "debrief": "High output is not synonymous with adequate renal function or hydration. Compare what the kidney excretes with serum concentration and the ability to replace losses.",
+      "conflict": "High urine output might appear reassuring for kidney function while sodium, cognition and creatinine worsen.",
+      "anticipation": "Track neurologic status, measured intake/output and serial sodium/renal response under the authorized correction plan.",
+      "uncertainty": "Urine concentration and this exposure history do not alone establish nephrogenic rather than central diabetes insipidus or a specific treatment.",
+      "references": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c4973d87-d014-42f4-ba13-ae628ca1a451",
+          "title": "DailyMed: lithium carbonate prescribing information"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations",
+          "title": "NICE NG148: acute kidney injury"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1c320bff-b4d5-42f2-b2b5-238564fe9589",
+          "title": "Clinical reference — dailymed.nlm.nih.gov"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-opioid-pca-proxy",
+    "revision": "2.0:2026-12-06.1",
+    "context": "A postoperative adult has patient-controlled opioid analgesia without an authorized agent-controlled plan. The nurse sees a relative press the button while the patient sleeps. The patient wakes to voice but is sleepier than at the previous assessment, with shallow breaths at 10/min. The pump has no alarm and its prescribed lockout is functioning.",
+    "prompt": "Which action best addresses the demonstrated safety failure?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Ask the relative to time requests to movements rather than to sleeping periods",
+        "explanation": "Changing the timing still leaves an unauthorized person activating patient-controlled dosing. If the patient cannot use PCA safely, the team needs a different authorized analgesia plan."
+      },
+      {
+        "id": "B",
+        "text": "Request a longer lockout interval while retaining the family’s help with activation",
+        "explanation": "A dose-interval adjustment requires clinical review and does not correct proxy activation. Current patient assessment and an appropriate delivery plan are needed, rather than compensating for unauthorized use through a parameter change."
+      },
+      {
+        "id": "C",
+        "text": "Stop proxy activation and assess the patient under the opioid-safety pathway",
+        "explanation": "A functioning lockout does not make unauthorized proxy dosing safe. The patient’s ability to request a dose is part of the intended system; another person can defeat that clinical safeguard. Stop the proxy behavior, assess breathing and arousability immediately, and follow the authorized opioid-response and pain-review plan rather than relying on the absence of a device alarm."
+      },
+      {
+        "id": "D",
+        "text": "Verify the programmed lockout before changing the current family-assisted delivery approach",
+        "explanation": "Programming verification matters, but a functioning lockout does not address unauthorized activation or current sedation. The demonstrated behavioral and patient-response problem needs action now."
+      }
+    ],
+    "correct": [
+      "C"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "challenge",
+    "sources": [
+      "opioidSafety",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "take_action",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "PCA prescribed for patient activation without an agent-controlled plan",
+        "Relative gives requests while the patient sleeps",
+        "New increasing sedation and shallow breathing",
+        "Pump lockout functions without an alarm"
+      ],
+      "reasoning": [
+        "Identify proxy use as a clinical safeguard failure despite correct device operation",
+        "Prioritize patient assessment and correction of the exposure process"
+      ],
+      "debrief": "A device can function correctly while the medication process is unsafe. Evaluate who controls delivery and the patient’s response, not just alarms and settings.",
+      "references": [
+        {
+          "url": "https://www.apsf.org/article/monitoring-for-opioid-induced-respiratory-depression/",
+          "title": "APSF: monitoring opioid-induced ventilatory impairment"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38653642/",
+          "title": "Clinical reference — pubmed.ncbi.nlm.nih.gov"
+        },
+        {
+          "url": "https://www.ismp.org/sites/default/files/attachments/2018-01/EntireAssessmentWorkbook.pdf",
+          "title": "Clinical reference — www.ismp.org"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-opioid-benzodiazepine-exposure",
+    "revision": "2.0:2026-12-06.1",
+    "context": "An adult is scheduled to receive an opioid for a painful bedside procedure. The admission record lists no sedatives, but the patient now reports taking a usual home clonazepam dose two hours earlier. The patient is alert with respirations of 16/min and has no current hypoxemia. The procedure team is reviewing medication exposure before administration.",
+    "prompt": "What does the newly reported dose change about the risk assessment?",
+    "options": [
+      {
+        "id": "A",
+        "text": "It is less relevant once baseline saturation and respiratory rate are within target",
+        "explanation": "Normal baseline respiratory observations do not predict the response to an opioid that has not yet been administered. Risk assessment needs the medication timeline as well as the current examination."
+      },
+      {
+        "id": "B",
+        "text": "It adds overlapping CNS-depressant exposure despite presently normal respiratory observations",
+        "explanation": "Benzodiazepines can potentiate opioid-associated sedation and respiratory depression. Current alertness before the opioid does not establish safety after the combined exposure. Reconcile the actual dose and timing with the team so the authorized procedural plan, monitoring and recovery arrangements reflect what the patient has already taken."
+      },
+      {
+        "id": "C",
+        "text": "It mainly predicts a weaker analgesic response requiring a larger initial opioid dose",
+        "explanation": "Clonazepam does not provide a basis for assuming opioid analgesic resistance. Its clinically relevant interaction is added sedation and respiratory risk, so a larger initial opioid dose cannot be inferred from this history."
+      },
+      {
+        "id": "D",
+        "text": "It adds little current risk because the patient tolerates the home medicine regularly",
+        "explanation": "Tolerance to a home regimen does not remove risk from adding another CNS depressant. The team must assess the combined exposure and procedural context, rather than treating usual home use as protection."
+      }
+    ],
+    "correct": [
+      "B"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "challenge",
+    "sources": [
+      "opioidSafety",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "analyze_cues",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Opioid planned for a procedure",
+        "Recent clonazepam exposure missing from the record",
+        "Currently alert with normal observed respiratory rate",
+        "Team is assessing risk before administration"
+      ],
+      "reasoning": [
+        "Reconcile actual rather than recorded sedative exposure",
+        "Anticipate interaction risk before a second depressant is administered"
+      ],
+      "debrief": "Normal baseline observations cannot substitute for an accurate exposure history. Assess the planned combination, not just each medicine in isolation.",
+      "references": [
+        {
+          "url": "https://www.apsf.org/article/monitoring-for-opioid-induced-respiratory-depression/",
+          "title": "APSF: monitoring opioid-induced ventilatory impairment"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://www.fda.gov/drugs/drug-safety-and-availability/fda-requiring-boxed-warning-updated-improve-safe-use-benzodiazepine-drug-class",
+          "title": "Clinical reference — www.fda.gov"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-naloxone-response-endpoint",
+    "revision": "2.0:2026-12-06.1",
+    "context": "A patient receiving long-term opioids develops postoperative respiratory depression. Assisted ventilation and small prescribed intravenous naloxone increments restore respirations from 6 to 14/min with adequate depth. The patient now wakes to voice, follows commands and maintains the team’s ventilation target, but reports pain of 8/10. A further naloxone increment is available if respiratory depression persists. The patient remains mildly sleepy, and the pain clinician is reviewing the next analgesic plan.",
+    "prompt": "Which finding should primarily determine whether another reversal increment is needed now?",
+    "options": [
+      {
+        "id": "A",
+        "text": "The remaining sleepiness compared with the patient’s fully awake preoperative baseline",
+        "explanation": "Alertness remains important, but the order makes repeat reversal contingent on respiratory depression. Arousability and protective response must be interpreted with ventilation rather than requiring a fully awake preoperative state as the sole endpoint."
+      },
+      {
+        "id": "B",
+        "text": "The intensity of pain as evidence that the opioid is no longer affecting breathing",
+        "explanation": "Pain does not demonstrate adequate ventilation or exclude recurrent depression. The high pain score guides a reassessed analgesic plan, while the reversal decision depends on direct respiratory and responsiveness assessment."
+      },
+      {
+        "id": "C",
+        "text": "The need to remove the remaining opioid effect before planning further analgesia",
+        "explanation": "Complete reversal is not automatically the safest endpoint. It may intensify pain and withdrawal risk without additional respiratory benefit when the prescribed goals are met. Analgesia and respiratory surveillance should be coordinated rather than made contingent on removing every effect."
+      },
+      {
+        "id": "D",
+        "text": "The adequacy and persistence of ventilation under the prescribed reversal endpoint",
+        "explanation": "Postoperative reversal aims for adequate ventilation and appropriate alertness, not obligatory elimination of every analgesic or sedating effect. Reassess whether that endpoint is sustained and monitor for recurrence. Unnecessary additional reversal may worsen pain or precipitate withdrawal in an opioid-exposed patient; residual sleepiness alone does not define the need for another dose when ventilation and protective responsiveness are adequate."
+      }
+    ],
+    "correct": [
+      "D"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "advanced",
+    "sources": [
+      "naloxoneLabel",
+      "opioidSafety",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "evaluate_outcomes",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Long-term opioid exposure",
+        "Initial severe respiratory depression",
+        "Respiratory depth and rate improve after prescribed reversal",
+        "Arousable with command following and ventilation target met",
+        "Significant pain with residual sleepiness",
+        "Further reversal is conditional on persisting respiratory depression"
+      ],
+      "reasoning": [
+        "Evaluate the response against the actual prescribed physiologic endpoint",
+        "Balance residual effect against harm from unnecessary further reversal",
+        "Maintain surveillance rather than treating the initial response as durable recovery"
+      ],
+      "debrief": "Assess whether the treatment achieved its intended function. More complete pharmacologic reversal is not automatically a better outcome.",
+      "conflict": "Ventilation and command following improve while sleepiness and substantial pain remain.",
+      "anticipation": "Continue monitoring and re-escalate recurrent hypoventilation while the team reassesses analgesia and withdrawal risk.",
+      "uncertainty": "Current improvement does not predict how long the opioid or naloxone effects will persist.",
+      "references": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e6467385-6990-498c-8a0e-f4a40ef33cb7",
+          "title": "DailyMed: naloxone hydrochloride injection prescribing information"
+        },
+        {
+          "url": "https://www.apsf.org/article/monitoring-for-opioid-induced-respiratory-depression/",
+          "title": "APSF: monitoring opioid-induced ventilatory impairment"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2f5bfa0-933e-46d0-8b1a-9f90e6aaba54",
+          "title": "Clinical reference — dailymed.nlm.nih.gov"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-flumazenil-risk-review",
+    "revision": "2.0:2026-12-06.1",
+    "context": "An adult is somnolent after a suspected mixed medication ingestion and is receiving supported ventilation. A newly obtained history identifies daily high-dose alprazolam use for several years. An open bottle of a tricyclic antidepressant was also found, and the ingestion history is uncertain. A flumazenil order entered before this history was known is awaiting administration. The airway clinician and toxicology service are available, and no seizure has yet occurred.",
+    "prompt": "Which medication-safety plan best addresses the new information?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Use a smaller initial flumazenil dose to make the mixed-ingestion uncertainty less important",
+        "explanation": "Reducing the first dose does not eliminate the risk of precipitated withdrawal or seizures in a dependent patient with possible proconvulsant ingestion. The newly identified risk requires review of the strategy, not an independent dose modification."
+      },
+      {
+        "id": "B",
+        "text": "Give the ordered antagonist while arranging specialist review of any residual sedation",
+        "explanation": "The history affects whether administration itself is appropriate. Waiting to review residual sedation after dosing exposes the patient to an avoidable seizure risk while ventilation is already being supported."
+      },
+      {
+        "id": "C",
+        "text": "Use the absence of seizures to proceed with the original medication-reversal plan",
+        "explanation": "A seizure-free examination before an antagonist does not establish safety after it. Flumazenil can precipitate withdrawal seizures or unmask toxicity from another ingested medicine."
+      },
+      {
+        "id": "D",
+        "text": "Request immediate toxicology and prescriber review of flumazenil before administration",
+        "explanation": "Benzodiazepine dependence and a possible proconvulsant mixed ingestion raise important seizure risks with flumazenil. New history changes the safety of the existing order. Continue airway and ventilation support and obtain urgent specialist/prescriber reassessment before giving the antagonist; the absence of a seizure so far does not remove the risk of precipitating one."
+      }
+    ],
+    "correct": [
+      "D"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "advanced",
+    "sources": [
+      "opioidSafety",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "generate_solutions",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Supported ventilation for suspected mixed ingestion",
+        "Long-standing high-dose alprazolam exposure",
+        "Possible tricyclic antidepressant co-ingestion",
+        "Uncertain ingestion history",
+        "Flumazenil ordered before the new history",
+        "No current seizure with specialist support available"
+      ],
+      "reasoning": [
+        "Integrate dependence and mixed-ingestion history with antagonist risk",
+        "Reopen an order written before decision-relevant information was available",
+        "Maintain physiologic support while obtaining an authorized revised plan"
+      ],
+      "debrief": "An antidote is a treatment with its own indications and risks. Reassess its appropriateness when new exposure information arrives.",
+      "conflict": "A specific antagonist seems attractive for sedation, but newly identified dependence and possible co-ingestion increase its risk.",
+      "anticipation": "Prepare seizure and airway support and follow specialist-directed investigation and monitoring for the mixed ingestion.",
+      "uncertainty": "The history does not establish exactly which substances or quantities were taken.",
+      "references": [
+        {
+          "url": "https://www.apsf.org/article/monitoring-for-opioid-induced-respiratory-depression/",
+          "title": "APSF: monitoring opioid-induced ventilatory impairment"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3eefb01b-3d6a-a3eb-e063-6394a90a4829",
+          "title": "Clinical reference — dailymed.nlm.nih.gov"
+        },
+        {
+          "url": "https://www.fda.gov/drugs/drug-safety-and-availability/fda-requiring-boxed-warning-updated-improve-safe-use-benzodiazepine-drug-class",
+          "title": "Clinical reference — www.fda.gov"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-benzodiazepine-interruption",
+    "revision": "2.0:2026-12-06.1",
+    "context": "A patient who has taken alprazolam several times daily for five years has been unable to take it since admission thirty-six hours earlier. The medicine was omitted while the home regimen was being verified. The patient now has tremor, marked anxiety, sweating and new visual perceptual disturbances, with BP 164/94 and pulse 116/min. Breathing is 20/min, glucose is 122 mg/dL and no opioid has been given during the last day. Temperature is 37.0 C and there is no new focal motor deficit.",
+    "prompt": "Which medication-related concern should lead the urgent assessment?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Opioid withdrawal causing the new autonomic and perceptual symptom cluster",
+        "explanation": "Some autonomic findings overlap with opioid withdrawal, but the documented recent interruption is alprazolam, with no supporting opioid exposure history in this presentation. Match the syndrome to the actual medication timeline rather than the shared symptoms alone."
+      },
+      {
+        "id": "B",
+        "text": "Benzodiazepine withdrawal with a risk of progression to seizures",
+        "explanation": "Abrupt interruption after long-term regular use can cause clinically significant withdrawal, including seizures. The exposure timeline and autonomic, neurologic and perceptual findings support urgent assessment and an authorized treatment plan. Do not diagnose anxiety alone or independently restart an unverified dose; reconcile the actual regimen and evaluate competing causes in parallel."
+      },
+      {
+        "id": "C",
+        "text": "Residual benzodiazepine accumulation causing an extended sedating drug effect",
+        "explanation": "Accumulation more often produces sedation and depressed responsiveness. The abrupt interruption with new autonomic activation, tremor and perceptual changes is more consistent with withdrawal risk than a persistent depressant effect."
+      },
+      {
+        "id": "D",
+        "text": "Situational anxiety with an expected stress response to the hospital environment",
+        "explanation": "Hospital distress can coexist, but it does not safely account for the abrupt withdrawal timeline and new perceptual and autonomic findings. Treating this as anxiety alone could miss a potentially dangerous medication interruption."
+      }
+    ],
+    "correct": [
+      "B"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "advanced",
+    "sources": [
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "prioritize_hypotheses",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Long-term frequent alprazolam use",
+        "Abrupt thirty-six-hour interruption during reconciliation",
+        "New tremor, autonomic activation and perceptual change",
+        "No recent opioid exposure or hypoglycemia",
+        "No fever or focal deficit",
+        "New tachycardia and hypertension"
+      ],
+      "reasoning": [
+        "Link the abrupt medication interruption to the new syndrome",
+        "Distinguish withdrawal from residual sedation and situational distress",
+        "Anticipate a seizure risk requiring urgent authorized management"
+      ],
+      "debrief": "Medication omission can cause harm as well as medication administration. Build the timeline around both exposures and interruptions.",
+      "conflict": "An anxious appearance and normal temperature may suggest uncomplicated distress while the medication timeline indicates a higher-risk withdrawal process.",
+      "anticipation": "Escalate worsening confusion, seizures or instability and maintain the monitoring and safety measures in the revised plan.",
+      "uncertainty": "The findings support a withdrawal concern but do not exclude another cause of delirium or determine the appropriate replacement regimen.",
+      "references": [
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://www.fda.gov/drugs/drug-safety-and-availability/fda-requiring-boxed-warning-updated-improve-safe-use-benzodiazepine-drug-class",
+          "title": "Clinical reference — www.fda.gov"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-insulin-interrupted-feeding",
+    "revision": "2.0:2026-12-06.1",
+    "context": "Continuous enteral feeding stops unexpectedly because the feeding tube becomes displaced. Regular insulin for nutritional coverage was administered one hour earlier, and the patient cannot swallow safely. Bedside glucose is 92 mg/dL, down from 158 two hours earlier. The unit has an authorized feed-interruption pathway specifying glucose checks and intravenous dextrose when indicated.",
+    "prompt": "Which action best addresses the immediate treatment mismatch?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Omit the next nutritional dose and retain the usual glucose-check schedule",
+        "explanation": "Omitting future coverage may be appropriate under the revised plan, but it does not address insulin already active or the current falling trend. More immediate monitoring and contingency support are needed."
+      },
+      {
+        "id": "B",
+        "text": "Wait for confirmed hypoglycemia before changing monitoring or carbohydrate delivery",
+        "explanation": "The case provides an anticipatory pathway for a foreseeable mismatch. Waiting for hypoglycemia misses the opportunity to prevent harm during active insulin exposure, particularly when the patient cannot take oral rescue carbohydrate."
+      },
+      {
+        "id": "C",
+        "text": "Activate the feed-interruption pathway for monitoring and prescribed alternative carbohydrate support",
+        "explanation": "Stopping enteral feeding does not stop the effect of insulin already administered. The falling glucose and unavailable oral route require the authorized interruption response, which may include intravenous dextrose during active insulin time and prompt clinical review. Tube replacement is important, but should not leave an unaddressed carbohydrate gap."
+      },
+      {
+        "id": "D",
+        "text": "Prioritize tube replacement and use restored feeding as the glucose-protection plan",
+        "explanation": "Replacing the tube may take time and requires confirmation before feeding resumes. It cannot be assumed to provide carbohydrate before active insulin lowers glucose further; use the interruption pathway while restoring nutrition safely."
+      }
+    ],
+    "correct": [
+      "C"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "challenge",
+    "sources": [
+      "insulinSafety",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "take_action",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Unexpected loss of continuous carbohydrate delivery",
+        "Recent nutritional insulin remains active",
+        "Falling glucose before the hypoglycemia threshold",
+        "Unsafe swallowing with an authorized interruption pathway"
+      ],
+      "reasoning": [
+        "Connect the ongoing insulin effect to interrupted carbohydrate delivery",
+        "Select an authorized preventive response matched to the available route"
+      ],
+      "debrief": "The treatment timeline continues when a feed stops. Assess active insulin, the glucose trajectory and the available carbohydrate route before the patient becomes symptomatic.",
+      "references": [
+        {
+          "url": "https://diabetesjournals.org/care/article/49/Supplement_1/S339/163925/16-Diabetes-Care-in-the-Hospital-Standards-of-Care",
+          "title": "ADA 2026: diabetes care in the hospital"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://doi.org/10.2337/dc26-s016",
+          "title": "Clinical reference — doi.org"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-insulin-concentration-device",
+    "revision": "2.0:2026-12-06.1",
+    "context": "A patient has a verified order for subcutaneous HUMULIN R U-500 from a vial. Pharmacy supplies the labeled U-500 vial, but the medication tray contains a U-100 insulin syringe and a handwritten conversion note from an old home routine. The patient says that this was how doses used to be measured. No insulin has yet been prepared or administered.",
+    "prompt": "Which action best resolves the identified administration risk?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Obtain the dedicated U-500 syringe and verify the dose in actual units",
+        "explanation": "The U-500 vial is administered with a dedicated U-500 insulin syringe, without dose conversion. A familiar U-100 routine and handwritten scale create concentration-related error risk. Pause preparation, obtain the correct device and reconcile the prescribed actual units with pharmacy and policy; do not improvise a conversion or substitute a different concentration independently."
+      },
+      {
+        "id": "B",
+        "text": "Use the U-100 syringe after independently checking the handwritten conversion with another nurse",
+        "explanation": "A second arithmetic check does not make a mismatched device the recommended administration system. The current U-500 instructions call for the dedicated syringe and actual-unit dosing without conversion."
+      },
+      {
+        "id": "C",
+        "text": "Use the patient’s familiar measuring method while confirming the next dose with pharmacy",
+        "explanation": "Past familiarity does not validate a legacy device conversion in the current setting. Resolve the concentration and device mismatch before the first preparation rather than carrying an unsafe process forward."
+      },
+      {
+        "id": "D",
+        "text": "Substitute a U-100 vial so the supplied syringe can display the ordered number directly",
+        "explanation": "Changing concentration and formulation is a prescribing and pharmacy decision, not a device workaround. The safe response is to provide the correct equipment for the verified product or obtain a revised authorized plan."
+      }
+    ],
+    "correct": [
+      "A"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "challenge",
+    "sources": [
+      "medicationSafety",
+      "insulinSafety"
+    ],
+    "origin": "authored",
+    "skill": "take_action",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Verified HUMULIN R U-500 vial order",
+        "U-100 syringe supplied rather than a dedicated U-500 syringe",
+        "Old handwritten conversion instructions",
+        "No dose yet prepared or given"
+      ],
+      "reasoning": [
+        "Identify the concentration and device mismatch before administration",
+        "Replace an obsolete conversion process with the product-specific system"
+      ],
+      "debrief": "High-alert medication safety depends on the complete product-and-device system. A correct calculation cannot compensate for an inappropriate administration device.",
+      "references": [
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://diabetesjournals.org/care/article/49/Supplement_1/S339/163925/16-Diabetes-Care-in-the-Hospital-Standards-of-Care",
+          "title": "ADA 2026: diabetes care in the hospital"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b60e8dd0-1d48-4dc9-87fd-e14675255e8c",
+          "title": "Clinical reference — dailymed.nlm.nih.gov"
+        },
+        {
+          "url": "https://pi.lilly.com/us/humulin-r-u500-pi.pdf",
+          "title": "Clinical reference — pi.lilly.com"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-insulin-steroid-renal-change",
+    "revision": "2.0:2026-12-06.1",
+    "context": "An adult with type 2 diabetes received morning NPH added to cover prednisone-associated afternoon hyperglycemia. Prednisone is reduced from 40 to 10 mg today, but the added NPH order is unchanged. Intake has also fallen and creatinine has increased from 1.0 to 2.1 mg/dL over forty-eight hours. Fasting glucose is 106 mg/dL after an overnight value of 72. The morning insulin dose is due, and yesterday’s afternoon glucose was 248 mg/dL on the higher steroid dose.",
+    "prompt": "Which review is most important before implementing the morning insulin plan?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Prioritize correction insulin alone while withholding the scheduled regimen until intake normalizes",
+        "explanation": "Correction-only treatment does not automatically replace scheduled needs. The appropriate response is to reassess the particular steroid-linked component and overall regimen, rather than substituting a reactive strategy for all scheduled therapy."
+      },
+      {
+        "id": "B",
+        "text": "Reassess the added steroid-linked insulin against the lower steroid, intake and renal trends",
+        "explanation": "The reason for the extra insulin has changed while reduced intake and kidney dysfunction may further lower current needs. Yesterday’s glucose cannot justify carrying the same added dose forward automatically. Obtain an individualized authorized adjustment and monitoring plan before administration; the data do not support calculating a new dose solely by the prednisone ratio or stopping every insulin component."
+      },
+      {
+        "id": "C",
+        "text": "Retain the added NPH until an afternoon glucose on the lower steroid demonstrates the requirement",
+        "explanation": "Waiting for an afternoon result after giving an unchanged dose may expose the patient to preventable hypoglycemia. Several prospective risk factors have already changed, so they should inform the plan before dosing."
+      },
+      {
+        "id": "D",
+        "text": "Reduce every insulin component in direct proportion to the prednisone dose reduction",
+        "explanation": "Different components serve different purposes, and insulin needs do not necessarily fall linearly with the steroid dose. Nutrition, renal clearance and the glucose pattern require individualized review rather than a blanket proportional calculation."
+      }
+    ],
+    "correct": [
+      "B"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "advanced",
+    "sources": [
+      "insulinSafety",
+      "aki",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "evaluate_outcomes",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "NPH was added for a higher prednisone exposure",
+        "Prednisone falls from 40 to 10 mg with unchanged insulin",
+        "Reduced intake",
+        "Acute creatinine rise",
+        "Current glucose 106 after a low-normal overnight result",
+        "Prior afternoon hyperglycemia occurred under different conditions"
+      ],
+      "reasoning": [
+        "Reevaluate the indication for the added insulin after the steroid change",
+        "Integrate nutrition, renal function and recent glucose rather than using one historical value",
+        "Request a component-specific authorized plan and monitoring"
+      ],
+      "debrief": "A treatment added for a temporary driver should be reviewed when that driver changes. Reassess the indication and individual components before reusing yesterday’s regimen.",
+      "conflict": "Yesterday’s afternoon hyperglycemia favors more insulin, while today’s lower steroid, intake and clearance favor reduced exposure.",
+      "anticipation": "Monitor for hypoglycemia and reassess the afternoon pattern after the revised plan rather than assuming the prior dose remains appropriate.",
+      "uncertainty": "The facts do not establish an exact replacement dose or whether all scheduled components need the same adjustment.",
+      "references": [
+        {
+          "url": "https://diabetesjournals.org/care/article/49/Supplement_1/S339/163925/16-Diabetes-Care-in-the-Hospital-Standards-of-Care",
+          "title": "ADA 2026: diabetes care in the hospital"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations",
+          "title": "NICE NG148: acute kidney injury"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://doi.org/10.2337/dc26-s016",
+          "title": "Clinical reference — doi.org"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-insulin-pump-capacity",
+    "revision": "2.0:2026-12-06.1",
+    "context": "A hospitalized adult with type 1 diabetes uses a personal pump delivering rapid-acting insulin for basal and mealtime needs. New delirium prevents reliable operation, and available bedside staff are not trained to manage this pump. Glucose is currently 168 mg/dL with no measured ketones, but oral intake has become unpredictable and kidney function is worsening. The diabetes team is available to prescribe a hospital-managed replacement regimen. The nurse is deciding how to coordinate removal and replacement.",
+    "prompt": "Which transition plan best protects against both ongoing device risk and an insulin gap?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Disconnect the pump and use intermittent correction insulin until the patient can manage it",
+        "explanation": "Correction doses do not ensure continuous basal coverage in type 1 diabetes. This removes one risk while creating another; current glucose and absent ketones do not establish that an interruption is safe."
+      },
+      {
+        "id": "B",
+        "text": "Continue the home settings under routine observation while the team confirms the next meal",
+        "explanation": "The ability to monitor glucose does not provide the missing capacity to operate and manage the pump safely. The new delirium and lack of trained support require a coordinated alternative rather than passive continuation."
+      },
+      {
+        "id": "C",
+        "text": "Convert to the full home daily dose without adjustment to preserve the established basal requirement",
+        "explanation": "Basal insulin remains necessary, but the exact hospital regimen must account for renal function, intake, illness and delivery timing. Copying the entire home dose without review can cause excessive exposure and does not by itself ensure a gap-free transition."
+      },
+      {
+        "id": "D",
+        "text": "Coordinate prescribed alternative insulin coverage with pump discontinuation and individualized monitoring",
+        "explanation": "The current conditions no longer support safe personal pump self-management. Because the pump supplies basal insulin using a rapid-acting product, stopping it without an effective replacement can create an insulin gap and ketoacidosis risk despite the current glucose. Coordinate the route, timing and adjusted doses with the diabetes team and institutional policy, considering intake and renal changes rather than copying the home settings automatically."
+      }
+    ],
+    "correct": [
+      "D"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "advanced",
+    "sources": [
+      "insulinSafety",
+      "aki",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "generate_solutions",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Type 1 diabetes with pump-delivered rapid-acting basal insulin",
+        "New inability to self-manage",
+        "No available model-trained bedside manager",
+        "Currently acceptable glucose without ketones",
+        "Variable intake and worsening kidney function",
+        "Diabetes team can prescribe and coordinate replacement"
+      ],
+      "reasoning": [
+        "Reassess self-management eligibility after a cognitive change",
+        "Identify the basal-coverage consequence of interrupting rapid-acting pump delivery",
+        "Coordinate an authorized individualized replacement without an insulin gap"
+      ],
+      "debrief": "A safe transition must address both sides: why the old delivery method is no longer suitable and how essential treatment continues during the change.",
+      "conflict": "Current glucose is reassuring although the patient cannot safely manage the delivery system and still needs continuous basal insulin.",
+      "anticipation": "Monitor glucose, symptoms and ketones as indicated through the transition and reassess for hypoglycemia with reduced intake or clearance.",
+      "uncertainty": "The available information does not determine the appropriate route, exact dose or overlap timing for the replacement regimen.",
+      "references": [
+        {
+          "url": "https://diabetesjournals.org/care/article/49/Supplement_1/S339/163925/16-Diabetes-Care-in-the-Hospital-Standards-of-Care",
+          "title": "ADA 2026: diabetes care in the hospital"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations",
+          "title": "NICE NG148: acute kidney injury"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://doi.org/10.2337/dc26-s016",
+          "title": "Clinical reference — doi.org"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9653018/",
+          "title": "Clinical reference — pmc.ncbi.nlm.nih.gov"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-anticoagulant-occult-bleeding",
+    "revision": "2.0:2026-12-06.1",
+    "context": "An adult receiving apixaban develops new deep flank and groin pain with lightheadedness. Hemoglobin falls from 11.2 to 8.8 g/dL over twelve hours without visible external bleeding. Blood pressure falls from 132/76 to 100/62, while pulse remains 78/min on a beta blocker. The nurse is deciding which pattern needs urgent investigation.",
+    "prompt": "Which concern should lead the urgent handoff?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Possible occult internal bleeding despite absent visible loss and a normal-range pulse",
+        "explanation": "The pain, hemoglobin decline and circulatory change during anticoagulation raise concern for concealed bleeding, including a possible retroperitoneal source. No external blood and a pulse modified by a beta blocker do not establish safety. Seek urgent clinical assessment and follow the authorized bleeding and medication plan; the observations identify risk rather than confirm a bleeding site."
+      },
+      {
+        "id": "B",
+        "text": "Musculoskeletal groin strain with a separate dilutional explanation for the hemoglobin decline",
+        "explanation": "A strain and dilution are possible in selected contexts, but neither is established here. Separating the findings into benign explanations risks missing a coherent bleeding pattern with hemodynamic change."
+      },
+      {
+        "id": "C",
+        "text": "Beta-blocker adverse effects as the principal explanation for the pressure and dizziness",
+        "explanation": "A beta blocker can affect pulse and pressure, but it does not adequately explain the new pain and substantial hemoglobin decline. It may blunt a familiar warning sign rather than provide a complete alternative diagnosis."
+      },
+      {
+        "id": "D",
+        "text": "Uncomplicated orthostatic intolerance with incidental anemia during reduced activity in hospital",
+        "explanation": "Orthostatic symptoms warrant assessment, but the acute hemoglobin and pain pattern on anticoagulation makes concealed bleeding a higher-priority concern. A positional label should not close the underlying cause assessment."
+      }
+    ],
+    "correct": [
+      "A"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "challenge",
+    "sources": [
+      "apixabanLabel",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "recognize_cues",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Apixaban exposure",
+        "New flank/groin pain and lightheadedness",
+        "Hemoglobin falls by 2.4 g/dL within twelve hours",
+        "Falling pressure without tachycardia on a beta blocker"
+      ],
+      "reasoning": [
+        "Integrate a concealed-loss pattern across symptoms, hemoglobin and pressure",
+        "Recognize why absent external loss and tachycardia do not exclude bleeding"
+      ],
+      "debrief": "Bleeding does not need to be visible. Look for linked changes and consider medicines that alter the expected compensatory signs.",
+      "references": [
+        {
+          "url": "https://packageinserts.bms.com/pi/pi_eliquis.pdf",
+          "title": "Bristol Myers Squibb/Pfizer: Eliquis prescribing information"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-anticoagulant-neuraxial-change",
+    "revision": "2.0:2026-12-06.1",
+    "context": "A postoperative adult has recently had an epidural catheter removed and is receiving apixaban under the current orders. New severe midline back pain is followed by bilateral leg weakness. The patient cannot initiate urination and the bladder is distended. These findings were absent at the previous assessment, and the next anticoagulant dose is due.",
+    "prompt": "Which response best addresses the time-sensitive risk?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Request analgesia and repeat the motor examination after the medication has taken effect",
+        "explanation": "Pain can limit effort, but the combination of bilateral weakness and bladder dysfunction requires urgent neurologic evaluation now. Analgesia may be coordinated with that response rather than used as a diagnostic waiting period."
+      },
+      {
+        "id": "B",
+        "text": "Request assessment for residual neuraxial block before activating an urgent spinal pathway",
+        "explanation": "Anesthesia assessment can contribute, but the new weakness and bladder dysfunction after a previously normal examination require urgent evaluation for compression during anticoagulation. Arrange the appropriate teams in parallel rather than making a residual-block explanation the first condition for escalation."
+      },
+      {
+        "id": "C",
+        "text": "Activate urgent neurologic and spinal evaluation and clarify the due anticoagulant dose",
+        "explanation": "New motor and bladder dysfunction with back pain after neuraxial care during anticoagulation raises concern for spinal or epidural hematoma. Urgent evaluation matters because delayed treatment can threaten lasting function. Escalate immediately, communicate medication and catheter timing and clarify administration under the emergency plan rather than treating the bladder or pain in isolation."
+      },
+      {
+        "id": "D",
+        "text": "Prioritize bladder drainage and reassess leg strength after the discomfort improves",
+        "explanation": "Retention needs treatment, but it is also a neurologic warning sign in this context. Managing it as the initial isolated explanation could delay assessment of spinal compression."
+      }
+    ],
+    "correct": [
+      "C"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "challenge",
+    "sources": [
+      "apixabanLabel",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "take_action",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Recent neuraxial catheter removal with anticoagulant exposure",
+        "New severe midline back pain",
+        "New bilateral leg weakness",
+        "New urinary dysfunction before a due dose"
+      ],
+      "reasoning": [
+        "Connect the procedural and medication timeline to new spinal warning signs",
+        "Prioritize urgent evaluation rather than separate symptom trials"
+      ],
+      "debrief": "Combine anatomy, timing and function. New leg and bladder findings after neuraxial care can change the urgency far more than pain severity alone.",
+      "references": [
+        {
+          "url": "https://packageinserts.bms.com/pi/pi_eliquis.pdf",
+          "title": "Bristol Myers Squibb/Pfizer: Eliquis prescribing information"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-anticoagulant-interaction",
+    "revision": "2.0:2026-12-06.1",
+    "context": "A patient taking apixaban for atrial fibrillation with a previous embolic stroke is prescribed oral itraconazole. Creatinine has risen from 0.9 to 1.8 mg/dL during the current illness. Hemoglobin is stable and no bleeding is visible. The routine INR is 1.0, and the unchanged apixaban order remains active. Pharmacy identifies itraconazole as a combined strong CYP3A4 and P-glycoprotein inhibitor.",
+    "prompt": "Which interpretation best supports an informed prescribing review?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Stable hemoglobin supports continuing the regimen until a bleeding-related laboratory trend appears",
+        "explanation": "Stable hemoglobin describes the current state rather than validating future exposure after an interaction. Medication review should address foreseeable risk before bleeding develops."
+      },
+      {
+        "id": "B",
+        "text": "The prior stroke makes preserving the current dose more important than reviewing the interaction",
+        "explanation": "Prior stroke increases the importance of effective anticoagulation, but does not make excessive exposure acceptable. The prescribing plan must balance both risks and may involve the interacting drug or anticoagulant strategy."
+      },
+      {
+        "id": "C",
+        "text": "Inhibition can increase apixaban exposure even when INR and hemoglobin remain reassuring",
+        "explanation": "Strong combined CYP3A4/P-glycoprotein inhibition can increase apixaban exposure and requires product-specific prescribing review. A normal INR does not reliably quantify its anticoagulant effect, and absent current bleeding does not remove prospective interaction risk. Renal change and the indication also matter: request an authorized interaction and regimen review rather than independently stopping treatment or applying a universal dose reduction."
+      },
+      {
+        "id": "D",
+        "text": "A normal INR supports unchanged exposure despite the newly identified clearance interaction",
+        "explanation": "INR is not a reliable monitor of apixaban effect. A normal result cannot negate the known interaction or establish that the unchanged regimen is appropriate during renal change."
+      }
+    ],
+    "correct": [
+      "C"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "advanced",
+    "sources": [
+      "apixabanLabel",
+      "aki",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "analyze_cues",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Apixaban used for substantial thromboembolic risk",
+        "New combined strong CYP3A4/P-glycoprotein inhibitor",
+        "Acute kidney-function decline",
+        "No visible bleeding with currently stable hemoglobin",
+        "Routine INR 1.0",
+        "Unchanged anticoagulant order"
+      ],
+      "reasoning": [
+        "Connect the new inhibitor to apixaban exposure rather than INR response",
+        "Balance prospective bleeding risk with the continuing thromboembolic indication",
+        "Identify the need for a product-specific authorized review before harm appears"
+      ],
+      "debrief": "A current normal observation cannot clear a future interaction. Review exposure and competing treatment risks before a new regimen is carried forward.",
+      "conflict": "High thromboembolic risk and reassuring current tests compete with a new interaction and renal decline that can increase exposure risk.",
+      "anticipation": "Clarify the revised regimen before due doses and monitor bleeding, renal trend and the continuity of effective anticoagulation.",
+      "uncertainty": "The information does not determine a specific replacement drug or dose, nor does it prove bleeding has occurred.",
+      "references": [
+        {
+          "url": "https://packageinserts.bms.com/pi/pi_eliquis.pdf",
+          "title": "Bristol Myers Squibb/Pfizer: Eliquis prescribing information"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations",
+          "title": "NICE NG148: acute kidney injury"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-digoxin-sample-timing",
+    "revision": "2.0:2026-12-06.1",
+    "context": "An adult on stable oral digoxin has a concentration reported as 2.3 ng/mL. The blood sample was obtained one hour after the morning dose, whereas the previous 0.8 ng/mL result was drawn before a dose. Renal function, pulse and ECG are unchanged, and no gastrointestinal or visual symptoms are reported. The nurse is asked to interpret whether the results establish new accumulation.",
+    "prompt": "Which interpretation best accounts for the comparison?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Early distribution-phase sampling limits direct comparison with the previous pre-dose concentration",
+        "explanation": "Digoxin concentrations should be interpreted with sampling time and clinical context. A sample obtained before tissue distribution is complete can misrepresent the clinically comparable concentration; current labeling recommends pre-dose sampling or at least six hours after the last dose. Verify timing and obtain clinician-directed follow-up rather than declaring accumulation or safety from this number alone."
+      },
+      {
+        "id": "B",
+        "text": "The higher concentration establishes reduced clearance despite the unchanged kidney-function trend",
+        "explanation": "Accumulation remains a clinical possibility when supported by other evidence, but these differently timed samples do not establish it. The early post-dose distribution phase is an important alternative explanation."
+      },
+      {
+        "id": "C",
+        "text": "The unchanged pulse validates both samples as equivalent measures of therapeutic exposure",
+        "explanation": "An unchanged pulse does not make differently timed samples comparable or exclude toxicity. Clinical response and laboratory timing answer different questions and must both inform the review."
+      },
+      {
+        "id": "D",
+        "text": "Meal-related absorption variability is the leading explanation for the difference between samples",
+        "explanation": "Absorption can vary, but the clear difference in sampling relative to the dose is more immediately informative. No meal or formulation change is provided to support that explanation over the known timing problem."
+      }
+    ],
+    "correct": [
+      "A"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "challenge",
+    "sources": [
+      "digoxinLabel",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "analyze_cues",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "New concentration drawn one hour after an oral dose",
+        "Previous concentration was drawn before dosing",
+        "Stable renal function and ECG",
+        "No new compatible symptoms"
+      ],
+      "reasoning": [
+        "Compare drug-level sampling conditions before interpreting the numerical trend",
+        "Integrate the clinical and renal data without using either as an exclusion test"
+      ],
+      "debrief": "A drug level is a timed measurement, not a context-free score. Confirm the relationship to dosing before treating two results as a true exposure trend.",
+      "references": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dba3b3f7-3ff2-4996-8653-b0e54a398bf9",
+          "title": "DailyMed: digoxin tablets prescribing information"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=42d079a7-def1-4220-b71f-db2651966ffe",
+          "title": "Clinical reference — dailymed.nlm.nih.gov"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-digoxin-electrolyte-susceptibility",
+    "revision": "2.0:2026-12-06.1",
+    "context": "A patient taking digoxin and a loop diuretic develops nausea, visual disturbance and new ventricular ectopy after several days of poor intake. Potassium is 2.8 mmol/L and magnesium is below the laboratory interval. Creatinine rises from 1.0 to 1.9 mg/dL. The digoxin concentration is 1.1 ng/mL, obtained twelve hours after the last dose and displayed within the laboratory interval. Pulse is 56/min compared with a usual rate around 76.",
+    "prompt": "Which concern best integrates the findings for urgent assessment?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Isolated potassium depletion with digoxin excluded by the correctly timed concentration",
+        "explanation": "Potassium depletion itself can cause ectopy, but it also increases digoxin susceptibility. Treating the two as mutually exclusive overlooks their interaction and the compatible gastrointestinal, visual and rate changes."
+      },
+      {
+        "id": "B",
+        "text": "Expected rate control with unrelated gastrointestinal symptoms during the acute illness",
+        "explanation": "A slower rate is not automatically a favorable response when new ectopy and compatible systemic symptoms appear with electrolyte and renal changes. The treatment response needs reassessment rather than a benign rate-control label."
+      },
+      {
+        "id": "C",
+        "text": "Renal illness alone causing nausea and ectopy without a change in drug-related risk",
+        "explanation": "Kidney dysfunction may contribute directly, but it also changes digoxin handling. Ignoring the medication contribution fails to integrate the electrolyte susceptibility and the new symptom cluster."
+      },
+      {
+        "id": "D",
+        "text": "Digoxin-related cardiac toxicity risk amplified by electrolyte depletion and impaired clearance",
+        "explanation": "Low potassium and magnesium increase myocardial susceptibility to digoxin, and renal dysfunction can increase ongoing exposure. A laboratory-range concentration therefore does not exclude a clinically important drug contribution to the symptoms and rhythm change. Obtain urgent monitored assessment and an authorized drug/electrolyte plan; do not infer a particular antidote dose from these data."
+      }
+    ],
+    "correct": [
+      "D"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "advanced",
+    "sources": [
+      "digoxinLabel",
+      "aki",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "prioritize_hypotheses",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Digoxin with loop-diuretic exposure and poor intake",
+        "New nausea and visual disturbance",
+        "New ventricular ectopy with a slower pulse",
+        "Potassium 2.8 mmol/L and low magnesium",
+        "Acute creatinine rise",
+        "Correctly timed digoxin level within the displayed interval"
+      ],
+      "reasoning": [
+        "Integrate myocardial electrolyte susceptibility with renal drug handling",
+        "Evaluate the concentration in clinical context",
+        "Prioritize a combined cardiac and medication assessment over a single-cause explanation"
+      ],
+      "debrief": "Concentration and susceptibility are separate dimensions of drug risk. A level may be within a laboratory interval while the patient becomes more vulnerable to its effects.",
+      "conflict": "The drug level appears reassuring while symptoms, rhythm and factors increasing sensitivity deteriorate.",
+      "anticipation": "Monitor rhythm and hemodynamics and reassess electrolytes and clinical response under the authorized management plan.",
+      "uncertainty": "The data raise a toxicity concern but do not identify a sole cause of ectopy or determine whether digoxin immune Fab is indicated.",
+      "references": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dba3b3f7-3ff2-4996-8653-b0e54a398bf9",
+          "title": "DailyMed: digoxin tablets prescribing information"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations",
+          "title": "NICE NG148: acute kidney injury"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=42d079a7-def1-4220-b71f-db2651966ffe",
+          "title": "Clinical reference — dailymed.nlm.nih.gov"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-medtox-digoxin-fab-reassessment",
+    "revision": "2.0:2026-12-06.1",
+    "context": "A patient with severe digoxin toxicity and kidney dysfunction receives prescribed digoxin immune Fab. The rhythm and blood pressure improve, but a later routine total digoxin immunoassay reports a much higher concentration than the pretreatment sample. Potassium falls from 5.9 to 3.3 mmol/L over the first hours. Creatinine remains 2.8 mg/dL and the patient is on continuous cardiac monitoring. The laboratory confirms that the assay does not separately quantify unbound digoxin.",
+    "prompt": "Which reassessment plan best addresses the discordant digoxin and potassium results?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Use improved rhythm to conclude that both the laboratory rise and electrolyte fall are benign",
+        "explanation": "Improved rhythm supports a treatment response but does not validate all later results as harmless. The assay limitation and potassium change need separate interpretation, and recurrence remains possible with impaired elimination."
+      },
+      {
+        "id": "B",
+        "text": "Interpret total digoxin cautiously and prioritize the potassium trend with continued clinical monitoring",
+        "explanation": "Fab-bound digoxin can make routine total concentrations misleading after treatment; a rise does not alone prove treatment failure or justify another antidote dose. Reversal can shift potassium back into cells, making the falling concentration clinically important. Report and manage that trend under the authorized plan, while maintaining prolonged vigilance for recurrent toxicity in kidney dysfunction and using specialist/laboratory advice if free-drug testing is needed."
+      },
+      {
+        "id": "C",
+        "text": "Use the higher total concentration as the principal evidence that additional Fab is needed",
+        "explanation": "A routine total assay after Fab does not distinguish bound from pharmacologically active unbound drug. Re-dosing must be based on the clinical assessment and appropriate expert interpretation rather than this number alone."
+      },
+      {
+        "id": "D",
+        "text": "Treat the lower potassium as expected recovery and reduce the intensity of surveillance",
+        "explanation": "The direction is expected after reversal, but a fall into hypokalemia can create a new arrhythmia risk and needs active review. Persistent kidney dysfunction also supports continued surveillance for recurrent toxicity rather than reduced monitoring."
+      }
+    ],
+    "correct": [
+      "B"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "medications-safety",
+    "collectionTitle": "Medication decisions",
+    "category": "Pharmacology",
+    "level": "advanced",
+    "sources": [
+      "digoxinLabel",
+      "aki",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "evaluate_outcomes",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Digoxin immune Fab administered for established toxicity",
+        "Improved rhythm and hemodynamics",
+        "Higher routine total digoxin after treatment",
+        "Assay does not separately report free digoxin",
+        "Potassium falls to 3.3 mmol/L",
+        "Significant persistent kidney dysfunction"
+      ],
+      "reasoning": [
+        "Distinguish post-antidote total concentration from active unbound drug",
+        "Recognize the new potassium-related risk during a favorable clinical response",
+        "Anticipate recurrence and prolonged monitoring needs with kidney dysfunction"
+      ],
+      "debrief": "Treatment can change both physiology and what a test means. Evaluate the assay, clinical response and emerging treatment-related risk separately.",
+      "conflict": "Clinical improvement coexists with a higher total assay result and a new low potassium concentration.",
+      "anticipation": "Reassess potassium, rhythm and hemodynamics after the authorized intervention and monitor for recurrent toxicity during impaired clearance.",
+      "uncertainty": "The routine total concentration does not quantify free digoxin or independently determine the need for additional Fab.",
+      "references": [
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dba3b3f7-3ff2-4996-8653-b0e54a398bf9",
+          "title": "DailyMed: digoxin tablets prescribing information"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations",
+          "title": "NICE NG148: acute kidney injury"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c05ee6a5-c98b-45f4-83fd-40781639d653",
+          "title": "Clinical reference — dailymed.nlm.nih.gov"
+        }
+      ]
+    }
   }
 ]

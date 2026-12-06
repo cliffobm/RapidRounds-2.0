@@ -206,7 +206,7 @@ test('phone topic choices lead to focused practice, brief guided feedback and a 
         page.getByRole('textbox', { name: 'Search practice topics' })
       ).toBeVisible()
       await expect(
-        page.getByRole('button', { name: /Mixed topics 320 questions/ })
+        page.getByRole('button', { name: /Mixed topics 340 questions/ })
       ).toHaveAttribute('aria-pressed', 'true')
       await page
         .getByRole('button', {

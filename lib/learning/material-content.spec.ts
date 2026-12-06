@@ -156,10 +156,16 @@ describe('new source-informed learning material', () => {
     )
   })
   it('links every lesson to existing new questions and supplies unambiguous scored checks', () => {
-    expect(materialStudyTopics).toHaveLength(6)
+    expect(materialStudyTopics).toHaveLength(7)
     for (const topic of materialStudyTopics) {
       expect(topic.sections).toHaveLength(
-        ['neurologic-trends', 'sepsis-reassessment'].includes(topic.id) ? 4 : 3
+        [
+          'neurologic-trends',
+          'sepsis-reassessment',
+          'medication-toxicity',
+        ].includes(topic.id)
+          ? 4
+          : 3
       )
       expect(
         practiceLibrary.some(
