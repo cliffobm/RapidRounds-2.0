@@ -12,10 +12,10 @@ import {
 } from './practice-library'
 
 describe('unified practice library', () => {
-  it('contains 320 unique v2 questions in 20 complete collections', () => {
-    expect(practiceLibrary).toHaveLength(320)
+  it('contains 340 unique v2 questions in 20 complete collections', () => {
+    expect(practiceLibrary).toHaveLength(340)
     expect(new Set(practiceLibrary.map((question) => question.id)).size).toBe(
-      320
+      340
     )
     expect(practiceCollections).toHaveLength(20)
     expect(
@@ -23,14 +23,16 @@ describe('unified practice library', () => {
         (total, collection) => total + collection.count,
         0
       )
-    ).toBe(320)
+    ).toBe(340)
     expect(
       practiceCollections.every(
         (collection) =>
           collection.count ===
-          (['neuro_template', 'sepsis_septic_shock'].includes(collection.id)
-            ? 25
-            : 15)
+          (collection.id === 'medications-safety'
+            ? 35
+            : ['neuro_template', 'sepsis_septic_shock'].includes(collection.id)
+              ? 25
+              : 15)
       )
     ).toBe(true)
     expect(
@@ -77,7 +79,7 @@ describe('unified practice library', () => {
     }
     for (const level of ['foundation', 'challenge', 'advanced'] as const)
       expect(practicePool('all', level)).toHaveLength(
-        level === 'foundation' ? 100 : 110
+        level === 'foundation' ? 100 : 120
       )
     for (const collection of practiceCollections)
       for (const level of ['foundation', 'challenge', 'advanced'] as const)
@@ -85,10 +87,13 @@ describe('unified practice library', () => {
           practicePool(collection.id, level),
           `${collection.id}/${level}`
         ).toHaveLength(
-          ['neuro_template', 'sepsis_septic_shock'].includes(collection.id) &&
-            level !== 'foundation'
-            ? 10
-            : 5
+          collection.id === 'medications-safety' && level !== 'foundation'
+            ? 15
+            : ['neuro_template', 'sepsis_septic_shock'].includes(
+                  collection.id
+                ) && level !== 'foundation'
+              ? 10
+              : 5
         )
   })
 

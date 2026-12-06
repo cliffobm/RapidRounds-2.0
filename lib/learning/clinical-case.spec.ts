@@ -109,7 +109,9 @@ describe('original NCJMM case content', () => {
     const ids = new Set<string>()
     for (const caseStory of clinicalCases) {
       expect(caseStory.reviewStatus).toBe('draft')
-      expect(caseStory.revision).toBe('2026-12-06.1')
+      expect(caseStory.revision).toMatch(
+        /^\d{4}-\d{2}-\d{2}\.\d+(?:-[a-z0-9]+)?$/
+      )
       expect(caseStory.variants.map((v) => v.id)).toEqual(['v01', 'v02'])
       expect(caseStory.references.length).toBeGreaterThan(0)
       expect(

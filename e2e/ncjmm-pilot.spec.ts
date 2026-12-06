@@ -42,13 +42,17 @@ for (const story of clinicalCases)
     }) => {
       await page.setViewportSize({
         width:
-          story.id === 'neuro-deterioration' && variant.id === 'v01'
+          ['neuro-deterioration', 'lithium-toxicity'].includes(story.id) &&
+          variant.id === 'v01'
             ? 320
             : 390,
         height: 844,
       })
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      if (story.id === 'sepsis-reassessment' && variant.id === 'v02') {
+      if (
+        ['sepsis-reassessment', 'insulin-safety'].includes(story.id) &&
+        variant.id === 'v02'
+      ) {
         await page.goto('/settings')
         await page.getByRole('radio', { name: 'Dark', exact: true }).check()
       }
@@ -91,8 +95,10 @@ for (const story of clinicalCases)
         ).toBe(true)
         if (
           index === 1 &&
-          ((story.id === 'neuro-deterioration' && variant.id === 'v01') ||
-            (story.id === 'sepsis-reassessment' && variant.id === 'v02'))
+          ((['neuro-deterioration', 'lithium-toxicity'].includes(story.id) &&
+            variant.id === 'v01') ||
+            (['sepsis-reassessment', 'insulin-safety'].includes(story.id) &&
+              variant.id === 'v02'))
         ) {
           await page.addScriptTag({
             path: require.resolve('axe-core/axe.min.js'),
@@ -112,12 +118,13 @@ for (const story of clinicalCases)
           expect(violations).toEqual([])
         }
         if (
-          story.id === 'neuro-deterioration' &&
-          variant.id === 'v01' &&
-          index === 1
+          index === 1 &&
+          ((['neuro-deterioration', 'lithium-toxicity'].includes(story.id) &&
+            variant.id === 'v01') ||
+            (story.id === 'insulin-safety' && variant.id === 'v02'))
         )
           await page.screenshot({
-            path: 'test-results/ncjmm-phone-matrix.png',
+            path: `test-results/${story.id}-phone-matrix.png`,
             fullPage: true,
           })
         await page
@@ -133,9 +140,13 @@ for (const story of clinicalCases)
       await expect(
         page.getByText('10 of 12 points', { exact: false })
       ).toBeVisible()
-      if (story.id === 'neuro-deterioration' && variant.id === 'v01')
+      if (
+        (['neuro-deterioration', 'lithium-toxicity'].includes(story.id) &&
+          variant.id === 'v01') ||
+        (story.id === 'insulin-safety' && variant.id === 'v02')
+      )
         await page.screenshot({
-          path: 'test-results/ncjmm-phone-debrief.png',
+          path: `test-results/${story.id}-phone-debrief.png`,
           fullPage: true,
         })
       const attempts = readAttempts(

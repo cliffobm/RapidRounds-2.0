@@ -75,13 +75,13 @@ describe('UnifiedPractice', () => {
   })
   it('shows searchable topic choices immediately and makes all topics discoverable without a dropdown', async () => {
     render(<UnifiedPractice />)
-    expect(await screen.findByText('320 questions available.')).toBeVisible()
+    expect(await screen.findByText('340 questions available.')).toBeVisible()
     expect(screen.getByText('Selected topic')).toBeVisible()
     expect(
       screen.getByText('Questions from across all clinical areas.')
     ).toBeVisible()
     expect(
-      screen.getByRole('button', { name: /Mixed topics 320 questions/ })
+      screen.getByRole('button', { name: /Mixed topics 340 questions/ })
     ).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(
       screen.getByRole('button', {
@@ -151,13 +151,10 @@ describe('UnifiedPractice', () => {
 
   it('keeps topic deep links clear and adjusts question counts when a chosen level has only five items', async () => {
     render(
-      <UnifiedPractice
-        initialCollection="medications-safety"
-        initialCount={10}
-      />
+      <UnifiedPractice initialCollection="renal-metabolic" initialCount={10} />
     )
     expect(
-      await screen.findByText('Medication decisions', { exact: true })
+      await screen.findByText('Kidney & metabolic changes', { exact: true })
     ).toBeVisible()
     expect(screen.getByRole('button', { name: 'Change topic' })).toBeVisible()
     expect(
@@ -175,12 +172,12 @@ describe('UnifiedPractice', () => {
     ).toHaveAttribute('aria-pressed', 'true')
     expect(
       screen.getByText(
-        `${practicePool('medications-safety', 'advanced').length} questions available at this level.`
+        `${practicePool('renal-metabolic', 'advanced').length} questions available at this level.`
       )
     ).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: 'Change topic' }))
     fireEvent.click(
-      screen.getByRole('button', { name: /Mixed topics 320 questions/ })
+      screen.getByRole('button', { name: /Mixed topics 340 questions/ })
     )
     expect(
       screen.getByText('Questions from across all clinical areas.')
@@ -331,13 +328,13 @@ describe('UnifiedPractice', () => {
     ).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: 'Change topic' }))
     fireEvent.click(
-      screen.getByRole('button', { name: /Mixed topics 320 questions/ })
+      screen.getByRole('button', { name: /Mixed topics 340 questions/ })
     )
     expect(
       screen.getByRole('button', { name: 'Start 5-question guided practice' })
     ).toBeEnabled()
     expect(
-      screen.getByText('110 questions available at this level.')
+      screen.getByText('120 questions available at this level.')
     ).toBeVisible()
   })
 
@@ -390,7 +387,7 @@ describe('UnifiedPractice', () => {
     })
     render(page)
     expect(
-      await screen.findByText('110 questions available at this level.')
+      await screen.findByText('120 questions available at this level.')
     ).toBeVisible()
     fireEvent.click(screen.getByText('Customize reasoning level'))
     expect(
@@ -412,7 +409,7 @@ describe('UnifiedPractice', () => {
     render(
       await PracticePage({ searchParams: Promise.resolve({ level: 'expert' }) })
     )
-    expect(await screen.findByText('320 questions available.')).toBeVisible()
+    expect(await screen.findByText('340 questions available.')).toBeVisible()
     fireEvent.click(screen.getByText('Customize reasoning level'))
     expect(
       screen.getByRole('button', { name: 'All levels', exact: true })
@@ -420,7 +417,7 @@ describe('UnifiedPractice', () => {
   })
   it('uses current levelled questions for a retired unclassified setup link', async () => {
     render(<UnifiedPractice initialLevel="unclassified" />)
-    expect(await screen.findByText('320 questions available.')).toBeVisible()
+    expect(await screen.findByText('340 questions available.')).toBeVisible()
     fireEvent.click(screen.getByText('Customize reasoning level'))
     expect(
       screen.getByRole('button', { name: 'All levels', exact: true })

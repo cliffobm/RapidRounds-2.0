@@ -1,6 +1,6 @@
 # Question clarity and educational-quality review
 
-Reviewed: 2026-12-06. Current Practice revision: `practice-1:73e13ea1`. Previous 300-item revision: `practice-1:695c33a6`.
+Reviewed: 2026-12-06. Current Practice revision: `practice-1:3e2b6b53`. Previous 300-item revision: `practice-1:695c33a6`.
 
 Current bundled keyed clinical-question instances and authored classification activities in the unified review build, including every Rapid Rounds presentation and legacy/prototype routes. Context-dependent cases and workshop alternatives count separately; the 20 self-contained shared optional challenge definitions count once each.
 
@@ -8,8 +8,8 @@ Current bundled keyed clinical-question instances and authored classification ac
 
 | Surface | Current question instances |
 | --- | ---: |
-| evolving-case | 312 |
-| practice | 320 |
+| evolving-case | 336 |
+| practice | 340 |
 | legacy-quiz | 100 |
 | guided-case | 36 |
 | rapid-response | 24 |
@@ -17,7 +17,7 @@ Current bundled keyed clinical-question instances and authored classification ac
 | blueprint-workshop | 200 |
 | round-challenge | 20 |
 | study-check | 12 |
-| clinical-study-check | 20 |
+| clinical-study-check | 24 |
 | study-transfer | 3 |
 | sample-scenario-fallback | 20 |
 | prototype-mixed-practice | 3 |
@@ -25,7 +25,7 @@ Current bundled keyed clinical-question instances and authored classification ac
 | prototype-topic-test | 8 |
 | prototype-flipped-check | 3 |
 
-All 1487 instances received a repeatable structural/linguistic scan, including 400 core questions across 100 Rapid Rounds presentations and 20 shared optional challenge definitions. 815 instances received an individual AI semantic editorial review, including 300 Practice questions. The other 672 current instances need individual semantic review, including 40 whose previous review no longer matches their content. 10 historical clue reviews are preserved outside current totals. 122 Practice questions changed learner-facing stem, prompt or choices; additional rationale edits are recorded in the per-item ledger.
+All 1535 instances received a repeatable structural/linguistic scan, including 400 core questions across 100 Rapid Rounds presentations and 20 shared optional challenge definitions. 815 instances received an individual AI semantic editorial review, including 300 Practice questions. The other 720 current instances need individual semantic review, including 40 whose previous review no longer matches their content. 10 historical clue reviews are preserved outside current totals. 122 Practice questions changed learner-facing stem, prompt or choices; additional rationale edits are recorded in the per-item ledger.
 
 ## Four requested dimensions
 

@@ -4,6 +4,7 @@ import base from './playwright.cjis.config'
 export default defineConfig({
   ...base,
   testMatch: [
+    'medication-pack.spec.ts',
     'ncjmm-pilot.spec.ts',
     'quality-questions.spec.ts',
     'material-learning.spec.ts',

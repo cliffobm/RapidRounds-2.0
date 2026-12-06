@@ -1,4 +1,28 @@
 export const contentSources = {
+  lithiumLabel: {
+    title: 'DailyMed: lithium carbonate prescribing information',
+    url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c4973d87-d014-42f4-ba13-ae628ca1a451',
+    section:
+      'Toxicity, renal clearance, fluid balance, interactions and concentration timing',
+  },
+  naloxoneLabel: {
+    title: 'DailyMed: naloxone hydrochloride injection prescribing information',
+    url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e6467385-6990-498c-8a0e-f4a40ef33cb7',
+    section:
+      'Ventilation, incomplete reversal, recurrent depression and continued observation',
+  },
+  digoxinLabel: {
+    title: 'DailyMed: digoxin tablets prescribing information',
+    url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dba3b3f7-3ff2-4996-8653-b0e54a398bf9',
+    section:
+      'Sample timing, renal function, electrolytes and clinical assessment of toxicity',
+  },
+  apixabanLabel: {
+    title: 'Bristol Myers Squibb/Pfizer: Eliquis prescribing information',
+    url: 'https://packageinserts.bms.com/pi/pi_eliquis.pdf',
+    section:
+      'Bleeding, interactions, neuraxial complications and laboratory-test limitations',
+  },
   acsTbi2024: {
     title:
       'American College of Surgeons: traumatic brain injury best practices, 2024',
