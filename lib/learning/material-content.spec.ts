@@ -1,3 +1,4 @@
+import { practiceLibrary } from './practice-library'
 import { describe, it, expect } from 'vitest'
 import { materialQuestions, materialCollections } from './material-questions'
 import { materialCases } from './material-cases'
@@ -155,11 +156,13 @@ describe('new source-informed learning material', () => {
     )
   })
   it('links every lesson to existing new questions and supplies unambiguous scored checks', () => {
-    expect(materialStudyTopics).toHaveLength(4)
+    expect(materialStudyTopics).toHaveLength(6)
     for (const topic of materialStudyTopics) {
-      expect(topic.sections).toHaveLength(3)
+      expect(topic.sections).toHaveLength(
+        ['neurologic-trends', 'sepsis-reassessment'].includes(topic.id) ? 4 : 3
+      )
       expect(
-        materialQuestions.some(
+        practiceLibrary.some(
           (q) => q.collectionId === topic.practiceCollectionId
         )
       ).toBe(true)

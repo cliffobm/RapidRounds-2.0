@@ -125,7 +125,7 @@ describe('educational clarity review and attempt preservation', () => {
 
   it('includes every current case level, legacy route and study format without treating a clean scan as clinical approval', () => {
     const items = educationalQualityInventory()
-    expect(items.filter((q) => q.surface === 'practice')).toHaveLength(300)
+    expect(items.filter((q) => q.surface === 'practice')).toHaveLength(320)
     expect(new Set(items.map((q) => `${q.surface}:${q.id}`)).size).toBe(
       items.length
     )

@@ -12,10 +12,10 @@ import {
 } from './practice-library'
 
 describe('unified practice library', () => {
-  it('contains 300 unique v2 questions in 20 complete collections', () => {
-    expect(practiceLibrary).toHaveLength(300)
+  it('contains 320 unique v2 questions in 20 complete collections', () => {
+    expect(practiceLibrary).toHaveLength(320)
     expect(new Set(practiceLibrary.map((question) => question.id)).size).toBe(
-      300
+      320
     )
     expect(practiceCollections).toHaveLength(20)
     expect(
@@ -23,9 +23,15 @@ describe('unified practice library', () => {
         (total, collection) => total + collection.count,
         0
       )
-    ).toBe(300)
+    ).toBe(320)
     expect(
-      practiceCollections.every((collection) => collection.count === 15)
+      practiceCollections.every(
+        (collection) =>
+          collection.count ===
+          (['neuro_template', 'sepsis_septic_shock'].includes(collection.id)
+            ? 25
+            : 15)
+      )
     ).toBe(true)
     expect(
       practiceLibrary.every(
@@ -70,13 +76,20 @@ describe('unified practice library', () => {
       expect(question.level).toBe(original.level)
     }
     for (const level of ['foundation', 'challenge', 'advanced'] as const)
-      expect(practicePool('all', level)).toHaveLength(100)
+      expect(practicePool('all', level)).toHaveLength(
+        level === 'foundation' ? 100 : 110
+      )
     for (const collection of practiceCollections)
       for (const level of ['foundation', 'challenge', 'advanced'] as const)
         expect(
           practicePool(collection.id, level),
           `${collection.id}/${level}`
-        ).toHaveLength(5)
+        ).toHaveLength(
+          ['neuro_template', 'sepsis_septic_shock'].includes(collection.id) &&
+            level !== 'foundation'
+            ? 10
+            : 5
+        )
   })
 
   it('resolves old bank keys and new collection topic names for redirects', () => {

@@ -46,7 +46,18 @@ console.log(
       action,
       items: bank.canonical.length,
       topics: qualityCollections.length,
-      perTopicPerLevel: 5,
+      coverage: qualityCollections.map((collection) => ({
+        topic: collection.id,
+        ...Object.fromEntries(
+          ['foundation', 'challenge', 'advanced'].map((level) => [
+            level,
+            bank.canonical.filter(
+              (q) =>
+                q.collection_id === collection.id && q.reasoning_level === level
+            ).length,
+          ])
+        ),
+      })),
       errors: 0,
       flagged: flagged.map((q) => ({ id: q.id, flags: q.flags })),
       clinicalReviewRequired: bank.audits.filter(

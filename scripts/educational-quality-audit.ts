@@ -10,6 +10,7 @@ import november from '../lib/learning/archives/practice-2026-11-02.json'
 import {
   PRACTICE_LIBRARY_REVISION,
   NOVEMBER_PRACTICE_LIBRARY_REVISION,
+  DECEMBER_PRACTICE_LIBRARY_REVISION,
 } from '../lib/learning/practice-library'
 import {
   allRapidRoundVariants,
@@ -176,6 +177,7 @@ const report = {
   },
   currentPracticeRevision: PRACTICE_LIBRARY_REVISION,
   archivedPracticeRevision: NOVEMBER_PRACTICE_LIBRARY_REVISION,
+  publishedDecemberPracticeRevision: DECEMBER_PRACTICE_LIBRARY_REVISION,
   rubric: educationalQualityDimensions,
   scoreMeaning:
     '0–10 scores are AI editorial estimates based on reading each current question instance, not a validated instrument, psychometric result, clinical signoff or NCLEX endorsement. No numerical clinical accuracy score is assigned.',

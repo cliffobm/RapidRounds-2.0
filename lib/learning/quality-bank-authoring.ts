@@ -9,6 +9,7 @@ import { renalQualityQuestions } from './quality-banks/renal'
 import { caseReasoningQualityQuestions } from './quality-banks/case-reasoning'
 import { assessmentQualityQuestions } from './quality-banks/assessment'
 import { geneticsQualityQuestions } from './quality-banks/genetics'
+import { ncjmmExpansionQuestions } from './quality-banks/ncjmm-expansion'
 import { practiceTopics } from './catalog'
 import { evolvingCases } from './evolving-content'
 import { materialCollections } from './material-questions'
@@ -21,6 +22,7 @@ export const qualityDrafts = [
   ...renalQualityQuestions,
   ...assessmentQualityQuestions,
   ...geneticsQualityQuestions,
+  ...ncjmmExpansionQuestions,
 ]
 export const qualityCollections = [
   ...practiceTopics.map((q) => ({
@@ -41,10 +43,10 @@ export const qualityCollections = [
 ]
 export function compileQualityBank() {
   if (
-    qualityDrafts.length !== 300 ||
-    new Set(qualityDrafts.map((q) => q.id)).size !== 300
+    qualityDrafts.length !== 320 ||
+    new Set(qualityDrafts.map((q) => q.id)).size !== 320
   )
-    throw new Error('CJIS v2 requires 300 unique authored items.')
+    throw new Error('CJIS v2 pilot requires 320 unique authored items.')
   if (qualityCollections.length !== 20)
     throw new Error('Expected all 20 topic collections.')
   for (const collection of qualityCollections)
@@ -52,11 +54,13 @@ export function compileQualityBank() {
       if (
         qualityDrafts.filter(
           (q) => q.collectionId === collection.id && q.level === level
-        ).length !== 5
+        ).length !==
+        (['neuro_template', 'sepsis_septic_shock'].includes(collection.id) &&
+        level !== 'foundation'
+          ? 10
+          : 5)
       )
-        throw new Error(
-          `${collection.id}: expected five distinct ${level} items.`
-        )
+        throw new Error(`${collection.id}: unexpected coverage for ${level}.`)
   const canonical = qualityDrafts.map(compileQuestionV2)
   for (const q of canonical)
     if (!q.primary_competency)

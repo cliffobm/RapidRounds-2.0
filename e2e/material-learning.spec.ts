@@ -87,7 +87,7 @@ test('colleague review guide supports phone layouts, light/dark accessibility an
     animations: 'disabled',
   })
 })
-test('all four clinical lessons preserve drafts, score actual checks and appear in Progress', async ({
+test('all clinical lessons preserve drafts, score actual checks and appear in Progress', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 950 })
@@ -120,7 +120,10 @@ test('all four clinical lessons preserve drafts, score actual checks and appear 
       }
       await page
         .getByRole('button', {
-          name: index === 2 ? 'View lesson results' : 'Next section',
+          name:
+            index === topic.sections.length - 1
+              ? 'View lesson results'
+              : 'Next section',
           exact: true,
         })
         .click()
@@ -136,12 +139,14 @@ test('all four clinical lessons preserve drafts, score actual checks and appear 
     )
   }
   await page.goto('/progress')
-  await expect(page.locator('.progress-result')).toHaveCount(4)
+  await expect(page.locator('.progress-result')).toHaveCount(
+    materialStudyTopics.length
+  )
   await expect(page.locator('.progress-result').first()).toContainText(
     'Clinical study'
   )
   await expect(page.locator('.progress-result').first()).toContainText(
-    '3 of 3 answered'
+    `${materialStudyTopics.at(-1)!.sections.length} of ${materialStudyTopics.at(-1)!.sections.length} answered`
   )
 })
 test('new topic and advanced filters create complete five-question checks without feedback leaks', async ({
@@ -201,7 +206,7 @@ test('phone topic choices lead to focused practice, brief guided feedback and a 
         page.getByRole('textbox', { name: 'Search practice topics' })
       ).toBeVisible()
       await expect(
-        page.getByRole('button', { name: /Mixed topics 300 questions/ })
+        page.getByRole('button', { name: /Mixed topics 320 questions/ })
       ).toHaveAttribute('aria-pressed', 'true')
       await page
         .getByRole('button', {
