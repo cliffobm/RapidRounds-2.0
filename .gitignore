@@ -181,5 +181,6 @@ supabase/.temp/
 playwright-report/
 test-results/
 tester-test-results/
+benchmark-test-results/
 
 .vercel

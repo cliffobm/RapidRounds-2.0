@@ -53,6 +53,64 @@ afterEach(() => {
 })
 
 describe('feedback identity and isolated service', () => {
+  it('permits only the four exact challenge RPCs when both flags are enabled', async () => {
+    await feedbackClient()
+    const restrictedFetch = mock.create.mock.calls[0]![2].global
+      .fetch as typeof fetch
+    mock.fetch.mockResolvedValue(new Response('{}'))
+    const origin = 'https://ztjudfbsvwqnmqqgkknn.supabase.co'
+    const paths = [
+      'rr_challenge_apply_batch',
+      'rr_challenge_audit_conflict',
+      'rr_challenge_read_binding',
+      'rr_challenge_read_history',
+    ]
+    for (const [server, client] of [
+      ['', ''],
+      ['true', ''],
+      ['', 'true'],
+    ]) {
+      vi.stubEnv('RR_CHALLENGE_BENCHMARK', server)
+      vi.stubEnv('NEXT_PUBLIC_RR_CHALLENGE_BENCHMARK', client)
+      for (const path of paths)
+        await expect(
+          restrictedFetch(origin + '/rest/v1/rpc/' + path)
+        ).rejects.toThrow('outside the tester feedback service')
+    }
+    expect(mock.fetch).not.toHaveBeenCalled()
+    vi.stubEnv('RR_CHALLENGE_BENCHMARK', 'true')
+    vi.stubEnv('NEXT_PUBLIC_RR_CHALLENGE_BENCHMARK', 'true')
+    for (const path of paths)
+      await restrictedFetch(origin + '/rest/v1/rpc/' + path)
+    expect(mock.fetch).toHaveBeenCalledTimes(4)
+  })
+  it('never broadens the challenge RPC exception to tables, extra paths, arbitrary functions, or another project', async () => {
+    vi.stubEnv('RR_CHALLENGE_BENCHMARK', 'true')
+    vi.stubEnv('NEXT_PUBLIC_RR_CHALLENGE_BENCHMARK', 'true')
+    await feedbackClient()
+    const restrictedFetch = mock.create.mock.calls[0]![2].global
+      .fetch as typeof fetch
+    const origin = 'https://ztjudfbsvwqnmqqgkknn.supabase.co'
+    for (const path of [
+      '/rest/v1/rr_challenge_operations',
+      '/rest/v1/rr_challenge_initial_responses',
+      '/rest/v1/rr_challenge_ratings',
+      '/rest/v1/rpc/rr_challenge_apply_batch/extra',
+      '/rest/v1/rpc/rr_challenge_apply_batch_extra',
+      '/rest/v1/rpc/rr_challenge_execute_sql',
+      '/rest/v1/rpc/execute_sql',
+      '/storage/v1/object',
+    ])
+      await expect(restrictedFetch(origin + path)).rejects.toThrow(
+        'outside the tester feedback service'
+      )
+    await expect(
+      restrictedFetch(
+        'https://another-project.supabase.co/rest/v1/rpc/rr_challenge_apply_batch'
+      )
+    ).rejects.toThrow('outside the tester feedback service')
+    expect(mock.fetch).not.toHaveBeenCalled()
+  })
   it('fails closed without configuration or for a different Supabase project', async () => {
     mock.configured = false
     expect((await feedbackIdentity()).status).toBe(503)

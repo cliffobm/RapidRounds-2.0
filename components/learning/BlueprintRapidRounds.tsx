@@ -63,6 +63,9 @@ import {
 import { rapidRoundAttempt } from '@/lib/learning/rapid-round-session'
 import { LearningSyncStatus } from './LearnerDataProvider'
 import { ContentReviewStatus } from './ContentReview'
+import { CHALLENGE_BENCHMARK_ENABLED } from '@/lib/learning/challenge-benchmark-flags'
+import ChallengeReasoningCapture from './ChallengeReasoningCapture'
+import { getRoundChallengeAtRevision } from '@/lib/learning/challenge-benchmark-catalog'
 
 export default function BlueprintRapidRounds({
   initialRoundId = '',
@@ -1318,9 +1321,41 @@ function RoundChallengeActivity({
   patch: (value: Partial<RapidRoundSession>) => void
   onOpenChange: (open: boolean) => void
 }) {
+  if (CHALLENGE_BENCHMARK_ENABLED)
+    return (
+      <ChallengeReasoningCapture
+        key={session.id}
+        round={round}
+        session={session}
+        onOpenChange={onOpenChange}
+        renderFeedback={(item, selected) => (
+          <RoundExplanation item={item} selected={[selected]} />
+        )}
+      />
+    )
+  return (
+    <LegacyRoundChallengeActivity
+      round={round}
+      session={session}
+      patch={patch}
+      onOpenChange={onOpenChange}
+    />
+  )
+}
+function LegacyRoundChallengeActivity({
+  round,
+  session,
+  patch,
+  onOpenChange,
+}: {
+  round: RapidRound
+  session: RapidRoundSession
+  patch: (value: Partial<RapidRoundSession>) => void
+  onOpenChange: (open: boolean) => void
+}) {
   const [open, setOpen] = useState(session.challengeId !== null)
   const challenge = session.challengeId
-    ? getRoundChallenge(session.challengeId)
+    ? getRoundChallengeAtRevision(session.challengeId, session.revision)
     : null
   useEffect(() => {
     onOpenChange(open && !session.challengeChecked)

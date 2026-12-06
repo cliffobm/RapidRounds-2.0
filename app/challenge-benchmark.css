@@ -1,0 +1,62 @@
+.challenge-choices {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.challenge-choices legend {
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.challenge-choices .round-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  min-height: 48px;
+  border: 1px solid var(--rr-line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.challenge-choices input {
+  flex: 0 0 auto;
+  margin-top: 4px;
+}
+.challenge-choices .round-choice:has(:checked) {
+  border-color: var(--rr-mint-strong, #28756c);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.challenge-capture-fields {
+  display: grid;
+  gap: 20px;
+  margin: 24px 0;
+}
+.challenge-capture-fields label {
+  display: grid;
+  gap: 10px;
+  line-height: 1.5;
+}
+.challenge-capture-fields :is(textarea, select) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid var(--rr-line);
+  border-radius: 10px;
+  background: var(--rr-surface);
+  color: var(--rr-ink);
+  padding: 12px;
+  font: inherit;
+  font-size: 16px;
+}
+.challenge-capture-fields textarea {
+  resize: vertical;
+}
+.challenge-capture-fields details[open] {
+  display: grid;
+  gap: 16px;
+}
+.round-challenge :is(input, textarea, select, summary):focus-visible {
+  outline: 3px solid var(--rr-ink);
+  outline-offset: 4px;
+}

@@ -64,6 +64,62 @@ beforeEach(() => {
 })
 
 describe('review account session middleware', () => {
+  it('admits only the exact challenge route when both flags and verified tester identity permit it', async () => {
+    vi.stubEnv('RR_REQUIRE_TESTER_LOGIN', 'true')
+    vi.stubEnv('RR_TESTER_USER_IDS', 'tester')
+    const request = () =>
+      new NextRequest('https://review.example/api/challenge-benchmark')
+    for (const [server, client] of [
+      ['', ''],
+      ['true', ''],
+      ['', 'true'],
+    ]) {
+      vi.stubEnv('RR_CHALLENGE_BENCHMARK', server)
+      vi.stubEnv('NEXT_PUBLIC_RR_CHALLENGE_BENCHMARK', client)
+      expect((await middleware(request())).status).toBe(503)
+    }
+    expect(mock.getUser).not.toHaveBeenCalled()
+    vi.stubEnv('RR_CHALLENGE_BENCHMARK', 'true')
+    vi.stubEnv('NEXT_PUBLIC_RR_CHALLENGE_BENCHMARK', 'true')
+    for (const user of [null, { id: 'tester', is_anonymous: true }]) {
+      mock.getUser.mockResolvedValue({ data: { user }, error: null })
+      expect((await middleware(request())).status).toBe(401)
+    }
+    mock.getUser.mockResolvedValue({
+      data: { user: { id: 'uninvited' } },
+      error: null,
+    })
+    expect((await middleware(request())).status).toBe(403)
+    mock.getUser.mockResolvedValue({
+      data: { user: { id: 'tester' } },
+      error: null,
+    })
+    const allowed = await middleware(request())
+    expect(allowed.status).toBe(200)
+    expect(allowed.headers.get('cache-control')).toContain('no-store')
+    expect(allowed.headers.get('x-robots-tag')).toContain('noindex')
+  })
+  it('keeps neighboring challenge paths, payment, metrics, and AI endpoints blocked with the feature enabled', async () => {
+    vi.stubEnv('RR_REQUIRE_TESTER_LOGIN', 'true')
+    vi.stubEnv('RR_TESTER_USER_IDS', 'tester')
+    vi.stubEnv('RR_CHALLENGE_BENCHMARK', 'true')
+    vi.stubEnv('NEXT_PUBLIC_RR_CHALLENGE_BENCHMARK', 'true')
+    for (const path of [
+      '/api/challenge-benchmark/extra',
+      '/api/challenge-benchmark-export',
+      '/api/challenge-benchmark/',
+      '/api/create-checkout',
+      '/api/webhooks/stripe',
+      '/api/metrics/log',
+      '/api/access/rationale',
+      '/api/ai',
+    ])
+      expect(
+        (await middleware(new NextRequest('https://review.example' + path)))
+          .status
+      ).toBe(503)
+    expect(mock.getUser).not.toHaveBeenCalled()
+  })
   it('keeps all three exact tester data endpoints behind verified invitations', async () => {
     vi.stubEnv('RR_REQUIRE_TESTER_LOGIN', 'true')
     vi.stubEnv('RR_TESTER_USER_IDS', 'tester')

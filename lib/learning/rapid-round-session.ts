@@ -10,7 +10,7 @@ import {
   roundVariantIds,
   type RoundVariantId,
 } from './rapid-rounds'
-import { getRoundChallenge } from './round-challenges'
+import { getRoundChallengeAtRevision } from './challenge-benchmark-catalog'
 const answerSchema = z.object({
   selected: z.array(z.string()).max(4),
   assisted: z.boolean(),
@@ -252,9 +252,8 @@ export function readRoundSessions(raw: string | null): RapidRoundSession[] {
         )
           return []
         if (s.challengeId !== null) {
-          const challenge = getRoundChallenge(s.challengeId)
+          const challenge = getRoundChallengeAtRevision(s.challengeId, s.revision)
           if (
-            s.revision !== rapidRoundRevision ||
             challenge?.roundId !== s.roundId ||
             [s.challengeSelected, s.challengeFirst].some(
               (id) => id !== null && !challenge.options.some((o) => o.id === id)

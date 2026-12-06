@@ -1,0 +1,1414 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+  "items": [
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:breathing-gas-trend",
+      "lineageId": "challenge:breathing-gas-trend",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "a-change-in-breathing",
+      "category": "respiratory",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:breathing-gas-trend",
+        "roundId": "a-change-in-breathing",
+        "category": "respiratory",
+        "title": "A better-looking rate",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Reassess respiratory effectiveness, alertness, gas trend and the support required, rather than reading recovery from one numerical trend.",
+        "format": "choice",
+        "update": "A patient with pneumonia initially has RR 32/min, pH 7.40 and PaCO₂ 37 mmHg. Later RR is 18/min but breathing is shallow and the patient is newly drowsy. A current reviewed gas is pH 7.28 and PaCO₂ 58 mmHg. SpO₂ is 95%, now requiring 6 L/min rather than 2 L/min. You are reporting the change to the urgent team.",
+        "prompt": "Which interpretation best integrates the apparently favorable and unfavorable changes?",
+        "options": [
+          {
+            "id": "0",
+            "text": "The lower rate and maintained saturation coexist with worsening ventilation and a greater oxygen-support requirement.",
+            "explanation": "The new drowsiness, shallow pattern and rising carbon dioxide with acidosis challenge a claim of recovery despite the numerical rate and saturation."
+          },
+          {
+            "id": "1",
+            "text": "The lower respiratory rate and stable saturation provide the strongest evidence that the respiratory problem has resolved.",
+            "explanation": "Those observations can appear favorable, but they do not explain the shallow breaths, mental-state change, increased support or gas trend."
+          },
+          {
+            "id": "2",
+            "text": "The earlier tachypnea makes anxiety-driven hyperventilation the best account of the current gas findings.",
+            "explanation": "Hyperventilation alone does not account for the current carbon-dioxide rise and acidotic trend with reduced responsiveness."
+          },
+          {
+            "id": "3",
+            "text": "The oxygen target has been reached, so the gas change is a separate issue that can wait for the next routine review.",
+            "explanation": "The gas, breathing effectiveness and responsiveness belong in the same current respiratory assessment and need urgent communication."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "The new drowsiness, shallow pattern and rising carbon dioxide with acidosis challenge a claim of recovery despite the numerical rate and saturation.",
+        "mechanism": "Alveolar ventilation clears carbon dioxide; pulse oximetry estimates oxygen saturation rather than ventilation. A patient can maintain saturation on greater oxygen support while effective ventilation deteriorates. The new drowsiness, shallow pattern and rising carbon dioxide with acidosis challenge a claim of recovery despite the numerical rate and saturation.",
+        "carryForward": "Reassess respiratory effectiveness, alertness, gas trend and the support required, rather than reading recovery from one numerical trend.",
+        "trace": {
+          "normal": "Alveolar ventilation clears carbon dioxide; pulse oximetry estimates oxygen saturation rather than ventilation.",
+          "change": "A patient can maintain saturation on greater oxygen support while effective ventilation deteriorates.",
+          "findings": "A patient with pneumonia initially has RR 32/min, pH 7.40 and PaCO₂ 37 mmHg. Later RR is 18/min but breathing is shallow and the patient is newly drowsy. A current reviewed gas is pH 7.28 and PaCO₂ 58 mmHg. SpO₂ is 95%, now requiring 6 L/min rather than 2 L/min. You are reporting the change to the urgent team.",
+          "decision": "The new drowsiness, shallow pattern and rising carbon dioxide with acidosis challenge a claim of recovery despite the numerical rate and saturation.",
+          "reassess": "Reassess respiratory effectiveness, alertness, gas trend and the support required, rather than reading recovery from one numerical trend."
+        }
+      },
+      "sources": [
+        {
+          "title": "BTS guideline on controlled oxygen and patient-specific targets",
+          "url": "https://www.brit-thoracic.org.uk/clinical-resources/guidelines/emergency-oxygen/"
+        },
+        {
+          "title": "NICE NG253: recognising and managing suspected adult sepsis",
+          "url": "https://www.nice.org.uk/guidance/ng253/chapter/Managing-suspected-sepsis"
+        },
+        {
+          "title": "AHRQ TeamSTEPPS: SBAR communication",
+          "url": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/sbar.html"
+        }
+      ],
+      "contentHash": "57d015426c55790e094d16ecadf59819ef4bf55028057da7c914fe78f59ee268"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:breathing-two-problems",
+      "lineageId": "challenge:breathing-two-problems",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "a-change-in-breathing",
+      "category": "respiratory",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:breathing-two-problems",
+        "roundId": "a-change-in-breathing",
+        "category": "respiratory",
+        "title": "An artifact and a real change",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Report what was corrected and what remains clinically changed; avoid premature closure after a successful technical fix.",
+        "format": "choice",
+        "update": "A probe initially reads 86% with a poor waveform. After a careful equipment and patient check, two reliable probes read 95% on the prescribed oxygen. However, the patient is newly confused and RR remains 30/min compared with 20/min at handoff. The team is available for review.",
+        "prompt": "What does correction of the probe problem allow you to conclude?",
+        "options": [
+          {
+            "id": "0",
+            "text": "It resolves uncertainty about that oxygen measurement, while the new cognition and respiratory change still need assessment.",
+            "explanation": "Two problems can coexist. Correcting one source of unreliable data does not explain away independent, verified clinical changes."
+          },
+          {
+            "id": "1",
+            "text": "It establishes that the apparent deterioration was entirely an equipment problem and routine observations can resume unchanged.",
+            "explanation": "That conclusion overextends the measurement correction to clinical findings that remain new and unresolved."
+          },
+          {
+            "id": "2",
+            "text": "It establishes that the confusion must be unrelated to respiratory or systemic illness because oxygenation is maintained.",
+            "explanation": "A target-range saturation does not determine the cause of confusion or exclude another important acute process."
+          },
+          {
+            "id": "3",
+            "text": "It makes the first unreliable saturation the best value to use in the handoff until a blood gas becomes available.",
+            "explanation": "The handoff should transparently report the discrepancy and reliable repeats, not preserve a known unreliable value as the current measurement."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "Two problems can coexist. Correcting one source of unreliable data does not explain away independent, verified clinical changes.",
+        "mechanism": "Clinical assessment uses reliable measurements and independent observations together. Resolving artifact in one measurement does not establish that every other finding shares the same cause. Two problems can coexist. Correcting one source of unreliable data does not explain away independent, verified clinical changes.",
+        "carryForward": "Report what was corrected and what remains clinically changed; avoid premature closure after a successful technical fix.",
+        "trace": {
+          "normal": "Clinical assessment uses reliable measurements and independent observations together.",
+          "change": "Resolving artifact in one measurement does not establish that every other finding shares the same cause.",
+          "findings": "A probe initially reads 86% with a poor waveform. After a careful equipment and patient check, two reliable probes read 95% on the prescribed oxygen. However, the patient is newly confused and RR remains 30/min compared with 20/min at handoff. The team is available for review.",
+          "decision": "Two problems can coexist. Correcting one source of unreliable data does not explain away independent, verified clinical changes.",
+          "reassess": "Report what was corrected and what remains clinically changed; avoid premature closure after a successful technical fix."
+        }
+      },
+      "sources": [
+        {
+          "title": "BTS guideline on controlled oxygen and patient-specific targets",
+          "url": "https://www.brit-thoracic.org.uk/clinical-resources/guidelines/emergency-oxygen/"
+        },
+        {
+          "title": "NICE NG253: recognising and managing suspected adult sepsis",
+          "url": "https://www.nice.org.uk/guidance/ng253/chapter/Managing-suspected-sepsis"
+        },
+        {
+          "title": "AHRQ TeamSTEPPS: SBAR communication",
+          "url": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/sbar.html"
+        }
+      ],
+      "contentHash": "c504f7dbc53c286483c5d7b538388e949b9ae692ca748d2bdad9de8d482b7976"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:target-acute-on-chronic",
+      "lineageId": "challenge:target-acute-on-chronic",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "the-target-is-not-the-whole-story",
+      "category": "respiratory",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:target-acute-on-chronic",
+        "roundId": "the-target-is-not-the-whole-story",
+        "category": "respiratory",
+        "title": "Chronic does not mean unchanged",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Communicate the baseline-to-current gas and clinical comparison for urgent review while maintaining the individualized respiratory plan.",
+        "format": "choice",
+        "update": "A patient with prior hypercapnic respiratory failure has a documented stable gas of pH 7.38, PaCO₂ 55 mmHg and bicarbonate 32 mmol/L. They now become drowsy. The reviewed repeat is pH 7.28, PaCO₂ 70 mmHg and bicarbonate 32 mmol/L. SpO₂ remains 90% within the prescribed 88–92% target.",
+        "prompt": "Which comparison most directly challenges the claim that the current gas is merely the usual chronic pattern?",
+        "options": [
+          {
+            "id": "0",
+            "text": "The new pH decline with a further carbon-dioxide rise and new drowsiness indicates an acute adverse change from the compensated baseline.",
+            "explanation": "The baseline already included carbon-dioxide elevation; the new acidosis and clinical change distinguish the current concern from that stable state."
+          },
+          {
+            "id": "1",
+            "text": "Any carbon-dioxide value above the reference range independently proves that the earlier baseline was also an acute emergency.",
+            "explanation": "The documented compensated baseline and current acute trend must be distinguished rather than equated from carbon dioxide alone."
+          },
+          {
+            "id": "2",
+            "text": "The bicarbonate remains elevated, so the new gas cannot represent an acute deterioration.",
+            "explanation": "The unchanged compensatory bicarbonate does not cancel the new carbon-dioxide rise, pH decline or responsiveness change."
+          },
+          {
+            "id": "3",
+            "text": "The saturation is still in the individualized range, which outweighs the new gas and drowsiness findings.",
+            "explanation": "The oxygen target describes oxygenation and cannot establish adequate ventilation or explain away a new acidosis."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "The baseline already included carbon-dioxide elevation; the new acidosis and clinical change distinguish the current concern from that stable state.",
+        "mechanism": "Chronic carbon-dioxide elevation may be accompanied by metabolic compensation that supports a near-normal pH. A further carbon-dioxide rise with a new pH decline and altered responsiveness is a different trajectory. The baseline already included carbon-dioxide elevation; the new acidosis and clinical change distinguish the current concern from that stable state.",
+        "carryForward": "Communicate the baseline-to-current gas and clinical comparison for urgent review while maintaining the individualized respiratory plan.",
+        "trace": {
+          "normal": "Chronic carbon-dioxide elevation may be accompanied by metabolic compensation that supports a near-normal pH.",
+          "change": "A further carbon-dioxide rise with a new pH decline and altered responsiveness is a different trajectory.",
+          "findings": "A patient with prior hypercapnic respiratory failure has a documented stable gas of pH 7.38, PaCO₂ 55 mmHg and bicarbonate 32 mmol/L. They now become drowsy. The reviewed repeat is pH 7.28, PaCO₂ 70 mmHg and bicarbonate 32 mmol/L. SpO₂ remains 90% within the prescribed 88–92% target.",
+          "decision": "The baseline already included carbon-dioxide elevation; the new acidosis and clinical change distinguish the current concern from that stable state.",
+          "reassess": "Communicate the baseline-to-current gas and clinical comparison for urgent review while maintaining the individualized respiratory plan."
+        }
+      },
+      "sources": [
+        {
+          "title": "BTS guideline on controlled oxygen and patient-specific targets",
+          "url": "https://www.brit-thoracic.org.uk/clinical-resources/guidelines/emergency-oxygen/"
+        }
+      ],
+      "contentHash": "32e8b7034a6c4938a1b1dfb7d4bca88eb438c6df1aab952017b677c0659fc95a"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:target-timestamp",
+      "lineageId": "challenge:target-timestamp",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "the-target-is-not-the-whole-story",
+      "category": "medication",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:target-timestamp",
+        "roundId": "the-target-is-not-the-whole-story",
+        "category": "medication",
+        "title": "Which patient did that gas describe?",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Match the time of each result to the exposure and symptom timeline, and reassess the current patient rather than a previous state.",
+        "format": "choice",
+        "update": "At 12:00 a reviewed gas is consistent with the patient’s compensated baseline. A sedating medicine is given at 12:40. At 13:00 the patient is newly difficult to wake with shallow breathing; SpO₂ is 90% on prescribed oxygen. A colleague cites the 12:00 gas as evidence that ventilation is currently adequate.",
+        "prompt": "Which response best tests that reassurance?",
+        "options": [
+          {
+            "id": "0",
+            "text": "The gas predates the new exposure and clinical change, so it cannot establish the current ventilation state.",
+            "explanation": "A reliable result can still be temporally mismatched. The new breathing and responsiveness findings require current assessment and the full exposure timeline."
+          },
+          {
+            "id": "1",
+            "text": "The earlier gas excludes a medication contribution because it was collected within the same hour.",
+            "explanation": "Temporal proximity does not make a pre-exposure result a measurement of the later physiological state."
+          },
+          {
+            "id": "2",
+            "text": "The medicine is definitely the only cause because the symptoms followed it.",
+            "explanation": "The timeline supports a possible contribution but does not establish one sole cause; the immediate assessment must remain broad."
+          },
+          {
+            "id": "3",
+            "text": "The unchanged oxygen saturation means a fresh clinical reassessment can wait for the next routine interval.",
+            "explanation": "Maintained oxygenation does not resolve the new ventilatory and responsiveness concern."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "A reliable result can still be temporally mismatched. The new breathing and responsiveness findings require current assessment and the full exposure timeline.",
+        "mechanism": "An investigation describes the physiological state at its collection time. New exposures and clinical findings can make an earlier reassuring result insufficient for the current decision. A reliable result can still be temporally mismatched. The new breathing and responsiveness findings require current assessment and the full exposure timeline.",
+        "carryForward": "Match the time of each result to the exposure and symptom timeline, and reassess the current patient rather than a previous state.",
+        "trace": {
+          "normal": "An investigation describes the physiological state at its collection time.",
+          "change": "New exposures and clinical findings can make an earlier reassuring result insufficient for the current decision.",
+          "findings": "At 12:00 a reviewed gas is consistent with the patient’s compensated baseline. A sedating medicine is given at 12:40. At 13:00 the patient is newly difficult to wake with shallow breathing; SpO₂ is 90% on prescribed oxygen. A colleague cites the 12:00 gas as evidence that ventilation is currently adequate.",
+          "decision": "A reliable result can still be temporally mismatched. The new breathing and responsiveness findings require current assessment and the full exposure timeline.",
+          "reassess": "Match the time of each result to the exposure and symptom timeline, and reassess the current patient rather than a previous state."
+        }
+      },
+      "sources": [
+        {
+          "title": "BTS guideline on controlled oxygen and patient-specific targets",
+          "url": "https://www.brit-thoracic.org.uk/clinical-resources/guidelines/emergency-oxygen/"
+        }
+      ],
+      "contentHash": "8a8263c7984cdc2a1e2ed221f19cde90879de9ea09ac666595685b49ea323370"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:heart-pressure-versus-lung",
+      "lineageId": "challenge:heart-pressure-versus-lung",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "two-kinds-of-fluid-concern",
+      "category": "perfusion",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:heart-pressure-versus-lung",
+        "roundId": "two-kinds-of-fluid-concern",
+        "category": "perfusion",
+        "title": "A pressure response with a cost",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Report the benefit, adverse response and unresolved domains together before the clinician selects the next prescribed intervention.",
+        "format": "choice",
+        "update": "A patient with heart failure has cool skin, low output and a pressure decline. After a prescribed fluid intervention, pressure improves from 88/54 to 106/66. Orthopnea and crackles worsen, oxygen support increases and output is still low. The team asks for a response assessment before choosing further treatment.",
+        "prompt": "Which handoff best supports the next individualized decision?",
+        "options": [
+          {
+            "id": "0",
+            "text": "Pressure has improved, while respiratory congestion and support needs worsened and low output persists; the response is mixed.",
+            "explanation": "The intervention produced a benefit in one measure and adverse or unresolved findings elsewhere, so a pressure response alone cannot choose the next fluid intervention."
+          },
+          {
+            "id": "1",
+            "text": "The pressure rise confirms that additional fluid is the appropriate next step until the urine target is reached.",
+            "explanation": "A favorable pressure response does not cancel worsening respiratory findings or establish that more fluid is tolerated or appropriate."
+          },
+          {
+            "id": "2",
+            "text": "The new crackles prove that the pressure improvement has no clinical significance and all parts of the response have worsened.",
+            "explanation": "The pressure benefit is real; the task is to describe a mixed response accurately rather than erase either domain."
+          },
+          {
+            "id": "3",
+            "text": "The output is the only unresolved measure that matters once pressure has improved.",
+            "explanation": "The new congestion and greater oxygen requirement materially affect the assessment and cannot be removed from the decision."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "The intervention produced a benefit in one measure and adverse or unresolved findings elsewhere, so a pressure response alone cannot choose the next fluid intervention.",
+        "mechanism": "Effective forward flow and pulmonary congestion are related but distinct parts of the circulation assessment. A patient can show a pressure response while fluid tolerance or respiratory status worsens. The intervention produced a benefit in one measure and adverse or unresolved findings elsewhere, so a pressure response alone cannot choose the next fluid intervention.",
+        "carryForward": "Report the benefit, adverse response and unresolved domains together before the clinician selects the next prescribed intervention.",
+        "trace": {
+          "normal": "Effective forward flow and pulmonary congestion are related but distinct parts of the circulation assessment.",
+          "change": "A patient can show a pressure response while fluid tolerance or respiratory status worsens.",
+          "findings": "A patient with heart failure has cool skin, low output and a pressure decline. After a prescribed fluid intervention, pressure improves from 88/54 to 106/66. Orthopnea and crackles worsen, oxygen support increases and output is still low. The team asks for a response assessment before choosing further treatment.",
+          "decision": "The intervention produced a benefit in one measure and adverse or unresolved findings elsewhere, so a pressure response alone cannot choose the next fluid intervention.",
+          "reassess": "Report the benefit, adverse response and unresolved domains together before the clinician selects the next prescribed intervention."
+        }
+      },
+      "sources": [
+        {
+          "title": "NICE CG187: acute heart failure assessment and monitoring",
+          "url": "https://www.nice.org.uk/guidance/cg187/chapter/Recommendations"
+        },
+        {
+          "title": "NICE CG174: assessment and reassessment of IV fluid needs",
+          "url": "https://www.nice.org.uk/guidance/cg174/chapter/Recommendations"
+        }
+      ],
+      "contentHash": "c6f14cd6c66b195f9e5a677393a8fe9855635e49fce9eb250809cf55f30bd3ba"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:heart-renal-marker",
+      "lineageId": "challenge:heart-renal-marker",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "two-kinds-of-fluid-concern",
+      "category": "fluids",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:heart-renal-marker",
+        "roundId": "two-kinds-of-fluid-concern",
+        "category": "fluids",
+        "title": "Do the markers tell one story?",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Bring the actual trends to individualized renal and fluid review rather than treating a single marker as an automatic treatment instruction.",
+        "format": "choice",
+        "update": "After prescribed decongestive care, a patient breathes more comfortably, needs less oxygen and has increasing measured urine output. Pressure is maintained and the patient is warm. Creatinine has risen from the previous result. A colleague says the result proves that perfusion is now worse and the fluid plan should automatically be reversed.",
+        "prompt": "Which interpretation stays closest to the evidence?",
+        "options": [
+          {
+            "id": "0",
+            "text": "The respiratory benefit and renal-result change both need an individualized review; the creatinine change alone does not establish its cause.",
+            "explanation": "A mixed response requires review of the whole renal, fluid and clinical context rather than an automatic inference from one marker."
+          },
+          {
+            "id": "1",
+            "text": "The respiratory improvement proves that the creatinine result has no relevance to current treatment.",
+            "explanation": "The renal result still matters and needs interpretation; a genuine benefit elsewhere is not a reason to dismiss it."
+          },
+          {
+            "id": "2",
+            "text": "The creatinine rise independently confirms the correct replacement-fluid amount.",
+            "explanation": "The result cannot by itself prescribe a fluid amount or establish volume depletion as the sole cause."
+          },
+          {
+            "id": "3",
+            "text": "The rising urine output establishes complete renal recovery, so further renal monitoring is unnecessary.",
+            "explanation": "An output response does not establish complete renal-function recovery or remove the prescribed investigation follow-up."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "A mixed response requires review of the whole renal, fluid and clinical context rather than an automatic inference from one marker.",
+        "mechanism": "Renal function, measured output, circulating perfusion and congestion provide complementary information. An investigation change can coexist with clinical improvement without independently proving one mechanism. A mixed response requires review of the whole renal, fluid and clinical context rather than an automatic inference from one marker.",
+        "carryForward": "Bring the actual trends to individualized renal and fluid review rather than treating a single marker as an automatic treatment instruction.",
+        "trace": {
+          "normal": "Renal function, measured output, circulating perfusion and congestion provide complementary information.",
+          "change": "An investigation change can coexist with clinical improvement without independently proving one mechanism.",
+          "findings": "After prescribed decongestive care, a patient breathes more comfortably, needs less oxygen and has increasing measured urine output. Pressure is maintained and the patient is warm. Creatinine has risen from the previous result. A colleague says the result proves that perfusion is now worse and the fluid plan should automatically be reversed.",
+          "decision": "A mixed response requires review of the whole renal, fluid and clinical context rather than an automatic inference from one marker.",
+          "reassess": "Bring the actual trends to individualized renal and fluid review rather than treating a single marker as an automatic treatment instruction."
+        }
+      },
+      "sources": [
+        {
+          "title": "NICE CG187: acute heart failure assessment and monitoring",
+          "url": "https://www.nice.org.uk/guidance/cg187/chapter/Recommendations"
+        },
+        {
+          "title": "NICE CG174: assessment and reassessment of IV fluid needs",
+          "url": "https://www.nice.org.uk/guidance/cg174/chapter/Recommendations"
+        }
+      ],
+      "contentHash": "2d1aaac049755f1673dd2f24b0095534f9a1909a8e2229dd7b5fe43f1198b819"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:postop-compensation",
+      "lineageId": "challenge:postop-compensation",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "the-dressing-is-only-one-clue",
+      "category": "perfusion",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:postop-compensation",
+        "roundId": "the-dressing-is-only-one-clue",
+        "category": "perfusion",
+        "title": "Reassuring values, adverse trajectory",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Use the patient’s trajectory and multiple perfusion domains to organize review while the cause remains uncertain.",
+        "format": "choice",
+        "update": "A postoperative patient’s pressure falls from 148/84 to 108/66 with new lightheadedness, cooler skin and decreasing output. Pulse is 78/min; a rate-limiting medicine is documented. The outer dressing has only a small stain. No cause has been confirmed.",
+        "prompt": "Which statement best explains why this pattern still deserves prompt review?",
+        "options": [
+          {
+            "id": "0",
+            "text": "The relative pressure decline and new perfusion findings remain concerning even without marked tachycardia or a dramatic external stain.",
+            "explanation": "A familiar numerical range and limited surface evidence do not cancel a meaningful trajectory or the medicine context. The cause still needs assessment."
+          },
+          {
+            "id": "1",
+            "text": "Pressure above 100 and pulse below 100 establish adequate perfusion regardless of the baseline and output change.",
+            "explanation": "Those numerical cutoffs do not independently account for the patient’s symptoms, peripheral findings or new organ-related trend."
+          },
+          {
+            "id": "2",
+            "text": "The rate-limiting medicine proves that it is the only cause, allowing bleeding to be excluded without assessment.",
+            "explanation": "The exposure is relevant context but does not establish a sole explanation or exclude a postoperative contributor."
+          },
+          {
+            "id": "3",
+            "text": "A small dressing stain is a more direct measure of total possible loss than the current physiological trend.",
+            "explanation": "The visible surface cannot independently estimate concealed loss or replace assessment of the current perfusion pattern."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "A familiar numerical range and limited surface evidence do not cancel a meaningful trajectory or the medicine context. The cause still needs assessment.",
+        "mechanism": "Compensatory responses and baseline values vary with the patient and treatment context. A deterioration can be clinically important before a familiar absolute threshold or expected compensatory sign appears. A familiar numerical range and limited surface evidence do not cancel a meaningful trajectory or the medicine context. The cause still needs assessment.",
+        "carryForward": "Use the patient’s trajectory and multiple perfusion domains to organize review while the cause remains uncertain.",
+        "trace": {
+          "normal": "Compensatory responses and baseline values vary with the patient and treatment context.",
+          "change": "A deterioration can be clinically important before a familiar absolute threshold or expected compensatory sign appears.",
+          "findings": "A postoperative patient’s pressure falls from 148/84 to 108/66 with new lightheadedness, cooler skin and decreasing output. Pulse is 78/min; a rate-limiting medicine is documented. The outer dressing has only a small stain. No cause has been confirmed.",
+          "decision": "A familiar numerical range and limited surface evidence do not cancel a meaningful trajectory or the medicine context. The cause still needs assessment.",
+          "reassess": "Use the patient’s trajectory and multiple perfusion domains to organize review while the cause remains uncertain."
+        }
+      },
+      "sources": [
+        {
+          "title": "NICE CG174: assessment and reassessment of IV fluid needs",
+          "url": "https://www.nice.org.uk/guidance/cg174/chapter/Recommendations"
+        },
+        {
+          "title": "AHRQ TeamSTEPPS: SBAR communication",
+          "url": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/sbar.html"
+        }
+      ],
+      "contentHash": "29101673e07be69ae2f95f427f714c35b5878507623a582c20765868f8ce522c"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:postop-output-discriminator",
+      "lineageId": "challenge:postop-output-discriminator",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "the-dressing-is-only-one-clue",
+      "category": "perfusion",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:postop-output-discriminator",
+        "roundId": "the-dressing-is-only-one-clue",
+        "category": "perfusion",
+        "title": "Low output after the pressure recovers",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Test a specific competing explanation with reliable measurements and urinary assessment while retaining the full physiological review.",
+        "format": "choice",
+        "update": "The team has reviewed an earlier postoperative pressure decline. Pressure, warmth and alertness have returned toward baseline. The output record remains low and the patient now reports lower abdominal fullness and difficulty voiding. A colleague treats the low record as proof that the same earlier circulatory problem persists.",
+        "prompt": "Which next assessment most directly tests that explanation?",
+        "options": [
+          {
+            "id": "0",
+            "text": "Verify collection and assess for retention under the unit plan while continuing the whole perfusion and renal reassessment.",
+            "explanation": "The new urinary symptoms provide a meaningful competing contributor. They should be investigated without assuming that either perfusion or renal recovery is already proved."
+          },
+          {
+            "id": "1",
+            "text": "Repeat only the dressing inspection because it is the most direct way to establish the output cause.",
+            "explanation": "A dressing check cannot resolve collection or urinary-emptying concerns and does not establish the mechanism of low output."
+          },
+          {
+            "id": "2",
+            "text": "Treat the low output as a complete fluid prescription before reviewing the new urinary symptoms.",
+            "explanation": "The recorded number alone does not distinguish reduced production from an emptying or collection problem."
+          },
+          {
+            "id": "3",
+            "text": "Remove the output concern from the assessment because the pressure and warmth have improved.",
+            "explanation": "The unresolved measurement and new symptoms still need assessment even though other clinical domains improved."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "The new urinary symptoms provide a meaningful competing contributor. They should be investigated without assuming that either perfusion or renal recovery is already proved.",
+        "mechanism": "Recorded output reflects production, emptying, collection and the recording interval. A persisting low record can have a different contributor from an earlier circulatory problem. The new urinary symptoms provide a meaningful competing contributor. They should be investigated without assuming that either perfusion or renal recovery is already proved.",
+        "carryForward": "Test a specific competing explanation with reliable measurements and urinary assessment while retaining the full physiological review.",
+        "trace": {
+          "normal": "Recorded output reflects production, emptying, collection and the recording interval.",
+          "change": "A persisting low record can have a different contributor from an earlier circulatory problem.",
+          "findings": "The team has reviewed an earlier postoperative pressure decline. Pressure, warmth and alertness have returned toward baseline. The output record remains low and the patient now reports lower abdominal fullness and difficulty voiding. A colleague treats the low record as proof that the same earlier circulatory problem persists.",
+          "decision": "The new urinary symptoms provide a meaningful competing contributor. They should be investigated without assuming that either perfusion or renal recovery is already proved.",
+          "reassess": "Test a specific competing explanation with reliable measurements and urinary assessment while retaining the full physiological review."
+        }
+      },
+      "sources": [
+        {
+          "title": "NICE CG174: assessment and reassessment of IV fluid needs",
+          "url": "https://www.nice.org.uk/guidance/cg174/chapter/Recommendations"
+        },
+        {
+          "title": "AHRQ TeamSTEPPS: SBAR communication",
+          "url": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/sbar.html"
+        }
+      ],
+      "contentHash": "d7873537312c3d1041e21eccff5921949c3349a4df8d5de79283a880f3549f04"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:sepsis-lactate-discordance",
+      "lineageId": "challenge:sepsis-lactate-discordance",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "infection-and-the-circulation",
+      "category": "infection",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:sepsis-lactate-discordance",
+        "roundId": "infection-and-the-circulation",
+        "category": "infection",
+        "title": "When the laboratory improves first",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Escalate the current deterioration and communicate the favorable laboratory trend without letting it replace the bedside assessment.",
+        "format": "choice",
+        "update": "During assessed infection care, lactate falls from 4.2 to 2.8 mmol/L. At the same time pressure falls further, the patient becomes more confused and measured output declines. The repeat bedside findings are reliable. A colleague describes the lactate change as proof that the whole response is improving.",
+        "prompt": "Which conclusion is best supported?",
+        "options": [
+          {
+            "id": "0",
+            "text": "One investigation improved while the current clinical trajectory worsened; the new bedside decline requires urgent reassessment.",
+            "explanation": "The laboratory benefit is real but cannot override reliable new circulation, cognition and output concerns."
+          },
+          {
+            "id": "1",
+            "text": "The lactate trend establishes recovery and makes the bedside changes less important until another sample is obtained.",
+            "explanation": "The current adverse clinical trajectory already supplies important evidence requiring review."
+          },
+          {
+            "id": "2",
+            "text": "The worsening observations prove that the lactate result must be invalid.",
+            "explanation": "Discordance does not by itself establish a measurement error; both reliable domains should be reported accurately."
+          },
+          {
+            "id": "3",
+            "text": "The result can identify the infection source, allowing further assessment to focus only on that source.",
+            "explanation": "Lactate does not independently identify an organism or source, and the current physiological response still needs assessment."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "The laboratory benefit is real but cannot override reliable new circulation, cognition and output concerns.",
+        "mechanism": "Clinical observations and biomarkers describe different aspects of a response over time. Improvement in one domain can coexist with a worsening patient, so discordance is information rather than an automatic all-clear. The laboratory benefit is real but cannot override reliable new circulation, cognition and output concerns.",
+        "carryForward": "Escalate the current deterioration and communicate the favorable laboratory trend without letting it replace the bedside assessment.",
+        "trace": {
+          "normal": "Clinical observations and biomarkers describe different aspects of a response over time.",
+          "change": "Improvement in one domain can coexist with a worsening patient, so discordance is information rather than an automatic all-clear.",
+          "findings": "During assessed infection care, lactate falls from 4.2 to 2.8 mmol/L. At the same time pressure falls further, the patient becomes more confused and measured output declines. The repeat bedside findings are reliable. A colleague describes the lactate change as proof that the whole response is improving.",
+          "decision": "The laboratory benefit is real but cannot override reliable new circulation, cognition and output concerns.",
+          "reassess": "Escalate the current deterioration and communicate the favorable laboratory trend without letting it replace the bedside assessment."
+        }
+      },
+      "sources": [
+        {
+          "title": "NICE NG253: recognising and managing suspected adult sepsis",
+          "url": "https://www.nice.org.uk/guidance/ng253/chapter/Managing-suspected-sepsis"
+        },
+        {
+          "title": "NICE CG174: assessment and reassessment of IV fluid needs",
+          "url": "https://www.nice.org.uk/guidance/cg174/chapter/Recommendations"
+        }
+      ],
+      "contentHash": "ef5c5482ce776d2ad771b3aff8b34282645eb1869b5cc34467ba2dc766e1f5e2"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:sepsis-more-than-one-cause",
+      "lineageId": "challenge:sepsis-more-than-one-cause",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "infection-and-the-circulation",
+      "category": "infection",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:sepsis-more-than-one-cause",
+        "roundId": "infection-and-the-circulation",
+        "category": "infection",
+        "title": "A confirmed source is not the whole cause",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Support the urgent response and communicate verified possible contributors without requiring a single-cause story.",
+        "format": "choice",
+        "update": "A suspected infection source is now confirmed. The patient also has continuing large gastrointestinal losses, an unreviewed recent medicine exposure, falling pressure and reduced output. The team is deciding how to interpret the current physiological decline.",
+        "prompt": "Which working model best uses the evidence without premature closure?",
+        "options": [
+          {
+            "id": "0",
+            "text": "The confirmed infection can coexist with volume-related or medication contributors that still need individualized assessment.",
+            "explanation": "Confirmation of one diagnosis does not establish that it fully explains every current change or makes other verified contributors irrelevant."
+          },
+          {
+            "id": "1",
+            "text": "The confirmed source makes losses and exposure timing irrelevant to the acute review.",
+            "explanation": "Those details may materially affect perfusion, renal function and the safe prescribed plan even when infection is present."
+          },
+          {
+            "id": "2",
+            "text": "The measured losses exclude any infection-related contribution to the circulatory change.",
+            "explanation": "A real loss history does not rule out simultaneous infection-related effects."
+          },
+          {
+            "id": "3",
+            "text": "Uncertainty about relative contributions prevents a response until one sole cause is proved.",
+            "explanation": "The current physiological decline can require prompt action while several contributors remain under assessment."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "Confirmation of one diagnosis does not establish that it fully explains every current change or makes other verified contributors irrelevant.",
+        "mechanism": "More than one process can contribute to circulation and organ changes in the same patient. A confirmed cause can become an anchoring cue if it prevents assessment of other relevant exposures or losses. Confirmation of one diagnosis does not establish that it fully explains every current change or makes other verified contributors irrelevant.",
+        "carryForward": "Support the urgent response and communicate verified possible contributors without requiring a single-cause story.",
+        "trace": {
+          "normal": "More than one process can contribute to circulation and organ changes in the same patient.",
+          "change": "A confirmed cause can become an anchoring cue if it prevents assessment of other relevant exposures or losses.",
+          "findings": "A suspected infection source is now confirmed. The patient also has continuing large gastrointestinal losses, an unreviewed recent medicine exposure, falling pressure and reduced output. The team is deciding how to interpret the current physiological decline.",
+          "decision": "Confirmation of one diagnosis does not establish that it fully explains every current change or makes other verified contributors irrelevant.",
+          "reassess": "Support the urgent response and communicate verified possible contributors without requiring a single-cause story."
+        }
+      },
+      "sources": [
+        {
+          "title": "NICE NG253: recognising and managing suspected adult sepsis",
+          "url": "https://www.nice.org.uk/guidance/ng253/chapter/Managing-suspected-sepsis"
+        },
+        {
+          "title": "NICE CG174: assessment and reassessment of IV fluid needs",
+          "url": "https://www.nice.org.uk/guidance/cg174/chapter/Recommendations"
+        }
+      ],
+      "contentHash": "5806a46e6e962e061c5cc52622d739124b6410b2bd880e2489e178ca3e538244"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:temperature-baseline-quality",
+      "lineageId": "challenge:temperature-baseline-quality",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "the-temperature-can-mislead",
+      "category": "infection",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:temperature-baseline-quality",
+        "roundId": "the-temperature-can-mislead",
+        "category": "infection",
+        "title": "Which baseline is trustworthy?",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Reconcile conflicting baseline information and give the responder the verified change and uncertainty rather than a stereotype.",
+        "format": "choice",
+        "update": "A copied handoff calls an older patient “usually confused,” but an earlier same-day assessment and the care partner document normal conversation and familiar function. The patient is now newly disoriented, breathing faster and producing less urine. Temperature is 36.8°C. The source of illness is uncertain.",
+        "prompt": "Which interpretation best addresses the conflict in the baseline information?",
+        "options": [
+          {
+            "id": "0",
+            "text": "Verify and report the corroborated acute change rather than accepting the copied label or normal temperature as an explanation.",
+            "explanation": "The quality and timing of baseline evidence change the interpretation. A specific verified acute change matters despite an age-related label or afebrile reading."
+          },
+          {
+            "id": "1",
+            "text": "The copied label should take priority because a prior handoff is always more reliable than a care-partner report.",
+            "explanation": "The handoff’s source and timing require reconciliation; copying alone does not make a statement the most reliable baseline."
+          },
+          {
+            "id": "2",
+            "text": "The normal temperature settles the conflict by excluding an important infection-related illness.",
+            "explanation": "Temperature cannot resolve the baseline discrepancy or exclude a clinically important acute process on its own."
+          },
+          {
+            "id": "3",
+            "text": "The new functional and urine changes are expected from age, so only the respiratory number needs assessment.",
+            "explanation": "Age does not establish that verified new changes are baseline or justify fragmenting a potentially linked deterioration pattern."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "The quality and timing of baseline evidence change the interpretation. A specific verified acute change matters despite an age-related label or afebrile reading.",
+        "mechanism": "Baseline evidence must be specific to the person and reliable in its source and time. An inherited label can obscure an acute change when it is not checked against better contextual evidence. The quality and timing of baseline evidence change the interpretation. A specific verified acute change matters despite an age-related label or afebrile reading.",
+        "carryForward": "Reconcile conflicting baseline information and give the responder the verified change and uncertainty rather than a stereotype.",
+        "trace": {
+          "normal": "Baseline evidence must be specific to the person and reliable in its source and time.",
+          "change": "An inherited label can obscure an acute change when it is not checked against better contextual evidence.",
+          "findings": "A copied handoff calls an older patient “usually confused,” but an earlier same-day assessment and the care partner document normal conversation and familiar function. The patient is now newly disoriented, breathing faster and producing less urine. Temperature is 36.8°C. The source of illness is uncertain.",
+          "decision": "The quality and timing of baseline evidence change the interpretation. A specific verified acute change matters despite an age-related label or afebrile reading.",
+          "reassess": "Reconcile conflicting baseline information and give the responder the verified change and uncertainty rather than a stereotype."
+        }
+      },
+      "sources": [
+        {
+          "title": "NICE NG253: recognising and managing suspected adult sepsis",
+          "url": "https://www.nice.org.uk/guidance/ng253/chapter/Managing-suspected-sepsis"
+        },
+        {
+          "title": "AHRQ TeamSTEPPS: SBAR communication",
+          "url": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/sbar.html"
+        }
+      ],
+      "contentHash": "b7f97d62f3fd99fb2ee4c30773d8acc9e89daa85813c92129c50139bbf0eafad"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:temperature-partial-correction",
+      "lineageId": "challenge:temperature-partial-correction",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "the-temperature-can-mislead",
+      "category": "infection",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:temperature-partial-correction",
+        "roundId": "the-temperature-can-mislead",
+        "category": "infection",
+        "title": "One explanation fixed, two findings remain",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Report both the corrected cognitive impression and the persisting verified physical changes.",
+        "format": "choice",
+        "update": "An initial impression of confusion resolves when a patient’s usual hearing aid is used; they converse at their verified cognitive baseline. However, repeat RR is 30/min rather than 18/min and pressure is 92/54 rather than 130/72. The physical measurements are reliable and new. Temperature remains normal.",
+        "prompt": "What follows from correcting the communication problem?",
+        "options": [
+          {
+            "id": "0",
+            "text": "The cognitive assessment is clarified, while the independent respiratory and circulation changes still require prompt review.",
+            "explanation": "A successful correction in one domain cannot be extended into proof that all other new findings share the same harmless explanation."
+          },
+          {
+            "id": "1",
+            "text": "The whole deterioration concern is resolved because the apparent confusion was not a true cognitive change.",
+            "explanation": "The reliable respiratory and pressure changes remain unaccounted for."
+          },
+          {
+            "id": "2",
+            "text": "The normal cognition proves that current perfusion is adequate despite the new pressure trend.",
+            "explanation": "Cognition is one domain; preserved conversation does not independently establish the meaning of the other acute physiological changes."
+          },
+          {
+            "id": "3",
+            "text": "The physical changes should be dismissed as measurement errors because one earlier assessment was misleading.",
+            "explanation": "Each measurement’s reliability must be assessed on its own evidence rather than inferred from an unrelated communication issue."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "A successful correction in one domain cannot be extended into proof that all other new findings share the same harmless explanation.",
+        "mechanism": "Communication access affects cognitive assessment, while physical domains still need independent reliable evaluation. A corrected assessment problem can coexist with a separate real deterioration. A successful correction in one domain cannot be extended into proof that all other new findings share the same harmless explanation.",
+        "carryForward": "Report both the corrected cognitive impression and the persisting verified physical changes.",
+        "trace": {
+          "normal": "Communication access affects cognitive assessment, while physical domains still need independent reliable evaluation.",
+          "change": "A corrected assessment problem can coexist with a separate real deterioration.",
+          "findings": "An initial impression of confusion resolves when a patient’s usual hearing aid is used; they converse at their verified cognitive baseline. However, repeat RR is 30/min rather than 18/min and pressure is 92/54 rather than 130/72. The physical measurements are reliable and new. Temperature remains normal.",
+          "decision": "A successful correction in one domain cannot be extended into proof that all other new findings share the same harmless explanation.",
+          "reassess": "Report both the corrected cognitive impression and the persisting verified physical changes."
+        }
+      },
+      "sources": [
+        {
+          "title": "NICE NG253: recognising and managing suspected adult sepsis",
+          "url": "https://www.nice.org.uk/guidance/ng253/chapter/Managing-suspected-sepsis"
+        },
+        {
+          "title": "AHRQ TeamSTEPPS: SBAR communication",
+          "url": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/sbar.html"
+        }
+      ],
+      "contentHash": "ee9ad7f8c8b785b308c6073e786a78d0b98d773330ec98dec5acdf7a44a43355"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:renal-measurement-versus-function",
+      "lineageId": "challenge:renal-measurement-versus-function",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "less-urine-more-context",
+      "category": "fluids",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:renal-measurement-versus-function",
+        "roundId": "less-urine-more-context",
+        "category": "fluids",
+        "title": "The output record was wrong—what about the kidney?",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Keep the corrected record and remaining verified concerns together in the clinical review.",
+        "format": "choice",
+        "update": "A kinked collection system explains an initially low urine total, and the record is corrected transparently. The patient still has ongoing vomiting, a lower pressure and a verified creatinine rise compared with baseline. Repeated NSAID exposure during the illness is confirmed.",
+        "prompt": "Which conclusion best separates the corrected measurement from the remaining clinical evidence?",
+        "options": [
+          {
+            "id": "0",
+            "text": "The output discrepancy is resolved, but the independent circulation, renal-result and exposure findings still need individualized review.",
+            "explanation": "Correcting one record does not reverse other verified evidence of a possible acute renal problem or establish one sole cause."
+          },
+          {
+            "id": "1",
+            "text": "Corrected output proves that the creatinine rise is also a recording artifact.",
+            "explanation": "The reliable laboratory trend needs its own interpretation; it is not invalidated by a separate collection problem."
+          },
+          {
+            "id": "2",
+            "text": "The NSAID history proves that fluid losses and pressure no longer matter to the renal assessment.",
+            "explanation": "The exposure may contribute, but relevant losses and perfusion findings remain part of the same review."
+          },
+          {
+            "id": "3",
+            "text": "The earlier low output should remain the reported value because it first triggered the concern.",
+            "explanation": "The record should preserve the discrepancy and correct measurement rather than knowingly carry forward an inaccurate total."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "Correcting one record does not reverse other verified evidence of a possible acute renal problem or establish one sole cause.",
+        "mechanism": "Measurement validity and organ function are separate questions that can require different evidence. A technical correction may resolve a number without resolving the patient’s renal or circulation trajectory. Correcting one record does not reverse other verified evidence of a possible acute renal problem or establish one sole cause.",
+        "carryForward": "Keep the corrected record and remaining verified concerns together in the clinical review.",
+        "trace": {
+          "normal": "Measurement validity and organ function are separate questions that can require different evidence.",
+          "change": "A technical correction may resolve a number without resolving the patient’s renal or circulation trajectory.",
+          "findings": "A kinked collection system explains an initially low urine total, and the record is corrected transparently. The patient still has ongoing vomiting, a lower pressure and a verified creatinine rise compared with baseline. Repeated NSAID exposure during the illness is confirmed.",
+          "decision": "Correcting one record does not reverse other verified evidence of a possible acute renal problem or establish one sole cause.",
+          "reassess": "Keep the corrected record and remaining verified concerns together in the clinical review."
+        }
+      },
+      "sources": [
+        {
+          "title": "NICE NG148: acute kidney injury assessment and medicines",
+          "url": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations"
+        },
+        {
+          "title": "NICE CG174: assessment and reassessment of IV fluid needs",
+          "url": "https://www.nice.org.uk/guidance/cg174/chapter/Recommendations"
+        }
+      ],
+      "contentHash": "fa80879d31f809e205cedc70538047d3818bc3dd62232c304066fbf61dae2a29"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:renal-fluid-tolerance",
+      "lineageId": "challenge:renal-fluid-tolerance",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "less-urine-more-context",
+      "category": "fluids",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:renal-fluid-tolerance",
+        "roundId": "less-urine-more-context",
+        "category": "fluids",
+        "title": "A better pressure, new crackles",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Share the mixed response and support individualized reassessment rather than treating one output target as a fluid prescription.",
+        "format": "choice",
+        "update": "After prescribed care for fluid losses, pressure improves to 110/70. Output remains 15 mL/hour compared with an earlier 40 mL/hour, creatinine remains above baseline, and new crackles and a greater oxygen requirement develop. A colleague suggests repeating the same fluid intervention until output normalizes.",
+        "prompt": "Which response best addresses the new information?",
+        "options": [
+          {
+            "id": "0",
+            "text": "The changed respiratory findings and unresolved renal trend require reassessment of fluid needs and tolerance before the next individualized prescription.",
+            "explanation": "A prior loss-related explanation and pressure response do not establish that more fluid remains appropriate or that output alone can choose the intervention."
+          },
+          {
+            "id": "1",
+            "text": "The low output is a complete indication for more fluid regardless of the new respiratory findings.",
+            "explanation": "The new possible intolerance or competing respiratory process materially affects the assessment."
+          },
+          {
+            "id": "2",
+            "text": "The new crackles independently establish the exact fluid removal required.",
+            "explanation": "They warrant assessment in the whole context, not an independent replacement of one presumed prescription with another."
+          },
+          {
+            "id": "3",
+            "text": "The improved pressure proves renal recovery, so the output and creatinine trend can be removed from the review.",
+            "explanation": "Pressure improvement cannot by itself establish recovery of renal function or explain the continuing output and laboratory findings."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "A prior loss-related explanation and pressure response do not establish that more fluid remains appropriate or that output alone can choose the intervention.",
+        "mechanism": "Fluid assessment includes current losses, effective circulation, renal function and signs of respiratory congestion. The clinical context can change after an intervention, making automatic repetition inappropriate. A prior loss-related explanation and pressure response do not establish that more fluid remains appropriate or that output alone can choose the intervention.",
+        "carryForward": "Share the mixed response and support individualized reassessment rather than treating one output target as a fluid prescription.",
+        "trace": {
+          "normal": "Fluid assessment includes current losses, effective circulation, renal function and signs of respiratory congestion.",
+          "change": "The clinical context can change after an intervention, making automatic repetition inappropriate.",
+          "findings": "After prescribed care for fluid losses, pressure improves to 110/70. Output remains 15 mL/hour compared with an earlier 40 mL/hour, creatinine remains above baseline, and new crackles and a greater oxygen requirement develop. A colleague suggests repeating the same fluid intervention until output normalizes.",
+          "decision": "A prior loss-related explanation and pressure response do not establish that more fluid remains appropriate or that output alone can choose the intervention.",
+          "reassess": "Share the mixed response and support individualized reassessment rather than treating one output target as a fluid prescription."
+        }
+      },
+      "sources": [
+        {
+          "title": "NICE NG148: acute kidney injury assessment and medicines",
+          "url": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations"
+        },
+        {
+          "title": "NICE CG174: assessment and reassessment of IV fluid needs",
+          "url": "https://www.nice.org.uk/guidance/cg174/chapter/Recommendations"
+        }
+      ],
+      "contentHash": "78604d9f8cb3e09de6228845b8a3c29263b648f23605317542f331309cf21844"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:potassium-calcium-response",
+      "lineageId": "challenge:potassium-calcium-response",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "potassium-in-context",
+      "category": "fluids",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:potassium-calcium-response",
+        "roundId": "potassium-in-context",
+        "category": "fluids",
+        "title": "The ECG improves—has the potassium?",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Continue the prescribed biochemical, electrical and clinical monitoring and communicate the distinction between treatment benefit and correction of the underlying concentration.",
+        "format": "choice",
+        "update": "A patient has potassium 6.9 mmol/L and a new conduction change. Under the prescribed emergency plan, IV calcium is given and the ECG improves. The reviewed repeat potassium remains 6.7 mmol/L. Potassium-lowering treatment and monitoring are still prescribed.",
+        "prompt": "What does the ECG response establish?",
+        "options": [
+          {
+            "id": "0",
+            "text": "It supports an electrical response to membrane protection, while the potassium problem still requires its prescribed lowering and follow-up plan.",
+            "explanation": "Calcium’s protective electrical effect is different from removing potassium or shifting it into cells; the continuing severe value remains important."
+          },
+          {
+            "id": "1",
+            "text": "It establishes that calcium has removed sufficient potassium to stop the remaining plan.",
+            "explanation": "The improved tracing does not mean that potassium has been eliminated or that the reliable severe result is resolved."
+          },
+          {
+            "id": "2",
+            "text": "It proves that the repeat potassium is a sample artifact because the ECG is now improved.",
+            "explanation": "A treatment-related ECG response and a continuing high potassium can coexist without a laboratory error."
+          },
+          {
+            "id": "3",
+            "text": "It means only ECG checks are required now, because laboratory and symptom monitoring describe the same thing.",
+            "explanation": "Electrical appearance, potassium concentration and the clinical response are distinct domains with different follow-up needs."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "Calcium’s protective electrical effect is different from removing potassium or shifting it into cells; the continuing severe value remains important.",
+        "mechanism": "Cardiac membrane protection and potassium lowering are different treatment goals. A favorable electrical response can occur while the circulating potassium remains severely elevated. Calcium’s protective electrical effect is different from removing potassium or shifting it into cells; the continuing severe value remains important.",
+        "carryForward": "Continue the prescribed biochemical, electrical and clinical monitoring and communicate the distinction between treatment benefit and correction of the underlying concentration.",
+        "trace": {
+          "normal": "Cardiac membrane protection and potassium lowering are different treatment goals.",
+          "change": "A favorable electrical response can occur while the circulating potassium remains severely elevated.",
+          "findings": "A patient has potassium 6.9 mmol/L and a new conduction change. Under the prescribed emergency plan, IV calcium is given and the ECG improves. The reviewed repeat potassium remains 6.7 mmol/L. Potassium-lowering treatment and monitoring are still prescribed.",
+          "decision": "Calcium’s protective electrical effect is different from removing potassium or shifting it into cells; the continuing severe value remains important.",
+          "reassess": "Continue the prescribed biochemical, electrical and clinical monitoring and communicate the distinction between treatment benefit and correction of the underlying concentration."
+        }
+      },
+      "sources": [
+        {
+          "title": "UK Kidney Association: adult hyperkalaemia guideline",
+          "url": "https://guidelines.ukkidney.org/hyperkalaemia/"
+        },
+        {
+          "title": "NICE NG148: acute kidney injury assessment and medicines",
+          "url": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations"
+        },
+        {
+          "title": "AHRQ TeamSTEPPS: SBAR communication",
+          "url": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/sbar.html"
+        }
+      ],
+      "contentHash": "121ae7def6e4e74194bf556499f08688142dc2c8635ef1ed849212307678e997"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:potassium-treatment-complication",
+      "lineageId": "challenge:potassium-treatment-complication",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "potassium-in-context",
+      "category": "medication",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:potassium-treatment-complication",
+        "roundId": "potassium-in-context",
+        "category": "medication",
+        "title": "A new symptom after a successful shift",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Recognize and respond to a new treatment effect without abandoning the necessary follow-up of the original problem.",
+        "format": "choice",
+        "update": "After prescribed insulin-glucose treatment for hyperkalemia, potassium falls to 5.2 mmol/L and the ECG improves. During the ordered monitoring period the patient becomes sweaty and confused; a reliable bedside glucose is 3.2 mmol/L. Pressure is maintained. The unit has an approved hypoglycemia protocol.",
+        "prompt": "Which response best fits the new pattern?",
+        "options": [
+          {
+            "id": "0",
+            "text": "Promptly address the verified low glucose under the approved protocol while continuing the potassium and clinical follow-up plan.",
+            "explanation": "The new symptoms and measured hypoglycemia identify a treatment-related concern that is not erased by an improved potassium or ECG."
+          },
+          {
+            "id": "1",
+            "text": "Attribute the symptoms to the original potassium problem and wait for the next routine potassium sample.",
+            "explanation": "The new reliable glucose finding and symptoms already identify a concern requiring prompt protocol-based response."
+          },
+          {
+            "id": "2",
+            "text": "Stop the observation plan because the potassium and ECG changes show that treatment was successful.",
+            "explanation": "An intervention can produce benefit and an adverse effect; both need follow-up."
+          },
+          {
+            "id": "3",
+            "text": "Treat the normal-looking ECG as evidence that a metabolic explanation for confusion is excluded.",
+            "explanation": "An ECG response does not measure glucose or exclude a separate metabolic contributor."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "The new symptoms and measured hypoglycemia identify a treatment-related concern that is not erased by an improved potassium or ECG.",
+        "mechanism": "Insulin shifts potassium into cells and can also lower circulating glucose. A successful potassium response can coexist with a new hypoglycemic complication. The new symptoms and measured hypoglycemia identify a treatment-related concern that is not erased by an improved potassium or ECG.",
+        "carryForward": "Recognize and respond to a new treatment effect without abandoning the necessary follow-up of the original problem.",
+        "trace": {
+          "normal": "Insulin shifts potassium into cells and can also lower circulating glucose.",
+          "change": "A successful potassium response can coexist with a new hypoglycemic complication.",
+          "findings": "After prescribed insulin-glucose treatment for hyperkalemia, potassium falls to 5.2 mmol/L and the ECG improves. During the ordered monitoring period the patient becomes sweaty and confused; a reliable bedside glucose is 3.2 mmol/L. Pressure is maintained. The unit has an approved hypoglycemia protocol.",
+          "decision": "The new symptoms and measured hypoglycemia identify a treatment-related concern that is not erased by an improved potassium or ECG.",
+          "reassess": "Recognize and respond to a new treatment effect without abandoning the necessary follow-up of the original problem."
+        }
+      },
+      "sources": [
+        {
+          "title": "UK Kidney Association: adult hyperkalaemia guideline",
+          "url": "https://guidelines.ukkidney.org/hyperkalaemia/"
+        },
+        {
+          "title": "NICE NG148: acute kidney injury assessment and medicines",
+          "url": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations"
+        },
+        {
+          "title": "AHRQ TeamSTEPPS: SBAR communication",
+          "url": "https://www.ahrq.gov/teamstepps-program/curriculum/communication/tools/sbar.html"
+        }
+      ],
+      "contentHash": "e6505933664c7df13fd2f90ef613e567877d9b6d81511e5d0ac237569fbb77a7"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:opioid-normal-rate",
+      "lineageId": "challenge:opioid-normal-rate",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "comfortable-or-too-sedated",
+      "category": "medication",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:opioid-normal-rate",
+        "roundId": "comfortable-or-too-sedated",
+        "category": "medication",
+        "title": "Ventilation is more than frequency",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Support urgent assessment of breathing effectiveness, responsiveness and the current gas trend alongside the full exposure history.",
+        "format": "choice",
+        "update": "After opioid analgesia a patient has RR 16/min and SpO₂ 98% on supplemental oxygen. Breaths are much shallower and the patient is newly difficult to rouse. A current reviewed gas shows a carbon-dioxide rise and pH decline compared with the pre-exposure gas. The emergency team is available.",
+        "prompt": "Which interpretation best explains the apparent disagreement between the monitor and the patient?",
+        "options": [
+          {
+            "id": "0",
+            "text": "Maintained oxygenation and a familiar respiratory rate can coexist with reduced effective ventilation after the exposure.",
+            "explanation": "The depth, responsiveness and current gas trend support a ventilatory concern that the displayed rate and saturation do not exclude."
+          },
+          {
+            "id": "1",
+            "text": "A rate of 16/min establishes adequate minute ventilation regardless of the depth and gas trend.",
+            "explanation": "Effective air movement depends on more than frequency, and the clinical and gas findings contradict that reassurance."
+          },
+          {
+            "id": "2",
+            "text": "The saturation rules out an opioid effect, making pain relief the only meaningful response measure.",
+            "explanation": "Supplemental oxygen can maintain saturation during ventilatory impairment; pain relief is not a ventilation assessment."
+          },
+          {
+            "id": "3",
+            "text": "The carbon-dioxide trend is unrelated to the exposure assessment because oxygenation is in target.",
+            "explanation": "Oxygenation and carbon-dioxide clearance are different physiological functions and should be integrated rather than separated."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "The depth, responsiveness and current gas trend support a ventilatory concern that the displayed rate and saturation do not exclude.",
+        "mechanism": "Adequate alveolar ventilation depends on effective air movement, not rate alone. Opioid-related depression of ventilation can be obscured by supplemental oxygen and a numerically familiar rate. The depth, responsiveness and current gas trend support a ventilatory concern that the displayed rate and saturation do not exclude.",
+        "carryForward": "Support urgent assessment of breathing effectiveness, responsiveness and the current gas trend alongside the full exposure history.",
+        "trace": {
+          "normal": "Adequate alveolar ventilation depends on effective air movement, not rate alone.",
+          "change": "Opioid-related depression of ventilation can be obscured by supplemental oxygen and a numerically familiar rate.",
+          "findings": "After opioid analgesia a patient has RR 16/min and SpO₂ 98% on supplemental oxygen. Breaths are much shallower and the patient is newly difficult to rouse. A current reviewed gas shows a carbon-dioxide rise and pH decline compared with the pre-exposure gas. The emergency team is available.",
+          "decision": "The depth, responsiveness and current gas trend support a ventilatory concern that the displayed rate and saturation do not exclude.",
+          "reassess": "Support urgent assessment of breathing effectiveness, responsiveness and the current gas trend alongside the full exposure history."
+        }
+      },
+      "sources": [
+        {
+          "title": "APSF: monitoring opioid-induced ventilatory impairment",
+          "url": "https://www.apsf.org/article/monitoring-for-opioid-induced-respiratory-depression/"
+        },
+        {
+          "title": "BTS guideline on controlled oxygen and patient-specific targets",
+          "url": "https://www.brit-thoracic.org.uk/clinical-resources/guidelines/emergency-oxygen/"
+        }
+      ],
+      "contentHash": "41e3dfbfbb5649f30df3a5110acdfa9ada51b0b488160538038a0d73fabc3698"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:opioid-pain-and-recurrence",
+      "lineageId": "challenge:opioid-pain-and-recurrence",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "comfortable-or-too-sedated",
+      "category": "medication",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:opioid-pain-and-recurrence",
+        "roundId": "comfortable-or-too-sedated",
+        "category": "medication",
+        "title": "Two legitimate needs at once",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Communicate both comfort needs and the earlier physiological event to support safe individualized treatment and continued reassessment.",
+        "format": "choice",
+        "update": "A patient improves after prescribed reversal of opioid-associated ventilatory impairment. They are now alert with effective breathing but pain returns. The original opioid may outlast the initial reversal response, and continued respiratory and sedation monitoring is ordered. The prescriber is available.",
+        "prompt": "Which plan best balances the two current needs?",
+        "options": [
+          {
+            "id": "0",
+            "text": "Obtain an individualized analgesia review using the earlier respiratory event and continue the ordered recurrence monitoring.",
+            "explanation": "Returning pain and continuing exposure risk are simultaneous needs. Neither independently resuming the old schedule nor leaving pain unaddressed follows from the data."
+          },
+          {
+            "id": "1",
+            "text": "Resume the previous opioid schedule unchanged because current alertness proves that the exposure risk has ended.",
+            "explanation": "The current improvement does not establish that the opioid or recurrence risk has ended."
+          },
+          {
+            "id": "2",
+            "text": "Avoid reassessing pain until all respiratory monitoring has finished.",
+            "explanation": "Pain still needs an individualized assessment and prescribed plan; safety monitoring is not a reason to abandon comfort care."
+          },
+          {
+            "id": "3",
+            "text": "Use the pain score alone to decide that respiratory and sedation monitoring can stop.",
+            "explanation": "Pain and ventilatory risk are different response domains, and the prescribed recurrence plan remains relevant."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "Returning pain and continuing exposure risk are simultaneous needs. Neither independently resuming the old schedule nor leaving pain unaddressed follows from the data.",
+        "mechanism": "Analgesic benefit and opioid-related ventilatory effects have different assessment and follow-up needs. Reversal of one effect may not last as long as the original exposure, while pain can return. Returning pain and continuing exposure risk are simultaneous needs. Neither independently resuming the old schedule nor leaving pain unaddressed follows from the data.",
+        "carryForward": "Communicate both comfort needs and the earlier physiological event to support safe individualized treatment and continued reassessment.",
+        "trace": {
+          "normal": "Analgesic benefit and opioid-related ventilatory effects have different assessment and follow-up needs.",
+          "change": "Reversal of one effect may not last as long as the original exposure, while pain can return.",
+          "findings": "A patient improves after prescribed reversal of opioid-associated ventilatory impairment. They are now alert with effective breathing but pain returns. The original opioid may outlast the initial reversal response, and continued respiratory and sedation monitoring is ordered. The prescriber is available.",
+          "decision": "Returning pain and continuing exposure risk are simultaneous needs. Neither independently resuming the old schedule nor leaving pain unaddressed follows from the data.",
+          "reassess": "Communicate both comfort needs and the earlier physiological event to support safe individualized treatment and continued reassessment."
+        }
+      },
+      "sources": [
+        {
+          "title": "APSF: monitoring opioid-induced ventilatory impairment",
+          "url": "https://www.apsf.org/article/monitoring-for-opioid-induced-respiratory-depression/"
+        },
+        {
+          "title": "BTS guideline on controlled oxygen and patient-specific targets",
+          "url": "https://www.brit-thoracic.org.uk/clinical-resources/guidelines/emergency-oxygen/"
+        }
+      ],
+      "contentHash": "b2b948f1810715eb1a7fcf30f7c564ceeb6769b5a9299687c68ad1d49b9e600f"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:reaction-no-rash-priority",
+      "lineageId": "challenge:reaction-no-rash-priority",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "the-new-clue-changes-the-plan",
+      "category": "medication",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:reaction-no-rash-priority",
+        "roundId": "the-new-clue-changes-the-plan",
+        "category": "medication",
+        "title": "A different emergency inside the first",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Recognize a new exposure-linked physiological threat and follow the authorized emergency protocol while the team continues ABC support.",
+        "format": "choice",
+        "update": "During assessed infection care, a patient’s pressure is already lower than usual. Within minutes of an antibiotic starting, new wheeze, difficulty speaking and a further abrupt pressure fall develop without a rash. The trigger is stopped and help is called. The nurse is trained and authorized to administer the emergency protocol’s prescribed IM epinephrine (adrenaline); other ordered treatments are available.",
+        "prompt": "Which priority best fits this new exposure-linked pattern?",
+        "options": [
+          {
+            "id": "0",
+            "text": "Follow the immediate anaphylaxis and ABC pathway, including the authorized prescribed IM epinephrine priority, without waiting for a rash.",
+            "explanation": "The new respiratory and circulatory compromise after exposure raises an anaphylaxis concern even without skin findings; antihistamines or tests do not replace the emergency first-line plan."
+          },
+          {
+            "id": "1",
+            "text": "Give the ordered antihistamine first and wait for a rash response before using the emergency pathway.",
+            "explanation": "A skin-directed treatment does not address the immediate airway, breathing and circulation threat or replace the protocol’s first-line treatment."
+          },
+          {
+            "id": "2",
+            "text": "Treat the additional pressure decline only as the known infection and defer the new respiratory pattern.",
+            "explanation": "The abrupt exposure-linked change requires revisiting the working explanation, even though the original illness remains relevant."
+          },
+          {
+            "id": "3",
+            "text": "Wait for allergy investigations because the absence of rash makes emergency treatment dependent on confirmation.",
+            "explanation": "Anaphylaxis can lack skin findings, and emergency care must not await later diagnostic confirmation in this stated compromise."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "The new respiratory and circulatory compromise after exposure raises an anaphylaxis concern even without skin findings; antihistamines or tests do not replace the emergency first-line plan.",
+        "mechanism": "Anaphylaxis can affect airway, breathing and circulation through acute mediator effects, with or without visible skin signs. A new reaction can occur within an existing illness and may require a different emergency priority. The new respiratory and circulatory compromise after exposure raises an anaphylaxis concern even without skin findings; antihistamines or tests do not replace the emergency first-line plan.",
+        "carryForward": "Recognize a new exposure-linked physiological threat and follow the authorized emergency protocol while the team continues ABC support.",
+        "trace": {
+          "normal": "Anaphylaxis can affect airway, breathing and circulation through acute mediator effects, with or without visible skin signs.",
+          "change": "A new reaction can occur within an existing illness and may require a different emergency priority.",
+          "findings": "During assessed infection care, a patient’s pressure is already lower than usual. Within minutes of an antibiotic starting, new wheeze, difficulty speaking and a further abrupt pressure fall develop without a rash. The trigger is stopped and help is called. The nurse is trained and authorized to administer the emergency protocol’s prescribed IM epinephrine (adrenaline); other ordered treatments are available.",
+          "decision": "The new respiratory and circulatory compromise after exposure raises an anaphylaxis concern even without skin findings; antihistamines or tests do not replace the emergency first-line plan.",
+          "reassess": "Recognize a new exposure-linked physiological threat and follow the authorized emergency protocol while the team continues ABC support."
+        }
+      },
+      "sources": [
+        {
+          "title": "NICE NG253: recognising and managing suspected adult sepsis",
+          "url": "https://www.nice.org.uk/guidance/ng253/chapter/Managing-suspected-sepsis"
+        },
+        {
+          "title": "Resuscitation Council UK: anaphylaxis guidance",
+          "url": "https://www.resus.org.uk/library/additional-guidance/guidance-anaphylaxis/emergency-treatment-anaphylactic-reactions"
+        }
+      ],
+      "contentHash": "e225e8a397936619be3b116f2c2cb12b5a705cbe0f9ae3db5b2685495e91ae32"
+    },
+    {
+      "schemaVersion": 1,
+      "itemId": "challenge:reaction-pressure-not-airway",
+      "lineageId": "challenge:reaction-pressure-not-airway",
+      "contentVersion": "2026-12-03.2",
+      "keyVersion": "2026-12-03.2-key-1",
+      "bankVersion": "2026-12-03.2",
+      "promptSetVersion": "rr-reasoning-prompts-1",
+      "familyId": "the-new-clue-changes-the-plan",
+      "category": "respiratory",
+      "sourceCommit": "8f9e4fb0a8204b76258a183519a6528b60b32925",
+      "content": {
+        "id": "challenge:reaction-pressure-not-airway",
+        "roundId": "the-new-clue-changes-the-plan",
+        "category": "respiratory",
+        "title": "The most reassuring number is not the priority",
+        "difficulty": "challenge",
+        "bloom": "analyze",
+        "skill": "analyze",
+        "outcome": "Communicate and reassess the unresolved physiological threat rather than allowing an improved monitor or visible symptom to end the emergency review.",
+        "format": "choice",
+        "update": "After prescribed emergency treatment for an infusion-related reaction, pressure returns toward baseline and the rash fades. The patient still has a new hoarse voice, noisy upper-airway breathing and difficulty completing speech. SpO₂ is 97% on oxygen and the emergency team is present.",
+        "prompt": "Which response best addresses the unresolved threat?",
+        "options": [
+          {
+            "id": "0",
+            "text": "Bring the persistent airway and speech findings to immediate ABC reassessment under the emergency plan.",
+            "explanation": "The improved pressure, skin and oxygenation do not establish resolution of an ongoing airway concern."
+          },
+          {
+            "id": "1",
+            "text": "Return to routine observations because the pressure and saturation now satisfy familiar targets.",
+            "explanation": "Those targets do not resolve the continuing airway findings or replace assessment of the patient’s ability to breathe and speak."
+          },
+          {
+            "id": "2",
+            "text": "Focus only on the fading rash because it is the most visible marker of treatment response.",
+            "explanation": "Skin improvement can coexist with unresolved respiratory or airway compromise."
+          },
+          {
+            "id": "3",
+            "text": "Wait for the next scheduled investigation to determine whether the voice and breathing change matters.",
+            "explanation": "The current airway-related symptoms already require immediate reassessment rather than delay for a later test."
+          }
+        ],
+        "correct": "0",
+        "hint": "Compare the timing, reliability and direction of each finding. Which explanation accounts for the whole picture without assuming more than the evidence shows?",
+        "brief": "The improved pressure, skin and oxygenation do not establish resolution of an ongoing airway concern.",
+        "mechanism": "Airway patency, ventilation and circulatory response require complementary assessment. A treatment can improve pressure and skin while an airway threat persists. The improved pressure, skin and oxygenation do not establish resolution of an ongoing airway concern.",
+        "carryForward": "Communicate and reassess the unresolved physiological threat rather than allowing an improved monitor or visible symptom to end the emergency review.",
+        "trace": {
+          "normal": "Airway patency, ventilation and circulatory response require complementary assessment.",
+          "change": "A treatment can improve pressure and skin while an airway threat persists.",
+          "findings": "After prescribed emergency treatment for an infusion-related reaction, pressure returns toward baseline and the rash fades. The patient still has a new hoarse voice, noisy upper-airway breathing and difficulty completing speech. SpO₂ is 97% on oxygen and the emergency team is present.",
+          "decision": "The improved pressure, skin and oxygenation do not establish resolution of an ongoing airway concern.",
+          "reassess": "Communicate and reassess the unresolved physiological threat rather than allowing an improved monitor or visible symptom to end the emergency review."
+        }
+      },
+      "sources": [
+        {
+          "title": "NICE NG253: recognising and managing suspected adult sepsis",
+          "url": "https://www.nice.org.uk/guidance/ng253/chapter/Managing-suspected-sepsis"
+        },
+        {
+          "title": "Resuscitation Council UK: anaphylaxis guidance",
+          "url": "https://www.resus.org.uk/library/additional-guidance/guidance-anaphylaxis/emergency-treatment-anaphylactic-reactions"
+        }
+      ],
+      "contentHash": "01b85a527f725c94dcf2ad13dbde8ea9962ac0164156fc6f52dcf2398f45755d"
+    }
+  ]
+}

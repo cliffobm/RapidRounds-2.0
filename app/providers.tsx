@@ -12,6 +12,7 @@ import {
 import { useAuth } from '@/store/useAuth'
 import { useProgress } from '@/store/useProgress'
 import LearnerDataProvider from '@/components/learning/LearnerDataProvider'
+import ChallengeBenchmarkProvider from '@/components/learning/ChallengeBenchmarkProvider'
 
 // Create React Query client
 const queryClient = new QueryClient({
@@ -67,7 +68,9 @@ function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <PreferencesProvider>
         <ToastProvider>
-          <LearnerDataProvider>{children}</LearnerDataProvider>
+          <LearnerDataProvider>
+            <ChallengeBenchmarkProvider>{children}</ChallengeBenchmarkProvider>
+          </LearnerDataProvider>
           <Toaster
             position="top-right"
             toastOptions={{

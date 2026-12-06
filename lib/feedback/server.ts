@@ -31,6 +31,15 @@ export async function feedbackClient() {
           '/rest/v1/rr_learning_records',
           '/rest/v1/rpc/rr_learning_summary',
           '/rest/v1/rr_content_reviews',
+          ...(process.env.RR_CHALLENGE_BENCHMARK === 'true' &&
+          process.env.NEXT_PUBLIC_RR_CHALLENGE_BENCHMARK === 'true'
+            ? [
+                '/rest/v1/rpc/rr_challenge_apply_batch',
+                '/rest/v1/rpc/rr_challenge_audit_conflict',
+                '/rest/v1/rpc/rr_challenge_read_binding',
+                '/rest/v1/rpc/rr_challenge_read_history',
+              ]
+            : []),
         ].includes(url.pathname)
       )
     )

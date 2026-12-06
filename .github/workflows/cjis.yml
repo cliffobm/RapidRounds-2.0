@@ -33,11 +33,17 @@ jobs:
           fi
       - run: npx playwright test --config playwright.cjis.config.ts
       - run: npx playwright test --config playwright.tester.config.ts
+      # This local feature-on dev server runs last: it uses the same Next build
+      # directory as the preceding default-off production/browser checks.
+      - run: npx playwright test --config playwright.benchmark.config.ts
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: browser-failure-traces
-          path: test-results/
+          path: |
+            test-results/
+            tester-test-results/
+            benchmark-test-results/
           retention-days: 7
   legacy-regressions:
     runs-on: ubuntu-latest

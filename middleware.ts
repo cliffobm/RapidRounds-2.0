@@ -55,6 +55,10 @@ export async function middleware(request: NextRequest) {
         '/api/item-feedback',
         '/api/learning-progress',
         '/api/content-review',
+        ...(process.env.RR_CHALLENGE_BENCHMARK === 'true' &&
+        process.env.NEXT_PUBLIC_RR_CHALLENGE_BENCHMARK === 'true'
+          ? ['/api/challenge-benchmark']
+          : []),
       ].includes(pathname)
     )
       return privateResponse(
