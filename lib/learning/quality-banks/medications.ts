@@ -99,7 +99,7 @@ export const medicationQualityQuestions: QuestionDraftV2[] = [
       'Shallow respiratory rate of six',
     ],
     question:
-      'Which finding indicates the most immediate medication-related threat?',
+      'Which medication-related complication requires the most immediate response?',
     choices: [
       yes(
         'Inadequate ventilation with depressed responsiveness.',
@@ -107,23 +107,23 @@ export const medicationQualityQuestions: QuestionDraftV2[] = [
         [0, 1, 2]
       ),
       no(
-        'Reduced pain reporting from the intended analgesic effect.',
-        'A reduced pain report does not account for inability to arouse and dangerously slow shallow breathing. These are harm cues rather than a desired endpoint.',
-        'Analgesia and sedation can occur together after an opioid.',
-        'cue_misinterpretation',
+        'Opioid-associated nausea requiring symptom review.',
+        'Nausea can follow opioid use, but the current low respiratory rate, shallow pattern and depressed arousal make ventilation the immediate priority.',
+        'Nausea is a common adverse effect of opioid medicines.',
+        'misprioritization',
         [0, 1, 2]
       ),
       no(
-        'Sleep interruption caused by routine postoperative observations.',
-        'The observed depth and rate of breathing distinguish the situation from an ordinary sleep or comfort issue.',
-        'A postoperative patient may normally sleep after pain relief.',
-        'premature_closure',
-        [1, 2]
+        'Opioid-associated constipation requiring bowel assessment.',
+        'Bowel effects need review, but they do not explain or outrank the urgent ventilatory and responsiveness findings.',
+        'Opioids commonly affect bowel function and may require a prevention plan.',
+        'misprioritization',
+        [0, 1, 2]
       ),
       no(
-        'The need to assess bowel motility after opioid administration.',
-        'Bowel effects matter but are not the immediate threat presented by impaired consciousness and ventilation.',
-        'Constipation is a familiar opioid adverse effect.',
+        'Opioid-associated dizziness requiring mobility precautions.',
+        'Dizziness can increase fall risk, but the documented breathing pattern and depressed responsiveness indicate a more immediate ventilation threat.',
+        'Dizziness after an opioid is a familiar medication-safety concern.',
         'misprioritization',
         [0, 1, 2]
       ),
@@ -391,7 +391,8 @@ export const medicationQualityQuestions: QuestionDraftV2[] = [
       'Progressive sleepiness over a day',
       'Unchanged home dose',
     ],
-    question: 'Which interpretation should guide the medication review?',
+    question:
+      'Which interpretation best explains new sleepiness without a dose increase?',
     choices: [
       yes(
         'The unchanged dose may now produce greater exposure because clearance has changed.',
@@ -406,14 +407,14 @@ export const medicationQualityQuestions: QuestionDraftV2[] = [
         [0, 1, 3]
       ),
       no(
-        'The new sleepiness establishes an allergy to the medicine and should be entered as such.',
+        'The new sleepiness is more consistent with an immune-mediated allergy than a clearance problem.',
         'The pattern suggests possible accumulation or another physiological cause rather than establishing an immune-mediated allergy.',
         'A new unwanted effect can be mistaken for a new allergy.',
         'cue_misinterpretation',
         [0, 1, 2]
       ),
       no(
-        'The medication review should wait until kidney function returns to baseline so the usual dose can be compared.',
+        'The established home dose remains appropriate while kidney function recovers.',
         'Current harm needs assessment while clearance is impaired. Waiting for recovery misses the period in which treatment adjustment may be needed.',
         'The home dose was previously tolerated under baseline conditions.',
         'misprioritization',
@@ -465,7 +466,7 @@ export const medicationQualityQuestions: QuestionDraftV2[] = [
         [0, 2, 3]
       ),
       no(
-        'The indication for anticoagulation as sufficient reason to continue dosing before reassessment.',
+        'The original indication for anticoagulation outweighs the new injury concern.',
         'The indication remains important, but it must be balanced against possible acute bleeding with clinician review. It does not settle the immediate safety question.',
         'Omission of anticoagulation can increase thrombotic risk.',
         'misprioritization',
@@ -548,7 +549,7 @@ export const medicationQualityQuestions: QuestionDraftV2[] = [
       'Improved earlier pain score',
     ],
     question:
-      'Which evaluation best explains the discrepancy and guides the immediate response?',
+      'Which action is most appropriate as arousal and breathing worsen despite target-range oxygen saturation?',
     choices: [
       yes(
         'Assess and support ventilation urgently, escalating possible combined sedative harm despite the saturation.',
@@ -570,7 +571,7 @@ export const medicationQualityQuestions: QuestionDraftV2[] = [
         [0, 3, 4, 5]
       ),
       no(
-        'Interpret the patient as comfortably asleep because pain and oxygenation have both improved.',
+        'Continue observation because pain relief and saturation suggest comfortable sleep.',
         'Improved pain and target saturation do not explain worsening arousability and inadequate breathing. They should not override the current independent harm cues.',
         'Two familiar treatment endpoints appear favorable.',
         'premature_closure',
@@ -785,7 +786,7 @@ export const medicationQualityQuestions: QuestionDraftV2[] = [
       'Pharmacy lacks final stop instructions',
     ],
     question:
-      'Which finding should determine whether the medication transition is ready?',
+      'Which finding best demonstrates that the medication plan can be used safely after discharge?',
     choices: [
       yes(
         'An accurate usable regimen demonstrated in teach-back, with the organizer and receiving pharmacy aligned.',

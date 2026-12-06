@@ -2,7 +2,7 @@
   {
     "schema_version": "2.0",
     "id": "v2-cv-ami-f1",
-    "revision": "2026-11-02.1",
+    "revision": "2026-12-06.1",
     "collection_id": "acute_mi",
     "topic": "Possible ischemia without chest pain",
     "clinical_domain": "cardiovascular",
@@ -87,7 +87,7 @@
   {
     "schema_version": "2.0",
     "id": "v2-cv-ami-c1",
-    "revision": "2026-11-02.1",
+    "revision": "2026-12-06.1",
     "collection_id": "acute_mi",
     "topic": "Recurrent pain after nondiagnostic testing",
     "clinical_domain": "cardiovascular",
@@ -180,7 +180,7 @@
   {
     "schema_version": "2.0",
     "id": "v2-cv-ami-a4",
-    "revision": "2026-11-02.1",
+    "revision": "2026-12-06.1",
     "collection_id": "acute_mi",
     "topic": "Deterioration despite successful reperfusion",
     "clinical_domain": "cardiovascular",

@@ -194,18 +194,18 @@ export const sampleScenarios: Scenario[] = [
       presentation: 'Patient is alert and oriented. No acute distress. Ready for surgery.',
       questions: [
         {
-          id: 'q1',
+          id: 'insulin-order-review-2026-12',
           type: 'multiple_choice',
-          question: 'What is the correct insulin dose for a blood glucose of 180 mg/dL?',
+          question: 'The chart requests insulin coverage for a glucose of 180 mg/dL, but no authorized insulin product, dose or correction scale is available. Which action should the nurse take before administration?',
           options: [
-            '2 units',
-            '4 units',
-            '6 units',
-            '8 units'
+            'Apply a correction scale remembered from another patient',
+            'Clarify and verify the patient-specific insulin order with the prescriber and pharmacist',
+            'Estimate the dose from the glucose value without an order',
+            'Use the insulin dose listed on a previous admission without verification'
           ],
-          correct_answer: '4 units',
+          correct_answer: 'Clarify and verify the patient-specific insulin order with the prescriber and pharmacist',
           points: 15,
-          explanation: 'Using the sliding scale: (180-150)/10 = 3, rounded to 4 units for safety.',
+          explanation: 'A glucose value alone does not determine a safe insulin dose. Verify the authorized product, concentration, route, dose or correction instructions, nutritional status and monitoring plan before administration. An invented calculation or a scale from another patient is not an acceptable substitute for an individualized order.',
           category: 'intervention'
         }
       ],
@@ -220,7 +220,7 @@ export const sampleScenarios: Scenario[] = [
     is_published: true,
     estimated_duration: 20,
     learning_objectives: [
-      'Calculate insulin doses using sliding scale',
+      'Recognize an incomplete insulin order before administration',
       'Understand medication safety principles',
       'Apply diabetes management protocols'
     ],

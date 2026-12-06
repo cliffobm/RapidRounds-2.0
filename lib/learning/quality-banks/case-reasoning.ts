@@ -309,7 +309,7 @@ const feverNeuro: QuestionDraftV2[] = [
       'Repeated prompting is newly needed',
       'Partner confirms a change from baseline',
     ],
-    'Which finding should drive the next action?',
+    "What should the nurse do about the new slowed responses despite the falling temperature?",
     [
       yes(
         'Escalate the neurological decline despite the lower temperature.',
@@ -355,7 +355,7 @@ const feverNeuro: QuestionDraftV2[] = [
       'White cell count within range',
       'Preserved wakefulness',
     ],
-    'Which interpretation best guides the handover?',
+    "How should the evolving meningeal symptoms be interpreted despite the normal initial white cell count?",
     [
       yes(
         'The evolving clinical syndrome still needs urgent assessment despite the blood count.',
@@ -401,7 +401,7 @@ const feverNeuro: QuestionDraftV2[] = [
       'Antibiotics are prescribed',
       'Lumbar puncture will be delayed for hours',
     ],
-    'Which treatment sequence should the nurse clarify with the team?',
+    "How should the prescribed antibiotics be timed while lumbar puncture is delayed?",
     [
       yes(
         'Give the prescribed antibiotics promptly rather than wait for the delayed lumbar puncture.',
@@ -447,7 +447,7 @@ const feverNeuro: QuestionDraftV2[] = [
       'New focal weakness compared with earlier assessment',
       'Blood samples and initial treatment plan are ready',
     ],
-    'What should the nurse communicate before proceeding with the procedure?',
+    "How should the nurse respond to the new focal findings during lumbar-puncture preparation?",
     [
       yes(
         'Report the new focal findings and request urgent reassessment of lumbar-puncture safety.',
@@ -493,7 +493,7 @@ const feverNeuro: QuestionDraftV2[] = [
       'Reduced attention over thirty minutes',
       'Earlier neurological assessment was normal',
     ],
-    'Which comparison should guide the next evaluation?',
+    "Which reassessment plan is needed after pain improves but vomiting and inattention develop?",
     [
       yes(
         'Repeat and compare the neurological examination with baseline while escalating the new changes.',
@@ -597,7 +597,7 @@ const feverNeuro: QuestionDraftV2[] = [
       'New neck discomfort',
       'Reduced intake and a change from independent baseline',
     ],
-    'Which assessment plan best handles the apparently reassuring findings?',
+    "What should the nurse request for new confusion in this immunosuppressed patient without fever or leukocytosis?",
     [
       yes(
         'Request urgent evaluation for infection and other acute causes while reviewing medications and current neurological function.',
@@ -653,7 +653,7 @@ const feverNeuro: QuestionDraftV2[] = [
       'Earlier examination lacked focal weakness',
       'Bedside glucose within range',
     ],
-    'Which immediate plan best avoids premature attribution?',
+    "What should the nurse initiate for reduced responsiveness, shallow breathing and new unilateral weakness?",
     [
       yes(
         'Support ventilation and escalate the focal neurological change while initiating the local opioid-rescue pathway as indicated.',
@@ -709,7 +709,7 @@ const feverNeuro: QuestionDraftV2[] = [
       'Bleeding-risk results pending',
       'Blood samples obtained before the planned lumbar puncture',
     ],
-    'Which plan best responds to the change in risk?',
+    "What should the nurse do when purpura spreads and perfusion worsens during lumbar-puncture preparation?",
     [
       yes(
         'Escalate shock and bleeding-risk concerns, stabilize and treat promptly, and defer lumbar puncture pending reassessment.',
@@ -765,7 +765,7 @@ const feverNeuro: QuestionDraftV2[] = [
       'Earlier CT had no acute finding',
       'Antibiotics administered as prescribed',
     ],
-    'Which evaluation best addresses the new deterioration?',
+    "What should the nurse escalate and reassess when a focal seizure and confusion develop despite improving fever?",
     [
       yes(
         'Escalate the seizure and neurological change, reassessing electrolytes and intracranial or treatment-related complications together.',
@@ -817,7 +817,7 @@ const pancreasBalance: QuestionDraftV2[] = [
     'Vomiting and fluid loss',
     'A patient with acute pancreatitis has vomited repeatedly. Their mouth is dry and they feel thirsty. Prescribed fluid assessment is beginning. The nurse is identifying the most direct history of external loss.',
     ['Repeated vomiting', 'Dry mouth and thirst'],
-    'Which history most directly quantifies an external fluid loss?',
+    "Which history best estimates the current fluid loss through vomiting?",
     [
       yes(
         'The frequency and approximate volume of the vomit',
@@ -825,29 +825,29 @@ const pancreasBalance: QuestionDraftV2[] = [
         [0, 1]
       ),
       no(
-        'The severity of the epigastric pain',
-        'Pain severity matters for care but does not quantify the external fluid loss.',
-        'Pain is a dominant pancreatitis symptom.',
+        'The amount of oral fluid taken during the same period',
+        'Oral fluid intake is important to the overall balance, but it measures intake rather than the amount lost through vomiting.',
+        'Reduced intake and vomiting commonly coexist, so a learner may substitute the intake total for a measure of loss.',
         'misprioritization',
         [0]
       ),
       no(
-        'The time since the last solid meal',
-        'Food intake alone does not quantify fluid lost through vomiting.',
+        'The length of time since the patient last drank',
+        'The interval without a drink helps describe intake but does not quantify the current vomiting losses.',
         'Reduced intake can accompany vomiting and dehydration.',
         'cue_misinterpretation',
         [0, 1]
       ),
       no(
-        'The patient’s previous episodes of pancreatitis',
-        'Past episodes provide context but do not measure the current loss.',
-        'A familiar illness pattern may seem useful for estimating current needs.',
+        'The patient’s usual urine output before this illness',
+        'Baseline urine output provides context but does not measure the amount currently lost through vomiting.',
+        'A previous output pattern may be substituted for a current estimate of gastrointestinal losses.',
         'outdated_data',
         [0]
       ),
     ],
     ['Identify an observation that directly measures the relevant loss.'],
-    'Make fluid history specific. An estimated loss and its timing are more useful than substituting pain intensity or a prior illness pattern.'
+    'Separate intake, current losses and baseline output when taking a fluid history. Estimate the amount and timing of vomiting rather than using a different part of the fluid balance as a substitute.'
   ),
   pancreas(
     'pancreas-f2',
@@ -1065,7 +1065,7 @@ const pancreasBalance: QuestionDraftV2[] = [
       'Increasing oxygen requirement over an hour',
       'Earlier fluid rate is still running',
     ],
-    'Which action best addresses the new information?',
+    "What should the nurse do about new breathlessness and crackles during prescribed fluid replacement?",
     [
       yes(
         'Request prompt reassessment of respiratory status and the ongoing fluid prescription.',
@@ -1158,7 +1158,7 @@ const pancreasBalance: QuestionDraftV2[] = [
       'New oxygen requirement',
       'Pain improved after analgesia',
     ],
-    'Which assessment provides the strongest basis for the next care decision?',
+    "Which findings should carry the most weight when judging whether this patient is recovering?",
     [
       yes(
         'The worsening renal and respiratory function despite the falling lipase.',
@@ -1204,7 +1204,7 @@ const pancreasBalance: QuestionDraftV2[] = [
       'Intake remains inadequate with increasing weakness',
       'No current nutrition route or documented reason for ongoing restriction',
     ],
-    'Which issue should be prioritized in the review?',
+    "Which nutrition-planning step should the nurse request after four days of inadequate intake?",
     [
       yes(
         'A timely nutrition assessment and an individualized oral or enteral plan.',
@@ -1308,7 +1308,7 @@ const pancreasBalance: QuestionDraftV2[] = [
       'Declining pressure with positive fluid balance',
       'Earlier abdomen was soft',
     ],
-    'Which evaluation should the nurse request?',
+    "How should the nurse respond to new abdominal distension with worsening breathing and urine output?",
     [
       yes(
         'Urgent assessment of the evolving abdominal findings and associated organ dysfunction, including pressure-related complications.',
@@ -1364,7 +1364,7 @@ const pancreasBalance: QuestionDraftV2[] = [
       'Previously noninfected pancreatic collection',
       'Tender intravenous line site without microbiology confirmation',
     ],
-    'Which evaluation plan best handles the possible sources?',
+    "How should the nurse coordinate review of systemic deterioration when pancreatic and nonpancreatic infection sources are possible?",
     [
       yes(
         'Escalate systemic deterioration and evaluate pancreatic and nonpancreatic sources while obtaining timely team-directed investigations and treatment.',
@@ -1420,7 +1420,7 @@ const pancreasBalance: QuestionDraftV2[] = [
       'Increasing oxygen requirement',
       'An earlier dehydration label',
     ],
-    'Which reassessment best avoids committing to the wrong fluid strategy?',
+    "How should the team reassess persistent oliguria when edema and oxygen needs have increased?",
     [
       yes(
         'Reassess effective circulation, fluid tolerance, medication exposures and other AKI causes before selecting further fluid treatment.',
@@ -1607,7 +1607,7 @@ const skinSystemic: QuestionDraftV2[] = [
       'A small visible red patch',
       'Deep severe pain extending beyond visible redness',
     ],
-    'Which concern should be highlighted in the review request?',
+    "Which interpretation should the nurse highlight when requesting review of pain extending beyond the red patch?",
     [
       yes(
         'Possible deeper tissue involvement despite limited surface change',
@@ -1775,7 +1775,7 @@ const skinSystemic: QuestionDraftV2[] = [
       'New itchy rash distant from infection',
       'No previous respiratory symptoms',
     ],
-    'Which pathway should the nurse activate first?',
+    "How should the nurse respond to new wheeze, hoarseness and a generalized rash during the antibiotic infusion?",
     [
       yes(
         'The emergency anaphylaxis pathway while stopping the suspected exposure',
@@ -1961,7 +1961,7 @@ const skinSystemic: QuestionDraftV2[] = [
       'No palpable crepitus',
       'Antibiotics given with imaging delayed an hour',
     ],
-    'Which plan best addresses the risk while diagnostic certainty is incomplete?',
+    "What should the nurse arrange for worsening deep pain and confusion while a serious soft-tissue infection remains possible?",
     [
       yes(
         'Seek immediate senior and surgical assessment while continuing stabilization and team-directed antimicrobial care.',
@@ -2017,7 +2017,7 @@ const skinSystemic: QuestionDraftV2[] = [
       'Immunosuppressive treatment',
       'Preserved pressure with an earlier cellulitis label',
     ],
-    'Which evidence should most strongly change the review plan?',
+    "How should progressive pain and tachypnea affect the review plan despite the reassuring imaging and laboratory results?",
     [
       yes(
         'The progressive clinical trajectory warrants urgent reassessment despite the apparently low-risk test profile.',
@@ -2073,7 +2073,7 @@ const skinSystemic: QuestionDraftV2[] = [
       'Tender indwelling line',
       'New cough with cultures pending',
     ],
-    'Which evaluation strategy best avoids anchoring on the visible wound?',
+    "How should the team evaluate infection sources when systemic deterioration occurs alongside several abnormal sites?",
     [
       yes(
         'Stabilize systemic deterioration while assessing the wound, line and respiratory tract as competing sources.',
@@ -2129,7 +2129,7 @@ const skinSystemic: QuestionDraftV2[] = [
       'Improved function without deep tissue warning signs',
       'Treatment access and reliable follow-up',
     ],
-    'Which plan best fits the whole response?',
+    "How should the nurse respond to slight border spread when pain, swelling and systemic findings are improving?",
     [
       yes(
         'Document the mixed trajectory, continue the clinician-agreed plan and arrange reassessment with explicit deterioration advice.',
@@ -2440,7 +2440,7 @@ const legToLung: QuestionDraftV2[] = [
       'Delayed new headache and nausea',
       'Initially reassuring report',
     ],
-    'Which action best addresses the new information?',
+    "What should the nurse arrange for new headache and nausea after a fall during anticoagulant treatment?",
     [
       yes(
         'Arrange urgent assessment of possible head injury and communicate the anticoagulant and symptom timing.',
@@ -2578,7 +2578,7 @@ const legToLung: QuestionDraftV2[] = [
       'New unilateral calf swelling since yesterday',
       'Patient believes prophylaxis excludes clot',
     ],
-    'Which response best guides care?',
+    "How should the nurse respond to new unilateral calf swelling despite documented thromboprophylaxis?",
     [
       yes(
         'Explain that prophylaxis lowers risk but the new unilateral symptoms still require assessment.',
@@ -2672,7 +2672,7 @@ const legToLung: QuestionDraftV2[] = [
       'Falling hemoglobin',
       'Maintained pressure with interim treatment under consideration',
     ],
-    'Which plan best addresses both time-sensitive risks?',
+    "How should new bleeding affect the proposed interim anticoagulant dose while PE imaging is delayed?",
     [
       yes(
         'Seek urgent senior review of the new bleeding evidence while coordinating prompt PE assessment and a monitored treatment decision.',
@@ -2728,7 +2728,7 @@ const legToLung: QuestionDraftV2[] = [
       'Reported adherence',
       'Rising pulse with preserved pressure',
     ],
-    'Which review best avoids assuming treatment failure?',
+    "Which assessment approach is needed for dyspnea and falling hemoglobin during anticoagulant treatment?",
     [
       yes(
         'Assess possible bleeding and current drug exposure while evaluating other causes of dyspnea, including recurrent thromboembolism.',
@@ -2784,7 +2784,7 @@ const legToLung: QuestionDraftV2[] = [
       'Falling urine output',
       'Earlier stable classification and beta-blocker history',
     ],
-    'Which evaluation best guides the next care-level decision?',
+    "How should the nurse respond to worsening perfusion and rising oxygen needs while systolic pressure remains above 100 mmHg?",
     [
       yes(
         'Escalate possible worsening cardiopulmonary compromise using perfusion and support trends, rather than waiting for hypotension.',
@@ -3004,14 +3004,14 @@ const abdomenTurn: QuestionDraftV2[] = [
         [0, 1]
       ),
       no(
-        'The need for a complete bowel-history questionnaire before review',
+        'The absence of a completed bowel-history questionnaire',
         'History is useful, but completing a routine questionnaire should not delay communication of a red flag.',
         'A thorough history is part of abdominal assessment.',
         'misprioritization',
         [1]
       ),
       no(
-        'The absence of a confirmed diagnosis as a reason to observe routinely',
+        'The absence of a confirmed cause for the pain',
         'A red flag warrants assessment before diagnostic certainty is available.',
         'Nonspecific pain often resolves without intervention.',
         'premature_closure',
@@ -3076,23 +3076,23 @@ const abdomenTurn: QuestionDraftV2[] = [
         [0, 1]
       ),
       no(
-        'The patient’s preferred pain medicine as the principal missing history',
+        'The patient’s preferred analgesic and usual response to it',
         'Pain preferences matter, but they do not replace clarifying a potentially important diagnostic context.',
         'Pain relief is an immediate patient concern.',
         'misprioritization',
         [0, 1]
       ),
       no(
-        'The absence of pregnancy information as evidence that pregnancy is unlikely',
-        'An undocumented history is missing information, not a negative finding.',
-        'Prior clinicians may be assumed to have checked the history.',
-        'outdated_data',
+        'The frequency of bowel movements before this episode',
+        'The usual bowel pattern is relevant, but it does not replace the missing menstrual and pregnancy history that may change the initial assessment pathway.',
+        'A bowel history is a familiar starting point for abdominal pain and may displace a time-sensitive missing history.',
+        'misprioritization',
         [1]
       ),
       no(
-        'The patient’s age as sufficient evidence to assign a gastrointestinal cause',
-        'Age alone does not determine the cause or exclude pregnancy-related disease.',
-        'Common gastrointestinal causes are available explanations.',
+        'Previous episodes of gastrointestinal infection',
+        'Previous gastrointestinal illness may inform the differential, but it does not resolve the current possibility of pregnancy or replace the missing reproductive history.',
+        'A previous gastrointestinal explanation can appear to offer a familiar cause for the current pain.',
         'premature_closure',
         [0, 1]
       ),
@@ -3201,7 +3201,7 @@ const abdomenTurn: QuestionDraftV2[] = [
       'Rising pulse with positional faintness',
       'Earlier examination was less focal',
     ],
-    'Which assessment should guide the next decision?',
+    "Which current findings should carry the most weight when deciding whether another abdominal review is needed?",
     [
       yes(
         'The worsening examination and perfusion-related trend despite pain relief.',
@@ -3340,7 +3340,7 @@ const abdomenTurn: QuestionDraftV2[] = [
       'Earlier reassuring examination',
       'Explicit return advice for worsening symptoms',
     ],
-    'Which approach best uses the prior visit?',
+    "How should the nurse assess a return visit with worsening abdominal pain and persistent vomiting?",
     [
       yes(
         'Reassess the current presentation and compare the new findings with the previous examination.',
@@ -3388,7 +3388,7 @@ const abdomenTurn: QuestionDraftV2[] = [
       'New confusion and low output',
       'Earlier routine observation plan',
     ],
-    'Which plan best evaluates the changed situation?',
+    "What should the nurse request when abdominal findings and perfusion worsen despite less focal pain?",
     [
       yes(
         'Escalate systemic deterioration and request urgent abdominal reassessment for a complication while supporting circulation.',
@@ -3444,7 +3444,7 @@ const abdomenTurn: QuestionDraftV2[] = [
       'Rising pulse with maintained resting pressure',
       'No current pregnancy assessment',
     ],
-    'Which evaluation best addresses the immediate uncertainty?',
+    "Which urgent assessment is needed for lower abdominal pain, bleeding and presyncope despite an earlier negative home pregnancy test?",
     [
       yes(
         'Request urgent assessment for a pregnancy-related or other bleeding emergency, including current testing and circulatory review.',
@@ -3500,7 +3500,7 @@ const abdomenTurn: QuestionDraftV2[] = [
       'Rising pulse and falling pressure with lower hemoglobin',
       'No visible external bleeding',
     ],
-    'Which assessment plan best avoids anchoring on the prior stone?',
+    "Which assessment should the nurse request for flank pain with worsening perfusion during anticoagulant treatment?",
     [
       yes(
         'Escalate possible concealed hemorrhage or another vascular emergency while evaluating renal and other abdominal causes.',
@@ -3612,7 +3612,7 @@ const abdomenTurn: QuestionDraftV2[] = [
       'No fever with rising pulse and respiratory rate',
       'Clear collateral change from baseline',
     ],
-    'Which evaluation best addresses the current risk?',
+    "How should the nurse assess the return visit with new confusion and reduced function despite milder abdominal pain?",
     [
       yes(
         'Perform a new systemic and abdominal assessment, using functional and organ changes to guide urgency rather than pain intensity alone.',
@@ -3963,7 +3963,7 @@ const nutritionContext: QuestionDraftV2[] = [
       'Weakness and weight loss',
       'Intake labeled adequate from fluid completion',
     ],
-    'Which assessment should correct the current interpretation?',
+    "How should the nurse revise the intake review when drinks are being completed but food intake and weight are declining?",
     [
       yes(
         'Quantify energy and protein intake separately from fluid intake and request nutrition review.',
@@ -4103,7 +4103,7 @@ const nutritionContext: QuestionDraftV2[] = [
       'Weakness and palpitations',
       'Positive fluid balance, edema and early weight gain',
     ],
-    'Which evaluation best addresses the changed risk?',
+    "How should the nurse respond to falling electrolytes and palpitations after nutrition support begins?",
     [
       yes(
         'Escalate possible refeeding-related complications and request immediate review of electrolytes, rhythm, fluid status and the feeding plan.',

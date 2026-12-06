@@ -11,6 +11,7 @@ import type { SourceId } from './sources'
 import { contentRevision } from './sessions'
 import { materialCollections, materialQuestions } from './material-questions'
 import generatedQualityQuestions from './quality-practice.generated.json'
+import novemberQualityQuestions from './archives/practice-2026-11-02.json'
 
 export type PracticeLevel = ReasoningLevel | 'unclassified'
 export type UnifiedPracticeQuestion = EvolvingQuestion & {
@@ -104,6 +105,18 @@ const octoberQuestionsById = new Map(
   octoberLibraryQuestions.map((q) => [q.id, q])
 )
 
+// Immutable snapshot from before the December clarity review. Never repair
+// historical wording in place: saved answers must use the original definitions.
+export const NOVEMBER_PRACTICE_LIBRARY_REVISION = 'practice-1:695c33a6'
+const novemberLibraryQuestions =
+  novemberQualityQuestions as UnifiedPracticeQuestion[]
+const novemberLibraryUnchanged =
+  `practice-1:${contentRevision(novemberLibraryQuestions)}` ===
+  NOVEMBER_PRACTICE_LIBRARY_REVISION
+const novemberQuestionsById = new Map(
+  novemberLibraryQuestions.map((question) => [question.id, question])
+)
+
 export const qualityPracticeQuestions =
   generatedQualityQuestions as UnifiedPracticeQuestion[]
 // Fresh attempts use the reviewed authoring contract. Original imported items
@@ -149,6 +162,11 @@ export function getPracticeQuestion(
   revision = PRACTICE_LIBRARY_REVISION
 ) {
   if (revision === PRACTICE_LIBRARY_REVISION) return questionsById.get(id)
+  if (
+    revision === NOVEMBER_PRACTICE_LIBRARY_REVISION &&
+    novemberLibraryUnchanged
+  )
+    return novemberQuestionsById.get(id)
   if (
     revision === PREVIOUS_PRACTICE_LIBRARY_REVISION &&
     octoberLibraryUnchanged

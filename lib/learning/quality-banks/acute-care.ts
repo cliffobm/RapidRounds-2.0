@@ -368,7 +368,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
     'Breathing after procedural sedation',
     'A patient is recovering after procedural sedation. Respirations are shallow at six per minute and the patient is difficult to arouse. Oxygen and rescue equipment are present. The procedural clinician remains in the room.',
     ['Respiratory rate six with shallow breaths', 'Difficult to arouse'],
-    'Which action addresses the immediate physiologic problem?',
+    'What should the nurse do first for shallow breathing and reduced responsiveness after sedation?',
     [
       yes(
         'Open the airway and support ventilation',
@@ -448,31 +448,31 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
     'Urine output during infection',
     'A patient is receiving care for a severe infection. Urine output has been ten milliliters in the past hour. The tubing is patent and the collection bag is below the bladder. The nurse is reviewing organ-perfusion observations.',
     ['Severe infection', 'Low output despite patent drainage'],
-    'What does this finding require the nurse to assess?',
+    'Which assessment should the nurse prioritize after confirming that the urine drainage system is patent?',
     [
       yes(
-        'Possible impaired renal perfusion',
-        'Low output in this context can indicate organ dysfunction and needs clinical assessment.',
+        'Assess hemodynamic status and other organ-perfusion findings',
+        'Low output during severe infection can indicate organ dysfunction. Assessing circulation and the wider perfusion pattern helps determine its current significance.',
         [0, 1]
       ),
       no(
-        'Possible catheter obstruction',
-        'The drainage system has been checked and is patent; another cause needs consideration.',
-        'Low catheter output commonly prompts an obstruction check.',
+        'Repeat the drainage-system check before assessing circulation',
+        'The catheter has already been checked. Repeating that step should not postpone assessment of a possible perfusion problem.',
+        'A mechanical cause is a familiar explanation for low catheter output.',
         'outdated_data',
         [1]
       ),
       no(
-        'Possible urinary urgency',
-        'Urgency does not explain reduced measured output through a patent catheter.',
-        'Urinary symptoms can accompany infection.',
+        'Obtain urine testing before assessing circulatory status',
+        'Urine testing may contribute to the infection work-up, but it does not establish whether the patient currently has impaired perfusion.',
+        'Infection can direct attention toward identifying a urinary source.',
         'cue_misinterpretation',
         [0, 1]
       ),
       no(
-        'Possible expected fluid conservation',
-        'Conservation may occur physiologically, but labeling this expected could miss impaired perfusion.',
-        'Acute illness can reduce intake and urine volume.',
+        'Review recorded intake and defer reassessment until the next scheduled output check',
+        'Intake is relevant, but the low output in severe infection warrants current assessment rather than assuming expected conservation.',
+        'Poor intake can reduce urine volume during an acute illness.',
         'premature_closure',
         [0, 1]
       ),
@@ -675,7 +675,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       'New inattention',
       'Respiratory rate rising',
     ],
-    'Which report best supports the next clinical decision?',
+    'What should the nurse do about worsening urine output, attention and breathing despite the lower temperature?',
     [
       yes(
         'Escalate possible organ dysfunction despite temperature improvement',
@@ -690,9 +690,9 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
         [0, 1, 2]
       ),
       no(
-        'Request treatment for agitation before repeating observations',
-        'Inattention may reflect deterioration; suppressing it does not evaluate the cause.',
-        'New behavior changes can disrupt monitoring.',
+        'Escalate an isolated delirium concern while maintaining the existing circulation plan',
+        'A delirium assessment is relevant, but the simultaneous respiratory and renal changes require a broader deterioration review.',
+        'The new inattention may dominate the handover and draw attention away from the other changing observations.',
         'misprioritization',
         [2, 3]
       ),
@@ -1006,7 +1006,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       'New speech change',
       'Recent normal function',
     ],
-    'Which response is most appropriate?',
+    'What should the nurse do first when new unilateral weakness and speech difficulty appear?',
     [
       yes(
         'Activate the acute stroke response',
@@ -1014,16 +1014,16 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
         [0, 1, 2]
       ),
       no(
-        'Complete a routine fall-risk reassessment',
-        'Fall prevention matters but cannot replace time-sensitive neurologic evaluation.',
-        'New weakness increases fall risk.',
+        'Complete a full neurologic examination before activating the stroke response',
+        'A focused assessment contributes to the response, but completing the entire examination should not delay activation for a sudden focal deficit.',
+        'A complete examination can seem necessary before requesting specialist help.',
         'misprioritization',
         [0]
       ),
       no(
-        'Repeat strength testing after assisted walking',
-        'Walking adds risk and delays evaluation of an acute focal change.',
-        'Mobility can clarify functional weakness.',
+        'Repeat limb strength and speech at the next observation before escalating',
+        'The symptoms are new and time-sensitive. Waiting for a scheduled repeat can delay acute stroke assessment.',
+        'Repeating an examination may seem useful to confirm whether a brief deficit persists.',
         'misprioritization',
         [0, 1]
       ),
@@ -1086,7 +1086,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       'Confirmed reduction in responsiveness',
       'New confusion',
     ],
-    'What should the nurse do with this result?',
+    'What should the nurse do after confirming new confusion and reduced eye opening after a head injury?',
     [
       yes(
         'Escalate the confirmed neurologic deterioration',
@@ -1094,16 +1094,16 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
         [0, 1, 2]
       ),
       no(
-        'Use the prior score for the observation chart',
-        'Earlier function cannot replace the current examination.',
-        'The earlier score was normal.',
+        'Continue the original observation interval because the earlier score was normal',
+        'The earlier score cannot determine the urgency of a newly confirmed decline. The observation plan needs review using the current examination.',
+        'The previous normal score may anchor expectations about the recovery course.',
         'outdated_data',
         [0, 1]
       ),
       no(
-        'Complete discharge teaching while the patient is awake',
-        'Being awake does not negate a significant decline from baseline.',
-        'The patient still responds to voice.',
+        'Treat responsiveness to voice as adequate recovery and continue the existing plan',
+        'Being responsive to voice does not explain the new confusion or restore the previous level of alertness.',
+        'The patient still responds, which may appear reassuring when the change from baseline is overlooked.',
         'premature_closure',
         [1, 2]
       ),
@@ -1135,16 +1135,16 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
         [0, 1]
       ),
       no(
-        'Position flat with the chin flexed',
-        'Chin flexion can worsen upper-airway obstruction and does not promote drainage.',
-        'A flat surface facilitates observation.',
+        'Keep the patient supine with the head of the bed flat',
+        'A flat supine position does not promote drainage of pooled saliva while airway control is recovering.',
+        'A flat position may seem convenient for observation and access to the patient.',
         'cue_misinterpretation',
         [0, 1]
       ),
       no(
-        'Sit the patient unsupported at the bedside',
-        'Drowsiness makes unsupported sitting unsafe and does not ensure airway protection.',
-        'Upright posture can help breathing in alert patients.',
+        'Place the patient fully upright with the trunk supported',
+        'An upright position may assist an alert patient, but it does not provide the same stable lateral drainage position for a drowsy patient with pooled saliva.',
+        'Upright positioning is commonly used to improve breathing.',
         'cue_misinterpretation',
         [0]
       ),
@@ -1165,10 +1165,10 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
     'Abrupt severe headache onset',
     'An adult describes a headache that reached maximum intensity within seconds. They say it is unlike previous headaches. The patient can currently speak clearly. The nurse is obtaining the initial symptom history.',
     ['Abrupt peak intensity', 'Different from previous headaches'],
-    'Which feature most strongly supports urgent evaluation for a secondary cause?',
+    'Which part of the headache history most strongly supports urgent evaluation for a secondary cause?',
     [
       yes(
-        'The headache reached maximum intensity within seconds',
+        'Abrupt onset at peak intensity',
         'A thunderclap onset is a red flag requiring urgent investigation.',
         [0]
       ),
@@ -1255,7 +1255,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       'Recent resolution',
       'Normal current examination',
     ],
-    'Which plan should the nurse support?',
+    'Which follow-up plan should the nurse support after a recent focal deficit has resolved?',
     [
       yes(
         'Urgent assessment for a transient ischemic event',
@@ -1270,16 +1270,16 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
         [2, 3]
       ),
       no(
-        'Recreate symptoms with supervised exercise before referral',
-        'Provoking symptoms is not needed and delays assessment of a recent neurologic event.',
-        'There is no current deficit to examine.',
+        'Defer specialist referral until imaging demonstrates an infarct',
+        'A transient ischemic event may leave no persistent deficit. Specialist assessment should not depend on first demonstrating an infarct.',
+        'Imaging may appear to be the objective confirmation needed before referral.',
         'misprioritization',
         [0, 2, 3]
       ),
       no(
-        'Document muscle fatigue as the working explanation',
-        'Combined unilateral weakness and language change is not adequately explained by isolated muscle fatigue.',
-        'The weakness was brief and recovered.',
+        'Treat the episode as a migraine phenomenon unless focal symptoms recur',
+        'A mimic is possible, but transient unilateral weakness with speech difficulty still warrants urgent specialist assessment rather than an unconfirmed migraine label.',
+        'Transient symptoms can be mistaken for a benign recurrent neurologic phenomenon.',
         'cue_misinterpretation',
         [0, 1, 2]
       ),
@@ -1301,7 +1301,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       'Intermittent focal twitching',
       'Glucose and oxygenation satisfactory',
     ],
-    'Which request best addresses the current concern?',
+    'What should the nurse request for persistent unresponsiveness with intermittent facial twitching after a seizure?',
     [
       yes(
         'Urgent assessment for ongoing seizure activity',
@@ -1316,9 +1316,9 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
         [0, 1, 2]
       ),
       no(
-        'Administer oral maintenance medication immediately',
-        'An unresponsive patient cannot safely take oral medication and needs urgent assessment.',
-        'A missed maintenance dose may have triggered the event.',
+        'Request adjustment of the maintenance antiseizure regimen before urgent reassessment',
+        'The immediate question is whether seizure activity continues. Reviewing maintenance treatment does not replace urgent assessment of the atypical recovery.',
+        'A maintenance-treatment problem may have contributed to the original seizure.',
         'misprioritization',
         [1, 2]
       ),
@@ -1394,7 +1394,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       'Increasing respiratory rate',
       'Treatment not yet initiated',
     ],
-    'Which priority should the nurse raise?',
+    'Which priority should the nurse raise when suspected meningitis is accompanied by falling pressure and alertness?',
     [
       yes(
         'Stabilization and urgent treatment without delaying for lumbar puncture',
@@ -1402,16 +1402,16 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
         [0, 1, 2, 3, 4]
       ),
       no(
-        'Complete lumbar puncture before any treatment is given',
-        'Diagnostic yield does not justify delaying urgent treatment in an unstable patient.',
-        'Pretreatment samples can improve organism identification.',
+        'Proceed with lumbar puncture while preparing antimicrobial treatment',
+        'Shock or respiratory compromise requires stabilization before lumbar puncture. Diagnostic sampling must not delay urgent treatment in this deteriorating patient.',
+        'Obtaining pretreatment cerebrospinal fluid may appear to protect diagnostic yield.',
         'misprioritization',
         [1, 2, 4]
       ),
       no(
-        'Complete the full neurologic history before activating escalation',
-        'History cannot take priority over worsening circulation and consciousness.',
-        'The headache diagnosis remains uncertain.',
+        'Prioritize urgent head imaging before starting the treatment pathway',
+        'Imaging may be indicated, but it should not postpone stabilization and urgent treatment of suspected meningitis in a deteriorating patient.',
+        'Reduced alertness can make intracranial imaging seem like the first prerequisite.',
         'misprioritization',
         [1, 2, 3]
       ),
@@ -1498,7 +1498,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       'Alertness improved but focal deficit persists',
       'No prior focal baseline',
     ],
-    'Which nursing handover best guides immediate evaluation?',
+    'Which action best supports time-sensitive stroke evaluation while the anticoagulant history remains uncertain?',
     [
       yes(
         'Maintain stroke activation and reconcile anticoagulant timing during imaging preparation',
@@ -1556,29 +1556,29 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       'Analgesic response',
       'Nonfocal examination',
     ],
-    'Which concern should the nurse raise before discharge?',
+    'Which plan should the nurse advocate before discharge after a delayed negative head CT?',
     [
       yes(
-        'Residual subarachnoid hemorrhage risk requiring senior diagnostic review',
+        'Request senior diagnostic review of residual subarachnoid hemorrhage risk',
         'Timing affects the meaning of a negative CT; the red-flag history warrants review of further investigation despite symptom relief.',
         [0, 1, 2, 3, 4, 5, 6]
       ),
       no(
-        'A primary-headache discharge pathway based on analgesic response and the nonfocal examination',
+        'Use a primary-headache discharge pathway based on analgesic response and the nonfocal examination',
         'Analgesic improvement does not discriminate migraine from a dangerous secondary headache.',
         'Pain improved and examination is nonfocal.',
         'premature_closure',
         [0, 3, 5, 6]
       ),
       no(
-        'A symptom-resolution threshold for discharge after another supervised analgesic trial',
+        'Use symptom relief after another analgesic trial as the discharge threshold',
         'Symptom resolution cannot settle the diagnostic question created by the onset history and imaging timing.',
         'Clinical comfort often supports discharge readiness.',
         'cue_misinterpretation',
         [0, 1, 3, 5]
       ),
       no(
-        'A CT-based exclusion strategy without adjusting for the interval from headache onset',
+        'Accept the negative CT as sufficient exclusion and continue the discharge plan',
         'The interval from onset changes test interpretation and should be included in senior review.',
         'The scan report uses reassuring language.',
         'cue_misinterpretation',
@@ -1864,9 +1864,9 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
         [0, 1]
       ),
       no(
-        'Isolated incisional discomfort',
-        'Pain from the hip incision does not explain new pleuritic chest pain and dyspnea.',
-        'The patient recently had surgery.',
+        'Postoperative pneumonia',
+        'Pneumonia is a possible postoperative respiratory complication, but sudden dyspnea and pleuritic pain in this thrombotic-risk context require urgent PE assessment.',
+        'Recent hospitalization and reduced lung expansion can direct attention toward an infectious pulmonary complication.',
         'premature_closure',
         [0, 1, 2]
       ),
@@ -1880,7 +1880,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
     'Coughing during oral intake',
     'A drowsy inpatient begins coughing during assisted oral feeding. Their voice becomes wet after a sip. The nurse is holding the next spoonful. The patient remains able to breathe and cough.',
     ['Drowsiness during feeding', 'Cough and wet voice after swallowing'],
-    'Which action is most appropriate now?',
+    'What should the nurse do when a drowsy patient coughs and develops a wet voice during feeding?',
     [
       yes(
         'Pause oral intake and assess swallow and airway safety',
@@ -1902,9 +1902,9 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
         [1]
       ),
       no(
-        'Finish the meal before documenting the episode',
-        'Nutrition does not take priority over an active safety concern during swallowing.',
-        'The patient may have poor nutritional intake.',
+        'Keep the patient upright and continue the current food texture',
+        'Positioning matters, but continuing the same intake does not resolve the new evidence of impaired swallow safety.',
+        'Upright feeding is a familiar measure used to reduce aspiration risk.',
         'misprioritization',
         [0, 1]
       ),
@@ -1924,7 +1924,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       'Dead space unchanged per breath',
       'Carbon dioxide rising',
     ],
-    'Which explanation best fits the change?',
+    'Why can carbon dioxide rise when smaller, faster breaths preserve total minute ventilation?',
     [
       yes(
         'More of each minute ventilates dead space, reducing alveolar ventilation',
@@ -1946,9 +1946,9 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
         [0, 1, 3]
       ),
       no(
-        'Carbon dioxide rises because oxygen flow was not doubled',
-        'Oxygen delivery does not correct the demonstrated loss of effective ventilation.',
-        'Both oxygen and carbon dioxide are respiratory gases.',
+        'Increased metabolic carbon dioxide production is needed to explain the gas trend',
+        'The change in effective alveolar ventilation already explains the direction of the carbon dioxide trend; increased production is not required by these findings.',
+        'An unchanged total minute volume may lead the learner to seek a nonventilatory explanation for rising carbon dioxide.',
         'premature_closure',
         [2, 3, 4]
       ),
@@ -1971,7 +1971,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       'Falling saturation',
       'Slowing rate despite effort',
     ],
-    'Which response best reflects the reassessment?',
+    'What should the nurse do when wheeze becomes quieter but air entry, speech and oxygenation worsen?',
     [
       yes(
         'Escalate for impending ventilatory failure',
@@ -1979,23 +1979,23 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
         [0, 1, 2, 3, 4]
       ),
       no(
-        'Reduce treatment because bronchospasm sounds improved',
-        'Less wheeze can reflect critically low airflow when other severity markers worsen.',
-        'The wheeze was louder before treatment.',
+        'Continue the current treatment level because the wheeze has diminished',
+        'A quieter chest can reflect critically reduced airflow when exhaustion, speech limitation and oxygenation worsen.',
+        'Reduced wheeze may be mistaken for a sufficient treatment response.',
         'cue_misinterpretation',
         [0, 1, 2]
       ),
       no(
-        'Prioritize coached slow breathing before calling for review',
-        'Coaching cannot substitute for emergency evaluation of exhaustion and falling oxygenation.',
-        'A slower pattern may seem less distressed.',
+        'Increase oxygen support and reassess before requesting ventilatory review',
+        'Oxygen support may be needed, but it does not remove the need for immediate escalation of the signs of ventilatory failure.',
+        'Falling saturation can make oxygen delivery appear to be the main remaining problem.',
         'misprioritization',
         [1, 3, 4]
       ),
       no(
-        'Repeat inhaler-technique teaching before changing the care level',
-        'Teaching may matter later but is inappropriate as the first response to this deterioration.',
-        'Poor delivery can explain treatment failure.',
+        'Complete another airflow measurement before escalating the care level',
+        'Additional measurement should not delay urgent assessment of exhaustion, poor air entry and impaired speech.',
+        'A measured airflow result may seem necessary to confirm severity before escalation.',
         'misprioritization',
         [1, 2, 3]
       ),
@@ -2022,7 +2022,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       'Rising carbon dioxide and falling pH',
       'Persistent work of breathing',
     ],
-    'Which request should take priority?',
+    'What should the nurse request for worsening hypercapnic acidosis despite an in-target oxygen saturation?',
     [
       yes(
         'Urgent review for ventilatory support and repeat gas assessment',
@@ -2037,9 +2037,9 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
         [0, 2]
       ),
       no(
-        'Reduce all respiratory support to limit carbon dioxide retention',
-        'Ventilatory failure needs assessment and support; indiscriminate withdrawal can worsen hypoxemia.',
-        'Excess oxygen can be a concern in susceptible patients.',
+        'Reduce oxygen below the prescribed target before reviewing ventilatory support',
+        'The patient needs urgent review of ventilation. Lowering oxygen below the prescribed target does not correct failing ventilation and may add hypoxemia.',
+        'Concern about oxygen-associated carbon dioxide retention can distract from the need for ventilatory assessment.',
         'cue_misinterpretation',
         [0, 1, 2]
       ),
@@ -2119,7 +2119,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       'Falling oxygenation',
       'Assistance and suction available',
     ],
-    'Which immediate response is most appropriate?',
+    'What should the nurse do immediately when a patient vomits into the NIV mask and becomes less responsive?',
     [
       yes(
         'Remove the interface, protect the airway and summon urgent support',
@@ -2127,9 +2127,9 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
         [0, 1, 2, 3]
       ),
       no(
-        'Tighten the mask to restore the oxygenation reading',
-        'A tighter interface can trap vomit and worsen the airway threat.',
-        'A leak may reduce delivered ventilatory support.',
+        'Pause NIV to clean the interface, then restart before reviewing airway control',
+        'Removing contamination alone does not establish that the less responsive patient can protect the airway or safely resume NIV.',
+        'A brief interruption and clean interface may seem sufficient to restore the previous support.',
         'cue_misinterpretation',
         [0, 1, 2]
       ),
@@ -2141,9 +2141,9 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
         [0, 1, 2]
       ),
       no(
-        'Pause feeding and leave the interface undisturbed',
-        'Stopping further intake does not address the vomit already inside the mask or declining alertness.',
-        'Reducing gastrointestinal triggers may seem sufficient.',
+        'Give an ordered antiemetic and reassess tolerance before removing the interface',
+        'An antiemetic does not remove vomit already inside the mask or address impaired airway control. The airway-focused response cannot wait for its effect.',
+        'Controlling nausea may appear to preserve a treatment that was previously helping oxygenation.',
         'premature_closure',
         [0, 1]
       ),
@@ -2173,7 +2173,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       'Declining responsiveness',
       'Invasive support within agreed plan',
     ],
-    'Which evaluation best guides the next step?',
+    'Which response should take priority as acidosis and alertness worsen despite correction of the NIV leak?',
     [
       yes(
         'Request urgent expert reassessment for NIV failure and airway escalation',
@@ -2513,16 +2513,16 @@ acuteCareQualityQuestions.push(
         [0, 1]
       ),
       no(
-        'Give a protein-rich snack and recheck at the next meal',
-        'Protein alone does not provide the rapid carbohydrate required for an acute symptomatic low glucose. Waiting until the next meal delays confirmation of recovery.',
-        'A snack can help sustain glucose after initial treatment.',
+        'Give a protein-rich snack before fast-acting carbohydrate',
+        'Protein does not provide the prompt glucose correction needed for this acute symptomatic episode. It may be part of later nutritional support after initial treatment.',
+        'A sustaining snack can be confused with the first treatment for an acute low glucose.',
         'misprioritization',
         [0, 1]
       ),
       no(
-        'Give the scheduled insulin with the next food portion',
-        'Insulin may worsen the current low glucose. The immediate task is correction and reassessment under the hypoglycemia pathway.',
-        'Food and insulin are usually coordinated in inpatient care.',
+        'Provide the meal tray and reassess after the patient finishes eating',
+        'A usual meal is not a substitute for prompt fast-acting carbohydrate under the hypoglycemia protocol. The response also needs a timely recheck.',
+        'The patient can swallow and food is often used to address a low glucose.',
         'cue_misinterpretation',
         [0]
       ),
@@ -2548,7 +2548,7 @@ acuteCareQualityQuestions.push(
       'Recent gastrointestinal fluid losses',
       'Postural dizziness with dry mucosa',
     ],
-    'Which assessment is most directly related to the presenting problem?',
+    'Which focused assessment should come first for dizziness after repeated gastrointestinal fluid losses?',
     [
       yes(
         'Assess circulating-volume and perfusion findings',
@@ -2556,21 +2556,21 @@ acuteCareQualityQuestions.push(
         [0, 1]
       ),
       no(
-        'Assess for a primary swallowing impairment',
-        'The history concerns loss of fluid rather than difficulty swallowing. A swallowing assessment does not address the main current cue cluster.',
-        'Dry mouth can be associated with difficulty eating or swallowing.',
+        'Assess the abdomen to identify the source of the vomiting',
+        'Identifying the cause is relevant, but the losses and postural symptoms first require assessment of their current circulatory effect.',
+        'The gastrointestinal symptoms can draw attention toward identifying their source.',
         'cue_misinterpretation',
         [1]
       ),
       no(
-        'Assess for a primary vestibular disorder',
+        'Assess eye movements and balance for a vestibular cause of dizziness',
         'A vestibular problem is possible in a broader dizziness assessment, but the recent losses and postural symptoms make circulation the more directly supported focus.',
         'Dizziness is commonly associated with inner-ear disorders.',
         'premature_closure',
         [0, 1]
       ),
       no(
-        'Assess for an isolated anxiety-related symptom',
+        'Assess anxiety symptoms and breathing patterns for a noncirculatory cause',
         'Anxiety does not adequately account for the fluid-loss history. The initial assessment should address the physiologic risk before assigning a psychological explanation.',
         'The patient is alert and may appear otherwise well.',
         'premature_closure',
@@ -2636,7 +2636,7 @@ acuteCareQualityQuestions.push(
       'New inattention and disorientation',
       'A normally oriented baseline yesterday',
     ],
-    'Which finding should lead the handover?',
+    'Which interpretation of the acute cognitive change should lead the handover?',
     [
       yes(
         'An acute cognitive change requiring assessment for a reversible cause',
@@ -2684,7 +2684,7 @@ acuteCareQualityQuestions.push(
       'Increasing heart rate over 30 minutes',
       'New pallor and faintness with falling pressure',
     ],
-    'Which interpretation should guide the call?',
+    'How should the nurse interpret the near-baseline hemoglobin alongside the new circulatory changes?',
     [
       yes(
         'Possible ongoing circulatory compromise despite the initial hemoglobin',
@@ -2874,7 +2874,7 @@ acuteCareQualityQuestions.push(
       'Increasing distension and heart rate over an hour',
       'New positional faintness',
     ],
-    'Which reassessment should take priority?',
+    'What should the nurse do about increasing abdominal distension, tachycardia and faintness after pain relief?',
     [
       yes(
         'Reassess circulation and the abdomen and escalate the new objective changes',
@@ -2882,9 +2882,9 @@ acuteCareQualityQuestions.push(
         [0, 1, 2, 3]
       ),
       no(
-        'Use the improved pain score to progress oral intake and mobility',
-        'The pain response does not account for the new distension and circulatory symptoms. Progressing activity before reassessment may miss deterioration.',
-        'Pain relief often precedes functional recovery.',
+        'Maintain the current observation plan because the analgesic pain target was reached',
+        'Pain relief does not account for increasing distension and perfusion symptoms. The new objective changes require reassessment.',
+        'Achieving a pain target may be mistaken for adequate overall recovery.',
         'premature_closure',
         [1, 2, 3]
       ),
@@ -2937,9 +2937,9 @@ acuteCareQualityQuestions.push(
         [0, 1, 3, 4]
       ),
       no(
-        'Treat the anticoagulant history as evidence against an ischemic process and request routine neurologic review',
-        'Anticoagulation does not exclude ischemic stroke and also makes hemorrhage relevant. Urgent assessment is needed rather than assuming the mechanism.',
-        'Anticoagulants reduce thromboembolic risk and may seem to rule out clot-related disease.',
+        'Prioritize a hemorrhage-focused evaluation and pause reperfusion assessment until the medication history is complete',
+        'Anticoagulant exposure is important, but it does not establish the stroke type. Urgent stroke assessment and medication verification should proceed together.',
+        'Anticoagulation can make hemorrhage seem like the dominant explanation for a new focal deficit.',
         'cue_misinterpretation',
         [3, 4, 5]
       ),
@@ -3001,7 +3001,7 @@ acuteCareQualityQuestions.push(
         [2, 4, 5]
       ),
       no(
-        'Attribute the lower pressure to the patient’s heart failure and focus reassessment on diuresis alone',
+        'Prioritize a decongestion plan using heart failure and crackles to explain the lower pressure',
         'Congestion may coexist with impaired perfusion and infection. A single-cause plan does not integrate the new cognitive and renal deterioration or establish the safest support.',
         'Crackles after fluid strongly suggest a congestive component.',
         'premature_closure',
@@ -3051,9 +3051,9 @@ acuteCareQualityQuestions.push(
         [1, 2, 3, 4]
       ),
       no(
-        'Classify the fever as an allergic reaction and use antihistamine response to decide whether to restart',
-        'Fever with respiratory compromise is not sufficient to diagnose an allergic mechanism or justify restart. The broader physiologic pattern and investigation remain necessary.',
-        'An infusion-related symptom cluster may be interpreted as allergy.',
+        'Prioritize fever-associated transfusion reactions and defer the fluid-exposure assessment until testing returns',
+        'Fever does not remove the need to assess load-related causes of respiratory compromise. Supportive care, fluid-exposure review and the full reaction investigation should proceed together.',
+        'The new fever can make febrile reaction mechanisms appear to explain the whole event.',
         'cue_misinterpretation',
         [0, 1, 3]
       ),
@@ -3101,9 +3101,9 @@ acuteCareQualityQuestions.push(
         [0, 1, 2, 3, 4, 5]
       ),
       no(
-        'Progress assisted walking because pain and alertness have improved, then repeat observations afterward',
-        'Analgesic response and preserved consciousness do not establish hemodynamic recovery. Activity could provoke further compromise before the deteriorating trend is assessed.',
-        'Functional activity is often used as a recovery marker once pain is controlled.',
+        'Use an analgesia-response observation period before changing the trauma escalation plan',
+        'Improved comfort and preserved consciousness do not explain the deteriorating perfusion and abdominal findings. Those changes warrant trauma review now.',
+        'Pain relief and alertness may be taken as evidence that additional observation can precede escalation.',
         'misprioritization',
         [1, 3, 4, 5]
       ),
@@ -3150,7 +3150,7 @@ acuteCareQualityQuestions.push(
       'Heart failure with prior fluid intolerance',
       'Ketones and osmolality not yet available',
     ],
-    'Which monitoring plan best balances correction of the deficit with treatment-related risk?',
+    'Which approach should guide the first treatment review while ketones and osmolality are pending?',
     [
       yes(
         'Trend mentation, perfusion, fluid balance, respiratory status and protocol-directed metabolic results together',
@@ -3262,16 +3262,16 @@ acuteCareQualityQuestions.push(
         [0, 1]
       ),
       no(
-        'Expected bilateral dependent edema',
+        'Expected dependent edema from bed rest',
         'Dependent edema is commonly bilateral and does not adequately explain a new tender unilateral calf in this risk context.',
         'Immobility can cause dependent swelling.',
         'cue_misinterpretation',
         [0, 1]
       ),
       no(
-        'A resolving postoperative fluid deficit',
-        'A systemic volume deficit does not explain focal swelling and tenderness in one calf.',
-        'Fluid shifts are common after surgery.',
+        'Localized postoperative soft-tissue inflammation',
+        'A local inflammatory process is a possible alternative, but the new unilateral swelling and postoperative thrombotic risk require the DVT assessment pathway.',
+        'Tender swelling after an operation can be attributed to a local inflammatory process.',
         'premature_closure',
         [0, 1]
       ),
@@ -3351,23 +3351,23 @@ acuteCareQualityQuestions.push(
         [0, 1, 2]
       ),
       no(
-        'Whether the edema improves with one overnight compression trial',
-        'A trial response does not establish safe arterial supply before strong compression. Reduced pulses require assessment rather than a therapeutic test.',
-        'Compression is a standard treatment for venous edema.',
+        'Whether leg elevation reduces the edema',
+        'An edema response to elevation may support a venous component, but it does not establish adequate arterial supply for strong compression.',
+        'Dependent venous swelling often responds to changes in leg position.',
         'misprioritization',
         [0, 1, 2]
       ),
       no(
-        'Whether the ulcer pain decreases after a stronger dressing',
-        'Pain relief cannot establish adequate perfusion and may be unreliable in neuropathy. The arterial question must be resolved first.',
-        'Symptom improvement can be used to judge many wound treatments.',
+        'Whether ulcer size and exudate suggest a more absorbent dressing',
+        'Wound characteristics guide local dressing needs, but they do not establish arterial perfusion or the safety of strong compression.',
+        'The visible ulcer can make dressing selection appear to be the next practical decision.',
         'cue_misinterpretation',
         [1, 2]
       ),
       no(
-        'Whether the referral diagnosis is recent enough to replace pulse assessment',
-        'A recent label does not replace evaluating a current perfusion concern or establish that arterial testing was performed.',
-        'A specialist referral may appear to have already settled wound etiology.',
+        'Whether venous reflux has been demonstrated on prior vascular testing',
+        'A documented venous mechanism does not exclude coexisting arterial disease. The current perfusion question still needs assessment.',
+        'Objective prior venous testing can appear to settle the cause of an ulcer.',
         'premature_closure',
         [0, 1, 2]
       ),
@@ -3392,26 +3392,26 @@ acuteCareQualityQuestions.push(
     'Which concern should guide immediate reassessment?',
     [
       yes(
-        'Possible pulmonary embolism with assessment of current stability',
+        'Possible acute pulmonary embolism',
         'A new cardiopulmonary syndrome in this venous-risk context warrants urgent assessment for PE and its physiologic effects.',
         [0, 1]
       ),
       no(
-        'A musculoskeletal pain episode from remaining in bed',
+        'A musculoskeletal chest-wall pain episode',
         'Immobility can cause discomfort, but sudden pleuritic pain with breathlessness requires assessment of a more serious cause first.',
         'The patient has been resting while waiting for testing.',
         'premature_closure',
         [0, 1]
       ),
       no(
-        'A routine extension of the original calf-pain assessment',
-        'The new respiratory symptoms change the immediate assessment priority rather than simply adding another local leg symptom.',
-        'The calf problem is the established reason for presentation.',
+        'Pleurisy associated with a respiratory infection',
+        'Infection can produce pleuritic symptoms, but the sudden cardiopulmonary change during DVT assessment requires urgent consideration of PE and current stability.',
+        'Respiratory infection is a familiar cause of pleuritic pain and breathlessness.',
         'misprioritization',
         [0, 1]
       ),
       no(
-        'An anxiety response to the pending ultrasound result',
+        'An anxiety-related breathing disturbance',
         'Anxiety is possible, but it should not be assigned before evaluating a sudden respiratory symptom cluster with a thromboembolic risk context.',
         'Waiting for tests can cause distress and breathlessness.',
         'premature_closure',
@@ -3433,7 +3433,7 @@ acuteCareQualityQuestions.push(
       'New difficulty moving toes',
       'Pedal arterial signal difficult to obtain',
     ],
-    'Which change most increases the urgency of the handover?',
+    'Which current finding most increases the urgency of the vascular handover?',
     [
       yes(
         'The progression from preserved movement to new motor difficulty',
@@ -3455,9 +3455,9 @@ acuteCareQualityQuestions.push(
         [1, 3, 4]
       ),
       no(
-        'The absence of a completed vascular review at the original examination',
-        'The missing review is relevant to process, but the most urgent new clinical information is progression to motor difficulty.',
-        'An incomplete specialist assessment may seem the primary reason for escalation.',
+        'The earlier finding of a cool foot while movement was preserved',
+        'The earlier cool foot matters, but new motor difficulty shows a worsening limb-threat pattern and needs the most urgent update.',
+        'The abnormal initial examination may remain the main concern in the handover.',
         'misprioritization',
         [1, 2, 3]
       ),
@@ -3582,10 +3582,10 @@ acuteCareQualityQuestions.push(
       'Ankle-brachial index above the compressible range',
       'Failure to heal over several weeks',
     ],
-    'Which interpretation best guides further assessment?',
+    'What does a high ankle-brachial index mean in this patient with diabetes and a cool, nonhealing foot?',
     [
       yes(
-        'Noncompressible vessels may make the index misleading; obtain the recommended alternative perfusion assessment',
+        'Noncompressible vessels can produce a high index despite impaired distal perfusion',
         'Arterial stiffness can produce a high index that does not establish adequate distal perfusion. The wound and examination warrant further assessment, often including toe pressure or other vascular testing under the pathway.',
         [0, 1, 2, 3]
       ),
@@ -3604,9 +3604,9 @@ acuteCareQualityQuestions.push(
         [1, 2, 3]
       ),
       no(
-        'An unchanged index is sufficient follow-up until the wound becomes painful',
-        'Pain may be unreliable in diabetes and an index affected by noncompressibility cannot safely serve as the sole follow-up measure.',
-        'Stable test results and little pain can appear reassuring in a chronic wound.',
+        'An unchanged high index establishes that distal perfusion has remained adequate',
+        'A stable index affected by noncompressibility does not establish adequate tissue perfusion or explain the nonhealing wound.',
+        'An unchanged numerical result can appear to indicate stable circulation.',
         'outdated_data',
         [0, 1, 2, 3]
       ),
@@ -3687,10 +3687,10 @@ acuteCareQualityQuestions.push(
       'Pain with passive movement',
       'New sensory change',
     ],
-    'Which evaluation should take priority despite the restored arterial signal?',
+    'Which plan should the nurse prioritize for new pain and sensory change after limb reperfusion?',
     [
       yes(
-        'Urgent surgical assessment for compartment pressure injury during serial neurovascular reassessment',
+        'Urgent surgical assessment for possible compartment syndrome with repeated neurovascular checks',
         'Reperfusion can restore a distal signal while swelling threatens tissue within a compartment. The pain, tension and sensory trend require urgent surgical evaluation; a pulse does not exclude this complication.',
         [0, 1, 2, 3, 4, 5]
       ),
@@ -3768,9 +3768,9 @@ acuteCareQualityQuestions.push(
         [0, 1, 2, 4, 5]
       ),
       no(
-        'Use the reported adherence to defer urgent testing until the next scheduled blood count',
-        'Adherence does not establish treatment success or exclude a treatment complication. New instability warrants assessment without waiting for routine monitoring.',
-        'Appropriate medication use can be mistaken for evidence that the main risks are controlled.',
+        'Prioritize a medication-adverse-effect explanation and use repeat blood counts to decide whether chest investigation is needed',
+        'Blood loss may contribute, but it cannot safely be used as a gate that postpones assessment of the new respiratory syndrome and instability.',
+        'A falling hemoglobin during anticoagulation supplies a concrete treatment-related explanation for faintness and breathlessness.',
         'cue_misinterpretation',
         [1, 2, 3, 4, 5]
       ),
@@ -3878,9 +3878,9 @@ acuteCareQualityQuestions.push(
         [0, 1, 2, 4]
       ),
       no(
-        'Use the supine pressure to exclude rupture and direct assessment toward musculoskeletal pain',
-        'A single preserved pressure does not exclude a serious aortic process, especially with pallor, faintness and a rising pulse. The current pattern requires evaluation rather than exclusion by one value.',
-        'Rupture is commonly associated with profound hypotension.',
+        'Prioritize a musculoskeletal pain pathway while repeating pressure for signs of circulatory change',
+        'A preserved supine pressure does not make a musculoskeletal pathway the appropriate priority when a known aneurysm is newly painful and perfusion findings are changing.',
+        'The current pressure and analgesic response may make a common mechanical explanation seem more likely.',
         'cue_misinterpretation',
         [2, 3, 4]
       ),

@@ -177,9 +177,9 @@ const coronary = group(
           [0]
         ),
         wrong(
-          'An exercise ECG to assess functional ischemia.',
-          'Active infarction and hypotension require acute evaluation rather than exertional testing.',
-          'Exercise testing also investigates coronary disease.',
+          'Repeat standard leads without adding right-sided leads.',
+          'Repeating the standard lead set does not answer the specific question of right ventricular involvement raised by the inferior infarction and hemodynamic pattern.',
+          'Repeating a familiar ECG seems a reasonable way to reassess an acute cardiac problem.',
           'misprioritization',
           [0, 1]
         ),
@@ -445,7 +445,7 @@ const coronary = group(
         'New confusion',
       ],
       question:
-        'Which finding should determine the urgency of the new post-infarction rhythm change?',
+        'Which immediate treatment should the nurse prepare for the new broad-complex rhythm?',
       choices: [
         right(
           'Synchronized cardioversion for unstable tachycardia with a pulse.',
@@ -453,14 +453,14 @@ const coronary = group(
           [0, 1, 2, 3]
         ),
         wrong(
-          'Unsynchronized defibrillation for pulseless ventricular tachycardia.',
+          'Unsynchronized defibrillation for the broad-complex rhythm.',
           'The documented pulse distinguishes this presentation from the pulseless arrest pathway.',
           'The rhythm may be ventricular tachycardia.',
           'cue_misinterpretation',
           [0, 1]
         ),
         wrong(
-          'A stable tachycardia medication trial before electrical treatment.',
+          'An antiarrhythmic medication trial before electrical treatment.',
           'Worsening hypotension and confusion make a stable pathway inappropriate.',
           'Medication can treat some wide-complex rhythms.',
           'misprioritization',
@@ -546,7 +546,7 @@ const coronary = group(
         'Chest pain is less severe',
       ],
       question:
-        'Which complication should lead the reassessment of new pulmonary edema and hypotension despite less infarction pain?',
+        'Which action is most appropriate for the new pulmonary edema and hypotension after infarction?',
       choices: [
         right(
           'Request emergency echocardiography and mechanical-complication review.',
@@ -785,7 +785,7 @@ const coronary = group(
           [0, 1, 2, 3, 5, 6]
         ),
         wrong(
-          'Recurrent coronary occlusion is established and antithrombotics should increase.',
+          'Recurrent coronary occlusion is the leading explanation for both the chest and flank symptoms.',
           'Recurrent pain warrants coronary assessment, but does not establish occlusion or make escalating bleeding exposure safe.',
           'The patient recently had an acute coronary event.',
           'premature_closure',
@@ -799,7 +799,7 @@ const coronary = group(
           [1, 3, 5]
         ),
         wrong(
-          'Use the dry groin site to defer bleeding assessment pending the next sample.',
+          'A dry groin site makes clinically important access-related bleeding unlikely.',
           'Retroperitoneal bleeding may be concealed; serial bedside deterioration should prompt action before another routine sample.',
           'Access-site bleeding often produces visible swelling.',
           'outdated_data',
@@ -970,7 +970,7 @@ const hypertension = group(
         'Last-known-well not recorded',
       ],
       question:
-        'What should the new focal deficit change about the response to the elevated pressure?',
+        'Which time point must be established immediately to guide the assessment of the new focal neurologic deficit?',
       choices: [
         right(
           'The last time the patient was known to be neurologically normal.',
@@ -1015,7 +1015,7 @@ const hypertension = group(
         'Reduced urine output',
       ],
       question:
-        'How should new renal findings affect assessment of the severe hypertension?',
+        'Which interpretation best fits the new creatinine rise and reduced urine output during severe hypertension?',
       choices: [
         right(
           'Possible acute renal organ injury accompanying the hypertension.',
@@ -1110,7 +1110,7 @@ const hypertension = group(
         'Speech limited by dyspnea',
       ],
       question:
-        'Which assessment best evaluates persistent respiratory distress after the pressure has decreased?',
+        'Which action is most appropriate as respiratory distress worsens despite the blood pressure reduction?',
       choices: [
         right(
           'Escalate respiratory support assessment while reviewing cardiac treatment.',
@@ -1209,10 +1209,10 @@ const hypertension = group(
         'Asymmetric radial pulses',
       ],
       question:
-        'Which new finding should redirect the hypertension assessment toward possible acute aortic disease?',
+        'Which condition best explains abrupt chest-to-back pain with unequal arm pulses?',
       choices: [
         right(
-          'Possible acute aortic syndrome requiring condition-specific assessment.',
+          'Possible acute aortic syndrome.',
           'Abrupt chest-back pain with pulse asymmetry raises aortic concern and changes emergency management priorities.',
           [0, 1, 2, 3]
         ),
@@ -1310,15 +1310,15 @@ const hypertension = group(
         'Adequate oxygenation without sedation',
       ],
       question:
-        'How should new unilateral weakness change the plan despite improved pulmonary edema and pressure?',
+        'Which action is most appropriate for the new focal deficit despite improved breathing and blood pressure?',
       choices: [
         right(
-          'Possible cerebral injury or hypoperfusion needs emergency neurologic review.',
+          'Escalate for emergency neurologic review of possible cerebral injury or hypoperfusion.',
           'Improving lungs do not establish cerebral safety; a new deficit requires stroke assessment and review of the lowering strategy.',
           [1, 2, 3, 4, 5]
         ),
         wrong(
-          'Expected recovery fatigue is most likely because oxygenation improved.',
+          'Observe for recovery fatigue while continuing the current pressure-lowering plan.',
           'Focal weakness is not explained by recovery fatigue and must be treated as a new neurologic emergency.',
           'Respiratory distress was exhausting.',
           'premature_closure',
@@ -1368,7 +1368,7 @@ const hypertension = group(
         'Patent catheter tubing',
       ],
       question:
-        'Which assessment best distinguishes ongoing renal hypoperfusion from fluid intolerance before further volume?',
+        'Which action is most appropriate before giving more fluid for the low urine output?',
       choices: [
         right(
           'Request integrated congestion and perfusion assessment before more fluid.',
@@ -1425,7 +1425,7 @@ const hypertension = group(
         'Generic ward pressure order',
       ],
       question:
-        'What should unresolved stroke type and treatment eligibility change about applying the routine pressure order?',
+        'Which action is most appropriate before using the routine blood pressure order for this possible stroke?',
       choices: [
         right(
           'Clarify the stroke-specific pressure plan before applying the routine order.',
@@ -1433,7 +1433,7 @@ const hypertension = group(
           [1, 2, 3, 4, 5]
         ),
         wrong(
-          'Apply the routine order because untreated pressure worsens every stroke.',
+          'Apply the routine ward pressure target while the urgent stroke assessment continues.',
           'The relationship depends on stroke type and treatment context; the routine order may be inappropriate.',
           'Hypertension is a major stroke risk factor.',
           'cue_misinterpretation',
@@ -1447,7 +1447,7 @@ const hypertension = group(
           [2, 3]
         ),
         wrong(
-          'Withhold every pressure intervention until the full neurologic deficit resolves.',
+          'Defer the pressure-treatment decision until subsequent examinations show neurologic recovery.',
           'A stroke-specific plan may still require treatment before resolution; blanket withholding is not the individualized decision.',
           'Maintaining pressure may support cerebral perfusion.',
           'cue_misinterpretation',
@@ -1482,7 +1482,7 @@ const hypertension = group(
         'Reduced chest pain with stable oxygenation',
       ],
       question:
-        'What do the new abdominal, limb and urine findings mean after the aortic pressure targets are reached?',
+        'Which complication should be suspected despite reaching the prescribed pressure and heart-rate targets?',
       choices: [
         right(
           'Possible branch-vessel malperfusion persists despite target pressure.',
@@ -1490,21 +1490,21 @@ const hypertension = group(
           [0, 2, 3, 4]
         ),
         wrong(
-          'The target readings establish control; treat the new pain symptomatically.',
+          'Transient discomfort during recovery from a controlled aortic event.',
           'Meeting arm pressure and rate goals does not exclude impaired flow to branch-vessel territories.',
           'Chest pain and vital signs improved.',
           'premature_closure',
           [1, 2, 5]
         ),
         wrong(
-          'Lower the arm pressure further to restore flow to the affected foot.',
+          'Residual systemic pressure elevation as the cause of impaired foot perfusion.',
           'Additional reduction is not a substitute for urgent malperfusion assessment and may reduce distal flow further.',
           'Pressure stress contributes to aortic injury.',
           'cue_misinterpretation',
           [1, 3]
         ),
         wrong(
-          'Treat the oliguria as isolated kidney injury from the initial hypertension.',
+          'Isolated kidney injury from the initial severe hypertension.',
           'The simultaneous abdominal and limb changes demand a unifying vascular reassessment.',
           'Severe hypertension can injure kidneys.',
           'outdated_data',
@@ -1736,7 +1736,8 @@ const sounds = group(
         'Apical maximum',
         'Left axillary radiation',
       ],
-      question: 'Which valve mechanism best fits this apical systolic murmur?',
+      question:
+        'Which valve disorder best fits the described apical systolic murmur?',
       choices: [
         right(
           'Mitral regurgitation.',
@@ -1828,7 +1829,7 @@ const sounds = group(
         'Increasing oxygen requirement',
       ],
       question:
-        'What should a new gallop and breathlessness change about the ongoing fluid assessment?',
+        'Which action is most appropriate when a new gallop, crackles and oxygen need develop during fluid therapy?',
       choices: [
         right(
           'Escalate possible fluid intolerance and reassess the infusion plan.',
@@ -1843,7 +1844,7 @@ const sounds = group(
           [0, 1, 2]
         ),
         wrong(
-          'Document the extra sound before finishing the planned fluid volume.',
+          'Document the extra sound and complete the planned fluid volume before reassessment.',
           'A new sound accompanied by respiratory deterioration needs action before the planned volume is completed.',
           'Documenting a new finding is appropriate.',
           'misprioritization',
@@ -1869,37 +1870,36 @@ const sounds = group(
       topic: 'Exertional syncope with a murmur',
       level: 'challenge',
       scenario:
-        'Marley reports two episodes of near-syncope while climbing stairs this week. The nurse hears an ejection systolic murmur radiating to the neck. Exercise tolerance has declined over a month. Resting observations are currently stable.',
+        'Marley reports two episodes of near-syncope while climbing stairs this week. The nurse hears an ejection systolic murmur radiating to the neck. Exercise tolerance has declined over the past month. Resting observations are currently stable.',
       cues: [
         'Recurrent exertional near-syncope',
         'Neck-radiating ejection murmur',
         'Declining exercise tolerance',
         'Stable resting observations',
       ],
-      question:
-        'Which concern should determine the urgency of exertional syncope with the ejection murmur?',
+      question: 'Which action is most appropriate?',
       choices: [
         right(
-          'Prompt specialist valve assessment with echocardiography.',
-          'Exertional presyncope with this murmur requires timely evaluation despite normal resting observations.',
+          'Arrange prompt specialist valve assessment with echocardiography.',
+          'Exertional presyncope/syncope accompanied by an ejection systolic murmur radiating to the carotids suggests possible severe aortic stenosis and warrants timely echocardiographic evaluation despite normal resting vital signs.',
           [0, 1, 2]
         ),
         wrong(
-          'Orthostatic testing as the sole explanation before valve referral.',
+          'Complete orthostatic testing first and defer referral unless symptoms persist.',
           'The symptoms occur with exertion and accompany a valve pattern, rather than a clearly postural trigger.',
           'Dizziness commonly prompts orthostatic assessment.',
           'premature_closure',
           [0, 1]
         ),
         wrong(
-          'A routine annual murmur review based on stable resting vital signs.',
+          'Schedule routine annual follow-up because resting vital signs are stable.',
           'Current stability does not negate newly symptomatic possible outflow obstruction.',
           'Many chronic murmurs are monitored routinely.',
           'outdated_data',
           [0, 2, 3]
         ),
         wrong(
-          'An unsupervised exercise trial to reproduce the faintness first.',
+          'Recommend an unsupervised exercise session to reproduce the symptoms.',
           'Provoking exertional symptoms is inappropriate before suspected significant valve disease is evaluated.',
           'Reproducing symptoms can aid diagnosis.',
           'misprioritization',
@@ -1927,7 +1927,7 @@ const sounds = group(
         'Persistent fever',
       ],
       question:
-        'What should a newly documented murmur change about reassessment during bacteremia?',
+        'Which complication best explains the new murmur, persistent fever and signs of congestion?',
       choices: [
         right(
           'Possible infective valve involvement with new cardiac dysfunction.',
@@ -1942,7 +1942,7 @@ const sounds = group(
           [1, 3, 4]
         ),
         wrong(
-          'Primary pneumonia as the established source of the new crackles.',
+          'Primary pneumonia accounting for the persistent fever and new crackles.',
           'Pneumonia remains possible, but does not explain away the new valve finding during bacteremia.',
           'Fever, dyspnea and crackles can be pulmonary infection.',
           'premature_closure',
@@ -1998,11 +1998,11 @@ const sounds = group(
           [0, 1]
         ),
         wrong(
-          'Normal breathing excludes a clinically important rhythm change.',
-          'Stable breathing does not establish the cause or risk of newly detected atrial fibrillation.',
-          'Other observations have not deteriorated.',
+          'The irregular ventricular rhythm merely masks the presystolic sound.',
+          'An S4 depends on organized atrial contraction, which is absent in atrial fibrillation. The rhythm change removes that mechanism rather than simply obscuring an otherwise unchanged S4.',
+          'Irregular beat timing can make extra sounds more difficult to identify.',
           'cue_misinterpretation',
-          [1, 3]
+          [0, 1, 2]
         ),
       ],
       reasoning: [
@@ -2025,7 +2025,7 @@ const sounds = group(
         'No comparable recording',
       ],
       question:
-        'Which examination details would best resolve the conflicting sound labels during handover?',
+        'Which action best resolves the conflicting heart-sound descriptions during handover?',
       choices: [
         right(
           'Reassess timing, location and respiratory variation with a skilled colleague.',
@@ -2076,7 +2076,7 @@ const sounds = group(
         'Echo predates functional decline',
       ],
       question:
-        'Which evaluation best explains a quieter aortic murmur despite worsening exertional symptoms and perfusion?',
+        'Which action is most appropriate as exertional symptoms and perfusion worsen despite a softer aortic murmur?',
       choices: [
         right(
           'Urgently reassess valve severity, ventricular function and forward flow.',
@@ -2134,7 +2134,7 @@ const sounds = group(
         'Concurrent fluid and antimicrobial treatment',
       ],
       question:
-        'Which assessment best addresses new shock and pulmonary findings when tachycardia obscures the murmur?',
+        'Which action is most appropriate for new shock and pulmonary findings when tachycardia obscures the murmur?',
       choices: [
         right(
           'Escalate shock and request current valve and ventricular assessment.',
@@ -2192,10 +2192,10 @@ const sounds = group(
         'Normal resting oxygen saturation',
       ],
       question:
-        'How should new exercise intolerance and edema affect interpretation of an S3 in a young athlete?',
+        'Which plan is most appropriate for the S3 with new exercise intolerance and edema?',
       choices: [
         right(
-          'The new functional changes warrant cardiac evaluation despite possible physiologic S3.',
+          'Arrange cardiac evaluation of the new functional changes and the S3.',
           'Age and normal resting saturation do not explain new exercise limitation, edema and a changed pulse baseline.',
           [0, 2, 3, 4, 5, 6]
         ),
@@ -2503,7 +2503,7 @@ const shock = group(
         'Widespread urticaria',
       ],
       question:
-        'Which finding best identifies circulatory involvement in the allergic reaction?',
+        'Which emergency pathway is most appropriate for this reaction?',
       choices: [
         right(
           'Anaphylaxis with immediate airway and circulatory management.',
@@ -2595,7 +2595,7 @@ const shock = group(
         'Early hemoglobin near baseline',
       ],
       question:
-        'How should the early hemoglobin result be weighed against the evolving blood-loss pattern?',
+        'Which action is most appropriate despite the near-baseline early hemoglobin result?',
       choices: [
         right(
           'Escalate suspected concealed bleeding using the bedside trend.',
@@ -2744,7 +2744,7 @@ const shock = group(
         'Hemoglobin falling',
       ],
       question:
-        'How should beta-blocker exposure affect interpretation of the pulse during suspected hemorrhage?',
+        'Which interpretation best integrates the pulse with the bleeding and perfusion trends?',
       choices: [
         right(
           'Possible blood-loss hypoperfusion despite absent tachycardia.',
@@ -2759,14 +2759,14 @@ const shock = group(
           [0, 2, 3]
         ),
         wrong(
-          'Medication-related hypotension explains the presentation without bleeding assessment.',
+          'Medication-related hypotension is the main explanation without important blood loss.',
           'Medication effects may contribute, but do not account for black stools and falling hemoglobin.',
           'Beta blockers can affect circulatory responses.',
           'premature_closure',
           [0, 1, 4]
         ),
         wrong(
-          'Chronic anemia should be reviewed before the pressure decline.',
+          'Chronic anemia is the main explanation for the current pressure and urine-output changes.',
           'The serial decline with new organ findings needs acute assessment, rather than a chronic explanation alone.',
           'Older adults may have pre-existing anemia.',
           'outdated_data',
@@ -2794,7 +2794,7 @@ const shock = group(
         'Throat tightness',
       ],
       question:
-        'Which response indicators should guide reassessment after the initial anaphylaxis treatment?',
+        'Which interpretation best accounts for persistent hypotension and the new throat symptoms?',
       choices: [
         right(
           'Persistent circulatory compromise with possible progressive airway involvement.',
@@ -2809,7 +2809,7 @@ const shock = group(
           [1, 2, 3]
         ),
         wrong(
-          'Residual lower-airway spasm should be treated before airway reassessment.',
+          'Residual lower-airway spasm is the main unresolved cause of the respiratory symptoms.',
           'A hoarse voice and throat tightness suggest upper-airway risk beyond the improving wheeze.',
           'Wheeze was prominent initially.',
           'misprioritization',
@@ -3406,7 +3406,7 @@ const sepsis = group(
         'Blood pressure falling over two hours',
       ],
       question:
-        'Which response indicators should take priority when fever falls but respiratory, cognitive and pressure findings worsen?',
+        'Which action is most appropriate when temperature improves but respiratory, cognitive and perfusion findings worsen?',
       choices: [
         right(
           'Reassess respiratory support and perfusion urgently because the organ-function trends are worsening.',
@@ -3603,7 +3603,7 @@ const sepsis = group(
         'Earlier low-risk triage label',
       ],
       question:
-        'How should worsening oxygen needs and drowsiness change the earlier low-risk infection assessment despite no fever?',
+        'Which interpretation best accounts for the increasing oxygen need and new drowsiness despite the absent fever?',
       choices: [
         right(
           'The current organ-function changes indicate serious deterioration despite the absent fever.',
@@ -3625,7 +3625,7 @@ const sepsis = group(
           [0, 2, 3]
         ),
         wrong(
-          'The drowsiness should be evaluated after the oxygen target is reached because it is probably fatigue.',
+          'The drowsiness is most likely fatigue from the increased work of breathing.',
           'Drowsiness is part of the urgent whole-patient assessment and may indicate respiratory or circulatory compromise. Treating it as fatigue separates a clinically relevant cue.',
           'A tiring patient with a cough may appear simply exhausted.',
           'misprioritization',
@@ -3786,7 +3786,7 @@ const sepsis = group(
           [0, 1, 2, 3, 4]
         ),
         wrong(
-          'Treat the procedure-related timing as proof of a bacterial cause and stop investigating other contributors to shock.',
+          'Attribute the shock to a procedural infection and reserve alternative-cause assessment for an inadequate treatment response.',
           'The timing increases suspicion but does not establish a single cause. Concurrent evaluation remains important even when empiric sepsis treatment is appropriate.',
           'A recent invasive procedure offers a strong causal narrative.',
           'premature_closure',

@@ -411,7 +411,7 @@ export const assessmentQualityQuestions: QuestionDraftV2[] = [
         'The record contains a chronic memory label.',
         'There is no measured fever.',
       ],
-      question: 'Which interpretation should guide the next assessment?',
+      question: "Which assessment approach is needed for the acute change in attention despite a history of memory difficulty?",
       options: [
         yes(
           'Treat the recent change as possible delirium and assess contributors using the collateral baseline.',
@@ -465,7 +465,7 @@ export const assessmentQualityQuestions: QuestionDraftV2[] = [
         'The patient is mostly bedbound despite barrier care.',
       ],
       question:
-        'Which assessment best explains the different prevention needs?',
+        "How should the nurse reassess the two skin areas before revising the prevention plan?",
       options: [
         yes(
           'Assess moisture injury and pressure-related damage separately, then address both exposures in the care plan.',
@@ -574,29 +574,29 @@ export const assessmentQualityQuestions: QuestionDraftV2[] = [
         'Early hemoglobin near baseline',
       ],
       question:
-        'Which cause of circulatory deterioration requires renewed investigation despite the negative FAST and early hemoglobin?',
+        "How should the nurse respond to worsening circulation despite a negative FAST and near-baseline early hemoglobin?",
       options: [
         yes(
-          'Possible concealed hemorrhage requires renewed source assessment and team-directed investigation matched to current stability.',
+          'Seek renewed assessment for concealed hemorrhage, with team-directed investigation matched to current stability.',
           'A negative FAST cannot exclude all intraperitoneal or retroperitoneal bleeding, and an early hemoglobin can lag acute loss. The worsening circulation and pain warrant urgent reassessment without relying on either reassuring test to close the hemorrhage pathway.',
           [0, 1, 2, 3, 4, 5]
         ),
         no(
-          'A negative FAST shifts priority toward medication-related hypotension while repeat blood counts clarify whether bleeding exists.',
+          'Prioritize medication-related hypotension because the negative FAST lowers concern for concealed hemorrhage.',
           'Medication effects can contribute, but the changing physiology and injury pattern already support urgent hemorrhage reassessment. Waiting for a hemoglobin fall gives an early test too much exclusionary weight.',
           'Two initially reassuring tests can make an iatrogenic explanation appear more likely.',
           'cue_misinterpretation',
           [1, 2, 3, 5]
         ),
         no(
-          'The pelvic pain establishes the bleeding source, so further reassessment should focus on that region during resuscitation.',
+          'Focus renewed source assessment on the pelvis because the new pain identifies the bleeding site.',
           'The pelvis is important, but pain does not establish the sole source or exclude additional injuries and causes. Reassessment should prioritize likely sources without prematurely narrowing the whole evaluation.',
           'New focal pain offers an anatomical explanation for the deteriorating circulation.',
           'premature_closure',
           [0, 2, 3, 4]
         ),
         no(
-          'The initially stable hemoglobin favors pain-related tachycardia, so analgesic response should determine the urgency of investigation.',
+          'Use the response to analgesia to set investigation urgency because the early hemoglobin remains near baseline.',
           'Pain can increase heart rate, but falling pressure despite initial resuscitation requires a broader urgent assessment. An analgesic response would not exclude concealed blood loss.',
           'Pain and a near-baseline laboratory value create a plausible nonhemorrhagic interpretation.',
           'misprioritization',
@@ -698,7 +698,7 @@ export const assessmentQualityQuestions: QuestionDraftV2[] = [
         'An elevated biomarker preceded the event',
       ],
       question:
-        'What should guide distinction between pulmonary transfusion-reaction mechanisms in this patient?',
+        "How should the team assess the competing pulmonary transfusion-reaction mechanisms?",
       options: [
         yes(
           'Compare circulatory overload, lung injury and other reaction mechanisms using timing, baseline data and current findings.',

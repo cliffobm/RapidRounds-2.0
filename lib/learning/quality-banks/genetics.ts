@@ -187,7 +187,7 @@ export const geneticsQualityQuestions: QuestionDraftV2[] = [
         'No inherited-variant test has been performed.',
         'The patient wants to infer a sibling’s result.',
       ],
-      question: 'Which response best distinguishes the two types of testing?',
+      question: "How should the nurse explain what the tumor-sequencing result means for the patient’s sibling?",
       options: [
         right(
           'Explain that a tumor finding may need separate inherited-risk evaluation before family conclusions.',
@@ -491,7 +491,7 @@ export const geneticsQualityQuestions: QuestionDraftV2[] = [
         'A genetics consultation is already planned.',
       ],
       question:
-        'Which record is most important before choosing a test for the reported familial finding?',
+        "What should the nurse obtain first to clarify the reported familial finding before genetic testing is planned?",
       options: [
         right(
           'With permission, obtain the relative’s clinical report showing the exact variant and classification for genetics review.',
@@ -543,7 +543,7 @@ export const geneticsQualityQuestions: QuestionDraftV2[] = [
         'The prescribed doses have not been independently changed.',
       ],
       question:
-        'What information should guide the review of dizziness after the new medicine was started?',
+        "How should the nurse prepare the medication review for dizziness after a new medicine is started?",
       options: [
         right(
           'Review the exact report, complete medication list, symptom timing and relevant clinical observations together.',
@@ -782,7 +782,7 @@ export const geneticsQualityQuestions: QuestionDraftV2[] = [
         'New somnolence and unsteadiness suggest current harm.',
       ],
       question:
-        'What should the urgent medication review establish about the new somnolence and unsteadiness?',
+        "Which medication-review approach is needed for the new somnolence and unsteadiness?",
       options: [
         right(
           'Assess current toxicity and competing acute causes, integrating organ function, interactions and the exact genetic finding.',

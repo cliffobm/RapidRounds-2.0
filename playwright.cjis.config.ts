@@ -17,6 +17,7 @@ export default defineConfig({
     'material-learning.spec.ts',
     'rapid-response.spec.ts',
     'quality-questions.spec.ts',
+    'question-clarity.spec.ts',
   ],
   workers: 1,
   reporter: 'list',

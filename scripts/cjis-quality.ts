@@ -8,13 +8,28 @@ import {
 const action = process.argv[2] ?? 'check'
 const bank = compileQualityBank()
 const runtimeFile = resolve('lib/learning/quality-practice.generated.json')
+const examplesFile = resolve('cjis/examples/question-v2.examples.json')
+const exampleIds = new Set(
+  (JSON.parse(readFileSync(examplesFile, 'utf8')) as { id: string }[]).map(
+    (q) => q.id
+  )
+)
+const examples = `${JSON.stringify(
+  bank.canonical.filter((q) => exampleIds.has(q.id)),
+  null,
+  2
+)}\n`
 const generated = `${JSON.stringify(bank.runtime, null, 2)}\n`
-if (action === 'generate') writeFileSync(runtimeFile, generated)
-else if (action === 'check') {
+if (action === 'generate') {
+  writeFileSync(runtimeFile, generated)
+  writeFileSync(examplesFile, examples)
+} else if (action === 'check') {
   if (readFileSync(runtimeFile, 'utf8').replace(/\r\n/g, '\n') !== generated)
     throw new Error(
       'Generated Practice data is stale. Run npm run cjis:generate.'
     )
+  if (readFileSync(examplesFile, 'utf8').replace(/\r\n/g, '\n') !== examples)
+    throw new Error('Question examples are stale. Run npm run cjis:generate.')
 } else if (action === 'export') {
   const destination = process.argv[3]
   if (!destination)

@@ -59,7 +59,7 @@ export type QuestionDraftV2 = {
   distractorDemand?: 'plausible' | 'inference' | 'multistep'
 }
 
-export const QUESTION_V2_REVISION = '2026-11-02.1'
+export const QUESTION_V2_REVISION = '2026-12-06.1'
 export const EDITORIAL_RUBRIC_V2 = {
   version: 'editorial-2.0',
   reasoning: { foundation: 15, challenge: 40, advanced: 65 },

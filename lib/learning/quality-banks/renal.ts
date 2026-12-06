@@ -197,32 +197,32 @@ export const renalQualityQuestions: QuestionDraftV2[] = [
       'Creatinine has risen from baseline.',
     ],
     question:
-      'Which exposure is most relevant to highlight as a potential contributor to kidney injury?',
+      'Which medication-related interpretation should the nurse include in the kidney-injury review?',
     options: [
       yes(
-        'The NSAID used during the volume-loss illness',
+        'Regular NSAID use can worsen kidney perfusion during volume depletion',
         'NSAIDs can worsen kidney perfusion, particularly during hypovolemia. The exposure should be included in a supervised review rather than being overlooked because it was purchased without a prescription.',
         [0, 1, 2]
       ),
       no(
-        'The use of oral rehydration fluid between vomiting episodes',
-        'Appropriate oral replacement does not have the same renal-risk implication as the described NSAID exposure. The overall fluid plan still requires assessment.',
-        'The patient has taken several products during the illness.',
+        'An over-the-counter NSAID is unlikely to affect kidney perfusion at usual doses',
+        'An over-the-counter label does not remove the kidney-risk concern during volume depletion. The actual exposure belongs in the supervised medication review.',
+        'Nonprescription products may be perceived as less likely to cause clinically important adverse effects.',
         'cue_misinterpretation',
         [0, 1]
       ),
       no(
-        'The absence of a newly prescribed antibiotic',
-        'Not receiving an antibiotic is not a nephrotoxic exposure and does not explain the medication-related risk in the history.',
-        'Infection and antibiotics are familiar considerations in acute kidney injury.',
-        'misprioritization',
+        'Vomiting makes reduced NSAID absorption a reliable protection against kidney effects',
+        'Vomiting does not establish how much medicine was absorbed or remove concern about the recorded regular NSAID exposure.',
+        'The learner may assume little medicine can be absorbed during a vomiting illness.',
+        'cue_misinterpretation',
         [1, 2]
       ),
       no(
-        'The fact that the back pain began before the vomiting',
-        'The order of symptoms may matter diagnostically, but it does not replace identifying a medicine that can worsen kidney perfusion during fluid loss.',
-        'A symptom that predates the illness can attract attention as an underlying cause.',
-        'misprioritization',
+        'The timing of pain relief establishes whether the NSAID affected kidney function',
+        'Analgesic response does not measure the medicine’s renal effect. Kidney findings and the volume-loss context require a separate review.',
+        'A visible treatment effect may be mistaken for evidence of overall medication safety.',
+        'premature_closure',
         [0, 1, 2]
       ),
     ],
@@ -254,16 +254,16 @@ export const renalQualityQuestions: QuestionDraftV2[] = [
         [0, 1, 2]
       ),
       no(
-        'Assess oral intake as the sole explanation for the low output',
+        'Review fluid intake and treat the low output as reduced urine production',
         'Intake matters, but it does not address the focal pressure and repeated inability to void.',
         'Postoperative patients may have reduced oral intake.',
         'premature_closure',
         [0, 1]
       ),
       no(
-        'Assess the wound for a urinary leak before checking the bladder',
-        'A leak is not supported by the described findings. Retention is a more directly testable explanation for pressure with failed voiding.',
-        'Recent surgery can create concern about a procedural complication.',
+        'Review renal biochemistry before assessing bladder emptying',
+        'Renal tests may inform the broader assessment, but they do not promptly resolve the suprapubic pressure and repeated inability to void.',
+        'Low output commonly directs attention toward kidney-function testing.',
         'misprioritization',
         [0, 1]
       ),
@@ -401,7 +401,7 @@ export const renalQualityQuestions: QuestionDraftV2[] = [
       'No glucose measurement since symptom onset.',
     ],
     question:
-      'Which assessment should occur immediately alongside the clinical review?',
+      'What should the nurse do immediately about new sweating and inattention after insulin-glucose treatment?',
     options: [
       yes(
         'Check bedside glucose and act on the result under the hypoglycemia pathway',
@@ -416,9 +416,9 @@ export const renalQualityQuestions: QuestionDraftV2[] = [
         [0, 1, 2]
       ),
       no(
-        'Use the improved potassium to reduce metabolic monitoring and encourage rest',
-        'Improved potassium does not establish absence of a treatment complication. The new symptoms require assessment rather than a reduction in surveillance.',
-        'A successful initial laboratory response may be taken as evidence that the emergency has resolved.',
+        'Obtain a laboratory chemistry panel before acting on a bedside glucose result',
+        'A laboratory panel may contribute to ongoing monitoring, but the new symptoms require prompt bedside glucose assessment and protocol-directed action.',
+        'A laboratory result may appear more definitive when kidney dysfunction complicates the clinical picture.',
         'premature_closure',
         [0, 1, 2]
       ),
@@ -579,9 +579,9 @@ export const renalQualityQuestions: QuestionDraftV2[] = [
         [2, 3, 4, 5]
       ),
       no(
-        'A glucose-defined mild illness, with the ketone result used to guide routine outpatient follow-up',
-        'The severity and urgency cannot be judged from glucose alone. Acidemia and substantial ketonemia require acute assessment rather than routine follow-up.',
-        'Glucose is often used as the main severity marker in diabetes self-management.',
+        'A non-DKA ketosis because glucose is below the traditional diagnostic threshold',
+        'The diabetes history, substantial ketonemia and metabolic acidosis require DKA assessment even when glucose is below a traditional hyperglycemic threshold.',
+        'Older glucose-based criteria may be applied without recognizing euglycemic DKA.',
         'misprioritization',
         [3, 4, 5]
       ),
@@ -693,7 +693,7 @@ export const renalQualityQuestions: QuestionDraftV2[] = [
         [0, 1, 2, 3, 4]
       ),
       no(
-        'Use the diarrhea history to prescribe a fixed replacement schedule before reviewing cardiac tolerance',
+        'Use the diarrhea history to select a fixed replacement schedule before reviewing cardiac tolerance',
         'A deficit is plausible, but heart failure and kidney dysfunction require individualized reassessment. A fixed schedule selected from the loss history alone may cause harm.',
         'The temporal relationship between losses and oliguria strongly suggests depletion.',
         'misprioritization',
@@ -753,16 +753,16 @@ export const renalQualityQuestions: QuestionDraftV2[] = [
         [1, 2, 3, 4, 5]
       ),
       no(
-        'Replace every milliliter of urine automatically until output returns to the preobstruction rate',
+        'Match urine losses milliliter-for-milliliter until output returns to the preobstruction rate',
         'Replacement requires individualized review of clinical state, electrolytes and ongoing losses. A fixed full replacement rule may perpetuate excessive diuresis or cause imbalance.',
         'Matching output exactly appears to maintain a neutral balance.',
         'cue_misinterpretation',
         [1, 3, 4, 5]
       ),
       no(
-        'Restrict all fluid because the previous kidney injury made fluid accumulation the main concern',
-        'The current pattern suggests active losses and falling pressure, so a pre-relief assumption about accumulation should not dictate the new plan.',
-        'Fluid overload is a recognized complication of oliguric kidney injury.',
+        'Use a fluid-conservative plan while waiting to see whether the high urine output persists',
+        'The new losses, thirst, falling pressure and potassium trend require current individualized assessment rather than waiting under a general concern about fluid accumulation.',
+        'Fluid overload is a recognized concern during oliguric kidney injury and may continue to dominate the plan after obstruction relief.',
         'outdated_data',
         [0, 1, 3, 4, 5]
       ),
@@ -800,7 +800,8 @@ export const renalQualityQuestions: QuestionDraftV2[] = [
       'Anion gap no longer elevated.',
       'Alert and ready to eat.',
     ],
-    question: 'Which evaluation best supports the transition decision?',
+    question:
+      'Which plan should guide review of the low bicarbonate before transition from intravenous DKA treatment?',
     options: [
       yes(
         'Review ketone and pH resolution, consider hyperchloremic acidosis and coordinate subcutaneous insulin coverage under protocol',
@@ -815,9 +816,9 @@ export const renalQualityQuestions: QuestionDraftV2[] = [
         [1, 2, 3, 4]
       ),
       no(
-        'Use the closed anion gap as the sole endpoint and stop intravenous insulin before arranging further insulin coverage',
-        'The anion gap alone is not the preferred resolution endpoint, and type 1 diabetes requires an uninterrupted appropriate insulin plan during transition.',
-        'A closed gap is often remembered as the signal that DKA treatment can stop.',
+        'Use the closed anion gap to proceed with transition without reviewing the residual acid-base findings',
+        'The anion gap is not the preferred resolution endpoint and may be misleading after treatment. The residual acid-base findings still need review alongside ketone and pH endpoints and the coordinated insulin plan.',
+        'A closed gap is often remembered as the signal that the DKA pathway can end.',
         'premature_closure',
         [0, 1, 3, 4]
       ),

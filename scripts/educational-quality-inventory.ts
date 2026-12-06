@@ -1,0 +1,300 @@
+import { loadPractice } from '../lib/cjis/practice'
+import type { EducationalItem } from '../lib/cjis/educational-quality'
+import { practiceLibrary } from '../lib/learning/practice-library'
+import { practiceTopics } from '../lib/learning/catalog'
+import { guidedCases } from '../lib/learning/cases'
+import { evolvingCases } from '../lib/learning/evolving-content'
+import {
+  questionFor,
+  type ReasoningLevel,
+} from '../lib/learning/evolving-types'
+import { rapidResponseCases } from '../lib/learning/rapid-response-content'
+import { rapidRounds } from '../lib/learning/rapid-rounds'
+import { studyUnits } from '../lib/learning/study'
+import { materialStudyTopics } from '../lib/learning/material-study'
+import { transferQuestions } from '../lib/learning/worked-examples'
+import { sampleScenarios } from '../data/sampleData'
+import { mixedPracticeData } from '../lib/learning/mixed-practice'
+import { clinicalNarrative } from '../lib/learning/clinical-narrative'
+import { readQuestionLiteral } from './read-question-literal'
+
+type Options = EducationalItem['options']
+const strings = (values: string[]): Options =>
+  values.map((text, i) => ({ id: String(i), text }))
+export function educationalQualityInventory(): EducationalItem[] {
+  const items: EducationalItem[] = []
+  const add = (item: EducationalItem) =>
+    items.push(
+      ['practice', 'guided-case', 'study-transfer'].includes(item.surface)
+        ? { ...item, context: clinicalNarrative(item.context) }
+        : item
+    )
+  for (const q of practiceLibrary)
+    add({
+      id: q.id,
+      surface: 'practice',
+      source: 'lib/learning/quality-practice.generated.json',
+      format: 'choice',
+      context: q.context,
+      prompt: q.prompt,
+      options: q.options,
+      correct: q.correct,
+      rationale: q.options.map((o) => o.explanation).join('\n'),
+    })
+  for (const topic of practiceTopics)
+    for (const q of loadPractice(topic.key).items)
+      add({
+        id: q.id,
+        surface: 'legacy-quiz',
+        source: `qbank/banks/${topic.key}.testbank.json + lib/learning/authored-questions.ts`,
+        format: 'choice',
+        context: q.stem,
+        prompt: q.prompt,
+        options: q.options,
+        correct: [q.correct_option_id],
+        rationale: q.explanations?.join('\n') ?? q.rationaleText,
+      })
+  for (const story of guidedCases)
+    story.stages.forEach((q, i) =>
+      add({
+        id: `${story.id}/${i + 1}`,
+        surface: 'guided-case',
+        source:
+          'lib/learning/cases.ts + case-coaching.ts + additional-cases.ts',
+        format: 'choice',
+        context: `${story.patient}. ${q.update}`,
+        prompt: q.prompt,
+        options: strings(q.options),
+        correct: [String(q.correct)],
+        rationale: q.explanations?.join('\n') ?? q.rationale,
+      })
+    )
+  for (const story of evolvingCases)
+    for (const path of story.paths)
+      path.frames.forEach((frame, i) => {
+        for (const level of [
+          'foundation',
+          'challenge',
+          'advanced',
+        ] as ReasoningLevel[]) {
+          const q = questionFor(frame, level)
+          add({
+            id: `${story.id}/${path.id}/${i + 1}/${level}`,
+            surface: 'evolving-case',
+            source:
+              'lib/learning/evolving-content.ts + complex-cases-*.ts + material-cases.ts',
+            format: q.correct.length > 1 ? 'multiple-response' : 'choice',
+            context: `${path.patient}. ${path.history} ${frame.update} Observation trend: ${JSON.stringify(path.frames.slice(0, i + 1).map(({ observation: { note: _note, ...values } }) => values))}`,
+            prompt: q.prompt,
+            options: q.options,
+            correct: q.correct,
+            rationale: q.options.map((o) => o.explanation).join('\n'),
+          })
+        }
+      })
+  for (const story of rapidResponseCases)
+    for (const stage of story.stages)
+      add({
+        id: `${story.id}/${stage.id}`,
+        surface: 'rapid-response',
+        source:
+          'lib/learning/rapid-response-content.ts + rapid-response-quality.ts',
+        format:
+          stage.question.correct.length > 1 ? 'multiple-response' : 'choice',
+        context: `${stage.update} ${stage.observations.join(' ')} ${stage.pulseContext ?? ''}`,
+        prompt: stage.question.prompt,
+        options: stage.question.options,
+        correct: stage.question.correct,
+        rationale: stage.question.options.map((o) => o.explanation).join('\n'),
+      })
+  for (const round of rapidRounds) {
+    for (const step of round.steps)
+      add({
+        id: `${round.id}/${step.id}`,
+        surface: 'blueprint-round',
+        source: 'lib/learning/rapid-rounds-content.ts',
+        format: step.format,
+        context: `${round.patient}. ${round.handoff} ${step.update}`,
+        prompt: step.prompt,
+        options:
+          step.format === 'choice'
+            ? step.options
+            : step.rows.map((r) => ({ id: r.id, text: r.text })),
+        correct:
+          step.format === 'choice'
+            ? [step.correct]
+            : step.rows.filter((r) => r.urgent).map((r) => r.id),
+        rationale: `${step.brief} ${step.mechanism}`,
+      })
+    add({
+      id: `${round.id}/clue`,
+      surface: 'blueprint-clue',
+      source: 'lib/learning/rapid-rounds-content.ts',
+      format: 'choice',
+      context: `${round.patient}. ${round.handoff}`,
+      prompt: round.clue.prompt,
+      options: round.clue.options,
+      correct: [round.clue.correct],
+      rationale: round.clue.takeaway,
+    })
+  }
+  for (const unit of studyUnits)
+    for (const phase of ['pre', 'post'] as const) {
+      const q = unit[phase]
+      add({
+        id: `${unit.id}/${phase}`,
+        surface: 'study-check',
+        source: 'lib/learning/study.ts',
+        format: 'choice',
+        context: '',
+        prompt: q.prompt,
+        options: strings(q.options),
+        correct: [String(q.correct)],
+        rationale: q.rationale,
+      })
+    }
+  for (const topic of materialStudyTopics)
+    topic.sections.forEach((section, i) =>
+      add({
+        id: `${topic.id}/${i + 1}`,
+        surface: 'clinical-study-check',
+        source: 'lib/learning/material-study.ts',
+        format: 'choice',
+        context: `${section.body} ${section.example}`,
+        prompt: section.check.prompt,
+        options: strings(section.check.options),
+        correct: [String(section.check.correct)],
+        rationale: section.check.rationale,
+      })
+    )
+  transferQuestions.forEach((q, i) =>
+    add({
+      id: `${q.pillar}/${i + 1}`,
+      surface: 'study-transfer',
+      source: 'lib/learning/worked-examples.ts',
+      format: 'choice',
+      context: q.context,
+      prompt: q.prompt,
+      options: strings(q.options),
+      correct: [String(q.correct)],
+      rationale: q.rationale,
+    })
+  )
+  for (const story of sampleScenarios)
+    for (const q of story.content.questions) {
+      const options = q.options ?? []
+      const answers = Array.isArray(q.correct_answer)
+        ? q.correct_answer
+        : [q.correct_answer]
+      add({
+        id: `${story.id}/${q.id}`,
+        surface: 'sample-scenario-fallback',
+        source: 'data/sampleData.ts',
+        format:
+          q.type === 'priority'
+            ? 'priority'
+            : q.type === 'text'
+              ? 'text'
+              : 'choice',
+        context: `${story.content.history} ${story.content.presentation} ${JSON.stringify(story.content.vital_signs)}`,
+        prompt: q.question,
+        options: strings(options),
+        correct: answers.map((a) => String(options.indexOf(a))),
+        rationale: q.explanation,
+      })
+    }
+  for (const q of mixedPracticeData.questions)
+    add({
+      id: q.id,
+      surface: 'prototype-mixed-practice',
+      source: 'lib/learning/mixed-practice.ts',
+      format: q.type === 'multi_select' ? 'multiple-response' : 'choice',
+      context: '',
+      prompt: q.question,
+      options: q.options,
+      correct: q.correctAnswers,
+      rationale: `${q.explanation} ${q.rationale.full}`,
+    })
+  type PrototypeQuestion = {
+    id: string
+    type: string
+    question: string
+    options: Options
+    correctAnswers: string[]
+    explanation: string
+    rationale?: { full: string }
+  }
+  const adaptiveFile = 'app/test/adaptive/page.tsx'
+  for (const q of readQuestionLiteral(
+    adaptiveFile,
+    'adaptiveQuestions'
+  ) as PrototypeQuestion[])
+    add({
+      id: q.id,
+      surface: 'prototype-adaptive',
+      source: adaptiveFile,
+      format: q.type === 'multi_select' ? 'multiple-response' : 'choice',
+      context: '',
+      prompt: q.question,
+      options: q.options,
+      correct: q.correctAnswers,
+      rationale: q.explanation,
+    })
+  const scenarioFile = 'app/test/[slug]/page.tsx'
+  const prototypes = readQuestionLiteral(
+    scenarioFile,
+    'mockScenarios'
+  ) as Record<string, { scenarios: unknown[]; questions: PrototypeQuestion[] }>
+  for (const [slug, set] of Object.entries(prototypes))
+    for (const q of set.questions)
+      add({
+        id: `${slug}/${q.id}`,
+        surface: 'prototype-topic-test',
+        source: scenarioFile,
+        format:
+          q.type === 'multi_select'
+            ? 'multiple-response'
+            : q.type === 'drag_to_order'
+              ? 'priority'
+              : 'choice',
+        context: JSON.stringify(set.scenarios),
+        prompt: q.question,
+        options: q.options,
+        correct: q.correctAnswers,
+        rationale: `${q.explanation} ${q.rationale?.full ?? ''}`,
+      })
+  const flippedFile = 'app/flipped/page.tsx'
+  const checkpoint = readQuestionLiteral(flippedFile, 'mockCheckpoint') as {
+    id: string
+    questions: {
+      id: string
+      question: string
+      type: string
+      options?: string[]
+      correctAnswer: string
+      explanation: string
+    }[]
+  }
+  for (const q of checkpoint.questions) {
+    const options = strings(
+      q.type === 'true_false' ? ['True', 'False'] : (q.options ?? [])
+    )
+    add({
+      id: `${checkpoint.id}/${q.id}`,
+      surface: 'prototype-flipped-check',
+      source: flippedFile,
+      format: 'choice',
+      context: '',
+      prompt: q.question,
+      options,
+      correct: [
+        options.find((o) => o.text === q.correctAnswer)?.id ?? 'missing',
+      ],
+      rationale: q.explanation,
+    })
+  }
+  const ids = items.map((q) => `${q.surface}:${q.id}`)
+  if (new Set(ids).size !== ids.length)
+    throw new Error('Audit inventory identifiers must be unique')
+  return items
+}
