@@ -185,6 +185,14 @@ function ResultCard({
       )}
       <details className="progress-record-details">
         <summary>Result details</summary>
+        {attempt.kind === 'evolving-case' && attempt.credit && (
+          <p>
+            Case points: {attempt.credit.earned} of {attempt.credit.possible}.{' '}
+            {attempt.correct} of {attempt.answered} decisions earned full
+            credit. Select-N selections and matrix rows contribute individual
+            points.
+          </p>
+        )}
         {attempt.kind === 'rapid-round' && attempt.credit && (
           <p>
             Prompt credit: {attempt.credit.earned.toFixed(2)} of{' '}

@@ -27,6 +27,7 @@ import {
 } from '@/lib/learning/legacy-sessions'
 import { newAttemptId, recordAttempt } from '@/lib/learning/attempt-history'
 import { guidedAttempt } from '@/lib/learning/attempt-adapters'
+import { clinicalCases } from '@/lib/learning/clinical-cases'
 export function RoundsLobby() {
   return (
     <div className="rr-experience page-enter">
@@ -58,6 +59,27 @@ export function RoundsLobby() {
             <h3>ECG reference</h3>
             <p>Compare rhythms and their clinical context.</p>
           </Link>
+        </div>
+      </section>
+      <section
+        className="pathway-section"
+        aria-labelledby="clinical-cases-title"
+      >
+        <p className="eyebrow">UNFOLDING CASES</p>
+        <h2 id="clinical-cases-title">Follow the change.</h2>
+        <div className="topic-grid">
+          {clinicalCases.map((story) => (
+            <Link
+              key={story.id}
+              href={`/evolving/${story.id}`}
+              className="topic-card tone-blue"
+            >
+              <span className="topic-meta">{story.topic}</span>
+              <h3>{story.title}</h3>
+              <p>{story.summary}</p>
+              <span>6 decisions →</span>
+            </Link>
+          ))}
         </div>
       </section>
       <details className="round-catalog">

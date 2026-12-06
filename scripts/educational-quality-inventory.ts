@@ -18,6 +18,7 @@ import { sampleScenarios } from '../data/sampleData'
 import { mixedPracticeData } from '../lib/learning/mixed-practice'
 import { clinicalNarrative } from '../lib/learning/clinical-narrative'
 import { readQuestionLiteral } from './read-question-literal'
+import { clinicalCases } from '../lib/learning/clinical-cases'
 
 type Options = EducationalItem['options']
 const strings = (values: string[]): Options =>
@@ -30,6 +31,38 @@ export function educationalQualityInventory(): EducationalItem[] {
         ? { ...item, context: clinicalNarrative(item.context) }
         : item
     )
+  for (const story of clinicalCases)
+    for (const variant of story.variants)
+      for (const item of variant.items)
+        add({
+          id: `${story.id}/${variant.id}/${item.id}`,
+          surface: 'evolving-case',
+          source: `lib/learning/clinical-cases/${story.id}.ts`,
+          format:
+            item.format === 'single'
+              ? 'choice'
+              : item.format === 'select-n'
+                ? 'multiple-response'
+                : 'matrix',
+          context: `${variant.patient}. ${variant.handoff} ${item.update} ${item.observations.join(' ')}`,
+          prompt: item.prompt,
+          options:
+            item.format === 'matrix'
+              ? item.rows.flatMap((row) =>
+                  item.columns.map((col) => ({
+                    id: `${row.id}:${col.id}`,
+                    text: `${row.text}: ${col.text}`,
+                  }))
+                )
+              : item.options,
+          correct:
+            item.format === 'matrix'
+              ? item.rows.map((row) => `${row.id}:${row.correct}`)
+              : item.format === 'single'
+                ? [item.correct]
+                : item.correct,
+          rationale: `${item.reasoning}\n${item.format === 'matrix' ? item.rows.map((row) => row.rationale).join('\n') : item.options.map((o) => o.rationale).join('\n')}\n${item.debrief}`,
+        })
   for (const q of practiceLibrary)
     add({
       id: q.id,

@@ -1,4 +1,17 @@
 export const contentSources = {
+  acsTbi2024: {
+    title:
+      'American College of Surgeons: traumatic brain injury best practices, 2024',
+    url: 'https://www.facs.org/media/vgfgjpfk/best-practices-guidelines-traumatic-brain-injury.pdf',
+    section:
+      'Serial neurologic assessment, repeat imaging, airway support and prevention of secondary injury',
+  },
+  ssc2026: {
+    title: 'Surviving Sepsis Campaign: adult sepsis and septic shock, 2026',
+    url: 'https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026',
+    section:
+      'Individualized resuscitation, dynamic reassessment, perfusion, fluid tolerance and source control',
+  },
   ventilationMechanics: {
     title: 'Hamilton Medical: alveolar ventilation and dead space',
     url: 'https://www.hamilton-medical.com/en_US/Article-page~knowledge-base~62e7ac96-b7b9-4566-a7bc-f7c9797d7348~Calculation-of-V-alv--VDaw-and-VDaw-VTe~.html',

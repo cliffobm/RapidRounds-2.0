@@ -12,6 +12,7 @@ import { contentRevision } from './sessions'
 import { materialCollections, materialQuestions } from './material-questions'
 import generatedQualityQuestions from './quality-practice.generated.json'
 import novemberQualityQuestions from './archives/practice-2026-11-02.json'
+import decemberQualityQuestions from './archives/practice-2026-12-06.json'
 
 export type PracticeLevel = ReasoningLevel | 'unclassified'
 export type UnifiedPracticeQuestion = EvolvingQuestion & {
@@ -117,6 +118,16 @@ const novemberQuestionsById = new Map(
   novemberLibraryQuestions.map((question) => [question.id, question])
 )
 
+export const DECEMBER_PRACTICE_LIBRARY_REVISION = 'practice-1:e5694bd0'
+const decemberLibraryQuestions =
+  decemberQualityQuestions as UnifiedPracticeQuestion[]
+const decemberLibraryUnchanged =
+  `practice-1:${contentRevision(decemberLibraryQuestions)}` ===
+  DECEMBER_PRACTICE_LIBRARY_REVISION
+const decemberQuestionsById = new Map(
+  decemberLibraryQuestions.map((q) => [q.id, q])
+)
+
 export const qualityPracticeQuestions =
   generatedQualityQuestions as UnifiedPracticeQuestion[]
 // Fresh attempts use the reviewed authoring contract. Original imported items
@@ -162,6 +173,11 @@ export function getPracticeQuestion(
   revision = PRACTICE_LIBRARY_REVISION
 ) {
   if (revision === PRACTICE_LIBRARY_REVISION) return questionsById.get(id)
+  if (
+    revision === DECEMBER_PRACTICE_LIBRARY_REVISION &&
+    decemberLibraryUnchanged
+  )
+    return decemberQuestionsById.get(id)
   if (
     revision === NOVEMBER_PRACTICE_LIBRARY_REVISION &&
     novemberLibraryUnchanged

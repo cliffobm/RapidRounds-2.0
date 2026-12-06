@@ -6,12 +6,15 @@ import {
 } from './quality-bank-authoring'
 import generated from './quality-practice.generated.json'
 import examples from '@/cjis/examples/question-v2.examples.json'
+import publishedDecember from './archives/practice-2026-12-06.json'
+import { contentRevision } from './sessions'
 import { pillars } from './pillars'
 import {
   getPracticeQuestion,
   PREVIOUS_PRACTICE_LIBRARY_REVISION,
   LEGACY_PRACTICE_LIBRARY_REVISION,
   PRACTICE_LIBRARY_REVISION,
+  DECEMBER_PRACTICE_LIBRARY_REVISION,
   practiceLibrary,
 } from './practice-library'
 import {
@@ -23,7 +26,55 @@ import { materialQuestions } from './material-questions'
 import { reasoningQuestions } from './evolving-content'
 
 describe('CJIS v2 bank and saved attempt compatibility', () => {
-  it('exports exactly the validated source records used by the app, with five questions at each level in all 20 topics', () => {
+  it('preserves the exact published 300-item library and restores its completed attempts after expansion', () => {
+    expect(`practice-1:${contentRevision(publishedDecember)}`).toBe(
+      DECEMBER_PRACTICE_LIBRARY_REVISION
+    )
+    expect(publishedDecember).toHaveLength(300)
+    expect(PRACTICE_LIBRARY_REVISION).not.toBe(
+      DECEMBER_PRACTICE_LIBRARY_REVISION
+    )
+    for (const original of publishedDecember) {
+      expect(
+        getPracticeQuestion(original.id, DECEMBER_PRACTICE_LIBRARY_REVISION)
+      ).toEqual(original)
+      expect(getPracticeQuestion(original.id)).toEqual(original)
+    }
+    const originals = publishedDecember.filter(
+      (q) => q.collectionId === 'neuro_template' && q.level === 'advanced'
+    )
+    const session = {
+      ...createPracticeSession({
+        collectionId: 'neuro_template',
+        level: 'advanced',
+        mode: 'check',
+        count: 5,
+      })!,
+      revision: DECEMBER_PRACTICE_LIBRARY_REVISION,
+      ids: originals.map((q) => q.id),
+      index: 4,
+      complete: true,
+      answers: originals.map((q) => ({
+        selected: q.correct[0]!,
+        assisted: false,
+      })),
+      selected: originals[4]!.correct[0]!,
+    }
+    const restored = readPracticeSessions(JSON.stringify([session]))[0]!
+    expect(restored).toEqual(session)
+    expect(practiceAttemptRecord(restored)).toMatchObject({
+      correct: 5,
+      answered: 5,
+      revision: DECEMBER_PRACTICE_LIBRARY_REVISION,
+    })
+    for (const q of practiceLibrary.filter(
+      (q) => !publishedDecember.some((old) => old.id === q.id)
+    ))
+      expect(
+        getPracticeQuestion(q.id, DECEMBER_PRACTICE_LIBRARY_REVISION)
+      ).toBeUndefined()
+  })
+  it('exports exactly the validated source records used by the app, with complete coverage across all 20 topics', () => {
     const result = compileQualityBank()
     expect(result.runtime).toEqual(generated)
     expect(examples).toEqual(
@@ -31,7 +82,7 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
         examples.some((example) => example.id === q.id)
       )
     )
-    expect(result.canonical).toHaveLength(300)
+    expect(result.canonical).toHaveLength(320)
     expect(qualityCollections).toHaveLength(20)
     expect(
       result.audits.every(
@@ -48,14 +99,14 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
     }
     expect(
       new Set(qualityDrafts.map((q) => `${q.scenario}|${q.question}`)).size
-    ).toBe(300)
+    ).toBe(320)
     expect(
       new Set(
         qualityDrafts.map((q) =>
           JSON.stringify(q.options.map((o) => o.text).sort())
         )
       ).size
-    ).toBe(300)
+    ).toBe(320)
   })
   it('holds flagged wording out of the curated learner bank without automatically changing its reasoning level', () => {
     const draft = qualityDrafts[0]!
@@ -145,7 +196,7 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
       answered: 5,
       revision: PREVIOUS_PRACTICE_LIBRARY_REVISION,
     })
-    expect(practiceLibrary).toHaveLength(300)
+    expect(practiceLibrary).toHaveLength(320)
     expect(practiceLibrary.every((q) => !ids.includes(q.id))).toBe(true)
   })
 })

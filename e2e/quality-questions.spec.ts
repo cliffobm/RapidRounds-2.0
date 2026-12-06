@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import {
   practiceCollections,
   getPracticeQuestion,
+  practicePool,
 } from '../lib/learning/practice-library'
 import {
   PRACTICE_SESSIONS_KEY,
@@ -20,7 +21,10 @@ test('every topic starts a complete five-question set at every declared reasonin
         `/practice?collection=${encodeURIComponent(collection.id)}&level=${level}&mode=check&count=5`
       )
       await expect(
-        page.getByText('5 questions available at this level.', { exact: true })
+        page.getByText(
+          `${practicePool(collection.id, level).length} questions available at this level.`,
+          { exact: true }
+        )
       ).toBeVisible()
       await page
         .getByRole('button', { name: 'Start 5-question check', exact: true })

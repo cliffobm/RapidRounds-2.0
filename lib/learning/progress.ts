@@ -40,6 +40,12 @@ import {
 import { readRoundSessions, rapidRoundAttempt } from './rapid-round-session'
 import { getRapidRound } from './rapid-rounds'
 import { ROUND_SESSIONS_KEY } from './round-history'
+import { clinicalCases } from './clinical-cases'
+import {
+  clinicalCaseAttempt,
+  clinicalCaseSessionId,
+  clinicalCaseSessionSchema,
+} from './clinical-case-session'
 
 export type ResumeActivity = {
   id: string
@@ -117,6 +123,26 @@ export function readProgress(storage?: ProgressStorage): ProgressSnapshot {
           href: `/practice?session=${encodeURIComponent(session.id)}`,
           kind: 'practice',
           detail: `${session.mode === 'check' ? 'Knowledge check' : 'Guided practice'} · Question ${session.index + 1} of ${session.ids.length}`,
+          updatedAt: session.updatedAt,
+        })
+    }
+    for (const story of clinicalCases) {
+      const session = readSession(
+        saved.getItem(
+          `${learningStoragePrefix}${clinicalCaseSessionId(story)}`
+        ),
+        story.revision,
+        clinicalCaseSessionSchema(story)
+      )
+      if (session?.complete)
+        add(clinicalCaseAttempt(story, session, session.updatedAt))
+      else if (session?.started)
+        result.unfinished.push({
+          id: session.attemptId,
+          title: story.title,
+          href: `/evolving/${story.id}`,
+          kind: 'evolving-case',
+          detail: `${session.mode === 'guided' ? 'Guided' : 'Independent'} case · Decision ${session.index + 1} of 6`,
           updatedAt: session.updatedAt,
         })
     }

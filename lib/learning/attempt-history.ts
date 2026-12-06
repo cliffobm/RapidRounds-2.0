@@ -27,7 +27,7 @@ export function isLearningHref(value: string) {
     const url = new URL(value, 'https://rapidrounds.local')
     return (
       url.origin === 'https://rapidrounds.local' &&
-      /^\/(rapid-rounds|rapid-response|practice|quick-check|quiz|study|study\/topics\/(medications-safety|renal-metabolic|assessment-safety|person-centered-genetics)|pathway\/transfer|rr\/(sepsis|tavr|chest-pain|neuro-change|respiratory-change|fluid-loss)|evolving\/(fever-neuro|pancreas-balance|skin-systemic|leg-to-lung|abdomen-turn|nutrition-context|medication-shift|kidney-trend))$/.test(
+      /^\/(rapid-rounds|rapid-response|practice|quick-check|quiz|study|study\/topics\/(medications-safety|renal-metabolic|assessment-safety|person-centered-genetics|neurologic-trends|sepsis-reassessment)|pathway\/transfer|rr\/(sepsis|tavr|chest-pain|neuro-change|respiratory-change|fluid-loss)|evolving\/(fever-neuro|pancreas-balance|skin-systemic|leg-to-lung|abdomen-turn|nutrition-context|medication-shift|kidney-trend|neuro-deterioration|sepsis-reassessment))$/.test(
         url.pathname
       ) &&
       value.length <= 500
