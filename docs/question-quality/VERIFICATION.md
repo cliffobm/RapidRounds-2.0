@@ -1,4 +1,6 @@
-# Executed verification
+# Historical question-clarity verification before integration
+
+This records the earlier standalone question-correction milestone. It is not the verification result for the combined review release. The current [source-content report](README.md) includes the expanded Rapid Rounds presentations and explicitly identifies content still pending review.
 
 Branch: `codex/question-clarity-audit`.
 Base: `13611f5b3e918995a6a9443c82e9afb8f0081f83` from `feature/cjis-foundation`.

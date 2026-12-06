@@ -137,7 +137,8 @@ describe('educational clarity review and attempt preservation', () => {
         'evolving-case',
         'rapid-response',
         'blueprint-round',
-        'blueprint-clue',
+        'blueprint-workshop',
+        'round-challenge',
         'study-check',
         'clinical-study-check',
         'study-transfer',
@@ -153,6 +154,26 @@ describe('educational clarity review and attempt preservation', () => {
         (q) => q.surface === 'evolving-case' && q.id.endsWith('/advanced')
       ).length
     ).toBeGreaterThan(0)
+  })
+
+  it('accepts an all-monitor matrix while rejecting unknown matrix row keys and an empty single-choice key', () => {
+    const allMonitor = educationalQualityInventory().find(
+      (item) => item.format === 'matrix' && item.correct.length === 0
+    )!
+    expect(allMonitor).toBeDefined()
+    expect(
+      scanEducationalItem(allMonitor).map((flag) => flag.code)
+    ).not.toContain('invalid-answer-key')
+    expect(
+      scanEducationalItem({ ...allMonitor, correct: ['unknown-row'] }).map(
+        (flag) => flag.code
+      )
+    ).toContain('invalid-answer-key')
+    expect(
+      scanEducationalItem({ ...allMonitor, format: 'choice' }).map(
+        (flag) => flag.code
+      )
+    ).toContain('invalid-answer-key')
   })
 
   it('removes unsupported dose inference and supplies the context needed by prototype management decisions', () => {

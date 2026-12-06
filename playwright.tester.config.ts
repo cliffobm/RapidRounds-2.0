@@ -25,6 +25,8 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 60_000,
     env: {
+      NEXT_PUBLIC_RR_CHALLENGE_BENCHMARK: 'false',
+      RR_CHALLENGE_BENCHMARK: 'false',
       RR_REQUIRE_TESTER_LOGIN: 'true',
       NEXT_PUBLIC_REVIEW_AUTH_ONLY: 'true',
       NEXT_PUBLIC_SUPABASE_URL: '',

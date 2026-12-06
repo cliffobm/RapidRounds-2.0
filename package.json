@@ -18,7 +18,8 @@
     "cjis:check": "vite-node --config vitest.config.ts scripts/cjis-quality.ts check",
     "cjis:export": "vite-node --config vitest.config.ts scripts/cjis-quality.ts export",
     "cjis:audit": "vite-node --config vitest.config.ts scripts/cjis-audit.ts",
-    "questions:audit": "vite-node --config vitest.config.ts scripts/educational-quality-audit.ts --require-complete"
+    "questions:audit": "vite-node --config vitest.config.ts scripts/educational-quality-audit.ts --require-complete",
+    "questions:audit:report": "vite-node --config vitest.config.ts scripts/educational-quality-audit.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -50,7 +51,7 @@
     "immer": "^10.1.1",
     "localforage": "^1.10.0",
     "lucide-react": "^0.468.0",
-    "next": "15.5.28",
+    "next": "15.5.29",
     "openai": "^5.22.0",
     "postcss": "^8.4.49",
     "react": "19.1.10",
@@ -85,7 +86,7 @@
     "@vitejs/plugin-react": "^4.3.3",
     "@vitest/coverage-v8": "^2.1.8",
     "eslint": "^9.17.0",
-    "eslint-config-next": "15.5.28",
+    "eslint-config-next": "15.5.29",
     "fake-indexeddb": "6.2.4",
     "jsdom": "^25.0.1",
     "prettier": "^3.4.2",

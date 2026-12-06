@@ -18,6 +18,7 @@ export default defineConfig({
     'rapid-response.spec.ts',
     'quality-questions.spec.ts',
     'question-clarity.spec.ts',
+    'unified-review.spec.ts',
   ],
   workers: 1,
   reporter: 'list',
@@ -37,6 +38,8 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 60_000,
     env: {
+      NEXT_PUBLIC_RR_CHALLENGE_BENCHMARK: 'false',
+      RR_CHALLENGE_BENCHMARK: 'false',
       NEXT_PUBLIC_SUPABASE_URL: '',
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: '',
       NEXT_PUBLIC_SUPABASE_ANON_KEY: '',

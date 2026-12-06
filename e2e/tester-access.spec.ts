@@ -198,6 +198,7 @@ test('the review API surface is disabled for every method, including unknown rou
     '/api/new-private-endpoint',
     '/api/learning-progress/extra',
     '/api/content-review-export',
+    '/api/challenge-benchmark',
   ]) {
     for (const method of [
       'GET',

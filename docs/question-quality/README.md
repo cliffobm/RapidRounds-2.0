@@ -2,7 +2,7 @@
 
 Reviewed: 2026-12-06. Current Practice revision: `practice-1:e5694bd0`. Previous 300-item revision: `practice-1:695c33a6`.
 
-All bundled learner-facing question instances on feature/cjis-foundation at the branch base, including legacy/prototype routes. Context-dependent case instances are counted separately.
+Current bundled keyed clinical-question instances and authored classification activities in the unified review build, including every Rapid Rounds presentation and legacy/prototype routes. Context-dependent cases and workshop alternatives count separately; the 20 self-contained shared optional challenge definitions count once each.
 
 ## Coverage
 
@@ -13,8 +13,9 @@ All bundled learner-facing question instances on feature/cjis-foundation at the 
 | guided-case | 36 |
 | evolving-case | 288 |
 | rapid-response | 24 |
-| blueprint-round | 40 |
-| blueprint-clue | 10 |
+| blueprint-round | 400 |
+| blueprint-workshop | 200 |
+| round-challenge | 20 |
 | study-check | 12 |
 | clinical-study-check | 12 |
 | study-transfer | 3 |
@@ -24,22 +25,22 @@ All bundled learner-facing question instances on feature/cjis-foundation at the 
 | prototype-topic-test | 8 |
 | prototype-flipped-check | 3 |
 
-All 865 instances received a repeatable structural/linguistic scan. 865 instances received an individual AI semantic editorial review, including 300 Practice questions. The other 0 instances still need individual semantic review. 122 Practice questions changed learner-facing stem, prompt or choices; additional rationale edits are recorded in the per-item ledger.
+All 1435 instances received a repeatable structural/linguistic scan, including 400 core questions across 100 Rapid Rounds presentations and 20 shared optional challenge definitions. 815 instances received an individual AI semantic editorial review, including 300 Practice questions. The other 620 current instances need individual semantic review, including 40 whose previous review no longer matches their content. 10 historical clue reviews are preserved outside current totals. 122 Practice questions changed learner-facing stem, prompt or choices; additional rationale edits are recorded in the per-item ledger.
 
 ## Four requested dimensions
 
 | Dimension | Before mean /10 | After mean /10 | Meaning |
 | --- | ---: | ---: | --- |
 | Clinical accuracy | Unscored | Unscored | Named qualified clinical review pending for every item. |
-| Clarity | 8.33 | 8.51 | AI editorial estimate for the 865 individually read question instances. |
-| Stem/option alignment | 8.47 | 8.76 | Same scope; alternatives should answer the same lead-in. |
-| Distractor quality | 4.89 | 5.05 | Same scope; low scores remain visible. |
+| Clarity | 8.30 | 8.48 | AI editorial estimate for the 815 individually read question instances. |
+| Stem/option alignment | 8.44 | 8.75 | Same scope; alternatives should answer the same lead-in. |
+| Distractor quality | 4.85 | 5.02 | Same scope; low scores remain visible. |
 
 These estimates do not validate item difficulty, discrimination or point-biserial correlation. A clean static scan is not an educational pass. 224 Practice questions retain an editorial dimension below 8/10 and need further work. Marley retains the user's requested choices, including easily eliminated distractors.
 
 ## Follow-up
 
-- 144 current instances have static review flags. Each finding includes the item ID, surface, exact wording and option IDs in [audit.generated.json](audit.generated.json); flags are triage suggestions and may be false positives.
+- 259 current instances have static review flags. Each finding includes the item ID, surface, exact wording and option IDs in [audit.generated.json](audit.generated.json); flags are triage suggestions and may be false positives.
 - Start with the item-specific [remaining priorities](PRIORITIES.md), then resolve the full semantic findings across case, study, legacy and prototype questions. Completed editorial reading is not clinical approval.
 - Have a named clinical educator verify accuracy, scope, urgency, contraindications and source currency. No clinical scores or signoffs were manufactured.
 - Pilot revised questions and inspect response/distractor performance before making psychometric claims.
@@ -47,7 +48,7 @@ These estimates do not validate item difficulty, discrimination or point-biseria
 
 ## Versioning and delivery
 
-The previous 300-item definitions are archived byte-for-byte. Saved attempts resolve the old revision and keys. Fresh attempts use the revised bank. The 136- and 196-item archives remain unchanged. Editorial reviews are bound to content snapshots; the audit rejects stale reviews after question text, options, keys or rationales change. This review is local; no deployment, database migration or production write is included.
+The previous 300-item definitions are archived byte-for-byte. Saved attempts resolve the old revision and keys. Fresh attempts use the revised bank. The 136- and 196-item archives remain unchanged. Editorial reviews are bound to content snapshots; the audit rejects stale reviews after question text, options, keys or rationales change. This is a source-content report. Deployment and storage activation status are recorded in the unified-review release verification; no hosted database is accessed to create this report.
 
 ## References and interpretation
 
@@ -62,4 +63,4 @@ Additional prototype corrections use [NICE chest-pain assessment guidance](https
 - **Supabase scenarios/RR RPC and dynamically generated content**: Remote institution/user-created and newly generated AI content is not a finite bundled bank. No hosted database was accessed; full clinical audit of those records remains pending.
 - **Archived Practice 136/196/300, legacy evolving complex and Rapid Response definitions**: Historical attempt definitions remain immutable; only current learner content is in active totals.
 - **content/categories/*.jsonl, content/examples, data/scenarios/sepsis.json, cjis/examples, templates and test fixtures**: Offline import/reference/example material is not a separate current question source in the inspected routes.
-- **Draft PR #2 optional challenges**: Not part of the stable branch used for this change; unpublished challenge-storage work is separate.
+- **Historical Rapid Rounds v1/v2, replaced clue questions and ungraded free writing**: Current presentation and shared challenge definitions are included. Older revisions and clues replaced by workshops remain historical. Ungraded reflection/writing fields have no authored answer key and are not counted as keyed question instances.

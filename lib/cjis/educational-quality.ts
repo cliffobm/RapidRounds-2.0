@@ -62,7 +62,7 @@ export function scanEducationalItem(item: EducationalItem): QualityFlag[] {
     })
   if (
     item.format !== 'text' &&
-    (!item.correct.length ||
+    ((item.format !== 'matrix' && !item.correct.length) ||
       item.correct.some((id) => !item.options.some((o) => o.id === id)))
   )
     add({

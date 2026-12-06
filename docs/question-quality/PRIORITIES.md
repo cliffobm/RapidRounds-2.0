@@ -2,8 +2,11 @@
 
 The current Practice bank has 122 revised questions. The broader audit also includes older, directly reachable prototype and fallback routes. Completing an editorial review does not make those items production-ready. Clinical accuracy is unscored throughout; these findings need verification by a qualified clinical educator, followed by a versioned content revision where appropriate.
 
+The unified review build additionally inventories all 400 core questions across 100 Rapid Rounds presentations, 20 shared optional challenge definitions, and 200 workshop classification decisions. Of 1,435 current instances, 815 retain a matching prior editorial review; 620 need a new or refreshed semantic review, including the 40 changed base-presentation questions. Ten replaced legacy clue reviews remain preserved outside the active totals. No ratings were copied onto new presentations or refreshed automatically.
+
 | Priority | Item references | Finding and next action |
 | --- | --- | --- |
+| Expanded presentation review | All `blueprint-round`, `round-challenge`, and `blueprint-workshop` instances | Review each exact presentation, its supplied cues and every alternative. Pay particular attention to shared generic distractor templates and the distinction between recovery, artifact and deterioration. The earlier 40-question review does not approve the expanded bank. |
 | Clinical context | `sample-scenario-fallback:2/q1`, `5/q3`, `7/q2` | Review the oxygen explanation, pediatric fluid-resuscitation instructions, and DKA fluid alternatives against current guidelines and the actual case context. The per-item notes contain primary sources. |
 | Unsupported inference | `prototype-topic-test:cardiac/q1`, `cardiac/q3`; `prototype-adaptive:adaptive-hard-2` | The first keys STEMI without supplying ECG findings; the second imposes a serial order on actions that may need to occur together; the third does not adequately distinguish competing vasopressor decisions. Rewrite the contexts and decisions before release. |
 | Malformed lead-in | `prototype-flipped-check:cardiac-checkpoint-1/q3`; `prototype-adaptive:adaptive-easy-2` | The true/false assertion is incomplete. The vital-sign question asks for a single priority but keys “All of the above.” Replace the lead-ins and align every alternative. |

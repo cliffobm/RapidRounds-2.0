@@ -9,7 +9,8 @@ import {
   type ReasoningLevel,
 } from '../lib/learning/evolving-types'
 import { rapidResponseCases } from '../lib/learning/rapid-response-content'
-import { rapidRounds } from '../lib/learning/rapid-rounds'
+import { allRapidRoundVariants } from '../lib/learning/rapid-rounds'
+import { roundChallenges } from '../lib/learning/round-challenges'
 import { studyUnits } from '../lib/learning/study'
 import { materialStudyTopics } from '../lib/learning/material-study'
 import { transferQuestions } from '../lib/learning/worked-examples'
@@ -107,14 +108,17 @@ export function educationalQualityInventory(): EducationalItem[] {
         correct: stage.question.correct,
         rationale: stage.question.options.map((o) => o.explanation).join('\n'),
       })
-  for (const round of rapidRounds) {
+  for (const round of allRapidRoundVariants) {
+    const baseline = round.summary?.baseline
+      .map((value) => `${value.label}: ${value.value}`)
+      .join('; ')
     for (const step of round.steps)
       add({
         id: `${round.id}/${step.id}`,
         surface: 'blueprint-round',
         source: 'lib/learning/rapid-rounds-content.ts',
         format: step.format,
-        context: `${round.patient}. ${round.handoff} ${step.update}`,
+        context: `${round.patient}. ${round.handoff}${baseline ? ` Baseline: ${baseline}.` : ''} ${step.update}`,
         prompt: step.prompt,
         options:
           step.format === 'choice'
@@ -124,20 +128,56 @@ export function educationalQualityInventory(): EducationalItem[] {
           step.format === 'choice'
             ? [step.correct]
             : step.rows.filter((r) => r.urgent).map((r) => r.id),
-        rationale: `${step.brief} ${step.mechanism}`,
+        rationale: `${step.brief} ${step.mechanism}\n${step.format === 'choice' ? step.options.map((o) => o.explanation).join('\n') : step.rows.map((row) => row.explanation).join('\n')}`,
       })
-    add({
-      id: `${round.id}/clue`,
-      surface: 'blueprint-clue',
-      source: 'lib/learning/rapid-rounds-content.ts',
-      format: 'choice',
-      context: `${round.patient}. ${round.handoff}`,
-      prompt: round.clue.prompt,
-      options: round.clue.options,
-      correct: [round.clue.correct],
-      rationale: round.clue.takeaway,
-    })
+    // The current UI replaces the legacy clue question with the workshop when
+    // present. Each counterfactual is a distinct classification decision. The
+    // learner's free writing is ungraded and has no authored answer key.
+    if (round.workshop)
+      for (const alternative of round.workshop.alternatives)
+        add({
+          id: `${round.id}/${round.variantId}/workshop/${alternative.id}`,
+          surface: 'blueprint-workshop',
+          source:
+            'lib/learning/rapid-round-refinements.ts + rapid-round-variations.ts',
+          format: 'choice',
+          context: `Working explanation: ${round.workshop.hypothesis}\n${alternative.update}`,
+          prompt: 'How does it change the working explanation?',
+          options: [
+            { id: 'supports', text: 'Supports it' },
+            { id: 'challenges', text: 'Challenges it' },
+          ],
+          correct: [alternative.effect],
+          rationale: `${alternative.connection} A next assessment: ${alternative.next}`,
+        })
+    else
+      add({
+        id: `${round.id}/${round.variantId}/clue`,
+        surface: 'blueprint-clue',
+        source: 'lib/learning/rapid-rounds-content.ts',
+        format: 'choice',
+        context: `${round.patient}. ${round.handoff}`,
+        prompt: round.clue.prompt,
+        options: round.clue.options,
+        correct: [round.clue.correct],
+        rationale: round.clue.takeaway,
+      })
   }
+  // Challenges supply their own patient presentation and are shared across the
+  // ten variants in a family. Inventory their 20 exact definitions once rather
+  // than incorrectly multiplying the same questions by every presentation.
+  for (const challenge of roundChallenges)
+    add({
+      id: challenge.id,
+      surface: 'round-challenge',
+      source: 'lib/learning/round-challenges.ts',
+      format: 'choice',
+      context: challenge.update,
+      prompt: challenge.prompt,
+      options: challenge.options,
+      correct: [challenge.correct],
+      rationale: `${challenge.mechanism}\n${challenge.options.map((o) => o.explanation).join('\n')}`,
+    })
   for (const unit of studyUnits)
     for (const phase of ['pre', 'post'] as const) {
       const q = unit[phase]
