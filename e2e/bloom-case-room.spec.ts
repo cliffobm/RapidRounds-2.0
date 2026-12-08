@@ -388,7 +388,18 @@ test('Saved published work opens its original questions and scoring, while the u
     page.getByRole('note', { name: 'Saved case version' })
   ).toHaveCount(0)
   const response = await page.goto(`/evolving/${old.id}?revision=unknown`)
-  expect(response?.status()).toBe(404)
+  // A streamed Next notFound response may retain HTTP 200. Verify that the
+  // error page rejects the revision rather than substituting a different case.
+  expect([200, 404]).toContain(response?.status())
+  await expect(
+    page.getByRole('heading', { name: 'Page Not Found', exact: true })
+  ).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Start case', exact: true })
+  ).toHaveCount(0)
+  await expect(
+    page.getByRole('heading', { name: path.items[index]!.prompt, exact: true })
+  ).toHaveCount(0)
 })
 
 test('Case search narrows the expanded library without hiding saved activity access', async ({
