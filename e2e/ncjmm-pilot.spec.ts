@@ -181,7 +181,17 @@ for (const story of clinicalCases)
       )
       await page
         .getByRole('link', { name: 'Study the reasoning', exact: true })
+        .scrollIntoViewIfNeeded()
+      const documentResponse = page.waitForResponse(
+        (response) =>
+          response.request().isNavigationRequest() &&
+          new URL(response.url()).pathname ===
+            `/study/topics/${story.studyTopicId}`
+      )
+      await page
+        .getByRole('link', { name: 'Study the reasoning', exact: true })
         .click()
+      expect((await documentResponse).status()).toBe(200)
       await expect(page).toHaveURL(
         new RegExp(`/study/topics/${story.studyTopicId}$`)
       )

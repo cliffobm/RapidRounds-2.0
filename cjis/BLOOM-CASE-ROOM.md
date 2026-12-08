@@ -26,6 +26,8 @@ Single responses earn one point, Select-N earns one point per correct selection,
 
 The case engine validates lengths and completion against the selected patient course, rather than assuming six items. Partial plan selections and stage boundaries are saved using the existing account-scoped device storage. Progress discovers both the new series and original focused cases. History contains twelve responses for a completed new course and aggregates repeated NCJMM functions into six skill records. The quality inventory explicitly represents plan rubrics and includes their compatibility rules in content fingerprints.
 
+Completed-case Practice and Study remediation use direct page navigation after the session has been saved. This avoids a client transition retaining the old debrief after a successful route response. Their scroll margin keeps focused links clear of fixed navigation. Accessibility scans wait for full page opacity and loaded fonts, so entrance-animation blending is not mistaken for the settled text contrast.
+
 The change introduces no database migration, API write path, new dependency, production deployment, or durable challenge storage feature. Durable challenge capture stays disabled. Work targets the development/review branch; `main`, the production database, and synced source materials stay unchanged. Software verification and clinical approval are separate statuses. Executed checks and publication evidence are recorded with the release.
 
 ## Executed local verification
@@ -33,6 +35,8 @@ The change introduces no database migration, API write path, new dependency, pro
 The complete regression suite passed **625/625** tests in 84 files. After compacting the phone navigation, **52/52** affected unit tests passed. The production build and TypeScript validation passed. The browser run passed **24/24** checks covering ten new courses, eight original courses, Guided feedback, discovery, malformed-state recovery and the high-score/revision warning. Tests include 320px light and 390px dark plan interfaces, accessibility scans, all twelve decisions, partial plan reload, stage scores, Study links and twelve-response history.
 
 All eight adapter tests and the generated-bank consistency check passed. The educational inventory contains 1,655 presentations: all 120 additions have zero static wording/alignment flags, and every one of the prior 1,535 content fingerprints is unchanged. The original case hash is `2ec5bc2e`; Practice remains 340 questions. Static checks do not establish clinical accuracy or empirical difficulty. Hosted CI and live publication evidence are recorded separately.
+
+After CI exposed the transition and scan-timing issues, the repaired build passed 52 affected unit tests and 12 targeted browser checks across three consecutive runs. The Study check now explicitly requires a successful document navigation. The full CI suites run again on the repair commit before publication.
 
 ## Educational references
 

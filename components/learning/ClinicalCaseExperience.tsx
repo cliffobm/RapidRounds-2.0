@@ -356,18 +356,20 @@ export default function ClinicalCaseExperience({
               ))}
           </div>
           <div className="completion-actions">
-            <Link
+            {/* Completed sessions are already saved. Direct navigation keeps
+                remediation reliable if a client route transition stalls. */}
+            <a
               className="rr-button"
               href={`/practice?collection=${story.practiceCollectionId}&level=challenge`}
             >
               Practice this topic →
-            </Link>
-            <Link
+            </a>
+            <a
               className="rr-button-secondary"
               href={`/study/topics/${story.studyTopicId}`}
             >
               Study the reasoning
-            </Link>
+            </a>
             <button
               className="rr-button-secondary"
               onClick={() =>

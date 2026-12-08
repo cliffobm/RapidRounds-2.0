@@ -113,6 +113,9 @@
 .clinical-case a {
   overflow-wrap: anywhere;
 }
+.clinical-case .completion-actions a {
+  scroll-margin-block: 110px;
+}
 
 .case-room-section {
   margin: 2rem 0 3rem;

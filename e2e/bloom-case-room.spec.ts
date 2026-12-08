@@ -74,6 +74,10 @@ async function choose(
   }
 }
 async function axe(page: Page) {
+  // Audit the readable, settled view; a normal entrance fade temporarily
+  // blends every descendant with the background while it is appearing.
+  await expect(page.locator('.rr-experience')).toHaveCSS('opacity', '1')
+  await page.evaluate(() => document.fonts.ready)
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
   const violations = await page.evaluate(async () =>
     (
@@ -82,7 +86,10 @@ async function axe(page: Page) {
       })
     ).violations.map((v: any) => ({
       id: v.id,
-      targets: v.nodes.map((n: any) => n.target),
+      targets: v.nodes.map((n: any) => ({
+        target: n.target,
+        detail: n.failureSummary,
+      })),
     }))
   )
   expect(violations).toEqual([])
