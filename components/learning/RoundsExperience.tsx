@@ -28,11 +28,51 @@ import {
 import { newAttemptId, recordAttempt } from '@/lib/learning/attempt-history'
 import { guidedAttempt } from '@/lib/learning/attempt-adapters'
 import { clinicalCases } from '@/lib/learning/clinical-cases'
+import { caseRoomCases } from '@/lib/learning/case-room'
+import { bloomStages } from '@/lib/learning/blooms-taxonomy'
 export function RoundsLobby() {
   return (
     <div className="rr-experience page-enter">
       <p className="eyebrow">RAPID ROUNDS</p>
-      <h1>One place to start. More ways to go deeper.</h1>
+      <h1>Clinical Case Room</h1>
+      <section className="case-room-section" aria-labelledby="case-room-title">
+        <div className="case-room-heading">
+          <p className="eyebrow">BUILD YOUR REASONING</p>
+          <h2 id="case-room-title">Start with the essentials. Build a plan.</h2>
+          <p>
+            Evolving patient stories. A progression through Bloom’s six thinking
+            stages.
+          </p>
+          <ol className="case-room-stage-line" aria-label="Thinking stages">
+            {bloomStages.map((stage, i) => (
+              <li key={stage.id}>
+                <span>{i + 1}</span>
+                {stage.title}
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="case-room-grid">
+          {caseRoomCases.map((story, i) => (
+            <Link
+              key={story.id}
+              href={`/evolving/${story.id}`}
+              className={`case-room-card case-room-tone-${i}`}
+            >
+              <div className="case-room-card-top">
+                <span className="topic-meta">{story.topic}</span>
+                <Layers3 size={22} aria-hidden="true" />
+              </div>
+              <h3>{story.title}</h3>
+              <p>{story.summary}</p>
+              <span className="case-room-card-footer">
+                {story.variants[0]!.items.length} decisions{' '}
+                <ArrowRight size={18} aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
       <section className="round-recommended">
         <h2>One patient. Four focused prompts.</h2>
         <p>
@@ -61,27 +101,30 @@ export function RoundsLobby() {
           </Link>
         </div>
       </section>
-      <section
-        className="pathway-section"
-        aria-labelledby="clinical-cases-title"
-      >
-        <p className="eyebrow">UNFOLDING CASES</p>
-        <h2 id="clinical-cases-title">Follow the change.</h2>
-        <div className="topic-grid">
-          {clinicalCases.map((story) => (
-            <Link
-              key={story.id}
-              href={`/evolving/${story.id}`}
-              className="topic-card tone-blue"
-            >
-              <span className="topic-meta">{story.topic}</span>
-              <h3>{story.title}</h3>
-              <p>{story.summary}</p>
-              <span>6 decisions →</span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <details className="round-catalog">
+        <summary>Focused six-decision cases</summary>
+        <section
+          className="pathway-section"
+          aria-labelledby="clinical-cases-title"
+        >
+          <p className="eyebrow">UNFOLDING CASES</p>
+          <h2 id="clinical-cases-title">Follow the change.</h2>
+          <div className="topic-grid">
+            {clinicalCases.map((story) => (
+              <Link
+                key={story.id}
+                href={`/evolving/${story.id}`}
+                className="topic-card tone-blue"
+              >
+                <span className="topic-meta">{story.topic}</span>
+                <h3>{story.title}</h3>
+                <p>{story.summary}</p>
+                <span>6 decisions →</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </details>
       <details className="round-catalog">
         <summary>Longer cases and earlier practice formats</summary>
         <p>

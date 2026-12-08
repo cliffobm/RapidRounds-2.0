@@ -1,16 +1,24 @@
 /** Editorial triage only. No linguistic rule establishes clinical correctness,
  * difficulty, discrimination, or a passing educational-quality score. */
 import { contentRevision } from '../learning/sessions'
+import type { PlanCaseItem } from '../learning/clinical-case-types'
 export type EducationalItem = {
   id: string
   surface: string
   source: string
-  format: 'choice' | 'multiple-response' | 'matrix' | 'priority' | 'text'
+  format:
+    | 'choice'
+    | 'multiple-response'
+    | 'matrix'
+    | 'priority'
+    | 'text'
+    | 'plan'
   context: string
   prompt: string
   options: { id: string; text: string }[]
   correct: string[]
   rationale: string
+  planRubric?: Pick<PlanCaseItem, 'slots' | 'links' | 'examples' | 'artifact'>
 }
 
 export type QualityFlag = {
@@ -30,6 +38,7 @@ export function educationalItemRevision(item: EducationalItem) {
     item.options.map((o) => [o.id, o.text]),
     item.correct,
     item.rationale,
+    ...(item.planRubric ? [item.planRubric] : []),
   ])}`
 }
 
@@ -76,6 +85,69 @@ export function scanEducationalItem(item: EducationalItem): QualityFlag[] {
       dimension: 'structure',
       detail: 'Single-best-answer item requires exactly one key.',
     })
+  if (item.format === 'plan') {
+    const rubric = item.planRubric
+    const slotIds = rubric?.slots.map((slot) => slot.id) ?? []
+    const valid =
+      rubric &&
+      rubric.slots.length >= 2 &&
+      new Set(slotIds).size === slotIds.length &&
+      rubric.slots.every(
+        (slot) =>
+          slot.accepted.length > 0 &&
+          slot.accepted.every((id) =>
+            slot.options.some((option) => option.id === id)
+          )
+      ) &&
+      rubric.links.length > 0 &&
+      rubric.links.every(
+        (link) =>
+          link.leftSlot !== link.rightSlot &&
+          slotIds.includes(link.leftSlot) &&
+          slotIds.includes(link.rightSlot) &&
+          link.pairs.length > 0 &&
+          link.pairs.every(
+            ([left, right]) =>
+              rubric.slots
+                .find((slot) => slot.id === link.leftSlot)!
+                .accepted.includes(left) &&
+              rubric.slots
+                .find((slot) => slot.id === link.rightSlot)!
+                .accepted.includes(right)
+          )
+      ) &&
+      new Set(rubric.examples.map((example) => [...example].sort().join('|')))
+        .size >= 2 &&
+      rubric.examples.every((example) => {
+        const chosen = (slotId: string) =>
+          rubric.slots
+            .find((slot) => slot.id === slotId)
+            ?.options.find((option) =>
+              example.includes(`${slotId}:${option.id}`)
+            )?.id
+        return (
+          example.length === rubric.slots.length &&
+          new Set(example).size === example.length &&
+          rubric.slots.every((slot) =>
+            slot.accepted.includes(chosen(slot.id) ?? '')
+          ) &&
+          rubric.links.every((link) =>
+            link.pairs.some(
+              ([left, right]) =>
+                chosen(link.leftSlot) === left &&
+                chosen(link.rightSlot) === right
+            )
+          )
+        )
+      })
+    if (!valid)
+      add({
+        code: 'invalid-plan-rubric',
+        dimension: 'structure',
+        detail:
+          'Plan components, compatibility rules and two distinct coherent examples must agree. This checks the authored rubric, not clinical correctness.',
+      })
+  }
   if (
     /scripted teaching update|not a prediction of treatment response/i.test(
       `${item.context} ${item.prompt}`

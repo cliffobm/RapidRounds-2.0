@@ -41,6 +41,7 @@ const story = sepsisReassessmentCase
 const variant = story.variants[0]!
 
 function perfect(item: CaseItem): string[] {
+  if (item.format === 'plan') return [...item.examples[0]!]
   return item.format === 'matrix'
     ? item.rows.map((row) => `${row.id}:${row.correct}`)
     : item.format === 'single'
@@ -71,6 +72,8 @@ function storageKey(caseStory = story) {
   return learningStoragePrefix + clinicalCaseSessionId(caseStory)
 }
 function choose(item: CaseItem, answer = perfect(item)) {
+  if (item.format === 'plan')
+    throw new Error('Focused case fixtures must retain their original formats')
   if (item.format === 'matrix') {
     for (const row of item.rows) {
       const column = item.columns.find((c) =>
@@ -155,6 +158,10 @@ describe('original NCJMM case content', () => {
               expect(item.columns.some((c) => c.id === row.correct)).toBe(true)
               expect(row.rationale.length).toBeGreaterThan(50)
             }
+          } else if (item.format === 'plan') {
+            throw new Error(
+              'Published six-decision cases must remain unchanged'
+            )
           } else {
             expect(item.options).toHaveLength(
               item.format === 'select-n' ? 5 : 4

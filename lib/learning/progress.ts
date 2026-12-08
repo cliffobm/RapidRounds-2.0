@@ -40,7 +40,8 @@ import {
 import { readRoundSessions, rapidRoundAttempt } from './rapid-round-session'
 import { getRapidRound } from './rapid-rounds'
 import { ROUND_SESSIONS_KEY } from './round-history'
-import { clinicalCases } from './clinical-cases'
+import { allClinicalCases } from './case-room'
+import { bloomStage } from './blooms-taxonomy'
 import {
   clinicalCaseAttempt,
   clinicalCaseSessionId,
@@ -126,7 +127,7 @@ export function readProgress(storage?: ProgressStorage): ProgressSnapshot {
           updatedAt: session.updatedAt,
         })
     }
-    for (const story of clinicalCases) {
+    for (const story of allClinicalCases) {
       const session = readSession(
         saved.getItem(
           `${learningStoragePrefix}${clinicalCaseSessionId(story)}`
@@ -142,7 +143,7 @@ export function readProgress(storage?: ProgressStorage): ProgressSnapshot {
           title: story.title,
           href: `/evolving/${story.id}`,
           kind: 'evolving-case',
-          detail: `${session.mode === 'guided' ? 'Guided' : 'Independent'} case · Decision ${session.index + 1} of 6`,
+          detail: `${session.mode === 'guided' ? 'Guided' : 'Independent'} case · ${story.progression === 'blooms' ? `${bloomStage(story.variants.find((v) => v.id === session.variantId)!.items[session.index]!.bloomLevel!).title} · ` : ''}Decision ${session.index + 1} of ${story.variants.find((v) => v.id === session.variantId)!.items.length}`,
           updatedAt: session.updatedAt,
         })
     }

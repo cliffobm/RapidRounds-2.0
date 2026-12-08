@@ -19,6 +19,9 @@ import {
 import { recordAttempt } from '@/lib/learning/attempt-history'
 import { useLearningSession } from './useLearningSession'
 import ItemFeedback from './ItemFeedback'
+import { bloomStages, bloomStage } from '@/lib/learning/blooms-taxonomy'
+import BloomProgress from './BloomProgress'
+import { CasePlanBuilder, CasePlanReview } from './CasePlanBuilder'
 
 function Explanation({ item, answer }: { item: CaseItem; answer: string[] }) {
   return (
@@ -40,39 +43,46 @@ function Explanation({ item, answer }: { item: CaseItem; answer: string[] }) {
       <h3>Clinical reasoning</h3>
       <p>{item.reasoning}</p>
       <h3>Your decisions and the alternatives</h3>
-      {item.format === 'matrix'
-        ? item.rows.map((row) => {
-            const chosen = item.columns.find((c) =>
-              answer.includes(`${row.id}:${c.id}`)
-            )
-            return (
-              <div key={row.id}>
-                <p>
-                  <strong>{row.text}</strong>
-                  <br />
-                  Your answer: {chosen?.text}. Correct:{' '}
-                  {item.columns.find((c) => c.id === row.correct)?.text}.
-                </p>
-                <p>{row.rationale}</p>
-              </div>
-            )
-          })
-        : item.options.map((option) => (
-            <div key={option.id}>
+      {item.format === 'plan' ? (
+        <CasePlanReview item={item} answer={answer} />
+      ) : item.format === 'matrix' ? (
+        item.rows.map((row) => {
+          const chosen = item.columns.find((c) =>
+            answer.includes(`${row.id}:${c.id}`)
+          )
+          return (
+            <div key={row.id}>
               <p>
-                <strong>{option.text}</strong>{' '}
-                {answer.includes(option.id) && <span> · Selected</span>}{' '}
-                {(item.format === 'single'
-                  ? item.correct === option.id
-                  : item.correct.includes(option.id)) && (
-                  <span> · Correct</span>
-                )}
+                <strong>{row.text}</strong>
+                <br />
+                Your answer: {chosen?.text}. Correct:{' '}
+                {item.columns.find((c) => c.id === row.correct)?.text}.
               </p>
-              <p>{option.rationale}</p>
+              <p>{row.rationale}</p>
             </div>
-          ))}
+          )
+        })
+      ) : (
+        item.options.map((option) => (
+          <div key={option.id}>
+            <p>
+              <strong>{option.text}</strong>{' '}
+              {answer.includes(option.id) && <span> · Selected</span>}{' '}
+              {(item.format === 'single'
+                ? item.correct === option.id
+                : item.correct.includes(option.id)) && <span> · Correct</span>}
+            </p>
+            <p>{option.rationale}</p>
+          </div>
+        ))
+      )}
       <h3>Carry this forward</h3>
       <p>{item.debrief}</p>
+      {item.bloomLevel && (
+        <p className="review-note">
+          <strong>{bloomStage(item.bloomLevel).title}:</strong> {item.objective}
+        </p>
+      )}
     </section>
   )
 }
@@ -97,6 +107,8 @@ export default function ClinicalCaseExperience({
   const feedbackHeading = useRef<HTMLHeadingElement>(null)
   const variant = story.variants.find((v) => v.id === session.variantId)!
   const item = variant.items[session.index]!
+  const lastIndex = variant.items.length - 1
+  const progressive = story.progression === 'blooms'
   const committed = Boolean(session.answers[session.index])
   useEffect(() => {
     if (session.started)
@@ -123,6 +135,12 @@ export default function ClinicalCaseExperience({
     (sum, step, i) => sum + scoreCaseItem(step, session.answers[i] ?? []),
     0
   )
+  const revisionsNeeded = variant.items.flatMap((step, i) =>
+    step.format === 'plan' &&
+    scoreCaseItem(step, session.answers[i] ?? []) < availablePoints(step)
+      ? [i]
+      : []
+  )
   function confirm() {
     if (!completeCaseAnswer(item, session.selected) || committed) return
     const answers = [...session.answers, [...session.selected]]
@@ -130,7 +148,8 @@ export default function ClinicalCaseExperience({
     else advance(answers)
   }
   function advance(answers = session.answers) {
-    if (session.index === 5) setSession({ ...session, answers, complete: true })
+    if (session.index === lastIndex)
+      setSession({ ...session, answers, complete: true })
     else
       setSession({
         ...session,
@@ -156,10 +175,29 @@ export default function ClinicalCaseExperience({
       )}
       {!session.started ? (
         <section>
-          <p className="eyebrow">UNFOLDING CASE</p>
+          <p className="eyebrow">
+            {progressive ? 'CLINICAL CASE ROOM' : 'UNFOLDING CASE'}
+          </p>
           <h1>{story.title}</h1>
           <p>{story.summary}</p>
-          <p>6 decisions · Changing observations</p>
+          <p>
+            {variant.items.length} decisions ·{' '}
+            {progressive ? 'Six thinking stages' : 'Changing observations'}
+          </p>
+          {progressive && (
+            <>
+              <BloomProgress
+                items={variant.items}
+                index={0}
+                answered={0}
+                showCurrent={false}
+              />
+              <p className="case-room-format-note">
+                Recall the essentials, work through the changes, then build and
+                adapt a care plan. Two questions at each stage.
+              </p>
+            </>
+          )}
           <fieldset>
             <legend>Case version</legend>
             {story.variants.map((v) => (
@@ -215,35 +253,123 @@ export default function ClinicalCaseExperience({
               ? 'Guided practice'
               : 'Independent practice'}
           </p>
-          <p>
-            Select-two items earn one point per correct selection. Each matrix
-            row earns one point. This practice score is not a measure of
-            clinical competence.
-          </p>
-          <div className="clinical-case-skill-list">
-            {variant.items.map((step, i) => (
-              <p key={step.id}>
-                {pillars.find((p) => p.id === step.skill)!.title}
-                <strong>
-                  {scoreCaseItem(step, session.answers[i]!)} /{' '}
-                  {availablePoints(step)}
-                </strong>
+          {progressive && revisionsNeeded.length > 0 && (
+            <aside
+              className="case-plan-verdict"
+              role="note"
+              aria-label="Constructed responses needing revision"
+            >
+              <strong>
+                {revisionsNeeded.length} constructed{' '}
+                {revisionsNeeded.length === 1
+                  ? 'response needs'
+                  : 'responses need'}{' '}
+                revision
+              </strong>
+              <p>
+                Useful components earned points. Review the unmet criteria
+                before carrying the whole response forward.
               </p>
-            ))}
+              <ul>
+                {revisionsNeeded.map((i) => (
+                  <li key={i}>
+                    <a href={`#case-decision-${i + 1}`}>
+                      Review Decision {i + 1} →
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
+          <p>
+            {progressive
+              ? 'Correct responses and met plan criteria earn points. These results describe this practice attempt; they do not establish mastery or clinical competence.'
+              : 'Select-two items earn one point per correct selection. Each matrix row earns one point. This practice score is not a measure of clinical competence.'}
+          </p>
+          {progressive && (
+            <section aria-label="Results by Bloom level">
+              <h2>Your thinking progression</h2>
+              <div className="bloom-results">
+                {bloomStages.map((stage) => {
+                  const steps = variant.items.flatMap((step, i) =>
+                    step.bloomLevel === stage.id ? [{ step, i }] : []
+                  )
+                  const stageEarned = steps.reduce(
+                    (sum, { step, i }) =>
+                      sum + scoreCaseItem(step, session.answers[i]!),
+                    0
+                  )
+                  const stagePossible = steps.reduce(
+                    (sum, { step }) => sum + availablePoints(step),
+                    0
+                  )
+                  return (
+                    <div key={stage.id}>
+                      <h3>{stage.title}</h3>
+                      <strong>
+                        {stagePossible
+                          ? Math.round((stageEarned / stagePossible) * 100)
+                          : 0}
+                        %
+                      </strong>
+                      <p>
+                        {stageEarned} of {stagePossible} points · {steps.length}{' '}
+                        questions
+                      </p>
+                    </div>
+                  )
+                })}
+              </div>
+              <p className="review-note">
+                More than one response can meet the criteria. Points reflect
+                both the parts you chose and how they fit together.
+              </p>
+            </section>
+          )}
+          <div className="clinical-case-skill-list">
+            {progressive && <h2>Clinical judgment skills</h2>}
+            {pillars
+              .filter((pillar) =>
+                variant.items.some((step) => step.skill === pillar.id)
+              )
+              .map((pillar) => (
+                <p key={pillar.id}>
+                  {pillar.title}
+                  <strong>
+                    {variant.items.reduce(
+                      (sum, step, i) =>
+                        step.skill === pillar.id
+                          ? sum + scoreCaseItem(step, session.answers[i]!)
+                          : sum,
+                      0
+                    )}{' '}
+                    /{' '}
+                    {variant.items.reduce(
+                      (sum, step) =>
+                        step.skill === pillar.id
+                          ? sum + availablePoints(step)
+                          : sum,
+                      0
+                    )}
+                  </strong>
+                </p>
+              ))}
           </div>
           <div className="completion-actions">
-            <Link
+            {/* Completed sessions are already saved. Direct navigation keeps
+                remediation reliable if a client route transition stalls. */}
+            <a
               className="rr-button"
               href={`/practice?collection=${story.practiceCollectionId}&level=challenge`}
             >
               Practice this topic →
-            </Link>
-            <Link
+            </a>
+            <a
               className="rr-button-secondary"
               href={`/study/topics/${story.studyTopicId}`}
             >
               Study the reasoning
-            </Link>
+            </a>
             <button
               className="rr-button-secondary"
               onClick={() =>
@@ -257,34 +383,44 @@ export default function ClinicalCaseExperience({
               Try the other case version
             </button>
           </div>
+          <h2>Decision review</h2>
           {variant.items.map((step, i) => (
-            <details key={step.id} className="clinical-case-debrief">
-              <summary>
-                Decision {i + 1}:{' '}
-                {pillars.find((p) => p.id === step.skill)!.title} ·{' '}
-                {scoreCaseItem(step, session.answers[i]!)} /{' '}
-                {availablePoints(step)}
-              </summary>
-              <p>{step.update}</p>
-              <ul>
-                {step.observations.map((o) => (
-                  <li key={o}>{o}</li>
-                ))}
-              </ul>
-              <h2>{step.prompt}</h2>
-              <Explanation item={step} answer={session.answers[i]!} />
-              <ItemFeedback
-                item={{
-                  activity: 'evolving',
-                  itemId: `${story.id}:${variant.id}:${step.id}`,
-                  revision: story.revision,
-                  prompt: step.prompt,
-                  patientContext: `${variant.patient}. ${variant.handoff} ${step.update} ${step.observations.join(' ')}`,
-                  selected: session.answers[i]!,
-                  phase: 'after',
-                }}
-              />
-            </details>
+            <div key={step.id}>
+              {step.bloomLevel &&
+                variant.items[i - 1]?.bloomLevel !== step.bloomLevel && (
+                  <h2>{bloomStage(step.bloomLevel).title}</h2>
+                )}
+              <details
+                className="clinical-case-debrief"
+                id={`case-decision-${i + 1}`}
+              >
+                <summary>
+                  Decision {i + 1}:{' '}
+                  {pillars.find((p) => p.id === step.skill)!.title} ·{' '}
+                  {scoreCaseItem(step, session.answers[i]!)} /{' '}
+                  {availablePoints(step)}
+                </summary>
+                <p>{step.update}</p>
+                <ul>
+                  {step.observations.map((o) => (
+                    <li key={o}>{o}</li>
+                  ))}
+                </ul>
+                <h2>{step.prompt}</h2>
+                <Explanation item={step} answer={session.answers[i]!} />
+                <ItemFeedback
+                  item={{
+                    activity: 'evolving',
+                    itemId: `${story.id}:${variant.id}:${step.id}`,
+                    revision: story.revision,
+                    prompt: step.prompt,
+                    patientContext: `${variant.patient}. ${variant.handoff} ${step.update} ${step.observations.join(' ')}`,
+                    selected: session.answers[i]!,
+                    phase: 'after',
+                  }}
+                />
+              </details>
+            </div>
           ))}
           <h2>Clinical references</h2>
           <ul>
@@ -300,12 +436,57 @@ export default function ClinicalCaseExperience({
       ) : (
         <section>
           <p className="eyebrow">
-            DECISION {session.index + 1} OF 6 ·{' '}
-            {pillars.find((p) => p.id === item.skill)!.title}
+            {progressive ? 'QUESTION' : 'DECISION'} {session.index + 1} OF{' '}
+            {variant.items.length} ·{' '}
+            {item.bloomLevel
+              ? bloomStage(item.bloomLevel).title
+              : pillars.find((p) => p.id === item.skill)!.title}
           </p>
           <h1 ref={heading} tabIndex={-1}>
             {story.title}
           </h1>
+          {item.bloomLevel && (
+            <>
+              <details className="bloom-overview">
+                <summary>
+                  Stage{' '}
+                  {bloomStages.findIndex(
+                    (stage) => stage.id === item.bloomLevel
+                  ) + 1}{' '}
+                  of {bloomStages.length} · View progression
+                </summary>
+                <BloomProgress
+                  items={variant.items}
+                  index={session.index}
+                  answered={session.answers.length}
+                />
+                <p>{bloomStage(item.bloomLevel).purpose}</p>
+              </details>
+              <div className="bloom-current" data-bloom-level={item.bloomLevel}>
+                <p>
+                  <strong>
+                    {bloomStage(item.bloomLevel).title} · Question{' '}
+                    {
+                      variant.items
+                        .slice(0, session.index + 1)
+                        .filter((step) => step.bloomLevel === item.bloomLevel)
+                        .length
+                    }{' '}
+                    of{' '}
+                    {
+                      variant.items.filter(
+                        (step) => step.bloomLevel === item.bloomLevel
+                      ).length
+                    }
+                  </strong>
+                </p>
+                <span>
+                  Clinical judgment focus:{' '}
+                  {pillars.find((p) => p.id === item.skill)!.title}
+                </span>
+              </div>
+            </>
+          )}
           <p className="clinical-case-patient">
             <strong>{variant.patient}</strong>
           </p>
@@ -342,7 +523,15 @@ export default function ClinicalCaseExperience({
             </ul>
           </section>
           <h2>{item.prompt}</h2>
-          {item.format === 'matrix' ? (
+          {item.format === 'plan' ? (
+            <CasePlanBuilder
+              key={item.id}
+              item={item}
+              answer={session.selected}
+              disabled={committed}
+              onChange={(selected) => setSession({ ...session, selected })}
+            />
+          ) : item.format === 'matrix' ? (
             <div>
               {item.rows.map((row) => (
                 <fieldset key={row.id} disabled={committed}>
@@ -432,7 +621,9 @@ export default function ClinicalCaseExperience({
                 answer={session.answers[session.index]!}
               />
               <button className="rr-button" onClick={() => advance()}>
-                {session.index === 5 ? 'View case debrief' : 'Continue case'}
+                {session.index === lastIndex
+                  ? 'View case debrief'
+                  : 'Continue case'}
               </button>
             </>
           ) : (
@@ -441,7 +632,7 @@ export default function ClinicalCaseExperience({
               disabled={!completeCaseAnswer(item, session.selected)}
               onClick={confirm}
             >
-              {session.index === 5 && session.mode === 'check'
+              {session.index === lastIndex && session.mode === 'check'
                 ? 'Finish case'
                 : 'Confirm decision'}
             </button>

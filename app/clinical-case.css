@@ -113,3 +113,284 @@
 .clinical-case a {
   overflow-wrap: anywhere;
 }
+.clinical-case .completion-actions a {
+  scroll-margin-block: 110px;
+}
+
+.case-room-section {
+  margin: 2rem 0 3rem;
+}
+.case-room-heading {
+  max-width: 700px;
+  margin-bottom: 1.5rem;
+}
+.case-room-heading h2 {
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  line-height: 1.2;
+}
+.case-room-stage-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0;
+}
+.case-room-stage-line li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+}
+.case-room-stage-line li span {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  border: 1px solid var(--rr-line);
+  font-size: 0.7rem;
+}
+.case-room-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.case-room-card {
+  --case-accent: var(--rr-mint);
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.1rem, 3vw, 1.7rem);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--case-accent) 12%, var(--rr-surface)),
+    var(--rr-surface) 65%
+  );
+  border: 1px solid var(--rr-line);
+  border-top: 3px solid var(--case-accent);
+  border-radius: 20px;
+  color: var(--rr-ink);
+  text-decoration: none;
+  min-width: 0;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease;
+}
+.case-room-card:focus-visible {
+  outline: 3px solid var(--rr-ink);
+  outline-offset: 4px;
+}
+.case-room-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.case-room-card-top svg {
+  flex-shrink: 0;
+}
+.case-room-card h3 {
+  font-size: 1.35rem;
+  margin: 1.1rem 0 0.5rem;
+  line-height: 1.2;
+}
+.case-room-card p {
+  margin: 0 0 1.5rem;
+  line-height: 1.55;
+}
+.case-room-card-footer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.case-room-card-footer svg {
+  flex-shrink: 0;
+}
+.case-room-tone-1 {
+  --case-accent: #bea9ed;
+}
+.case-room-tone-2 {
+  --case-accent: #e9b46d;
+}
+.case-room-tone-3 {
+  --case-accent: #77b9e5;
+}
+.case-room-tone-4 {
+  --case-accent: #e2a18f;
+}
+.case-room-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.clinical-case .bloom-progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 1.4rem 0;
+}
+.bloom-progress li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+  padding: 0.65rem 0.5rem;
+  border: 1px solid var(--rr-line);
+  border-radius: 12px;
+  background: var(--rr-surface);
+  font-size: 0.85rem;
+}
+.bloom-progress .bloom-step-number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--rr-line);
+  font-size: 0.75rem;
+}
+.bloom-progress small {
+  display: block;
+  font-size: 0.65rem;
+  margin-top: 0.15rem;
+}
+.bloom-progress .is-current {
+  border: 2px solid var(--rr-ink);
+  font-weight: 700;
+}
+.bloom-progress .is-complete .bloom-step-number {
+  background: var(--rr-mint);
+  color: #112926;
+}
+.bloom-current {
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: var(--rr-surface);
+  border-left: 3px solid var(--rr-mint);
+}
+.bloom-current p {
+  margin: 0;
+}
+.bloom-current > span {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+}
+.case-room-format-note {
+  max-width: 65ch;
+}
+.bloom-results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+.bloom-results > div {
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--rr-line);
+  background: var(--rr-surface);
+}
+.bloom-results h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+.bloom-results strong {
+  font-size: 1.5rem;
+}
+.bloom-results p {
+  font-size: 0.75rem;
+  margin: 0.4rem 0 0;
+}
+.case-plan-builder {
+  margin: 1.5rem 0;
+}
+.clinical-case .case-plan-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+}
+.case-plan-tabs button {
+  width: 100%;
+  min-height: 58px;
+  padding: 0.6rem 0.4rem;
+  border: 1px solid var(--rr-line);
+  border-radius: 10px;
+  background: var(--rr-surface);
+  color: var(--rr-ink);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.case-plan-tabs button > span:first-child {
+  display: block;
+  font-size: 0.7rem;
+  margin-bottom: 0.25rem;
+}
+.case-plan-tabs button[aria-pressed='true'] {
+  border: 2px solid var(--rr-ink);
+  font-weight: 700;
+}
+.case-plan-tabs button:focus-visible {
+  outline: 3px solid var(--rr-ink);
+  outline-offset: 3px;
+}
+.case-plan-preview {
+  padding: 1rem;
+  margin: 1.5rem 0;
+  border: 1px solid var(--rr-line);
+  border-radius: 14px;
+  background: var(--rr-surface);
+}
+.case-plan-preview h3 {
+  margin-top: 0;
+}
+.case-plan-preview dl > div {
+  margin: 1rem 0;
+}
+.case-plan-preview dt {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.case-plan-preview dd {
+  margin: 0.3rem 0 0;
+  line-height: 1.6;
+}
+.case-plan-criterion {
+  margin: 1rem 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--rr-line);
+}
+.case-plan-verdict {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--rr-ink);
+  background: var(--rr-surface);
+}
+@media (max-width: 600px) {
+  .case-room-grid {
+    grid-template-columns: 1fr;
+  }
+  .bloom-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 359px) {
+  .clinical-case .bloom-progress {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .case-room-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--rr-ink);
+  }
+}

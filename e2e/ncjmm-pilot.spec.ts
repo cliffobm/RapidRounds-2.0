@@ -5,6 +5,8 @@ import { historyKey, readAttempts } from '../lib/learning/attempt-history'
 import type { CaseItem } from '../lib/learning/clinical-case-types'
 
 async function answer(page: Page, item: CaseItem, partial = false) {
+  if (item.format === 'plan')
+    throw new Error('Focused case fixtures must retain their original formats')
   if (item.format === 'matrix') {
     for (const [index, row] of item.rows.entries()) {
       const column = item.columns.find((c) =>
@@ -179,7 +181,17 @@ for (const story of clinicalCases)
       )
       await page
         .getByRole('link', { name: 'Study the reasoning', exact: true })
+        .scrollIntoViewIfNeeded()
+      const documentResponse = page.waitForResponse(
+        (response) =>
+          response.request().isNavigationRequest() &&
+          new URL(response.url()).pathname ===
+            `/study/topics/${story.studyTopicId}`
+      )
+      await page
+        .getByRole('link', { name: 'Study the reasoning', exact: true })
         .click()
+      expect((await documentResponse).status()).toBe(200)
       await expect(page).toHaveURL(
         new RegExp(`/study/topics/${story.studyTopicId}$`)
       )
@@ -252,11 +264,18 @@ test('Rounds exposes unfolding cases and a malformed saved case recovers safely'
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/rr')
+  await page.getByText('Focused six-decision cases', { exact: true }).click()
   for (const story of clinicalCases)
     await expect(
-      page.getByRole('link').filter({
-        has: page.getByRole('heading', { name: story.title, exact: true }),
-      })
+      page
+        .locator('details')
+        .filter({
+          has: page.getByText('Focused six-decision cases', { exact: true }),
+        })
+        .getByRole('link')
+        .filter({
+          has: page.getByRole('heading', { name: story.title, exact: true }),
+        })
     ).toBeVisible()
   const story = clinicalCases[0]!
   await page.evaluate(

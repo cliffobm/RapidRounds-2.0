@@ -27,6 +27,36 @@ const marley = () =>
   )!
 
 describe('educational clarity review and attempt preservation', () => {
+  it('audits plan criteria and compatibility examples without treating them as a single best-answer key', () => {
+    const item = educationalQualityInventory().find(
+      (entry) => entry.format === 'plan'
+    )!
+    expect(item).toBeDefined()
+    expect(scanEducationalItem(item).map((flag) => flag.code)).not.toContain(
+      'invalid-plan-rubric'
+    )
+    const { planRubric, ...withoutRubric } = item
+    expect(
+      scanEducationalItem(withoutRubric).map((flag) => flag.code)
+    ).toContain('invalid-plan-rubric')
+    const changed = {
+      ...item,
+      planRubric: {
+        ...planRubric!,
+        links: planRubric!.links.map((link, i) =>
+          i === 0
+            ? { ...link, pairs: [['forged', 'forged']] as [string, string][] }
+            : link
+        ),
+      },
+    }
+    expect(scanEducationalItem(changed).map((flag) => flag.code)).toContain(
+      'invalid-plan-rubric'
+    )
+    expect(educationalItemRevision(changed)).not.toBe(
+      educationalItemRevision(item)
+    )
+  })
   it('uses the requested action question, choices and rationale for Marley', () => {
     const q = marley()
     expect(q).toBeDefined()
