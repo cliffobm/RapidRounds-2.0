@@ -117,7 +117,7 @@ test('case results distinguish correct, incorrect and unanswered decisions and s
   })
   await page.goto('/rr')
   await page
-    .getByText('Longer cases and earlier practice formats', { exact: true })
+    .getByText('More practice formats', { exact: true })
     .click()
   await expect(
     page.getByRole('heading', { name: 'The Unusual Headache', exact: true })
