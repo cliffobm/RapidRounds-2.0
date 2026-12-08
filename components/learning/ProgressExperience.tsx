@@ -187,10 +187,9 @@ function ResultCard({
         <summary>Result details</summary>
         {attempt.kind === 'evolving-case' && attempt.credit && (
           <p>
-            Case points: {attempt.credit.earned} of {attempt.credit.possible}.{' '}
-            {attempt.correct} of {attempt.answered} decisions earned full
-            credit. Select-N selections and matrix rows contribute individual
-            points.
+            {attempt.scoringModel === 'equal-decisions-v1'
+              ? `${Number(attempt.credit.earned.toFixed(1))} of ${attempt.credit.possible} decision credits. Each decision counts equally; multi-part answers can earn partial credit.`
+              : `Case points: ${attempt.credit.earned} of ${attempt.credit.possible}. ${attempt.correct} of ${attempt.answered} decisions earned full credit. Select-N selections and matrix rows contribute individual points.`}
           </p>
         )}
         {attempt.kind === 'rapid-round' && attempt.credit && (

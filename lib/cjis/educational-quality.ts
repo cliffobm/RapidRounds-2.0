@@ -99,7 +99,8 @@ export function scanEducationalItem(item: EducationalItem): QualityFlag[] {
             slot.options.some((option) => option.id === id)
           )
       ) &&
-      rubric.links.length > 0 &&
+      // Independent clinical parts do not require a compatibility score.
+      // Authored relationships still require valid references and pairs.
       rubric.links.every(
         (link) =>
           link.leftSlot !== link.rightSlot &&

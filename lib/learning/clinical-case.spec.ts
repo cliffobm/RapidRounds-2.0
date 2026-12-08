@@ -674,7 +674,7 @@ describe('case-player feedback and accessible controls', () => {
       screen.getByRole('checkbox', { name: first.options[0]!.text })
     ).toBeChecked()
     expect(
-      screen.queryByRole('heading', { name: 'Clinical reasoning' })
+      screen.queryByRole('heading', { name: 'Why it matters' })
     ).not.toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
     view.unmount()
@@ -692,7 +692,7 @@ describe('case-player feedback and accessible controls', () => {
     confirm.focus()
     fireEvent.click(confirm)
     expect(
-      screen.getByRole('heading', { name: 'Clinical reasoning' })
+      screen.getByRole('heading', { name: 'Why it matters' })
     ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: 'Decision feedback' })
@@ -702,7 +702,7 @@ describe('case-player feedback and accessible controls', () => {
     view.unmount()
     view = render(createElement(ClinicalCaseExperience, { story }))
     expect(
-      screen.getByRole('heading', { name: 'Clinical reasoning' })
+      screen.getByRole('heading', { name: 'Why it matters' })
     ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: 'Decision feedback' })
@@ -718,7 +718,7 @@ describe('case-player feedback and accessible controls', () => {
       ).toHaveLength(2)
     }
     expect(
-      screen.queryByRole('heading', { name: 'Clinical reasoning' })
+      screen.queryByRole('heading', { name: 'Why it matters' })
     ).not.toBeInTheDocument()
     view.unmount()
   })
@@ -727,7 +727,7 @@ describe('case-player feedback and accessible controls', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start case' }))
     for (const [index, item] of variant.items.entries()) {
       expect(
-        screen.queryByRole('heading', { name: 'Clinical reasoning' })
+        screen.queryByRole('heading', { name: 'Why it matters' })
       ).not.toBeInTheDocument()
       choose(item)
       fireEvent.click(

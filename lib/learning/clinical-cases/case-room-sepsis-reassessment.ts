@@ -54,24 +54,24 @@ const bundle = (
   const slots = [
     slot(
       'action',
-      'Choose the additional clinical goal',
+      'Priority to address',
       actions,
       ['a', 'c'],
-      'Either accepted goal is appropriate within the continuing full care plan; select evidence that tests that specific concern.'
+      'Persistent organ dysfunction and treatment complications both need attention. The selected priority requires direct reassessment while the rest of the team plan continues.'
     ),
     slot(
       'monitor',
-      'Select evidence for that goal',
+      'What to reassess',
       measures,
       ['b', 'd'],
-      'The evidence must evaluate the goal actually selected, rather than a different concurrent clinical problem.'
+      'Pressure alone cannot show renal recovery, lung tolerance or local tissue safety. Reassess the clinical function threatened by the selected problem.'
     ),
     slot(
       'escalation',
-      'Set the matching contingency',
+      'When to escalate',
       contingencies,
       ['a', 'd'],
-      'The contingency should respond to worsening in the domain this bundle is following, while other standing care continues.'
+      'The trigger must detect worsening of the problem being followed. Escalating another concurrent problem does not cover a decline in this one.'
     ),
   ].map((entry, index) => {
     const start = (offset + index * 3) % entry.options.length
@@ -98,7 +98,7 @@ const bundle = (
           ['c', 'd'],
         ],
         rationale:
-          'Both goals matter, but each requires evidence that can actually test it. Combining useful fragments from different goals leaves the selected concern incompletely assessed.',
+          'Different problems require different observations: organ perfusion, respiratory tolerance, drainage and local infusion injury are not measured by the same finding.',
       },
       {
         id: 'evidence-trigger',
@@ -110,7 +110,7 @@ const bundle = (
           ['d', 'd'],
         ],
         rationale:
-          'A meaningful contingency closes the feedback loop for the evidence being collected. A trigger from another domain can be reasonable elsewhere yet leave this targeted bundle incomplete.',
+          'A new abnormality needs a response tied to its risk. Worsening oxygen need, for example, requires respiratory review even if pressure remains in range.',
       },
     ],
     examples: [
@@ -133,7 +133,8 @@ const first: CaseItem[] = [
         'BP is 96/60 mm Hg; SpO2 is 95% on 2 L/min.',
         'No additional fluid is running; the team is reviewing the next steps.',
       ],
-      prompt: 'What does tissue perfusion describe?',
+      prompt:
+        'During rounds, which statement best describes what the perfusion checks assess?',
       keyCues: [
         'Perfusion concerns blood flow to tissues.',
         'Oxygen saturation describes a different part of oxygen delivery.',
@@ -146,19 +147,19 @@ const first: CaseItem[] = [
     'c',
     [
       [
-        'The oxygen concentration supplied by a nasal cannula',
+        'How much oxygen the nasal cannula supplies',
         'This describes a treatment input. It does not establish whether enough blood is reaching the tissues.',
       ],
       [
-        'The fraction of hemoglobin carrying oxygen',
+        'How much of the hemoglobin is carrying oxygen',
         'That describes oxygen saturation. A satisfactory saturation can coexist with inadequate organ blood flow.',
       ],
       [
-        'Blood flow through the tissue circulation',
+        'How well blood is flowing through the tissues',
         'This is the relevant concept. Its adequacy is inferred from several observations rather than one monitor value.',
       ],
       [
-        'The volume of crystalloid administered during resuscitation',
+        'How much crystalloid has been given during resuscitation',
         'A treatment volume is an exposure, not a measure of the patient’s tissue perfusion or benefit from that exposure.',
       ],
     ]
@@ -175,7 +176,7 @@ const first: CaseItem[] = [
         'The chart includes systolic, diastolic and mean arterial pressure.',
         'Mentation, refill and urine output are also followed.',
       ],
-      prompt: 'Which statement describes MAP?',
+      prompt: 'The team is following MAP. What does that number represent?',
       keyCues: [
         'MAP is a pressure measurement.',
         'It does not directly measure organ flow.',
@@ -188,19 +189,19 @@ const first: CaseItem[] = [
     'a',
     [
       [
-        'An average arterial pressure over the cardiac cycle',
+        'The average arterial pressure across the cardiac cycle',
         'This is the appropriate definition. Clinical perfusion and organ trends add information beyond the pressure measurement.',
       ],
       [
-        'The volume ejected by the ventricle in one beat',
+        'The amount of blood the ventricle ejects with each beat',
         'That describes stroke volume. Confusing volume with pressure can distort interpretation of a resuscitation response.',
       ],
       [
-        'The amount of oxygen extracted by peripheral tissues',
+        'The amount of oxygen the tissues remove from the blood',
         'Oxygen extraction is a separate physiologic concept. MAP does not directly quantify extraction.',
       ],
       [
-        'The filling pressure that predicts tolerance of the next bolus',
+        'The ventricular filling pressure used to judge the next fluid dose',
         'MAP is not a filling-pressure measure or a direct tolerance test. An acceptable MAP cannot establish that more fluid is safe.',
       ],
     ]
@@ -218,7 +219,7 @@ const first: CaseItem[] = [
         'The patient has recently needed circulatory treatment for infection.',
       ],
       prompt:
-        'Why does this saturation not establish adequate organ perfusion?',
+        'A colleague says the saturation is reassuring. Why are the perfusion checks still needed?',
       keyCues: [
         'Saturation describes carriage rather than the amount of blood reaching an organ.',
         'Delivery depends on both oxygen content and flow.',
@@ -231,19 +232,19 @@ const first: CaseItem[] = [
     'd',
     [
       [
-        'Pulse oximetry becomes uninterpretable whenever infection is present',
-        'Infection does not automatically invalidate the reading. The limitation is what the measurement answers, not that it becomes meaningless.',
+        'The main uncertainty is whether infection has made the saturation unreliable',
+        'Measurement quality should be checked, but a reliable saturation still does not measure organ blood flow. The key limitation is the physiologic information it provides.',
       ],
       [
-        'Oxygen administration makes capillary refill uninformative',
-        'Oxygen therapy does not remove the potential value of refill as an adjunct. Technique, temperature and context still matter.',
+        'The oxygen has corrected delivery enough to make refill a lower priority',
+        'Supplemental oxygen may improve blood oxygenation without restoring blood flow. Refill remains useful alongside pressure, cognition and urine trends.',
       ],
       [
-        'Normal saturation establishes flow unless lactate is elevated',
-        'Neither measure forms that binary rule. Several signs can identify concern without a particular laboratory threshold.',
+        'The saturation argues against delivery problems until lactate rises further',
+        'An adequate saturation cannot exclude low flow. Bedside signs of poor perfusion require attention without waiting for a higher lactate.',
       ],
       [
-        'Saturation does not show whether enough blood is flowing through organs',
+        'The blood may be well oxygenated while too little reaches the organs',
         'This identifies the relevant limitation and explains why mentation, refill, pressure, urine and other trends remain necessary.',
       ],
     ]
@@ -262,7 +263,7 @@ const first: CaseItem[] = [
         'Any further intervention requires reassessment of benefit and respiratory effects.',
       ],
       prompt:
-        'Which explanation distinguishes fluid responsiveness from tolerance?',
+        'The team asks whether more fluid would help and whether it would be tolerated. Which explanation is most accurate?',
       keyCues: [
         'Responsiveness concerns a flow response.',
         'Tolerance concerns risk and observed harm.',
@@ -275,20 +276,20 @@ const first: CaseItem[] = [
     'b',
     [
       [
-        'Responsiveness is defined by urine output; tolerance by fever resolution',
-        'These outcomes contribute context but do not define the intended concepts. Both can lag or reflect several mechanisms.',
+        'A rising urine output shows a flow response, while a falling temperature shows that the fluid is tolerated',
+        'Urine output can lag or reflect kidney injury, and temperature does not measure congestion. Direct flow and respiratory reassessment are needed.',
       ],
       [
-        'Responsiveness concerns improved flow with preload; tolerance concerns whether added fluid causes unacceptable harm',
+        'Fluid may increase blood flow, yet still add enough lung water to cause harm',
         'This supports a conditional plan: assess possible benefit, observe tolerance and revise the next intervention from the response.',
       ],
       [
-        'The terms become interchangeable when the patient has heart failure',
-        'Heart failure changes reserve but does not merge the concepts. Current response and tolerance still require separate assessment.',
+        'With heart failure, a positive flow response is the best evidence that another increment is safe',
+        'A positive flow response does not establish a safe pulmonary filling pressure or adequate tolerance. Limited cardiac reserve can permit a short-lived benefit alongside worsening congestion.',
       ],
       [
-        'Tolerance is established by a fluid order and responsiveness after the whole volume finishes',
-        'An order does not guarantee tolerance. Harm may appear during administration and requires appropriate action at that time.',
+        'Finishing the prescribed increment gives the clearest comparison before judging respiratory tolerance',
+        'Respiratory harm may appear during administration. Waiting for the whole volume can continue an intervention after its safety limits are met.',
       ],
     ]
   ),
@@ -305,32 +306,33 @@ const first: CaseItem[] = [
         'No further fluid increment is running.',
         'Rapid response support is available; antimicrobial treatment continues.',
       ],
-      prompt: 'Which action applies the deterioration pathway now?',
+      prompt:
+        'What should the nurse do now while the team revises Rowan’s care?',
       keyCues: [
         'Circulation and breathing have both worsened.',
         'The next fluid decision needs current review.',
       ],
       reasoning:
-        'Activate support and reassess breathing and circulation together. Neither the old fluid plan nor heart failure history independently determines the next treatment.',
+        'Slowed answers and low pressure suggest impaired organ blood flow, while new crackles and rising oxygen need suggest respiratory compromise. Urgent bedside support is needed to reassess both before selecting the next treatment.',
       debrief:
         'Communicate both the intended treatment benefit and possible harm that now need reassessment.',
     },
     'a',
     [
       [
-        'Activate bedside review and communicate the paired perfusion and respiratory changes',
+        'Call for immediate bedside review and report the circulation and breathing changes together',
         'This addresses both current threats and supports a revised plan. Support and observations continue during review.',
       ],
       [
-        'Start the next fluid increment because MAP is below target',
+        'Ask to continue the next fluid increment to restore MAP before reviewing the lungs',
         'Low pressure matters, but new respiratory findings change the balance. The old plan does not authorize automatic fluid after new intolerance.',
       ],
       [
-        'Request diuresis as the sole next step because crackles dominate',
+        'Ask to prioritize diuresis for the new crackles before revisiting the low pressure',
         'Congestion needs assessment, but hypotension and altered mentation remain. A lung-only strategy can miss ongoing circulatory risk.',
       ],
       [
-        'Wait for repeat lactate before describing this as deterioration',
+        'Repeat lactate first to distinguish worsening shock from the earlier low baseline pressure',
         'Current bedside findings already warrant review. Laboratory reassessment can contribute without becoming a prerequisite for help.',
       ],
     ]
@@ -349,20 +351,20 @@ const first: CaseItem[] = [
         'Lactate is 4.2 mmol/L; oxygen requirement has increased.',
       ],
       prompt:
-        'Which TWO assessments best address the immediate benefit-and-harm questions?',
+        'Which TWO reassessments will best help the team judge circulation and fluid tolerance?',
       keyCues: [
         'Pressure alone does not represent organ perfusion.',
         'Respiratory support has increased.',
       ],
       reasoning:
-        'Current perfusion signs and respiratory workload answer complementary questions. Assess both the outcome the team wants and the harm it needs to avoid.',
+        'Cognition, refill, pressure and verified urine help follow organ blood flow. Breathing effort, lung findings and oxygen need show whether treatment is adding respiratory harm; one domain can improve while the other worsens.',
       debrief:
         'Reassessment includes the desired benefit and the safety limit, not just exposure or completion.',
     },
     ['b', 'd'],
     [
       [
-        'Use temperature as the main immediate indicator of circulatory recovery',
+        'Compare the temperature trend with antipyretic timing to judge the immediate circulatory response',
         'Temperature remains relevant but does not directly show whether the current hypotension and cognitive change are resolving.',
       ],
       [
@@ -370,7 +372,7 @@ const first: CaseItem[] = [
         'These current observations complement one another and help identify a changing organ-perfusion trajectory.',
       ],
       [
-        'Use the admission ejection fraction to establish present forward flow',
+        'Use the admission ejection fraction to estimate the current forward-flow response',
         'The historical value informs reserve but does not directly measure today’s circulation or response to intervention.',
       ],
       [
@@ -378,7 +380,7 @@ const first: CaseItem[] = [
         'The comparison makes respiratory harm visible. A maintained saturation on more support does not establish recovery.',
       ],
       [
-        'Use completion of the antimicrobial infusion as the main immediate response measure',
+        'Use the time since antimicrobial completion to decide whether circulation should have recovered',
         'Timely treatment matters, but an infusion timestamp does not demonstrate restoration of perfusion or tolerance.',
       ],
     ]
@@ -396,7 +398,8 @@ const first: CaseItem[] = [
       'MAP 58 with slowed answers and refill of 4 seconds.',
       'New crackles and increased oxygen need follow the earlier fluid exposure.',
     ],
-    prompt: 'Classify the most useful role of each part of the record.',
+    prompt:
+      'Determine how each finding contributes to the team’s assessment of Rowan’s change.',
     keyCues: [
       'Current organ signs and respiratory changes describe different concerns.',
       'History modifies risk without proving the current mechanism.',
@@ -406,9 +409,9 @@ const first: CaseItem[] = [
     debrief:
       'Keep concurrent problems visible instead of making one abnormality explain away another.',
     columns: [
-      { id: 'flow', text: 'Current perfusion concern' },
-      { id: 'lung', text: 'Current respiratory intolerance concern' },
-      { id: 'reserve', text: 'Baseline vulnerability' },
+      { id: 'flow', text: 'Supports current impaired perfusion' },
+      { id: 'lung', text: 'Supports current respiratory intolerance' },
+      { id: 'reserve', text: 'Provides baseline risk information' },
     ],
     rows: [
       {
@@ -447,8 +450,7 @@ const first: CaseItem[] = [
         'Low urine output persists.',
         'The team is considering ordered vasoactive support in a monitored setting.',
       ],
-      prompt:
-        'Which interpretation best organizes the next treatment discussion?',
+      prompt: 'Which explanation best guides the next treatment discussion?',
       keyCues: [
         'The current dynamic result does not support meaningful preload benefit.',
         'Respiratory intolerance and hypoperfusion coexist.',
@@ -491,7 +493,8 @@ const first: CaseItem[] = [
         'Lactate falls from 4.2 to 3.4 mmol/L.',
         'Oxygen remains 4 L/min with crackles.',
       ],
-      prompt: 'Which appraisal best reflects the current response?',
+      prompt:
+        'What should the nurse tell the team about Rowan’s response so far?',
       keyCues: [
         'Several perfusion measures improve incompletely.',
         'Renal and respiratory concerns remain unresolved.',
@@ -533,13 +536,14 @@ const first: CaseItem[] = [
       'The dynamic assessment showed little flow response.',
       'Breathing worsened after fluid exposure; MAP now meets its ordered range.',
     ],
-    prompt: 'Judge each conclusion about the proposed rule.',
+    prompt:
+      'Which statements about the proposed fluid plan are supported by Rowan’s response?',
     keyCues: [
       'Both benefit and harm have been assessed.',
       'Urine output alone cannot determine the next fluid decision.',
     ],
     reasoning:
-      'A useful rule considers the mechanism being tested, the response and the harm threshold. A urine-triggered repetition rule ignores important counterevidence from this patient.',
+      'Low urine output can persist from renal injury despite improved pressure. Rowan’s limited flow response and worsening breathing mean oliguria alone cannot justify another fluid increment; both benefit and respiratory tolerance need reassessment.',
     debrief:
       'A plan should remain conditional when new evidence changes the benefit-to-harm balance.',
     columns: [
@@ -584,13 +588,13 @@ const first: CaseItem[] = [
         'SpO2 95% on 4 L/min with crackles; no more fluid is currently ordered.',
       ],
       prompt:
-        'Construct one clinically linked follow-up bundle for an unresolved concern.',
+        'Choose a priority, reassessment and escalation plan for one remaining concern.',
       keyCues: [
         'Improved pressure has not established organ recovery.',
         'Respiratory support remains above baseline.',
       ],
       reasoning:
-        'A targeted plan joins its clinical goal to observations that test it and a trigger that changes care. Either concern can anchor an additional bundle while the complete team plan continues.',
+        'Improved MAP does not establish renal recovery or resolve increased lung water. Continuing perfusion and respiratory checks remains necessary; each focused plan needs direct evidence and a trigger for renewed deterioration.',
       debrief:
         'Supported construction checks whether goals, measurements and contingencies form a coherent product; it is not a validated creativity assessment.',
     },
@@ -663,13 +667,13 @@ const first: CaseItem[] = [
         'MAP is 63 during transition; access and vasoactive treatment remain clinician directed.',
       ],
       prompt:
-        'Build a revised bundle linking one new safety goal to its assessment and escalation.',
+        'Choose the immediate priority, reassessment and escalation plan for the new infusion problem.',
       keyCues: [
         'The original access cannot be assumed safe.',
         'Local tissue risk and interruption of pressure support are separate concerns.',
       ],
       reasoning:
-        'A treatment complication adds both a local injury question and a continuity risk. The selected bundle must test one explicitly while the team’s full management addresses both.',
+        'Norepinephrine outside the vein can cause intense local vasoconstriction and tissue ischemia. Interruption of effective delivery can also reduce pressure support, so the team must assess local injury and systemic perfusion during the access transition.',
       debrief:
         'Revise observations when the risk changes, rather than carrying forward a monitoring set that cannot assess the new complication.',
     },
@@ -715,7 +719,7 @@ const first: CaseItem[] = [
         'This closes the local tissue-risk loop so the authorized team can assess progression and treatment promptly.',
       ],
       [
-        'Reopen local injury review only if pallor extends beyond the current marked area',
+        'Use extension beyond the marked pallor as the threshold for reopening local injury review',
         'Progression in area matters, but persistent pain, coolness or other local change can also require reassessment. An area-only trigger misses clinically important evolution within the marked region.',
       ],
       [
@@ -743,7 +747,8 @@ const second: CaseItem[] = [
         'The chart includes hourly urine and cumulative fluid balance.',
         'The team has not assigned one mechanism to a later low-output trend.',
       ],
-      prompt: 'What does oliguria describe?',
+      prompt:
+        'During handoff, the team describes oliguria. What does that finding tell us?',
       keyCues: [
         'The term describes reduced urine output.',
         'It does not identify one mechanism.',
@@ -756,19 +761,19 @@ const second: CaseItem[] = [
     'd',
     [
       [
-        'A laboratory rise in serum creatinine',
+        'Creatinine has risen above the patient’s baseline',
         'Creatinine contributes to kidney assessment, but oliguria refers to urine output. One does not supply a complete explanation for the other.',
       ],
       [
-        'A catheter obstruction preventing urine collection',
+        'A catheter problem is preventing urine collection',
         'Obstruction is one possible explanation for low recorded output, not the definition of every low-output state.',
       ],
       [
-        'A low circulating volume requiring crystalloid',
+        'Circulating volume is low enough to require crystalloid',
         'Low output does not establish that mechanism or authorize a fluid intervention. This turns a finding into an unproven diagnosis and treatment.',
       ],
       [
-        'Reduced urine output requiring interpretation in context',
+        'Urine output is low, but its cause still needs assessment',
         'This is the descriptive meaning. The current trajectory, circulation, drainage and kidney function still need assessment.',
       ],
     ]
@@ -785,7 +790,8 @@ const second: CaseItem[] = [
         'The equipment can report stroke volume.',
         'No fluid trial is currently running.',
       ],
-      prompt: 'What does stroke volume describe?',
+      prompt:
+        'The clinician is measuring stroke volume. What does that measurement describe?',
       keyCues: [
         'Stroke volume is a per-beat volume.',
         'It differs from pressure, ejection fraction and per-minute flow.',
@@ -829,7 +835,7 @@ const second: CaseItem[] = [
         'Filling properties and congestion risk are not captured by that number alone.',
       ],
       prompt:
-        'Why must tolerance still be assessed despite the preserved ejection fraction?',
+        'Why does Dana still need a fluid-tolerance assessment despite the preserved ejection fraction?',
       keyCues: [
         'Diastolic dysfunction affects filling.',
         'An earlier ejection fraction is not a current congestion test.',
@@ -842,19 +848,19 @@ const second: CaseItem[] = [
     'a',
     [
       [
-        'Preserved ejection fraction does not exclude impaired filling or a narrow congestion margin',
+        'The ventricle may eject a normal fraction but still fill at pressures that promote congestion',
         'This explains why intolerance can occur despite a preserved fraction. The current response and respiratory effects still need assessment.',
       ],
       [
-        'Diastolic dysfunction means a positive flow-response test cannot occur',
-        'A patient can respond to preload while having limited tolerance. This incorrectly makes responsiveness and reserve mutually exclusive.',
+        'Impaired filling makes a measured increase in flow less relevant to the next fluid decision',
+        'A current flow response remains relevant, but it answers a different question from pulmonary tolerance. Impaired filling can allow a response and a narrow margin before congestion.',
       ],
       [
-        'Ejection fraction identifies the safe fluid volume for the next hour',
+        'The preserved fraction favors completing the planned volume before repeating the lung examination',
         'The measure does not supply an individualized safe dose or hourly volume. The current benefit and harm need reassessment.',
       ],
       [
-        'Only reduced ejection fraction makes an oxygen increase relevant to resuscitation',
+        'The preserved fraction makes pneumonia a better initial explanation for new oxygen need during fluid',
         'New oxygen need and breathing changes matter across cardiac phenotypes. A preserved fraction does not erase respiratory risk.',
       ],
     ]
@@ -873,7 +879,7 @@ const second: CaseItem[] = [
         'Urine and perfusion observations remain part of care.',
       ],
       prompt:
-        'How should kidney disease inform interpretation of the higher creatinine?',
+        'How should the team interpret the creatinine rise in a patient with known kidney disease?',
       keyCues: [
         'Kidney reserve was already reduced.',
         'The present result still represents a change.',
@@ -886,19 +892,19 @@ const second: CaseItem[] = [
     'c',
     [
       [
-        'It makes the current increase expected and removes the need for a urine trend',
+        'The known kidney disease makes the increase more likely to reflect the chronic baseline',
         'A chronic diagnosis does not establish the cause of a new rise or make output monitoring irrelevant. The current trajectory still matters.',
       ],
       [
-        'It establishes that another fluid increment will lower creatinine',
+        'The reduced renal reserve makes another fluid increment the most useful next renal assessment',
         'This result does not identify a fluid-responsive mechanism. Additional fluid may harm a patient with limited tolerance.',
       ],
       [
-        'It identifies reduced reserve while the new increase still needs investigation',
+        'The kidneys have less reserve, but the acute change from baseline still needs investigation',
         'This preserves both baseline vulnerability and acute change without choosing one mechanism before current evidence is assessed.',
       ],
       [
-        'It makes chemistry a more immediate circulatory measure than bedside signs',
+        'The creatinine should guide the immediate circulation decision ahead of the bedside changes',
         'Chemistry contributes to organ assessment but may lag and has several determinants. It cannot replace current bedside assessment.',
       ],
     ]
@@ -916,32 +922,32 @@ const second: CaseItem[] = [
         'Lactate 3.8 mmol/L; HR 116/min.',
         'SpO2 95% on 2 L/min; no new crackles.',
       ],
-      prompt: 'Which action should the nurse initiate under the pathway?',
+      prompt: 'What should the nurse do first for Dana’s new change?',
       keyCues: [
         'Cognition and pressure have changed.',
         'Several organ signs converge despite preserved saturation.',
       ],
       reasoning:
-        'Activate bedside review and communicate the multisystem trend. Saturation under support and the chronic kidney diagnosis do not negate a new perfusion concern.',
+        'New confusion, falling pressure and prolonged refill suggest impaired organ blood flow. A normal supported saturation and chronic kidney disease do not explain away this acute pattern; immediate bedside review is needed.',
       debrief:
         'Apply the threshold to the clinical pattern rather than waiting for every measure to become abnormal.',
     },
     'd',
     [
       [
-        'Wait for the next renal panel before escalating the urine and cognition changes',
+        'Obtain the next renal panel first to separate acute kidney injury from the usual low-output pattern',
         'The current cognition, pressure and refill changes already require review. Chemistry can contribute without delaying the response.',
       ],
       [
-        'Use the saturation to classify the new confusion as unrelated to oxygen delivery',
+        'Prioritize a noncirculatory explanation for confusion because the saturation remains in range',
         'Saturation does not establish sufficient organ blood flow. It cannot exclude a perfusion contribution to the new change.',
       ],
       [
-        'Request a fixed repeated-fluid sequence based mainly on the low output',
+        'Ask for a repeated-fluid sequence to correct presumed low circulating volume from the oliguria',
         'Output alone does not identify fluid responsiveness or tolerance. The next treatment requires current assessment and an authorized plan.',
       ],
       [
-        'Activate bedside review and report the cognition, pressure, refill and urine changes together',
+        'Call for immediate bedside review and report the new cognition, pressure, refill and urine trends',
         'This applies the pathway to the current evidence and supports a mechanism-based discussion rather than anchoring on one value.',
       ],
     ]
@@ -959,13 +965,14 @@ const second: CaseItem[] = [
         'Lungs are unchanged before the trial; MAP remains 59.',
         'A critical care clinician stays at the bedside.',
       ],
-      prompt: 'Which TWO actions apply this as a bounded therapeutic trial?',
+      prompt:
+        'Which TWO actions best assess benefit and safety during this prescribed fluid trial?',
       keyCues: [
         'The order authorizes one monitored trial.',
         'Benefit and harm need assessment during and after it.',
       ],
       reasoning:
-        'The trial tests a current hypothesis and includes its safety limits. A positive maneuver is not a standing authorization for successive increments.',
+        'A leg raise can predict a temporary increase in flow with preload. Actual fluid may still add lung water or fail to sustain organ perfusion, so direct response and respiratory tolerance must be checked during the prescribed trial.',
       debrief:
         'Applying an order includes reassessment and stopping conditions as well as administering its volume.',
     },
@@ -1006,13 +1013,14 @@ const second: CaseItem[] = [
       'The 16% rise returned to baseline after repositioning.',
       'Diastolic dysfunction and reduced renal reserve remain present.',
     ],
-    prompt: 'Determine whether each inference follows from this assessment.',
+    prompt:
+      'Which conclusions can the team draw from Dana’s current leg-raise response?',
     keyCues: [
       'A reversible flow change supports possible current benefit.',
       'It does not establish durable responsiveness or tolerance.',
     ],
     reasoning:
-      'The test answers a bounded question under present conditions. It can inform a trial while benefit duration and respiratory tolerance remain open to reassessment.',
+      'The reversible rise in stroke volume supports possible preload benefit now. It does not show how long that benefit will last or how much extra volume the lungs can tolerate, especially with impaired filling and reduced renal reserve.',
     debrief:
       'Analyze both the strength and the boundary of evidence before extending it to another decision.',
     columns: [
@@ -1029,14 +1037,14 @@ const second: CaseItem[] = [
       },
       {
         id: 'reserve',
-        text: 'Preserved ejection fraction establishes a safe margin for several increments',
+        text: 'The preserved ejection fraction favors completing several increments before reassessing tolerance',
         correct: 'no',
         rationale:
           'Preserved fraction does not establish normal filling pressure or a safe cumulative volume. Responsiveness and tolerance can both change during treatment.',
       },
       {
         id: 'urine',
-        text: 'Kidney disease makes the acute low-output trend irrelevant to resuscitation',
+        text: 'The known kidney disease makes the new low-output trend less important than the flow test',
         correct: 'no',
         rationale:
           'Kidney disease complicates interpretation but does not erase an acute trend alongside hypotension and cognitive change. Output remains part of multidomain assessment.',
@@ -1057,20 +1065,20 @@ const second: CaseItem[] = [
         'The clinician is revising the support plan.',
       ],
       prompt:
-        'Which interpretation best explains why the earlier result no longer justifies continuing this trial?',
+        'What best explains why the earlier leg-raise response no longer supports continuing this fluid trial?',
       keyCues: [
         'There is no sustained perfusion improvement.',
         'Respiratory harm appears during treatment.',
       ],
       reasoning:
-        'Current response contradicts the anticipated benefit-to-harm balance. A positive test supports a possibility, not permission to continue when explicit stop criteria are met.',
+        'New crackles, greater breathing effort and rising oxygen support indicate respiratory intolerance. The lack of sustained perfusion improvement weakens the expected benefit, so the actual response outweighs the earlier predicted response.',
       debrief:
         'Observed response can revise a plan that was reasonable to test minutes earlier.',
     },
     'b',
     [
       [
-        'The preserved ejection fraction invalidated the earlier flow measurement',
+        'The preserved ejection fraction makes a measurement artifact the leading explanation for the earlier response',
         'The issue is not that preserved fraction automatically invalidates the test. The actual treatment response and tolerance now change the decision.',
       ],
       [
@@ -1078,11 +1086,11 @@ const second: CaseItem[] = [
         'This integrates the new evidence and explains stopping. The team must reassess the mechanism and support plan rather than finish a volume target.',
       ],
       [
-        'The maintained saturation indicates that the breathing change is adequately compensated',
+        'Maintaining saturation with more oxygen favors completing the trial before judging its net benefit',
         'The higher support and increased work remain important even with a corrected number. The supplied stop criteria have still been met.',
       ],
       [
-        'The earlier reversible response makes a fluid contribution to new crackles unlikely',
+        'The positive reversible response favors pneumonia over a fluid contribution to the new crackles',
         'The test does not determine the cause of every subsequent finding. It cannot exclude intolerance when respiratory changes develop during administration.',
       ],
     ]
@@ -1101,7 +1109,7 @@ const second: CaseItem[] = [
         'Renal recovery is not established.',
       ],
       prompt:
-        'Which appraisal should guide the next discussion of ongoing care?',
+        'How should the nurse describe Dana’s response during the next team review?',
       keyCues: [
         'Improvement is multidomain but incomplete.',
         'Persistent oliguria requires context rather than automatic fluid repetition.',
@@ -1144,13 +1152,14 @@ const second: CaseItem[] = [
       'The catheter is patent without bladder distension.',
       'There was recent fluid intolerance; creatinine remains above baseline.',
     ],
-    prompt: 'Evaluate whether each proposed conclusion is justified.',
+    prompt:
+      'Which statements should guide the next renal and fluid discussion?',
     keyCues: [
       'Low output has several possible mechanisms.',
       'The observed harm history remains relevant.',
     ],
     reasoning:
-      'A patent catheter or better pressure does not turn low output into a simple fluid-deficit marker. The next decision must include the actual response and current renal context.',
+      'A patent catheter excludes one collection problem, while improved MAP shows a pressure response. Neither distinguishes persistent renal injury from fluid-responsive low flow; the stopped trial and current renal findings remain essential.',
     debrief:
       'Critique the causal claim connecting a finding to a treatment, not merely the finding itself.',
     columns: [
@@ -1195,13 +1204,13 @@ const second: CaseItem[] = [
         'Creatinine is above baseline and the previous fluid trial caused intolerance.',
       ],
       prompt:
-        'Build a targeted renal bundle with a matching assessment and contingency.',
+        'Choose a renal priority, what to reassess and when to call the team again.',
       keyCues: [
         'Low output does not identify one cause.',
         'The next plan must respect observed fluid intolerance.',
       ],
       reasoning:
-        'Either additional goal can be useful within the complete team plan when its evidence and contingency match. The task constructs a testable bundle without independently prescribing treatment.',
+        'Low output can reflect drainage problems, renal injury or reduced perfusion. Confirming collection integrity and reviewing creatinine, electrolytes and medication clearance address different reversible risks without assuming more fluid will help.',
       debrief:
         'Name what you are checking, how you will check it and which finding changes the next action.',
     },
@@ -1251,7 +1260,7 @@ const second: CaseItem[] = [
         'Patency and an acceptable MAP do not establish fluid-responsive renal hypoperfusion. A fresh benefit-and-harm assessment is needed after the prior adverse response.',
       ],
       [
-        'Escalate medication-safety review only if the next creatinine rises further because the current prescriptions are unchanged',
+        'Defer medication-safety review until the next creatinine trend because the current prescriptions are unchanged',
         'An unchanged prescription can become unsafe when clearance changes. The existing rise and low output already justify review rather than requiring another worsening result.',
       ],
       [
@@ -1274,13 +1283,13 @@ const second: CaseItem[] = [
         'A new interval can provide verified urine data; other perfusion observations are available now.',
       ],
       prompt:
-        'Rebuild one follow-up bundle to account for the unreliable urine interval.',
+        'Choose the revised follow-up plan now that the earlier urine total is unreliable.',
       keyCues: [
         'The unmeasured loss is unknown.',
         'Unreliable output proves neither renal recovery nor deterioration.',
       ],
       reasoning:
-        'The new information changes cue reliability. A revised bundle may restore a verified output trend or maintain a multidomain perfusion assessment while that trend is rebuilt.',
+        'A leaking connection can make collected urine lower than actual production. A new timed interval is needed to measure output reliably, while consciousness, refill and pressure still show current perfusion before that interval is complete.',
       debrief:
         'Adapt to data quality as well as physiology. Explicit uncertainty is safer than inventing a precise correction.',
     },
@@ -1352,11 +1361,11 @@ export const bloomSepsisCase: ClinicalCase = {
     },
   ],
   id: 'case-room-sepsis-reassessment',
-  revision: '2026-12-07.1-bloom',
+  revision: '2026-12-08.1-bloom',
+  scoringModel: 'equal-decisions-v1',
   progression: 'blooms',
   sourceCaseId: 'sepsis-reassessment',
-  summary:
-    'Progress from perfusion essentials to judging response and constructing a conditional plan.',
+  summary: 'Follow perfusion as the response changes.',
   variants: [
     {
       id: 'v01',

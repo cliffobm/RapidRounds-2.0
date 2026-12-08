@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { newAttemptId, type AttemptRecord } from './attempt-history'
 import {
   availablePoints,
+  caseCredit,
   completeCaseAnswer,
   scoreCaseItem,
   validCaseSelection,
@@ -110,11 +111,7 @@ export function clinicalCaseAttempt(
   const scores = variant.items.map((item, i) =>
     scoreCaseItem(item, valid.answers[i]!)
   )
-  const earned = scores.reduce((a, b) => a + b, 0)
-  const possible = variant.items.reduce(
-    (sum, item) => sum + availablePoints(item),
-    0
-  )
+  const credit = caseCredit(story, variant.items, valid.answers)
   return {
     id: valid.attemptId,
     kind: 'evolving-case',
@@ -131,10 +128,14 @@ export function clinicalCaseAttempt(
     answered: variant.items.length,
     skipped: 0,
     assisted: valid.mode === 'guided' ? variant.items.length : 0,
-    credit: { earned, possible },
+    credit,
+    ...(story.scoringModel ? { scoringModel: story.scoringModel } : {}),
     completedAt,
     source: 'tracked',
-    href: `/evolving/${story.id}`,
+    href:
+      story.progression === 'blooms'
+        ? `/evolving/${story.id}?revision=${encodeURIComponent(story.revision)}`
+        : `/evolving/${story.id}`,
     responses: variant.items.map((item, i) => ({
       itemId: item.id,
       selected: valid.answers[i]!,

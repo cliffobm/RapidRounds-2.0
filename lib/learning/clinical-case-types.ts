@@ -63,6 +63,7 @@ export type ClinicalCase = {
   studyTopicId: string
   reviewStatus: 'draft'
   progression?: 'blooms'
+  scoringModel?: 'equal-decisions-v1'
   sourceCaseId?: string
   references: { title: string; url: string }[]
   variants: {
@@ -74,6 +75,36 @@ export type ClinicalCase = {
   }[]
 }
 export type CaseResponse = Record<string, string[]>
+
+/** Preserve the component rubric; new revisions weight each decision equally. */
+export function caseCredit(
+  story: ClinicalCase,
+  items: CaseItem[],
+  answers: string[][]
+) {
+  const equal = story.scoringModel === 'equal-decisions-v1'
+  return {
+    earned: items.reduce(
+      (sum, item, i) =>
+        sum +
+        scoreCaseItem(item, answers[i] ?? []) /
+          (equal ? availablePoints(item) : 1),
+      0
+    ),
+    possible: equal
+      ? items.length
+      : items.reduce((sum, item) => sum + availablePoints(item), 0),
+  }
+}
+
+export function caseOutcome(item: CaseItem, answer: string[]) {
+  const earned = scoreCaseItem(item, answer)
+  return earned === availablePoints(item)
+    ? 'Correct'
+    : earned > 0
+      ? 'Partly correct'
+      : 'Review needed'
+}
 
 /** Check an in-progress response without requiring every part to be filled. */
 export function validCaseSelection(item: CaseItem, answer: string[]): boolean {

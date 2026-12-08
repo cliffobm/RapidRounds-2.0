@@ -27,6 +27,38 @@ const marley = () =>
   )!
 
 describe('educational clarity review and attempt preservation', () => {
+  it('accepts independent clinical parts without duplicate relationship points, while rejecting incomplete examples', () => {
+    const item = educationalQualityInventory().find(
+      (entry) => entry.format === 'plan' && entry.planRubric?.links.length === 0
+    )!
+    expect(item).toBeDefined()
+    expect(scanEducationalItem(item).map((flag) => flag.code)).not.toContain(
+      'invalid-plan-rubric'
+    )
+    const rubric = item.planRubric!
+    const incomplete = {
+      ...item,
+      planRubric: {
+        ...rubric,
+        examples: rubric.examples.map((example) => example.slice(1)),
+      },
+    }
+    expect(scanEducationalItem(incomplete).map((flag) => flag.code)).toContain(
+      'invalid-plan-rubric'
+    )
+    const invalidSlot = {
+      ...item,
+      planRubric: {
+        ...rubric,
+        slots: rubric.slots.map((slot, i) =>
+          i === 0 ? { ...slot, accepted: ['unknown-choice'] } : slot
+        ),
+      },
+    }
+    expect(scanEducationalItem(invalidSlot).map((flag) => flag.code)).toContain(
+      'invalid-plan-rubric'
+    )
+  })
   it('audits plan criteria and compatibility examples without treating them as a single best-answer key', () => {
     const item = educationalQualityInventory().find(
       (entry) => entry.format === 'plan'

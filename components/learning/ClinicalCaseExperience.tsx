@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { pillars } from '@/lib/learning/pillars'
 import {
   availablePoints,
+  caseCredit,
+  caseOutcome,
   completeCaseAnswer,
   scoreCaseItem,
   type CaseItem,
@@ -30,67 +32,66 @@ function Explanation({ item, answer }: { item: CaseItem; answer: string[] }) {
       aria-label={`Review: ${item.prompt}`}
     >
       <p>
-        <strong>
-          {scoreCaseItem(item, answer)} / {availablePoints(item)} points
-        </strong>
+        <strong>{caseOutcome(item, answer)}</strong>
       </p>
-      <h3>Decisive findings</h3>
-      <ul>
-        {item.keyCues.map((cue) => (
-          <li key={cue}>{cue}</li>
-        ))}
-      </ul>
-      <h3>Clinical reasoning</h3>
+      <h3>Why it matters</h3>
       <p>{item.reasoning}</p>
-      <h3>Your decisions and the alternatives</h3>
-      {item.format === 'plan' ? (
-        <CasePlanReview item={item} answer={answer} />
-      ) : item.format === 'matrix' ? (
-        item.rows.map((row) => {
-          const chosen = item.columns.find((c) =>
-            answer.includes(`${row.id}:${c.id}`)
-          )
-          return (
-            <div key={row.id}>
-              <p>
-                <strong>{row.text}</strong>
-                <br />
-                Your answer: {chosen?.text}. Correct:{' '}
-                {item.columns.find((c) => c.id === row.correct)?.text}.
-              </p>
-              <p>{row.rationale}</p>
-            </div>
-          )
-        })
-      ) : (
-        item.options.map((option) => (
-          <div key={option.id}>
-            <p>
-              <strong>{option.text}</strong>{' '}
-              {answer.includes(option.id) && <span> · Selected</span>}{' '}
-              {(item.format === 'single'
-                ? item.correct === option.id
-                : item.correct.includes(option.id)) && <span> · Correct</span>}
-            </p>
-            <p>{option.rationale}</p>
-          </div>
-        ))
-      )}
-      <h3>Carry this forward</h3>
+      {item.format === 'plan' && <CasePlanReview item={item} answer={answer} />}
+      <details>
+        <summary>Review findings and answer choices</summary>
+        <h3>Key findings</h3>
+        <ul>
+          {item.keyCues.map((cue) => (
+            <li key={cue}>{cue}</li>
+          ))}
+        </ul>
+        <h3>Answer review</h3>
+        {item.format === 'plan'
+          ? null
+          : item.format === 'matrix'
+            ? item.rows.map((row) => {
+                const chosen = item.columns.find((c) =>
+                  answer.includes(`${row.id}:${c.id}`)
+                )
+                return (
+                  <div key={row.id}>
+                    <p>
+                      <strong>{row.text}</strong>
+                      <br />
+                      Your answer: {chosen?.text}. Correct:{' '}
+                      {item.columns.find((c) => c.id === row.correct)?.text}.
+                    </p>
+                    <p>{row.rationale}</p>
+                  </div>
+                )
+              })
+            : item.options.map((option) => (
+                <div key={option.id}>
+                  <p>
+                    <strong>{option.text}</strong>{' '}
+                    {answer.includes(option.id) && <span> · Selected</span>}{' '}
+                    {(item.format === 'single'
+                      ? item.correct === option.id
+                      : item.correct.includes(option.id)) && (
+                      <span> · Correct</span>
+                    )}
+                  </p>
+                  <p>{option.rationale}</p>
+                </div>
+              ))}
+      </details>
+      <h3>Takeaway</h3>
       <p>{item.debrief}</p>
-      {item.bloomLevel && (
-        <p className="review-note">
-          <strong>{bloomStage(item.bloomLevel).title}:</strong> {item.objective}
-        </p>
-      )}
     </section>
   )
 }
 
 export default function ClinicalCaseExperience({
   story,
+  latestRevision,
 }: {
   story: ClinicalCase
+  latestRevision?: string | undefined
 }) {
   const [initial] = useState(() => newClinicalCaseSession())
   const schema = useMemo(() => clinicalCaseSessionSchema(story), [story])
@@ -127,14 +128,8 @@ export default function ClinicalCaseExperience({
         'Your case is complete, but this result could not be added to Progress. Keep this page open to review it.'
       )
   }, [story, session])
-  const possible = variant.items.reduce(
-    (sum, step) => sum + availablePoints(step),
-    0
-  )
-  const earned = variant.items.reduce(
-    (sum, step, i) => sum + scoreCaseItem(step, session.answers[i] ?? []),
-    0
-  )
+  const { earned, possible } = caseCredit(story, variant.items, session.answers)
+  const equalDecisions = story.scoringModel === 'equal-decisions-v1'
   const revisionsNeeded = variant.items.flatMap((step, i) =>
     step.format === 'plan' &&
     scoreCaseItem(step, session.answers[i] ?? []) < availablePoints(step)
@@ -166,10 +161,23 @@ export default function ClinicalCaseExperience({
       <Link href="/rr" className="back-link">
         ← Rounds
       </Link>
-      <p className="review-note">
-        Educational draft · Independent clinical review pending · Revision{' '}
-        {story.revision}
-      </p>
+      {latestRevision && latestRevision !== story.revision && (
+        <aside
+          className="case-plan-verdict"
+          role="note"
+          aria-label="Saved case version"
+        >
+          <p>
+            You are reviewing an earlier version with its original questions and
+            scoring.
+          </p>
+          <a href={`/evolving/${story.id}`}>Start the updated case →</a>
+        </aside>
+      )}
+      <details className="review-note">
+        <summary>Educational draft</summary>
+        Independent clinical review pending · Revision {story.revision}
+      </details>
       {(notice || historyNotice) && (
         <p role="status">{notice || historyNotice}</p>
       )}
@@ -185,18 +193,15 @@ export default function ClinicalCaseExperience({
             {progressive ? 'Six thinking stages' : 'Changing observations'}
           </p>
           {progressive && (
-            <>
+            <details className="bloom-overview">
+              <summary>View thinking stages</summary>
               <BloomProgress
                 items={variant.items}
                 index={0}
                 answered={0}
                 showCurrent={false}
               />
-              <p className="case-room-format-note">
-                Recall the essentials, work through the changes, then build and
-                adapt a care plan. Two questions at each stage.
-              </p>
-            </>
+            </details>
           )}
           <fieldset>
             <legend>Case version</legend>
@@ -248,7 +253,8 @@ export default function ClinicalCaseExperience({
             {Math.round((earned / possible) * 100)}% · Case score
           </h1>
           <p>
-            {earned} of {possible} points ·{' '}
+            {equalDecisions ? Number(earned.toFixed(1)) : earned} of {possible}{' '}
+            {equalDecisions ? 'decision credits' : 'points'} ·{' '}
             {session.mode === 'guided'
               ? 'Guided practice'
               : 'Independent practice'}
@@ -267,8 +273,8 @@ export default function ClinicalCaseExperience({
                 revision
               </strong>
               <p>
-                Useful components earned points. Review the unmet criteria
-                before carrying the whole response forward.
+                Review the missing or conflicting parts before using the whole
+                plan.
               </p>
               <ul>
                 {revisionsNeeded.map((i) => (
@@ -282,79 +288,55 @@ export default function ClinicalCaseExperience({
             </aside>
           )}
           <p>
-            {progressive
-              ? 'Correct responses and met plan criteria earn points. These results describe this practice attempt; they do not establish mastery or clinical competence.'
+            {equalDecisions
+              ? 'Each decision counts equally. Multi-part answers can earn partial credit. This is a practice score, not a measure of clinical competence.'
               : 'Select-two items earn one point per correct selection. Each matrix row earns one point. This practice score is not a measure of clinical competence.'}
           </p>
           {progressive && (
-            <section aria-label="Results by Bloom level">
-              <h2>Your thinking progression</h2>
-              <div className="bloom-results">
-                {bloomStages.map((stage) => {
-                  const steps = variant.items.flatMap((step, i) =>
-                    step.bloomLevel === stage.id ? [{ step, i }] : []
-                  )
-                  const stageEarned = steps.reduce(
-                    (sum, { step, i }) =>
-                      sum + scoreCaseItem(step, session.answers[i]!),
-                    0
-                  )
-                  const stagePossible = steps.reduce(
-                    (sum, { step }) => sum + availablePoints(step),
-                    0
-                  )
-                  return (
-                    <div key={stage.id}>
-                      <h3>{stage.title}</h3>
-                      <strong>
-                        {stagePossible
-                          ? Math.round((stageEarned / stagePossible) * 100)
-                          : 0}
-                        %
-                      </strong>
-                      <p>
-                        {stageEarned} of {stagePossible} points · {steps.length}{' '}
-                        questions
-                      </p>
-                    </div>
-                  )
-                })}
-              </div>
-              <p className="review-note">
-                More than one response can meet the criteria. Points reflect
-                both the parts you chose and how they fit together.
-              </p>
-            </section>
+            <details
+              className="bloom-overview"
+              aria-label="Thinking progression"
+            >
+              <summary>View your thinking progression</summary>
+              <BloomProgress
+                items={variant.items}
+                index={lastIndex}
+                answered={session.answers.length}
+                showCurrent={false}
+              />
+            </details>
           )}
-          <div className="clinical-case-skill-list">
-            {progressive && <h2>Clinical judgment skills</h2>}
-            {pillars
-              .filter((pillar) =>
-                variant.items.some((step) => step.skill === pillar.id)
-              )
-              .map((pillar) => (
-                <p key={pillar.id}>
-                  {pillar.title}
-                  <strong>
-                    {variant.items.reduce(
-                      (sum, step, i) =>
-                        step.skill === pillar.id
-                          ? sum + scoreCaseItem(step, session.answers[i]!)
-                          : sum,
-                      0
-                    )}{' '}
-                    /{' '}
-                    {variant.items.reduce(
-                      (sum, step) =>
-                        step.skill === pillar.id
-                          ? sum + availablePoints(step)
-                          : sum,
-                      0
-                    )}
-                  </strong>
-                </p>
-              ))}
-          </div>
+          {!progressive && (
+            <div className="clinical-case-skill-list">
+              {progressive && <h2>Clinical judgment skills</h2>}
+              {pillars
+                .filter((pillar) =>
+                  variant.items.some((step) => step.skill === pillar.id)
+                )
+                .map((pillar) => (
+                  <p key={pillar.id}>
+                    {pillar.title}
+                    <strong>
+                      {variant.items.reduce(
+                        (sum, step, i) =>
+                          step.skill === pillar.id
+                            ? sum + scoreCaseItem(step, session.answers[i]!)
+                            : sum,
+                        0
+                      )}{' '}
+                      /{' '}
+                      {variant.items.reduce(
+                        (sum, step) =>
+                          step.skill === pillar.id
+                            ? sum + availablePoints(step)
+                            : sum,
+                        0
+                      )}
+                    </strong>
+                  </p>
+                ))}
+            </div>
+          )}
           <div className="completion-actions">
             {/* Completed sessions are already saved. Direct navigation keeps
                 remediation reliable if a client route transition stalls. */}
@@ -397,8 +379,7 @@ export default function ClinicalCaseExperience({
                 <summary>
                   Decision {i + 1}:{' '}
                   {pillars.find((p) => p.id === step.skill)!.title} ·{' '}
-                  {scoreCaseItem(step, session.answers[i]!)} /{' '}
-                  {availablePoints(step)}
+                  {caseOutcome(step, session.answers[i]!)}
                 </summary>
                 <p>{step.update}</p>
                 <ul>
@@ -490,7 +471,7 @@ export default function ClinicalCaseExperience({
           <p className="clinical-case-patient">
             <strong>{variant.patient}</strong>
           </p>
-          <details open={session.index === 0}>
+          <details key={`handoff-${session.index}`}>
             <summary>Admission handoff</summary>
             <p>{variant.handoff}</p>
           </details>
