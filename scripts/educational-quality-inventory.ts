@@ -19,6 +19,21 @@ import { mixedPracticeData } from '../lib/learning/mixed-practice'
 import { clinicalNarrative } from '../lib/learning/clinical-narrative'
 import { readQuestionLiteral } from './read-question-literal'
 import { allClinicalCases } from '../lib/learning/case-room'
+import { infectionPerfusionCases } from '../lib/learning/clinical-cases/case-room-infection-perfusion-pack'
+import { assessmentSafetyCases } from '../lib/learning/clinical-cases/case-room-assessment-safety-pack'
+import { cardiopulmonaryCases } from '../lib/learning/clinical-cases/case-room-cardiopulmonary-pack'
+
+const casePackSources = new Map([
+  ...infectionPerfusionCases.map(
+    (story) => [story.id, 'case-room-infection-perfusion-pack'] as const
+  ),
+  ...assessmentSafetyCases.map(
+    (story) => [story.id, 'case-room-assessment-safety-pack'] as const
+  ),
+  ...cardiopulmonaryCases.map(
+    (story) => [story.id, 'case-room-cardiopulmonary-pack'] as const
+  ),
+])
 
 type Options = EducationalItem['options']
 const strings = (values: string[]): Options =>
@@ -37,7 +52,7 @@ export function educationalQualityInventory(): EducationalItem[] {
         add({
           id: `${story.id}/${variant.id}/${item.id}`,
           surface: 'evolving-case',
-          source: `lib/learning/clinical-cases/${story.id}.ts`,
+          source: `lib/learning/clinical-cases/${casePackSources.get(story.id) ?? story.id}.ts`,
           format:
             item.format === 'plan'
               ? 'plan'

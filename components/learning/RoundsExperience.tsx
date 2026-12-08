@@ -31,6 +31,12 @@ import { clinicalCases } from '@/lib/learning/clinical-cases'
 import { caseRoomCases } from '@/lib/learning/case-room'
 import { bloomStages } from '@/lib/learning/blooms-taxonomy'
 export function RoundsLobby() {
+  const [query, setQuery] = useState('')
+  const visibleCases = caseRoomCases.filter((story) =>
+    `${story.title} ${story.topic} ${story.summary}`
+      .toLowerCase()
+      .includes(query.trim().toLowerCase())
+  )
   return (
     <div className="rr-experience page-enter">
       <p className="eyebrow">RAPID ROUNDS</p>
@@ -38,11 +44,8 @@ export function RoundsLobby() {
       <section className="case-room-section" aria-labelledby="case-room-title">
         <div className="case-room-heading">
           <p className="eyebrow">BUILD YOUR REASONING</p>
-          <h2 id="case-room-title">Start with the essentials. Build a plan.</h2>
-          <p>
-            Evolving patient stories. A progression through Bloom’s six thinking
-            stages.
-          </p>
+          <h2 id="case-room-title">Choose a case</h2>
+          <p>Follow the changes. Build your reasoning.</p>
           <ol className="case-room-stage-line" aria-label="Thinking stages">
             {bloomStages.map((stage, i) => (
               <li key={stage.id}>
@@ -52,12 +55,24 @@ export function RoundsLobby() {
             ))}
           </ol>
         </div>
+        <label className="glossary-search">
+          Search cases
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Topic or case name"
+          />
+        </label>
+        {visibleCases.length === 0 && (
+          <p role="status">No matching cases. Try another topic.</p>
+        )}
         <div className="case-room-grid">
-          {caseRoomCases.map((story, i) => (
+          {visibleCases.map((story) => (
             <Link
               key={story.id}
               href={`/evolving/${story.id}`}
-              className={`case-room-card case-room-tone-${i}`}
+              className={`case-room-card case-room-tone-${caseRoomCases.indexOf(story) % 5}`}
             >
               <div className="case-room-card-top">
                 <span className="topic-meta">{story.topic}</span>
@@ -74,18 +89,14 @@ export function RoundsLobby() {
         </div>
       </section>
       <section className="round-recommended">
-        <h2>One patient. Four focused prompts.</h2>
-        <p>
-          Notice a change, connect the findings, choose your response and
-          reassess. Start here for a short encounter and a specific next
-          practice target.
-        </p>
+        <h2>Short on time?</h2>
+        <p>One patient. Four decisions.</p>
         <Link href="/rapid-rounds" className="rr-button rr-button-mint">
           Start a Rapid Round <ArrowRight size={18} />
         </Link>
       </section>
       <section className="home-modes">
-        <h2>Build on a connection</h2>
+        <h2>Keep practicing</h2>
         <div className="mode-grid">
           <Link className="mode-card tone-mint" href="/practice">
             <h3>Focused practice</h3>
@@ -126,11 +137,8 @@ export function RoundsLobby() {
         </section>
       </details>
       <details className="round-catalog">
-        <summary>Longer cases and earlier practice formats</summary>
-        <p>
-          Continue a saved activity or choose a longer encounter. Earlier routes
-          and first responses remain available.
-        </p>
+        <summary>More practice formats</summary>
+        <p>Continue a saved case or try another format.</p>
         <Link href="/progress" className="text-link">
           Find a saved activity →
         </Link>

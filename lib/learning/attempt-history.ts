@@ -27,7 +27,7 @@ export function isLearningHref(value: string) {
     const url = new URL(value, 'https://rapidrounds.local')
     return (
       url.origin === 'https://rapidrounds.local' &&
-      /^\/(rapid-rounds|rapid-response|practice|quick-check|quiz|study|study\/topics\/(medications-safety|renal-metabolic|assessment-safety|person-centered-genetics|neurologic-trends|sepsis-reassessment|medication-toxicity)|pathway\/transfer|rr\/(sepsis|tavr|chest-pain|neuro-change|respiratory-change|fluid-loss)|evolving\/(fever-neuro|pancreas-balance|skin-systemic|leg-to-lung|abdomen-turn|nutrition-context|medication-shift|kidney-trend|neuro-deterioration|sepsis-reassessment|lithium-toxicity|insulin-safety|case-room-neuro-deterioration|case-room-sepsis-reassessment|case-room-lithium-toxicity|case-room-insulin-safety|case-room-stroke-uncertainty))$/.test(
+      /^\/(rapid-rounds|rapid-response|practice|quick-check|quiz|study|study\/topics\/(medications-safety|renal-metabolic|assessment-safety|person-centered-genetics|neurologic-trends|sepsis-reassessment|medication-toxicity)|pathway\/transfer|rr\/(sepsis|tavr|chest-pain|neuro-change|respiratory-change|fluid-loss)|evolving\/(fever-neuro|pancreas-balance|skin-systemic|leg-to-lung|abdomen-turn|nutrition-context|medication-shift|kidney-trend|neuro-deterioration|sepsis-reassessment|lithium-toxicity|insulin-safety|case-room-neuro-deterioration|case-room-sepsis-reassessment|case-room-lithium-toxicity|case-room-insulin-safety|case-room-stroke-uncertainty|case-room-fever-neuro|case-room-pancreas-balance|case-room-skin-systemic|case-room-leg-to-lung|case-room-abdomen-turn|case-room-nutrition-context|case-room-medication-shift|case-room-kidney-trend|case-room-tavr|case-room-chest-pain|case-room-respiratory-change|case-room-fluid-loss))$/.test(
         url.pathname
       ) &&
       value.length <= 500
@@ -72,6 +72,7 @@ export const attemptRecordSchema = z
       })
       .refine((v) => v.earned <= v.possible)
       .optional(),
+    scoringModel: z.literal('equal-decisions-v1').optional(),
     concepts: z
       .array(z.object({ id: z.string().min(1).max(100), matched: z.boolean() }))
       .max(100)

@@ -54,12 +54,12 @@ export const bloomNeuroCase: ClinicalCase = {
     },
   ],
   id: 'case-room-neuro-deterioration',
-  revision: '2026-12-07.1-bloom',
+  revision: '2026-12-08.1-bloom',
+  scoringModel: 'equal-decisions-v1',
   progression: 'blooms',
   sourceCaseId: 'neuro-deterioration',
-  title: 'A changing neurologic examination',
-  summary:
-    'Build from the neurologic baseline to a coordinated rescue and transfer plan.',
+  title: 'The changing exam',
+  summary: 'A new deficit after a reassuring assessment.',
   variants: [
     {
       id: 'v01',
@@ -74,13 +74,13 @@ export const bloomNeuroCase: ClinicalCase = {
             skill: 'recognize_cues',
             objective: 'Recall which observations form the Glasgow Coma Scale.',
             update:
-              '07:30: Martin is alert and stable during the scheduled observation. The team is establishing a reproducible baseline before the next reassessment.',
+              '07:30: Martin is alert and follows commands. During rounds, the team agrees on a reproducible neurologic baseline for the next shift.',
             observations: [
               'He opens his eyes spontaneously, is oriented and follows commands.',
               'Pupils are equal and brisk; both arms move symmetrically.',
             ],
             prompt:
-              'Which set of observations supplies the three Glasgow Coma Scale components?',
+              'Which observations should we record as the three GCS components?',
             keyCues: [
               'Eye opening, verbal response and motor response are assessed separately.',
               'Pupil findings remain a separate part of neurologic observations.',
@@ -105,7 +105,7 @@ export const bloomNeuroCase: ClinicalCase = {
               'Breathing must be assessed, but respiratory pattern is not a GCS component. Orientation contributes to the verbal response rather than replacing the motor domain.',
             ],
             [
-              'Orientation, pupil size and oxygen saturation',
+              'Orientation, pupil size and motor response',
               'These observations matter clinically, but the scale also requires eye opening and a defined motor response. A total built from this set would not be comparable.',
             ],
           ]
@@ -117,12 +117,12 @@ export const bloomNeuroCase: ClinicalCase = {
             skill: 'recognize_cues',
             objective: 'Recall the meaning of a focal neurologic finding.',
             update:
-              '07:32: Martin remains oriented with symmetric movement. The nurse reviews the terms used in the observation chart.',
+              '07:32: Martin remains oriented and moves both sides equally. The team clarifies which change would be a focal neurologic finding.',
             observations: [
               'His daughter confirms the documented cognition is usual for him.',
               'No new pain, vomiting or examination change is present.',
             ],
-            prompt: 'Which example describes a focal neurologic finding?',
+            prompt: 'Which finding would we describe as a new focal deficit?',
             keyCues: [
               'Focal describes a localized deficit.',
               'Global drowsiness is different from a side-specific change.',
@@ -135,15 +135,15 @@ export const bloomNeuroCase: ClinicalCase = {
           'd',
           [
             [
-              'Sleepiness after a long night',
+              'New drowsiness with symmetric movement',
               'General sleepiness affects alertness globally. Its cause still needs context, but it does not by itself describe a localized neurologic deficit.',
             ],
             [
-              'Nausea without a change in the examination',
-              'Nausea is relevant after head injury but is not a localized loss of neurologic function. Its timing and associated findings determine its importance.',
+              'New disorientation without a side-specific change',
+              'Disorientation is a concerning change in cognition, but without a side-specific or localized loss of function it does not by itself identify a focal deficit. It still requires assessment.',
             ],
             [
-              'A mild headache reported across the forehead',
+              'A worsening headache without a change in strength',
               'Headache location can inform assessment, but this symptom alone is not the same as a demonstrable focal motor, sensory or language deficit.',
             ],
             [
@@ -160,38 +160,38 @@ export const bloomNeuroCase: ClinicalCase = {
             objective:
               'Explain the time-limited meaning of an earlier head CT.',
             update:
-              '07:35: The nurse reviews the 05:00 CT report while Martin remains at his documented baseline.',
+              '07:35: Martin remains at baseline. The team reviews the 05:00 CT report while planning ongoing observations.',
             observations: [
               'The report shows no acute hemorrhage at 05:00.',
               'Observation continues because symptoms have not fully resolved.',
             ],
             prompt:
-              'What does the earlier CT establish for subsequent nursing assessment?',
+              'How should we use the earlier CT when interpreting the next assessment?',
             keyCues: [
               'The scan describes an earlier time point.',
               'A later examination may provide new information.',
             ],
             reasoning:
-              'An earlier image is useful evidence about that time. It cannot guarantee that subsequent symptoms or deficits are benign, nor does it independently require repeat imaging in an unchanged patient.',
+              'Bleeding or edema can develop after an initially reassuring scan. The report describes the brain at 05:00; a later loss of function changes the clinical question and requires reassessment, rather than automatic repeat imaging in an unchanged patient.',
             debrief:
               'Use time stamps when connecting test results to a clinical trajectory.',
           },
           'a',
           [
             [
-              'No acute hemorrhage was identified then; later changes still need current assessment',
+              'It shows no acute hemorrhage at that time; a later change still needs reassessment',
               'This interpretation preserves the value and the limits of the result. A changed examination would require reassessment rather than being dismissed by the earlier image.',
             ],
             [
-              'The remaining observations mainly monitor for medication side effects',
+              'It shifts the next assessments toward medication effects rather than intracranial changes',
               'Medication effects are one possible contributor, but observation also assesses evolving injury. The earlier result does not narrow all future changes to a medication cause.',
             ],
             [
-              'Persistent symptoms indicate a lesion the scan necessarily missed',
+              'It makes persistent symptoms more suggestive of an injury the scan missed',
               'Symptoms can persist without a missed structural lesion. The report and the clinical course must be assessed without treating either reassurance or suspicion as certainty.',
             ],
             [
-              'A repeat scan is required at every subsequent observation',
+              'It supports scheduling another scan with the next neurologic observation',
               'Reassessment is repeated, but imaging is directed by the clinical team and indications. Repeating a scan at every observation is not what the initial report implies.',
             ],
           ]
@@ -204,38 +204,38 @@ export const bloomNeuroCase: ClinicalCase = {
             objective:
               'Explain why a documented baseline changes the meaning of an abnormal value.',
             update:
-              '07:40: Martin remains comfortable and oriented. His pulse is 56/min and sodium is 130 mmol/L; both match prior records.',
+              '07:40: Martin is comfortable and oriented. His pulse of 56/min and sodium of 130 mmol/L match previous records. The team is preparing the next handoff.',
             observations: [
               'Usual pulse is 52–60/min while taking metoprolol.',
               'Sodium has been 130–132 mmol/L for several months.',
             ],
             prompt:
-              'Why should these baseline values remain visible in the next handoff?',
+              'What do the chronic pulse and sodium values add to our handoff?',
             keyCues: [
               'Both values are abnormal by some reference ranges but unchanged for Martin.',
               'New findings must be compared with his actual baseline.',
             ],
             reasoning:
-              'Baseline context helps distinguish an established abnormality from a new trajectory. It neither proves the values are harmless nor makes them the explanation for a future acute focal change.',
+              'Chronic mild hyponatremia can affect neurologic reserve, but a stable sodium value does not readily explain an abrupt one-sided deficit. Baseline values help the team judge what is new while still assessing acute structural, metabolic and medication-related causes.',
             debrief:
               'Keep chronic abnormalities in view while avoiding anchoring on them.',
           },
           'c',
           [
             [
-              'They establish that a later consciousness change would be metabolic rather than structural',
+              'They make an electrolyte-related explanation more likely if confusion develops',
               'A chronic sodium result cannot determine the cause of a future change. That conclusion would skip the new examination and other possible contributors.',
             ],
             [
-              'They justify reducing neurologic observations while the CT remains reassuring',
+              'They support spacing observations while the current examination remains reassuring',
               'Baseline values do not replace observation orders. They help interpret changes but do not establish that continued assessment is unnecessary.',
             ],
             [
-              'They distinguish chronic findings from a new change without excluding other causes',
+              'They help separate established findings from new changes without excluding another cause',
               'The comparison makes a future handoff more precise. A new symptom cluster still requires assessment even when chronic abnormalities remain unchanged.',
             ],
             [
-              'They identify the two measurements that should determine the urgency of every later change',
+              'They provide the main reference values for deciding how urgently to reassess him',
               'Urgency depends on the complete current pattern. Restricting attention to two familiar values can conceal changes in consciousness, language or movement.',
             ],
           ]
@@ -254,7 +254,7 @@ export const bloomNeuroCase: ClinicalCase = {
               'BP 154/84 mm Hg; RR 18/min; SpO2 96%; bedside glucose 108 mg/dL.',
             ],
             prompt:
-              'Which action applies the escalation pathway to Martin’s current findings?',
+              'His examination has changed. What should we do next under the observation pathway?',
             keyCues: [
               'There is a new consciousness change with worsening symptoms.',
               'The earlier CT predates this change.',
@@ -267,19 +267,19 @@ export const bloomNeuroCase: ClinicalCase = {
           'c',
           [
             [
-              'Repeat the sodium test before contacting the reviewing clinician',
+              'Repeat the sodium urgently, then use the result to guide the bedside review',
               'Repeat chemistry may be useful in parallel, but an unchanged chronic sodium value is not a reason to make urgent bedside assessment wait.',
             ],
             [
-              'Treat the nausea first and judge urgency by the response to the antiemetic',
+              'Give the prescribed antiemetic and use the immediate response to set the review priority',
               'Symptom treatment does not evaluate the new consciousness change. Relief of nausea would not exclude evolving intracranial injury.',
             ],
             [
-              'Request urgent bedside review while reassessing ABCs and the component examination',
+              'Request urgent bedside review while reassessing ABCs and each GCS component',
               'This addresses present deterioration and gives the team specific findings. A second observer may confirm immediately, but unavailable confirmation should not delay clinical review.',
             ],
             [
-              'Use the next scheduled observation to determine whether the lower score persists',
+              'Repeat the component examination at the next scheduled check to establish the trend',
               'This ignores the combination of new reduced alertness, severe worsening headache and repeated vomiting. The schedule must not become a reason to postpone reassessment.',
             ],
           ]
@@ -298,7 +298,7 @@ export const bloomNeuroCase: ClinicalCase = {
               'Both pupils remain equal and reactive; glucose is 110 mg/dL.',
             ],
             prompt:
-              'Which TWO actions best support the immediate bedside handoff?',
+              'Which TWO points should lead our immediate handoff to the reviewing team?',
             keyCues: [
               'The motor asymmetry is new.',
               'The current deterioration followed the earlier scan.',
@@ -311,23 +311,23 @@ export const bloomNeuroCase: ClinicalCase = {
           ['a', 'd'],
           [
             [
-              'Report the last normal examination, current component scores and new right-arm drift',
+              'The last normal examination, current GCS components and new right-arm drift',
               'These observations make the deterioration reproducible and time linked. They support urgent assessment without requiring the nurse to establish the final diagnosis.',
             ],
             [
-              'Lead with the chronic low sodium as the most likely cause of the new weakness',
+              'The chronic sodium value as the leading explanation for the weakness',
               'The chronic value is relevant context but does not explain a new lateralized motor deficit well. Leading with that assumption can bias the receiving team.',
             ],
             [
-              'Delay the handoff until the complete medication administration history is reconciled',
+              'The complete medication reconciliation before giving the current examination',
               'The verified information can be communicated immediately and updated. An incomplete secondary detail should not hold up urgent assessment of a changing examination.',
             ],
             [
-              'Communicate the verified apixaban dose time and the time of the available CT',
+              'The verified apixaban dose time and when the available CT was performed',
               'Drug exposure and imaging timing help the team judge the current risk and investigations. A routine INR would not reliably exclude an apixaban effect.',
             ],
             [
-              'Use equal pupils to describe the neurologic examination as unchanged',
+              'The equal pupil findings as the main indicator of neurologic stability',
               'Pupils are only one part of the examination. Equal pupils cannot cancel reduced alertness and newly asymmetric movement.',
             ],
           ]
@@ -338,26 +338,27 @@ export const bloomNeuroCase: ClinicalCase = {
           skill: 'analyze_cues',
           format: 'matrix',
           objective:
-            'Separate current focal evidence, a reversible-mimic check and historical reassurance.',
+            'Determine whether each finding shows deterioration, weakens an alternative cause or describes an earlier assessment.',
           update:
             '08:27: The reviewing clinician is at the bedside. Martin remains confused, and right-arm drift persists. No sedative has been given.',
           observations: [
             'Current glucose is 110 mg/dL.',
             'The 05:00 scan preceded the new examination; pupils remain equal.',
           ],
-          prompt: 'Assign the most useful evidentiary role to each finding.',
+          prompt:
+            'Determine how each finding contributes to clinical judgment regarding an acute neurologic change.',
           keyCues: [
             'The motor change is new and asymmetric.',
             'The glucose and earlier image answer different questions.',
           ],
           reasoning:
-            'Distinguishing the roles of evidence prevents a normal test or older image from being treated as a counterweight to every current abnormal finding.',
+            'New one-sided weakness suggests a change in the pathways controlling movement and requires urgent reassessment. Glucose of 110 mg/dL makes hypoglycemia less likely; inadequate glucose can impair brain function and mimic a neurologic emergency. An earlier CT describes that earlier moment and cannot rule out a new bleed or evolving ischemia.',
           debrief:
             'Ask what a finding supports, what it weakens and which question it cannot answer.',
           columns: [
-            { id: 'focal', text: 'Current focal evidence' },
-            { id: 'mimic', text: 'Reversible-mimic assessment' },
-            { id: 'history', text: 'Historical information' },
+            { id: 'focal', text: 'Supports current neurologic deterioration' },
+            { id: 'mimic', text: 'Helps exclude an alternative cause' },
+            { id: 'history', text: 'Provides historical context' },
           ],
           rows: [
             {
@@ -365,7 +366,7 @@ export const bloomNeuroCase: ClinicalCase = {
               text: 'Right-arm drift absent at 07:30 and present now',
               correct: 'focal',
               rationale:
-                'The new side-specific change is current focal evidence. Its cause remains to be investigated despite normal pupils and an earlier reassuring image.',
+                'New one-sided drift shows loss of previously intact motor function. Equal pupils and an earlier scan cannot cancel this current deterioration; the cause still needs investigation.',
             },
             {
               id: 'glucose',
@@ -397,7 +398,7 @@ export const bloomNeuroCase: ClinicalCase = {
               'Chronic sodium remains 130 mmol/L; RR and oxygenation remain adequate.',
             ],
             prompt:
-              'Which working explanation best organizes the current pattern?',
+              'Which explanation best accounts for the worsening language, alertness and right-arm weakness?',
             keyCues: [
               'Consciousness and language continue to worsen.',
               'A new focal deficit follows head trauma with anticoagulant exposure.',
@@ -410,19 +411,19 @@ export const bloomNeuroCase: ClinicalCase = {
           'b',
           [
             [
-              'Metabolic encephalopathy from the chronic sodium value',
+              'Diffuse metabolic encephalopathy related to the chronic electrolyte imbalance',
               'A chronic abnormality can contribute to vulnerability, but it does not explain the acute lateralized deficit and progressive language change as well as an intracranial complication.',
             ],
             [
-              'An evolving structural intracranial complication requiring urgent investigation',
+              'Progressive neurologic deterioration from an evolving intracranial process',
               'The linked trajectory of altered consciousness, language impairment and asymmetric movement after trauma is the key pattern. Anticoagulant exposure increases concern without proving hemorrhage.',
             ],
             [
-              'Routine postconcussive symptoms amplified by fatigue',
+              'Expected fluctuation during recovery from a mild traumatic brain injury',
               'Headache and fatigue may persist after concussion. New focal weakness and progressive loss of verbal function should not be assigned to routine recovery.',
             ],
             [
-              'An unwitnessed seizure with an expected postictal recovery',
+              'Transient neurologic dysfunction following an unwitnessed seizure',
               'A seizure remains possible, but no observed event or improving recovery supports making it the organizing explanation. Progressive deficits still require urgent structural assessment.',
             ],
           ]
@@ -441,7 +442,7 @@ export const bloomNeuroCase: ClinicalCase = {
               'INR is 1.1; last apixaban dose and renal information are available.',
             ],
             prompt:
-              'Which revision most improves the proposed handoff, “He is stable because his INR and pupils are normal”?',
+              'A colleague says, “His INR and pupils are normal, so he is stable.” Which handoff best corrects that assessment?',
             keyCues: [
               'Hemorrhage and a changed examination are confirmed.',
               'Routine INR does not reliably exclude apixaban effect.',
@@ -454,19 +455,19 @@ export const bloomNeuroCase: ClinicalCase = {
           'd',
           [
             [
-              'Lead with current pressure and INR, and add anticoagulant-exposure details after the repeat renal panel is available',
+              'Lead with pressure and INR; update the anticoagulant history after the renal panel returns',
               'Pressure and renal information are relevant, but verified exposure and current neurologic findings should not wait for another test. Routine INR does not reliably exclude an apixaban effect or establish stability.',
             ],
             [
-              'Report the current CT and total GCS, and send the component and focal examination details only in the written record',
+              'Lead with the CT and total GCS; send the component scores and focal findings in the written record',
               'The lesion and total are useful, but the receiving team also needs a direct description of what changed and the current asymmetry. A total alone can conceal the response domain that worsened.',
             ],
             [
-              'Report the lesion and last apixaban dose, and begin transport coordination once the prescribed reversal pathway is completed',
+              'Report the lesion and last apixaban dose; arrange transport once the reversal pathway is completed',
               'The lesion and exposure belong in the handoff, but coordination can proceed in parallel with prescribed treatment and reassessment. Movement still requires the responsible team to establish stabilization and readiness.',
             ],
             [
-              'Report the lesion, time-linked component and focal changes, and verified exposure; coordinate readiness, support and prescribed reversal care in parallel',
+              'Report the lesion, time-linked GCS components, focal changes and apixaban exposure; coordinate transport support and prescribed reversal care together',
               'This supplies the current examination and exposure while preserving coordinated time-sensitive care. It supports prompt preparation without assuming that logistical readiness alone authorizes movement.',
             ],
           ]
@@ -485,7 +486,7 @@ export const bloomNeuroCase: ClinicalCase = {
             'The receiving service has requested current examination and airway-support information.',
           ],
           prompt:
-            'Judge whether each conclusion is supported by the present response.',
+            'Which conclusions can we support after the nausea and oxygen saturation improve?',
           keyCues: [
             'Symptom relief is not neurologic recovery.',
             'A changing brain injury requires an explicit monitored-transfer plan.',
@@ -536,7 +537,7 @@ export const bloomNeuroCase: ClinicalCase = {
             'Both clinical goals matter; selecting one additional bundle does not cancel the other standing observations.',
           ],
           prompt:
-            'Build one additional safety bundle with a clinical goal, a matching reassessment and a matching failure trigger.',
+            'Before departure, assemble one focused safety check: the goal, the assessment that tests it and the change that would stop transfer.',
           keyCues: [
             'The abnormal neurologic examination remains the current comparator.',
             'Reduced consciousness and recent vomiting also make airway and breathing readiness important.',
@@ -551,19 +552,19 @@ export const bloomNeuroCase: ClinicalCase = {
               'Choose the additional clinical goal',
               [
                 [
-                  'Make further intracranial deterioration detectable during the final readiness review',
+                  'Track further intracranial deterioration during the final readiness review',
                   'This goal addresses the confirmed lesion and persisting abnormal examination. It needs a current component and focal examination, not a surrogate measure of comfort.',
                 ],
                 [
-                  'Use relief of nausea as the principal evidence that the neurologic threat has resolved',
+                  'Use the improvement in nausea to guide the remaining neurologic observation needs',
                   'Less nausea is useful symptom improvement, but the lesion and abnormal examination persist. This goal would treat a partial response as resolution of the central threat.',
                 ],
                 [
-                  'Confirm that the current airway and ventilation assessment supports the clinician’s transport-readiness decision',
+                  'Confirm that airway protection and ventilation support the transport-readiness decision',
                   'This is a separate valid goal in a patient with reduced consciousness and recent vomiting. It requires direct assessment and appropriate rescue capability, while the neurologic plan continues.',
                 ],
                 [
-                  'Establish medication safety primarily from a normal routine INR before the transport review',
+                  'Use the current routine INR to guide the final anticoagulant safety check',
                   'Routine INR does not reliably establish absence of an apixaban effect. Medication assessment needs the actual exposure and the authorized reversal plan, not this isolated laboratory surrogate.',
                 ],
               ],
@@ -575,19 +576,19 @@ export const bloomNeuroCase: ClinicalCase = {
               'Specify the evidence for that goal',
               [
                 [
-                  'Use stable blood pressure and oxygen saturation as the principal evidence that the focal examination has recovered',
+                  'Use blood pressure and saturation trends to judge whether the focal examination is improving',
                   'Those observations matter but do not demonstrate recovery of language, consciousness or side-specific movement. They cannot establish the neurologic goal.',
                 ],
                 [
-                  'Compare current GCS components, pupils and right-arm movement with the latest documented examination',
+                  'Compare GCS components, pupils and right-arm movement with the latest examination',
                   'These observations can detect further neurologic change. They address the intracranial-deterioration goal, while direct airway and breathing checks continue separately.',
                 ],
                 [
-                  'Compare the current total GCS only with the original CT report and omit the component and side-specific findings',
+                  'Compare the total GCS with the earlier CT report when deciding whether the findings have changed',
                   'A total and an earlier image do not identify which response changed or whether focal weakness progressed. The current examination needs its own reproducible comparison.',
                 ],
                 [
-                  'Assess secretion handling, breathing rate, depth and effort, and the available ventilation monitoring with the clinical team',
+                  'Assess secretion handling, breathing depth, rate, effort and available ventilation monitoring',
                   'These findings address airway and ventilation readiness. Preserved saturation alone would not establish adequate ventilation or the ability to manage secretions.',
                 ],
               ],
@@ -599,19 +600,19 @@ export const bloomNeuroCase: ClinicalCase = {
               'Define the failure response for that goal',
               [
                 [
-                  'Obtain immediate bedside help and airway or ventilation support for new secretion difficulty, shallow breathing or reduced respiratory effort',
+                  'Get immediate bedside help and airway or ventilation support for new secretion difficulty or reduced breathing effort',
                   'These changes directly threaten the airway or ventilation goal and require immediate support and renewed readiness assessment. A favorable saturation does not cancel them.',
                 ],
                 [
-                  'Complete the next scheduled image before reporting a new decline in the component examination',
+                  'Arrange the next scan before escalating a further change in the component examination',
                   'New clinical deterioration needs prompt review while investigations are arranged. A future image should not become a prerequisite for communicating a changed examination.',
                 ],
                 [
-                  'Wait for a repeat INR before deciding whether a new consciousness change changes readiness',
+                  'Repeat the INR before deciding whether a new consciousness change affects readiness',
                   'The examination change itself needs urgent assessment. Routine INR neither explains that change nor reliably excludes an apixaban effect.',
                 ],
                 [
-                  'Stop departure and request immediate clinical reassessment for a further GCS component drop, new pupil change or worsening focal weakness',
+                  'Pause departure for immediate reassessment of a further GCS component drop, pupil change or worsening focal weakness',
                   'These findings directly test failure of the neurologic-stability goal. They require current assessment and a renewed transport decision rather than relying on the previous handoff.',
                 ],
               ],
@@ -664,7 +665,7 @@ export const bloomNeuroCase: ClinicalCase = {
             'The active orders and administration record are available beside the current observations.',
           ],
           prompt:
-            'Rebuild one additional waiting-period bundle that connects its goal with evidence and an actionable contingency.',
+            'Transport is delayed. Assemble one focused plan linking the priority, a check that tests it and the response if that check fails.',
           keyCues: [
             'A longer transition creates a risk of unfinished or conflicting medication instructions.',
             'Blood pressure, oxygenation and ventilation remain relevant to avoiding secondary brain injury.',
@@ -679,19 +680,19 @@ export const bloomNeuroCase: ClinicalCase = {
               'Choose the additional goal during the delay',
               [
                 [
-                  'Treat the unchanged examination as permission to return to the usual home-medication schedule',
+                  'Resume the home medication schedule while the examination remains unchanged',
                   'A brief unchanged interval does not reverse the active hold and reversal decisions made for the intracranial bleed. Restart requires an explicit prescribing decision.',
                 ],
                 [
-                  'Protect the active anticoagulant hold and prescribed reversal pathway through the delayed transition',
+                  'Maintain the anticoagulant hold and prescribed reversal pathway during the delay',
                   'This goal prevents a copied home list, unclear administration state or unfinished handoff from changing the authorized plan during the longer wait.',
                 ],
                 [
-                  'Use the transport departure time as the main criterion for deciding whether current observations can be reduced',
+                  'Use the revised departure time to determine the interval between observations',
                   'Observation needs follow the current clinical state and orders. A logistics estimate cannot establish that a reduced assessment schedule is appropriate.',
                 ],
                 [
-                  'Preserve the clinician’s current blood-pressure, oxygenation and ventilation goals while departure is delayed',
+                  'Maintain the prescribed blood-pressure, oxygenation and ventilation goals during the delay',
                   'This is a valid physiologic goal because secondary hypoxia, abnormal ventilation or inadequate pressure can worsen brain injury. It uses the written individualized plan rather than an independently selected target.',
                 ],
               ],
@@ -703,19 +704,19 @@ export const bloomNeuroCase: ClinicalCase = {
               'Select evidence that verifies the chosen goal',
               [
                 [
-                  'Compare current pressure, oxygenation and breathing observations with the clinician’s written goals and ordered support',
+                  'Compare pressure, oxygenation and breathing findings with the written goals and prescribed support',
                   'This tests the physiologic-stability goal directly. It should include breathing assessment rather than treating saturation as a complete description of ventilation.',
                 ],
                 [
-                  'Use the absence of a new complaint to infer that all medication and physiologic tasks are complete',
+                  'Use the current symptom report to check whether medication and physiologic support tasks are complete',
                   'The patient may not recognize an order discrepancy or an early physiologic problem. Completion requires the relevant records and observations rather than silence.',
                 ],
                 [
-                  'Reconcile the last apixaban dose, active hold, prescribed reversal orders and actual administration times before the next handoff',
+                  'Reconcile the last apixaban dose, active hold, reversal orders and actual administration times',
                   'These records test medication continuity. A normal routine INR or improving nausea does not establish that the authorized pathway has been completed or conveyed.',
                 ],
                 [
-                  'Use the earlier normal INR as evidence that the hold and reversal instructions no longer need review',
+                  'Use the earlier INR to check whether the anticoagulant hold still needs review',
                   'Routine INR does not reliably quantify the apixaban effect and does not document what was prescribed or administered. It cannot verify medication continuity.',
                 ],
               ],
@@ -727,19 +728,19 @@ export const bloomNeuroCase: ClinicalCase = {
               'Specify what breaks the selected safety condition',
               [
                 [
-                  'Wait for the transport vehicle before acting on an unresolved medication instruction',
+                  'Resolve an uncertain medication instruction with the transport team when they arrive',
                   'An unreviewed or conflicting administration instruction can become an error during the delay. It needs clarification with the prescribing team before a dose is given or a handoff is treated as complete.',
                 ],
                 [
-                  'Clarify any copied restart, uncertain reversal administration or interrupted prescribed pathway with the prescriber and pharmacist before it leads to a dose or transfer',
+                  'Clarify a copied restart order, uncertain reversal dose or interrupted pathway with the prescriber and pharmacist before a dose or transfer',
                   'This contingency responds directly to a medication-continuity failure. It preserves authorized treatment without independently selecting a reversal agent or changing a dose.',
                 ],
                 [
-                  'Attribute a new low pressure to the delay itself and use the original departure decision',
+                  'Reassess a new low pressure against the original readiness decision while awaiting transport',
                   'A new physiologic abnormality changes the current safety picture. The previous transport decision must be reconsidered rather than reused without assessment.',
                 ],
                 [
-                  'Obtain immediate bedside review for pressure below the written goal, new hypoxemia or inadequate ventilation and provide support under the prescribed pathway',
+                  'Get immediate bedside review for pressure below the written goal, new hypoxemia or inadequate ventilation; support care under the prescribed pathway',
                   'These changes show that the physiologic goal may no longer be met. They require current assessment and treatment support, not a wait for transport or a new written summary.',
                 ],
               ],
@@ -797,12 +798,12 @@ export const bloomNeuroCase: ClinicalCase = {
             objective:
               'Recall the distinction between ventilation and oxygenation.',
             update:
-              '12:45: Elena is stable while the nurse checks the respiratory observation equipment before prescribed analgesia.',
+              '12:45: Elena is alert and breathing comfortably. Before analgesia, the team confirms which respiratory observations describe ventilation.',
             observations: [
               'Respirations are regular and unlabored at 16/min.',
               'SpO2 is 96% on room air.',
             ],
-            prompt: 'What does ventilation describe?',
+            prompt: 'When we discuss ventilation, what are we describing?',
             keyCues: [
               'Ventilation concerns movement of air.',
               'Oxygen saturation measures a different aspect of respiratory function.',
@@ -819,15 +820,15 @@ export const bloomNeuroCase: ClinicalCase = {
               'This is ventilation. Respiratory rate alone still needs depth, effort and clinical context to judge whether the movement is adequate.',
             ],
             [
-              'The percentage of hemoglobin carrying oxygen',
+              'The proportion of hemoglobin carrying oxygen',
               'That describes oxygen saturation rather than air movement. A satisfactory saturation does not independently establish adequate ventilation.',
             ],
             [
-              'The amount of oxygen delivered by a nasal cannula',
+              'Movement of oxygen from the alveoli into blood',
               'This describes a treatment input. It does not show how effectively the patient moves air or eliminates carbon dioxide.',
             ],
             [
-              'The blood pressure supporting respiratory muscles',
+              'Blood flow through the pulmonary circulation',
               'Circulation contributes to oxygen delivery, but blood pressure is not the definition of ventilation or a substitute for respiratory assessment.',
             ],
           ]
@@ -840,13 +841,12 @@ export const bloomNeuroCase: ClinicalCase = {
             objective:
               'Recall the purpose of naloxone in suspected opioid respiratory depression.',
             update:
-              '12:47: The team confirms the rescue pathway before analgesia. Elena remains alert with no respiratory compromise.',
+              '12:47: Elena remains alert without respiratory compromise. The team confirms the naloxone rescue plan before opioid analgesia.',
             observations: [
               'No opioid has been administered yet.',
               'Naloxone is available through the institutional pathway if clinically indicated.',
             ],
-            prompt:
-              'Which medication effect is naloxone intended to antagonize?',
+            prompt: 'Which effect are we trying to reverse with naloxone?',
             keyCues: [
               'Naloxone acts at opioid receptors.',
               'It is not a treatment for every cause of reduced consciousness.',
@@ -859,11 +859,11 @@ export const bloomNeuroCase: ClinicalCase = {
           'c',
           [
             [
-              'The structural effect of a traumatic brain contusion',
+              'Reduced alertness from the traumatic contusion',
               'Naloxone does not remove contused tissue or reverse mass effect. Structural injury remains under assessment even when opioid effects are also possible.',
             ],
             [
-              'The muscle weakness caused by a low glucose concentration',
+              'Reduced alertness from a low glucose concentration',
               'Hypoglycemia requires its own evaluation and treatment pathway. Naloxone is not a replacement for checking a reversible metabolic mimic.',
             ],
             [
@@ -871,7 +871,7 @@ export const bloomNeuroCase: ClinicalCase = {
               'This is the target effect. Airway and ventilation support remain essential, and the response does not exclude another simultaneous cause of altered consciousness.',
             ],
             [
-              'The pain-related splinting caused by a rib fracture',
+              'Shallow breathing caused by pain-related splinting',
               'Naloxone may reverse opioid analgesia and worsen pain. It is used to address opioid toxicity, not to provide the analgesia needed for effective breathing.',
             ],
           ]
@@ -884,13 +884,13 @@ export const bloomNeuroCase: ClinicalCase = {
             objective:
               'Explain how low alveolar ventilation can raise carbon dioxide.',
             update:
-              '12:50: Elena is unchanged. The nurse reviews why depth of breathing matters during opioid monitoring.',
+              '12:50: Elena remains at baseline. During the analgesia review, the team discusses why breathing depth matters as well as rate.',
             observations: [
               'A patient can have breaths that are counted but unusually shallow.',
               'Carbon dioxide elimination depends on effective alveolar ventilation.',
             ],
             prompt:
-              'Why can a slower, shallower breathing pattern increase carbon dioxide?',
+              'Why would slower, shallower breathing allow her carbon dioxide to rise?',
             keyCues: [
               'Less effective air reaches gas-exchanging units.',
               'Counting breaths alone can miss inadequate depth.',
@@ -903,16 +903,16 @@ export const bloomNeuroCase: ClinicalCase = {
           'd',
           [
             [
-              'Supplemental oxygen directly removes carbon dioxide more slowly',
+              'Oxygen therapy reduces the amount of carbon dioxide carried in each breath',
               'Oxygen supplementation is not the primary mechanism of carbon dioxide removal. The relevant problem here is reduced effective ventilation.',
             ],
             [
-              'A slower pulse increases carbon dioxide production in the lungs',
+              'The slower rate increases metabolic carbon dioxide production',
               'Carbon dioxide is produced by tissue metabolism and exhaled through ventilation. This explanation does not connect the shallow breaths to reduced elimination.',
             ],
             [
-              'Shallow breaths increase oxygen binding enough to retain carbon dioxide',
-              'Hemoglobin binding is not the key explanation for this monitoring problem. The central issue is inadequate ventilation of gas-exchanging alveoli.',
+              'Shallow breaths increase the amount of carbon dioxide diffusing into the blood',
+              'Carbon dioxide is generated in tissues and must be carried to ventilated alveoli for exhalation. The rise here reflects reduced clearance during shallow breathing, rather than a primary increase in diffusion into blood.',
             ],
             [
               'Less effective alveolar air movement reduces carbon dioxide elimination',
@@ -928,13 +928,13 @@ export const bloomNeuroCase: ClinicalCase = {
             objective:
               'Explain why an opioid response cannot exclude simultaneous brain injury.',
             update:
-              '12:52: Elena remains at baseline. The nurse anticipates how to interpret a future response to an opioid antagonist if one becomes necessary.',
+              '12:52: Elena is unchanged. The team discusses how a response to naloxone would inform reassessment if respiratory depression occurred.',
             observations: [
               'A traumatic contusion is already documented.',
               'A medication effect and a structural injury affect different mechanisms.',
             ],
             prompt:
-              'If breathing later improves after naloxone, what would that response mean?',
+              'If her breathing improves with naloxone, what could we conclude?',
             keyCues: [
               'A treatment response provides evidence about its target mechanism.',
               'Two causes can coexist.',
@@ -947,19 +947,19 @@ export const bloomNeuroCase: ClinicalCase = {
           'b',
           [
             [
-              'It would establish that further neurologic observations are unnecessary',
+              'Medication-related sedation would become the main focus of subsequent neurologic observation',
               'An opioid response does not eliminate the documented injury or the need for ordered observations. Other contributors must still be assessed.',
             ],
             [
-              'It would support an opioid contribution while leaving other neurologic causes under assessment',
+              'An opioid contribution would be supported, while other neurologic causes remain under assessment',
               'This matches what the response can show. Persistent or new focal findings would still need urgent investigation despite improved breathing.',
             ],
             [
-              'It would show that the contusion had resolved',
+              'Improved breathing would suggest the contusion is no longer affecting her examination',
               'Naloxone does not treat a contusion. Improvement in a respiratory mechanism cannot establish resolution of a structural lesion.',
             ],
             [
-              'It would make any persistent weakness most likely a residual medication effect',
+              'Persistent weakness would be more consistent with a residual medication effect',
               'A persistent asymmetric deficit is not well explained by a global sedating effect. The response cannot safely assign every remaining finding to the medication.',
             ],
           ]
@@ -977,7 +977,8 @@ export const bloomNeuroCase: ClinicalCase = {
               'E3 V4 M6, GCS 13, compared with 15 before the opioid.',
               'BP 132/76 mm Hg; pulse 90/min; bedside glucose 186 mg/dL.',
             ],
-            prompt: 'Which action should the nurse initiate now?',
+            prompt:
+              'Elena is difficult to keep awake and breathing shallowly. What should we initiate now?',
             keyCues: [
               'Current hypoventilation and hypoxemia require immediate support.',
               'The known brain injury remains relevant.',
@@ -990,7 +991,7 @@ export const bloomNeuroCase: ClinicalCase = {
           'b',
           [
             [
-              'Obtain another glucose before asking for respiratory help',
+              'Repeat the bedside glucose, then decide whether respiratory assistance is needed',
               'A current glucose is already available and does not support hypoglycemia. Repeating it first would delay support for the demonstrated breathing problem.',
             ],
             [
@@ -998,11 +999,11 @@ export const bloomNeuroCase: ClinicalCase = {
               'This applies the pathway to the current threat. The team can investigate medication and structural contributors while providing necessary respiratory support.',
             ],
             [
-              'Apply oxygen and wait for the saturation to normalize before reassessing breathing depth',
+              'Apply oxygen and use the saturation response to decide whether ventilation support is needed',
               'Oxygenation support is useful but does not by itself establish adequate ventilation. The shallow slow pattern requires active reassessment and urgent support.',
             ],
             [
-              'Complete the neurologic examination before beginning respiratory rescue',
+              'Complete the component neurologic examination, then start respiratory support',
               'Neurologic assessment continues during the response, but a prolonged diagnostic sequence must not postpone support of impaired airway or breathing.',
             ],
           ]
@@ -1021,7 +1022,7 @@ export const bloomNeuroCase: ClinicalCase = {
               'Pupils remain equal and reactive.',
             ],
             prompt:
-              'Which TWO observations should be actively reassessed and communicated during rescue?',
+              'Which TWO findings should we reassess and communicate while respiratory rescue continues?',
             keyCues: [
               'Ventilation is changing under support.',
               'A newly focal motor finding has appeared.',
@@ -1034,23 +1035,23 @@ export const bloomNeuroCase: ClinicalCase = {
           ['b', 'e'],
           [
             [
-              'Oxygen saturation without a paired breathing-depth assessment as the main marker of rescue success',
+              'Saturation as the main measure of rescue success, with breathing depth reviewed afterward',
               'Oximetry remains part of rescue monitoring, but supplemental oxygen can improve saturation despite inadequate ventilation. It cannot be the main substitute for reassessing breathing depth, rate and consciousness while the new focal deficit is communicated separately.',
             ],
             [
-              'Breathing depth, rate, consciousness and the response to assisted ventilation',
+              'Breathing depth, rate, consciousness and response to assisted ventilation',
               'These observations help judge the immediate respiratory support and possible opioid contribution. Saturation alone would leave important ventilation information missing.',
             ],
             [
-              'The original CT report as the final explanation for the current weakness',
+              'The original CT as the leading explanation for the new weakness',
               'The earlier scan establishes known injury but does not characterize the new change. Its timing should be communicated without treating it as a current assessment.',
             ],
             [
-              'Persistent rib pain as the deciding reason to repeat the opioid now',
+              'Persistent rib pain as the main reason to repeat opioid analgesia',
               'Pain still matters, but additional opioid exposure requires reassessment after respiratory depression. A pain score alone cannot establish medication safety.',
             ],
             [
-              'The new right-leg weakness compared with the prior symmetric examination',
+              'The new right-leg weakness compared with the earlier symmetric examination',
               'This is a new focal finding and should reach the reviewing clinician promptly. A plausible medication effect does not adequately explain away asymmetry.',
             ],
           ]
@@ -1069,7 +1070,7 @@ export const bloomNeuroCase: ClinicalCase = {
             'Right-leg weakness is new; reduced alertness accompanies both concerns.',
           ],
           prompt:
-            'Classify how each finding contributes to the competing explanations.',
+            'How does each finding help us separate an opioid effect from another neurologic problem?',
           keyCues: [
             'Respiratory depression fits an opioid mechanism.',
             'A focal deficit requires a separate structural assessment.',
@@ -1120,7 +1121,8 @@ export const bloomNeuroCase: ClinicalCase = {
               'E4 V4 M6, GCS 14; the right-leg asymmetry persists.',
               'The team is arranging urgent repeat imaging and ongoing monitored care.',
             ],
-            prompt: 'Which interpretation best integrates this response?',
+            prompt:
+              'Her breathing improves, but the right leg remains weak. Which explanation best fits the combined response?',
             keyCues: [
               'Ventilation improves after opioid-directed treatment.',
               'The focal deficit has not resolved.',
@@ -1133,19 +1135,19 @@ export const bloomNeuroCase: ClinicalCase = {
           'c',
           [
             [
-              'Treat the weakness as a transient consequence of earlier hypoxemia and use the improved ventilation to defer structural reassessment',
+              'Residual dysfunction from the earlier hypoxemia accounts for the weakness while ventilation recovers',
               'Earlier hypoxemia can affect cognition, but it does not adequately explain new unilateral weakness that persists after ventilation improves. A known contusion and new focal deficit still require urgent structural assessment rather than an assumed global recovery period.',
             ],
             [
-              'The improved carbon dioxide means the earlier deterioration was entirely medication related',
+              'The deterioration was medication related, with weakness expected to recover after the carbon dioxide normalizes',
               'The respiratory improvement supports that contribution, but persistent unilateral weakness remains unexplained. The available evidence does not support closing the structural assessment.',
             ],
             [
-              'An opioid contribution improved, while a separate focal process remains under urgent assessment',
+              'An opioid contribution has improved, while a separate focal process remains under urgent assessment',
               'This interpretation accounts for both the favorable ventilation response and the persistent asymmetry. Ongoing monitoring also anticipates recurrence of opioid effects.',
             ],
             [
-              'The focal deficit makes the respiratory response irrelevant to subsequent monitoring',
+              'A focal neurologic process accounts for the deterioration, making further medication-related surveillance a lower priority',
               'The response remains important for respiratory care and medication review. Keeping the focal concern active does not make the opioid-related information irrelevant.',
             ],
           ]
@@ -1164,7 +1166,7 @@ export const bloomNeuroCase: ClinicalCase = {
               'The opioid effect can outlast naloxone; focal weakness still requires evaluation.',
             ],
             prompt:
-              'Which appraisal best addresses the proposal to stop respiratory surveillance?',
+              'A colleague suggests stopping respiratory surveillance after naloxone. Which response best addresses the remaining risk?',
             keyCues: [
               'A favorable initial response may not persist.',
               'The neurologic and respiratory concerns remain distinct.',
@@ -1177,19 +1179,19 @@ export const bloomNeuroCase: ClinicalCase = {
           'a',
           [
             [
-              'Keep the prescribed surveillance because respiratory depression can recur despite the initial response',
+              'Continue the prescribed surveillance because respiratory depression can recur after the initial response',
               'This accounts for different drug durations and the recent rescue event. The observation plan should be individualized by the team rather than ended from one favorable measurement.',
             ],
             [
-              'Replace respiratory surveillance with pupil checks because the remaining threat is neurologic',
+              'Shift observation toward pupils and limb movement because the remaining findings are neurologic',
               'Pupil checks do not detect recurrent hypoventilation reliably and do not replace the full neurologic examination. Both monitoring needs remain active.',
             ],
             [
-              'Use a normal saturation on oxygen to decide whether further respiratory checks are needed',
+              'Use saturation on the current oxygen therapy to guide whether further respiratory checks are needed',
               'Supplemental oxygen can preserve saturation despite inadequate ventilation. Rate, depth, effort and consciousness remain necessary parts of reassessment.',
             ],
             [
-              'Treat recurrence as unlikely because naloxone has already established the medication diagnosis',
+              'Reduce respiratory checks because the naloxone response has clarified the medication contribution',
               'The target response supports an opioid contribution but does not establish that it has ended. Recurrence is precisely why the duration of the response matters.',
             ],
           ]
@@ -1208,7 +1210,7 @@ export const bloomNeuroCase: ClinicalCase = {
             'The current image and examination are concordant with a continuing intracranial concern.',
           ],
           prompt:
-            'Evaluate each conclusion against the combined respiratory and neurologic response.',
+            'Which conclusions fit both the respiratory improvement and the repeat CT findings?',
           keyCues: [
             'Respiratory recovery is partial success.',
             'Current imaging supports ongoing structural concern.',
@@ -1259,7 +1261,7 @@ export const bloomNeuroCase: ClinicalCase = {
             'Right-leg weakness and the enlarged contusion persist under specialist assessment.',
           ],
           prompt:
-            'Build one focused bundle with a clinical goal, evidence that tests it and a corresponding deterioration response.',
+            'Build one focused handoff plan: the clinical priority, the observations that test it and the change that triggers immediate review.',
           keyCues: [
             'Improved ventilation does not establish resolution of a focal deficit.',
             'A favorable naloxone response may be followed by recurrent respiratory depression.',
@@ -1274,19 +1276,19 @@ export const bloomNeuroCase: ClinicalCase = {
               'Choose the additional clinical goal',
               [
                 [
-                  'Use adequate current breathing to remove medication-related recurrence from the next handoff',
+                  'Use the current respiratory recovery to reduce the medication-related details in handoff',
                   'An initial antagonist response does not establish that the opioid effect has ended. The receiving team still needs the recent event and the active surveillance plan.',
                 ],
                 [
-                  'Make recurrence of the recent respiratory depression detectable while the team reviews subsequent analgesia',
+                  'Track recurrence of respiratory depression while the team reviews further analgesia',
                   'This goal addresses the duration mismatch and recent need for rescue. Pain care remains important, but the next medicine plan needs the team’s review rather than automatic repetition.',
                 ],
                 [
-                  'Explain the persistent unilateral weakness as an expected global sedating effect and focus the plan on comfort',
+                  'Manage the remaining unilateral weakness as part of the recovery from sedation',
                   'The new side-specific deficit is not adequately explained by generalized sedation. Its persistence with the enlarged contusion requires continued structural assessment.',
                 ],
                 [
-                  'Make further change in the focal and component neurologic examination detectable during the transition',
+                  'Track further changes in the focal findings and GCS components during the transition',
                   'This goal addresses the unresolved structural concern. It remains important even when breathing and carbon dioxide have improved after rescue.',
                 ],
               ],
@@ -1298,19 +1300,19 @@ export const bloomNeuroCase: ClinicalCase = {
               'Choose the evidence for the selected goal',
               [
                 [
-                  'Trend GCS components, pupil findings and right-versus-left leg movement against the current examination',
+                  'Trend GCS components, pupils and right-versus-left leg movement against the current examination',
                   'These observations test neurologic progression. They do not establish adequate ventilation or remove the need for respiratory surveillance.',
                 ],
                 [
-                  'Use oxygen saturation alone to determine whether the recent respiratory event can recur',
+                  'Use saturation trends to assess whether the respiratory event is likely to recur',
                   'Supplemental oxygen can preserve saturation despite inadequate ventilation. Rate, depth, effort, consciousness and available ventilation measures remain necessary.',
                 ],
                 [
-                  'Compare breathing depth, rate, effort, consciousness and available end-tidal carbon dioxide with the post-rescue baseline',
+                  'Compare breathing depth, rate, effort, consciousness and available end-tidal CO2 with the post-rescue baseline',
                   'These findings test for respiratory recurrence. They complement rather than replace the component and focal examination required for the contusion.',
                 ],
                 [
-                  'Use the first CT report as the main checkpoint for whether the current leg weakness has changed',
+                  'Use the initial CT report as the reference for judging the current leg weakness',
                   'The earlier image predates the enlarged contusion and persistent weakness. A current reproducible examination is needed to detect a further clinical change.',
                 ],
               ],
@@ -1322,19 +1324,19 @@ export const bloomNeuroCase: ClinicalCase = {
               'Choose a failure trigger for the measured goal',
               [
                 [
-                  'Use improved pain as the condition for ending the recent rescue event’s observation pathway',
+                  'Use improved pain control to guide when to step down the rescue observation pathway',
                   'Pain relief does not establish sustained ventilation or return of neurologic function. Observation changes require clinical reassessment and the authorized plan.',
                 ],
                 [
-                  'Activate immediate bedside help for recurrent shallow or slow breathing or reduced respiratory effort, supporting airway and ventilation under the rescue pathway',
+                  'Get immediate bedside help for recurrent slow or shallow breathing, supporting airway and ventilation under the rescue pathway',
                   'These findings directly challenge the respiratory goal even if saturation is temporarily maintained. The team determines further prescribed antagonist or other support.',
                 ],
                 [
-                  'Require recurrent respiratory depression and unequal pupils to appear together before seeking a renewed review',
+                  'Seek renewed review if respiratory depression recurs alongside a pupil change',
                   'Either a respiratory decline or a new neurologic change can require immediate action. Requiring both creates an unjustified combined threshold that can miss deterioration.',
                 ],
                 [
-                  'Request immediate clinical reassessment for worsening focal weakness, a new pupil change or a GCS component decline even if ventilation remains improved',
+                  'Request immediate reassessment of worsening focal weakness, a pupil change or a GCS component decline despite improved ventilation',
                   'These changes directly challenge the neurologic goal. A favorable respiratory response cannot cancel evidence of further structural progression.',
                 ],
               ],
@@ -1387,7 +1389,7 @@ export const bloomNeuroCase: ClinicalCase = {
             'A favorable saturation does not establish adequate ventilation, and a missing device does not authorize an independent waiver of the monitoring plan.',
           ],
           prompt:
-            'Construct one transport route, the evidence that its required capability is present and its failure contingency.',
+            'Assemble a transport proposal that includes the monitoring route, proof that it is ready and the reason to pause movement.',
           keyCues: [
             'The replacement-device route requires a functioning device, not merely a request for one.',
             'The alternative requires explicit clinical approval and the continuous observation and rescue capability specified in that approval.',
@@ -1402,19 +1404,19 @@ export const bloomNeuroCase: ClinicalCase = {
               'Select one conditional monitoring route',
               [
                 [
-                  'Ask the clinician to authorize a specified continuous direct respiratory-observation alternative with qualified rescue support',
+                  'Request a clinician-approved direct respiratory-observation route with qualified rescue support',
                   'This can be a legitimate route when the responsible clinician explicitly accepts its limits and required capabilities. The nurse is not independently deciding that a required device is unnecessary.',
                 ],
                 [
-                  'Proceed with saturation monitoring while leaving the missing ventilation capability for the receiving unit',
+                  'Proceed with saturation monitoring and arrange the additional ventilation monitoring at the destination',
                   'This would move the unresolved readiness question into the journey. Saturation alone does not supply the missing assessment of ventilation under supplemental oxygen.',
                 ],
                 [
-                  'Obtain suitable replacement capnography and request readiness review once the equipment-based conditions are met',
+                  'Obtain replacement capnography and request readiness review once its conditions are met',
                   'This route depends on actual device function, an informed escort and current clinical assessment. Ordering or locating equipment is not the same as verifying that it works.',
                 ],
                 [
-                  'Use improvement after the earlier naloxone dose to remove the predeparture monitoring question',
+                  'Use the post-naloxone recovery to guide whether additional predeparture monitoring is needed',
                   'An initial response does not eliminate recurrence risk or establish that the current transport arrangement has adequate monitoring and rescue capability.',
                 ],
               ],
@@ -1426,19 +1428,19 @@ export const bloomNeuroCase: ClinicalCase = {
               'Verify the selected route’s required capability',
               [
                 [
-                  'Use the last pre-rescue respiratory rate as the transport baseline',
+                  'Use the last pre-rescue respiratory rate as the reference for transport monitoring',
                   'The earlier rate describes a different clinical period and cannot establish current readiness or whether the promised monitoring capability is available.',
                 ],
                 [
-                  'Verify the replacement device produces a clinically consistent waveform and communicate current breathing and focal findings to the escort',
+                  'Verify a clinically consistent capnography waveform and brief the escort on current breathing and focal findings',
                   'This verifies the equipment-based route rather than merely assuming that a monitor in the room is functional. The patient’s current examination remains the handoff comparator.',
                 ],
                 [
-                  'Confirm the destination has respiratory monitoring without checking what is available during the journey',
+                  'Confirm respiratory monitoring at the destination while the escort prepares departure',
                   'The transport interval is part of the plan. Destination capability does not establish that ventilation can be assessed and supported while moving.',
                 ],
                 [
-                  'Confirm the clinician’s written alternative, the qualified continuous observer’s actual availability and the specified airway-rescue support before departure',
+                  'Verify the written alternative, the available qualified continuous observer and the specified airway-rescue support',
                   'This verifies the approved alternative’s prerequisites. Naming an observer without confirming uninterrupted availability or the authorized rescue support would leave the route unready.',
                 ],
               ],
@@ -1450,19 +1452,19 @@ export const bloomNeuroCase: ClinicalCase = {
               'Specify a failure condition for that route',
               [
                 [
-                  'Pause movement and obtain immediate review if the required device or waveform becomes unreliable, or if clinical breathing or neurologic findings worsen',
+                  'Pause movement for immediate review if the required device or waveform fails, or breathing or neurologic findings worsen',
                   'This protects the equipment-based route’s stated requirement. Clinical decline still needs immediate support; a display problem should not silently remove a promised capability.',
                 ],
                 [
-                  'Continue to imaging if saturation remains acceptable despite new shallow breathing',
+                  'Continue toward imaging if saturation remains acceptable while breathing becomes shallower',
                   'Saturation can remain acceptable with inadequate ventilation under oxygen. New shallow breathing changes the clinical state and requires immediate assessment rather than completion of the journey first.',
                 ],
                 [
-                  'Pause movement and obtain immediate review if the approved continuous observation or rescue support cannot be maintained, or if clinical findings worsen',
+                  'Pause movement for immediate review if approved continuous observation or rescue support cannot be maintained, or clinical findings worsen',
                   'This protects the approved alternative’s stated requirement. The plan must be reconsidered when its actual observation or rescue capability becomes unavailable.',
                 ],
                 [
-                  'Complete the next planned image before acting on a new focal deficit or declining alertness',
+                  'Complete the planned imaging sequence before escalating a new focal deficit or declining alertness',
                   'A changed examination affects immediate support and readiness. The future image is not a reason to defer reporting or responding to the current decline.',
                 ],
               ],

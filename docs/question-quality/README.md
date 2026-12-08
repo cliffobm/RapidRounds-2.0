@@ -8,7 +8,7 @@ Current bundled keyed clinical-question instances and authored classification ac
 
 | Surface | Current question instances |
 | --- | ---: |
-| evolving-case | 456 |
+| evolving-case | 744 |
 | practice | 340 |
 | legacy-quiz | 100 |
 | guided-case | 36 |
@@ -25,7 +25,7 @@ Current bundled keyed clinical-question instances and authored classification ac
 | prototype-topic-test | 8 |
 | prototype-flipped-check | 3 |
 
-All 1655 instances received a repeatable structural/linguistic scan, including 400 core questions across 100 Rapid Rounds presentations and 20 shared optional challenge definitions. 815 instances received an individual AI semantic editorial review, including 300 Practice questions. The other 840 current instances need individual semantic review, including 40 whose previous review no longer matches their content. 10 historical clue reviews are preserved outside current totals. 122 Practice questions changed learner-facing stem, prompt or choices; additional rationale edits are recorded in the per-item ledger.
+All 1943 instances received a repeatable structural/linguistic scan, including 400 core questions across 100 Rapid Rounds presentations and 20 shared optional challenge definitions. 815 instances received an individual AI semantic editorial review, including 300 Practice questions. The other 1128 current instances need individual semantic review, including 40 whose previous review no longer matches their content. 10 historical clue reviews are preserved outside current totals. 122 Practice questions changed learner-facing stem, prompt or choices; additional rationale edits are recorded in the per-item ledger.
 
 ## Four requested dimensions
 
@@ -40,7 +40,7 @@ These estimates do not validate item difficulty, discrimination or point-biseria
 
 ## Follow-up
 
-- 271 current instances have static review flags. Each finding includes the item ID, surface, exact wording and option IDs in [audit.generated.json](audit.generated.json); flags are triage suggestions and may be false positives.
+- 262 current instances have static review flags. Each finding includes the item ID, surface, exact wording and option IDs in [audit.generated.json](audit.generated.json); flags are triage suggestions and may be false positives.
 - Start with the item-specific [remaining priorities](PRIORITIES.md), then resolve the full semantic findings across case, study, legacy and prototype questions. Completed editorial reading is not clinical approval.
 - Have a named clinical educator verify accuracy, scope, urgency, contraindications and source currency. No clinical scores or signoffs were manufactured.
 - Pilot revised questions and inspect response/distractor performance before making psychometric claims.

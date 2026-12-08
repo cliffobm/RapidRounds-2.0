@@ -1,9 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
-import { caseRoomCases } from '../lib/learning/case-room'
+import {
+  caseRoomCases,
+  archivedClinicalCases,
+  clinicalCaseHref,
+} from '../lib/learning/case-room'
 import { clinicalCases } from '../lib/learning/clinical-cases'
 import { bloomStages } from '../lib/learning/blooms-taxonomy'
 import {
   availablePoints,
+  caseCredit,
   scoreCaseItem,
   type CaseItem,
 } from '../lib/learning/clinical-case-types'
@@ -119,6 +124,11 @@ for (const [storyIndex, story] of caseRoomCases.entries())
       await page
         .getByRole('button', { name: 'Start case', exact: true })
         .click()
+      const handoff = page.locator('details').filter({
+        has: page.locator('summary', { hasText: 'Admission handoff' }),
+      })
+      await expect(handoff).not.toHaveAttribute('open', '')
+      await expect(handoff.locator('p')).not.toBeVisible()
       const answers = variant.items.map(fullAnswer)
       const first = variant.items[0]!
       if (first.format !== 'single')
@@ -174,31 +184,25 @@ for (const [storyIndex, story] of caseRoomCases.entries())
           })
           .click()
       }
-      const possible = variant.items.reduce(
-        (sum, item) => sum + availablePoints(item),
-        0
-      )
-      const earned = variant.items.reduce(
-        (sum, item, i) => sum + scoreCaseItem(item, answers[i]!),
-        0
-      )
+      const { earned, possible } = caseCredit(story, variant.items, answers)
       await expect(
         page.getByRole('heading', {
           name: `${Math.round((earned / possible) * 100)}% · Case score`,
           exact: true,
         })
       ).toBeVisible()
-      const stages = page.getByRole('region', {
-        name: 'Results by Bloom level',
-        exact: true,
+      await expect(
+        page.getByText('Each decision counts equally.', { exact: false })
+      ).toBeVisible()
+      await page
+        .getByText('View your thinking progression', { exact: true })
+        .click()
+      const stages = page.getByRole('list', {
+        name: 'Bloom learning progression',
       })
       for (const stage of bloomStages)
-        await expect(
-          stages.getByRole('heading', { name: stage.title, exact: true })
-        ).toBeVisible()
-      await expect(
-        stages.getByText(/2 questions/, { exact: false })
-      ).toHaveCount(6)
+        await expect(stages).toContainText(stage.title)
+      await expect(stages.getByText('Answered', { exact: true })).toHaveCount(6)
       if (narrow || dark)
         await page.screenshot({
           path: `test-results/bloom-${narrow ? '320-light' : '390-dark'}-debrief.png`,
@@ -329,6 +333,80 @@ test('Clinical Case Room presents all learning series and preserves focused vers
   })
 })
 
+test('Saved published work opens its original questions and scoring, while the updated case starts separately', async ({
+  page,
+}) => {
+  const old = archivedClinicalCases[0]!,
+    path = old.variants[0]!,
+    index = 7
+  await page.goto(`/evolving/${old.id}`)
+  await page.evaluate(
+    ({ key, revision, answers, index }) => {
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          revision,
+          state: {
+            attemptId: 'published-case-resume',
+            variantId: 'v01',
+            mode: 'check',
+            started: true,
+            index,
+            answers,
+            selected: [],
+            complete: false,
+            updatedAt: new Date().toISOString(),
+          },
+        })
+      )
+    },
+    {
+      key: `rapidrounds-session-v1:${clinicalCaseSessionId(old)}`,
+      revision: old.revision,
+      answers: path.items.slice(0, index).map(fullAnswer),
+      index,
+    }
+  )
+  await page.goto('/progress')
+  await page
+    .locator(`a[href="${clinicalCaseHref(old)}"]`)
+    .first()
+    .click()
+  await expect(
+    page.getByRole('note', { name: 'Saved case version' })
+  ).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: path.items[index]!.prompt, exact: true })
+  ).toBeVisible()
+  await page
+    .getByRole('link', { name: 'Start the updated case', exact: false })
+    .click()
+  await expect(
+    page.getByRole('button', { name: 'Start case', exact: true })
+  ).toBeVisible()
+  await expect(
+    page.getByRole('note', { name: 'Saved case version' })
+  ).toHaveCount(0)
+  const response = await page.goto(`/evolving/${old.id}?revision=unknown`)
+  expect(response?.status()).toBe(404)
+})
+
+test('Case search narrows the expanded library without hiding saved activity access', async ({
+  page,
+}) => {
+  await page.goto('/rr')
+  const search = page.getByRole('searchbox', { name: 'Search cases' })
+  await search.fill('lithium')
+  await expect(page.locator('.case-room-card')).toHaveCount(1)
+  await expect(page.locator('.case-room-card')).toContainText('Lithium')
+  await search.fill('no-such-clinical-topic')
+  await expect(page.getByRole('status')).toContainText('No matching cases')
+  await search.fill('')
+  await expect(page.locator('.case-room-card')).toHaveCount(
+    caseRoomCases.length
+  )
+})
+
 test('A malformed twelve-question case cannot create a completed result', async ({
   page,
 }) => {
@@ -389,14 +467,7 @@ test('A high overall score still calls out an incompatible constructed plan', as
   answers[planIndex] = combinations.find(
     (answer) => scoreCaseItem(item, answer) < availablePoints(item)
   )!
-  const possible = variant.items.reduce(
-    (sum, step) => sum + availablePoints(step),
-    0
-  )
-  const earned = variant.items.reduce(
-    (sum, step, i) => sum + scoreCaseItem(step, answers[i]!),
-    0
-  )
+  const { earned, possible } = caseCredit(story, variant.items, answers)
   expect(earned / possible).toBeGreaterThan(0.9)
   await page.goto(`/evolving/${story.id}`)
   await page.evaluate(

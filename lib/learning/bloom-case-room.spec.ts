@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { bloomStages } from './blooms-taxonomy'
-import { caseRoomCases, allClinicalCases } from './case-room'
+import { caseRoomCases, allClinicalCases, clinicalCaseHref } from './case-room'
 import { clinicalCases } from './clinical-cases'
 import {
   availablePoints,
@@ -200,7 +200,7 @@ beforeEach(() => {
 })
 
 describe('Bloom clinical case-room authoring contract', () => {
-  it('adds five separately identified families without repointing the original four case identities or definitions', () => {
+  it('covers remaining topics with separately identified families without repointing the original four case identities or definitions', () => {
     expect(contentRevision(clinicalCases)).toBe('2ec5bc2e')
     expect(clinicalCases.map((c) => c.id)).toEqual([
       'neuro-deterioration',
@@ -208,20 +208,39 @@ describe('Bloom clinical case-room authoring contract', () => {
       'lithium-toxicity',
       'insulin-safety',
     ])
-    expect(caseRoomCases).toHaveLength(5)
-    expect(allClinicalCases).toHaveLength(9)
-    expect(new Set(allClinicalCases.map((c) => c.id)).size).toBe(9)
+    expect(caseRoomCases).toHaveLength(17)
+    expect(allClinicalCases).toHaveLength(21)
+    expect(new Set(allClinicalCases.map((c) => c.id)).size).toBe(21)
     expect(
       caseRoomCases
         .map((c) => c.sourceCaseId)
         .filter((id): id is string => Boolean(id))
         .sort()
-    ).toEqual(clinicalCases.map((c) => c.id).sort())
+    ).toEqual(
+      [
+        'neuro-deterioration',
+        'sepsis-reassessment',
+        'lithium-toxicity',
+        'insulin-safety',
+        'fever-neuro',
+        'pancreas-balance',
+        'skin-systemic',
+        'leg-to-lung',
+        'abdomen-turn',
+        'nutrition-context',
+        'medication-shift',
+        'kidney-trend',
+        'tavr',
+        'chest-pain',
+        'respiratory-change',
+        'fluid-loss',
+      ].sort()
+    )
     for (const story of caseRoomCases) {
       if (story.sourceCaseId) {
         expect(story.id).toBe(`case-room-${story.sourceCaseId}`)
         expect(story.revision).not.toBe(
-          clinicalCases.find((c) => c.id === story.sourceCaseId)!.revision
+          clinicalCases.find((c) => c.id === story.sourceCaseId)?.revision
         )
       } else expect(story.id).toBe('case-room-stroke-uncertainty')
       expect(story.progression).toBe('blooms')
@@ -308,20 +327,21 @@ describe('Bloom clinical case-room authoring contract', () => {
         }
       }
     }
-    expect(count).toBe(120)
-    expect(ids.size).toBe(120)
-    expect(stems.size).toBe(120)
+    expect(count).toBe(408)
+    expect(ids.size).toBe(408)
+    expect(stems.size).toBe(408)
   })
 
   it('makes every Create item construct a coherent artifact with multiple valid examples and patient-specific rubric checks', () => {
     const plans = caseRoomCases
       .flatMap((s) => s.variants.flatMap((v) => v.items))
       .filter((item): item is PlanCaseItem => item.format === 'plan')
-    expect(plans).toHaveLength(20)
+    expect(plans).toHaveLength(68)
     for (const item of plans) {
       expect(item.slots.length, item.id).toBeGreaterThanOrEqual(3)
       expect(new Set(item.slots.map((s) => s.id)).size).toBe(item.slots.length)
-      expect(item.links.length, item.id).toBeGreaterThan(0)
+      // Independent clinical parts need no extra link criterion. Links are
+      // reserved for an actual conditional relationship, not duplicate credit.
       expect(item.examples.length, item.id).toBeGreaterThanOrEqual(2)
       expect(
         new Set(item.examples.map((e) => [...e].sort().join('|'))).size
@@ -368,8 +388,8 @@ describe('Bloom clinical case-room authoring contract', () => {
       const incompatible = acceptedCombinations.find(
         (answer) => scoreCaseItem(item, answer) < availablePoints(item)
       )
-      if (item.artifact === 'handoff' && !incompatible) {
-        // Equivalent accurate handoff wordings can combine freely. The rubric
+      if (!incompatible) {
+        // Equivalent clinically sound components may combine freely. A rubric
         // must not invent a penalty merely to enforce one example's phrasing.
         for (const answer of acceptedCombinations) {
           expect(completeCaseAnswer(item, answer)).toBe(true)
@@ -433,7 +453,7 @@ describe('supported plan construction scoring and selection', () => {
         `${story.id}: always choosing the first option must not solve every plan`
       ).toBe(false)
     }
-    expect(plans).toHaveLength(20)
+    expect(plans).toHaveLength(68)
     expect(patterns.size).toBeGreaterThan(1)
     expect(examplePositions.size).toBeGreaterThan(1)
   })
@@ -544,10 +564,7 @@ describe('twelve-question case sessions and Progress', () => {
           clinicalCaseSessionSchema(story).safeParse(session).success
         ).toBe(true)
         const result = clinicalCaseAttempt(story, session, now)
-        const possible = path.items.reduce(
-          (sum, item) => sum + availablePoints(item),
-          0
-        )
+        const possible = 12
         expect(result).toMatchObject({
           contentId: story.id,
           revision: story.revision,
@@ -557,7 +574,7 @@ describe('twelve-question case sessions and Progress', () => {
           answered: 12,
           assisted: 0,
           credit: { earned: possible, possible },
-          href: `/evolving/${story.id}`,
+          href: clinicalCaseHref(story),
         })
         expect(result.responses).toHaveLength(12)
         expect(result.skills.length).toBeLessThanOrEqual(6)
@@ -571,12 +588,12 @@ describe('twelve-question case sessions and Progress', () => {
         expect(recordAttempt(result)).toBe(true)
         learningStorage.setItem(keyFor(story), envelope(story, session))
       }
-    expect(readAttempts(learningStorage.getItem(historyKey))).toHaveLength(10)
+    expect(readAttempts(learningStorage.getItem(historyKey))).toHaveLength(34)
     expect(
       readProgress().attempts.filter((a) =>
         caseRoomCases.some((c) => c.id === a.contentId)
       )
-    ).toHaveLength(10)
+    ).toHaveLength(34)
   })
 
   it('counts guided assistance for all twelve decisions and retains partial plan credit rather than marking the whole plan correct', () => {
@@ -658,8 +675,8 @@ describe('twelve-question case sessions and Progress', () => {
     const progress = readProgress()
     expect(progress.unfinished).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ href: `/evolving/${original.id}` }),
-        expect.objectContaining({ href: `/evolving/${room.id}` }),
+        expect.objectContaining({ href: clinicalCaseHref(original) }),
+        expect.objectContaining({ href: clinicalCaseHref(room) }),
       ])
     )
     expect(

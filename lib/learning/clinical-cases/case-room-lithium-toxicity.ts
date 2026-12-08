@@ -105,11 +105,11 @@ const e = lithiumToxicityCase.variants[1]!
 export const bloomLithiumCase: ClinicalCase = {
   ...lithiumToxicityCase,
   id: 'case-room-lithium-toxicity',
-  revision: '2026-12-07.1-bloom',
+  revision: '2026-12-08.1-bloom',
+  scoringModel: 'equal-decisions-v1',
   progression: 'blooms',
   sourceCaseId: 'lithium-toxicity',
-  summary:
-    'Move from lithium fundamentals to interpreting discordant trends and constructing a safe ongoing-care plan.',
+  summary: 'Connect drug exposure, kidney function and neurologic changes.',
   variants: [
     {
       ...n,
@@ -128,27 +128,27 @@ export const bloomLithiumCase: ClinicalCase = {
             'No further lithium will be given before the clinician completes the medication review.',
           ],
           prompt:
-            'Which organ function is most directly relevant to lithium elimination?',
+            'Which part of the admission assessment most directly informs lithium clearance?',
           options: [
             option(
               'a',
-              'Hepatic drug-metabolizing enzyme activity.',
+              'Current liver function and evidence of hepatic impairment.',
               'Liver enzymes determine the handling of many medicines, but lithium is not principally cleared by hepatic metabolism. A normal liver panel would not establish that lithium elimination is unchanged.'
             ),
             option(
               'b',
-              'Biliary secretion into the gastrointestinal tract.',
-              'Biliary secretion matters for selected medicines, but it is not the main route used to assess lithium clearance. Diarrhea matters here through fluid and electrolyte changes rather than predictable removal of lithium in stool.'
+              'The frequency and volume of the recent stool losses.',
+              'Stool losses help assess volume depletion, which may affect renal lithium handling. They do not directly establish lithium elimination or show how much lithium has left the body.'
             ),
             option(
               'c',
-              'Kidney function and renal handling of lithium.',
+              'Current kidney function compared with the previous baseline.',
               'Lithium is predominantly eliminated by the kidneys. Remembering this basic route explains why a new renal illness can alter exposure even when the prescribed dose has not changed.'
             ),
             option(
               'd',
-              'Pulmonary excretion through ventilation.',
-              'Ventilation is essential to assess in an ill patient, but lithium is not principally eliminated through the lungs. A normal respiratory rate does not establish that its clearance is adequate.'
+              'Current respiratory function and oxygen requirement.',
+              'Respiratory assessment addresses immediate safety but does not establish lithium elimination. Lithium is predominantly cleared by the kidneys.'
             ),
           ],
           correct: 'c',
@@ -157,7 +157,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'A new illness can change organ function.',
           ],
           reasoning:
-            'Begin with the elimination route before interpreting a new concentration. Renal handling is a relevant knowledge prerequisite, not a diagnosis of the present illness.',
+            'Lithium is predominantly eliminated by the kidneys. A fall in filtration or a change in sodium and water handling can increase exposure even when the prescription is unchanged.',
           debrief:
             'Recall which organ handles the medicine so later laboratory and clinical changes can be connected meaningfully.',
         }),
@@ -174,27 +174,27 @@ export const bloomLithiumCase: ClinicalCase = {
             'The laboratory result must retain its collection time.',
           ],
           prompt:
-            'Which timing description best identifies the usual maintenance comparison sample?',
+            'Which collection time provides the usual maintenance comparison after the verified 20:00 dose?',
           options: [
             option(
               'a',
-              'A sample approximately 12 hours after the last dose.',
+              'Use the sample collected at about 08:00, 12 hours after the dose.',
               'Maintenance lithium monitoring commonly uses a sample obtained about 12 hours after the last dose. The exact dose and collection times still need documentation; an acute toxicity assessment may require additional samples on a different schedule.'
             ),
             option(
               'b',
-              'A sample immediately after the next dose is swallowed.',
+              'Use a 22:00 sample, two hours after the dose.',
               'A post-dose sample cannot be substituted for the usual maintenance comparison because absorption changes the measured concentration. Documenting that timing is useful, but it answers a different question.'
             ),
             option(
               'c',
-              'A sample whenever the patient next passes urine.',
-              'Urine passage does not define the standard serum sampling interval. It contributes to renal assessment but does not anchor a maintenance serum concentration to the preceding dose.'
+              'Use a 02:00 sample, six hours after the dose.',
+              'A six-hour concentration may inform acute assessment when requested, but it is not equivalent to the usual 12-hour maintenance comparison.'
             ),
             option(
               'd',
-              'A sample after the next meal has been completed.',
-              'Meal timing can influence tolerability and some drug absorption, but completion of a meal does not define the usual maintenance lithium comparison. Dose-to-sample timing is the relevant convention.'
+              'Use a 20:00 sample the next day, 24 hours after the dose.',
+              'A 24-hour result cannot be substituted for a 12-hour comparison without accounting for the different interval. Acute sampling follows the clinical plan rather than waiting for a routine interval.'
             ),
           ],
           correct: 'a',
@@ -224,8 +224,8 @@ export const bloomLithiumCase: ClinicalCase = {
           options: [
             option(
               'a',
-              'The illness is expected to increase hepatic conversion into an active lithium metabolite.',
-              'Lithium is not cleared through a major hepatic activation pathway. That explanation borrows a familiar drug-interaction mechanism but does not explain the fluid-loss risk for this medicine.'
+              'Reduced intake and diarrhea make lower absorption the main medication concern.',
+              'Absorption may be uncertain, but losses and sodium changes can also reduce renal elimination. Lower intake cannot be assumed to protect against accumulation.'
             ),
             option(
               'b',
@@ -234,8 +234,8 @@ export const bloomLithiumCase: ClinicalCase = {
             ),
             option(
               'c',
-              'Diarrhea establishes that the current lithium dose has already been removed from the body.',
-              'Diarrhea is not evidence that a prescribed dose has been safely eliminated. It may instead change hydration and renal handling, so this interpretation can falsely reassure the patient and clinician.'
+              'Any higher concentration would mainly reflect concentrated blood rather than a change in elimination.',
+              'Volume depletion can change renal perfusion and lithium reabsorption, not merely the concentration of an otherwise unchanged exposure. The clinical and renal trends matter.'
             ),
             option(
               'd',
@@ -249,7 +249,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'Fluid losses and intake have changed.',
           ],
           reasoning:
-            'Explain the relationship between drug input and elimination rather than simply naming dehydration as a risk. The explanation remains conditional until current findings establish the course.',
+            'Volume and sodium depletion can increase renal lithium reabsorption and reduce clearance. The same prescribed input can therefore produce more exposure during a new illness; current symptoms and results determine whether this has occurred.',
           debrief:
             'A medication review should account for changed physiology as well as changed prescriptions.',
         }),
@@ -270,8 +270,8 @@ export const bloomLithiumCase: ClinicalCase = {
           options: [
             option(
               'a',
-              'It changes the reliability of the lithium assay without changing actual exposure.',
-              'An assay problem would require specific laboratory evidence. The clinically relevant interaction here is the potential change in renal function and lithium clearance, not a routine false lithium result.'
+              'The new gastrointestinal symptoms may be a naproxen adverse effect without a change in lithium handling.',
+              'Naproxen may cause gastrointestinal harm, but it can also affect renal perfusion and lithium clearance. Treating the symptoms as an isolated adverse effect misses that interaction.'
             ),
             option(
               'b',
@@ -280,8 +280,8 @@ export const bloomLithiumCase: ClinicalCase = {
             ),
             option(
               'c',
-              'It indicates that the symptoms must be an allergic response to naproxen.',
-              'A new medicine belongs in the differential, but timing alone does not establish an allergy or exclude lithium involvement. The assessment must connect the clinical findings to the relevant mechanism.'
+              'The new exposure makes naproxen the primary explanation, with lithium reviewed after that possibility is resolved.',
+              'The recent exposure matters partly because it can change lithium handling. A sequential assessment that first excludes a separate naproxen problem can delay recognition of combined risk.'
             ),
             option(
               'd',
@@ -295,7 +295,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'Fluid losses were already present.',
           ],
           reasoning:
-            'Explain why the sequence matters: an interacting exposure appears during a physiologic change that can also reduce clearance. The history informs interpretation rather than supplying a diagnosis by itself.',
+            'NSAID-related inhibition of renal prostaglandins can reduce renal perfusion and lithium clearance, particularly during volume depletion. The added exposure and ongoing losses can compound risk, but neither establishes the sole cause of the current symptoms.',
           debrief:
             'Ask about over-the-counter medicines by name and timing, then connect the answer to the relevant clinical mechanism.',
         }),
@@ -303,7 +303,13 @@ export const bloomLithiumCase: ClinicalCase = {
           n.items[0]!,
           'bloom-lithium-v01-apply-assessment',
           'apply',
-          'Apply baseline comparison to a new neurologic and renal change.'
+          'Apply baseline comparison to a new neurologic and renal change.',
+          {
+            prompt:
+              'Which TWO changes should lead the urgent medication-safety handoff?',
+            reasoning:
+              'Reduced filtration and volume depletion can increase lithium exposure without a dose change. New coarse tremor, slowed responses and impaired balance are clinical evidence of harm that must be assessed alongside the acute renal change.',
+          }
         ),
         single({
           id: 'bloom-lithium-v01-apply-safety',
@@ -318,12 +324,13 @@ export const bloomLithiumCase: ClinicalCase = {
             'She is awake and managing secretions, but needs help with mobility.',
             'A bedside clinician and the hospital toxicology service can be contacted now.',
           ],
-          prompt: 'Which action best applies this pathway to Nadia now?',
+          prompt:
+            'What should the nurse recommend while the lithium result is pending?',
           options: [
             option(
               'a',
-              'Use the previous stable concentration to complete the due-dose check, then repeat the examination after the result.',
-              'The previous concentration predates the illness and the new examination. It cannot authorize routine dose administration or make clinical review wait for a laboratory result.'
+              'Prioritize renal-perfusion reassessment and use the response to replacement to guide the lithium review.',
+              'Perfusion and replacement need review, but their response cannot be a prerequisite for assessing the new neurologic impairment. The examination and medication-safety review need attention now.'
             ),
             option(
               'b',
@@ -332,13 +339,13 @@ export const bloomLithiumCase: ClinicalCase = {
             ),
             option(
               'c',
-              'Begin an oral-fluid challenge and reassess walking after intake before contacting the team.',
-              'Oral intake and mobility need individualized safety assessment. A trial response should not become a prerequisite for urgent review of new neurologic findings and possible toxicity.'
+              'Prioritize the sodium change as the main explanation and request an electrolyte-focused treatment review.',
+              'The sodium change may contribute, but it does not account for the whole motor and cognitive pattern or remove the lithium concern. The review needs the combined clinical, exposure and renal picture.'
             ),
             option(
               'd',
-              'Request a later routine pharmacy review while continuing the prior observation schedule.',
-              'Pharmacy input is valuable, but the change is current and clinically significant. A routine later review and an unchanged observation schedule do not implement the stated urgent pathway.'
+              'Request an urgent pharmacy dose assessment based on the previous maintenance result and current medicine list.',
+              'Pharmacy input is useful, but a prior maintenance result and medicine list do not replace bedside assessment of current neurologic impairment and the changed clearance context.'
             ),
           ],
           correct: 'b',
@@ -348,7 +355,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'A result is pending rather than reassuring.',
           ],
           reasoning:
-            'Apply the safety process to the patient before a number arrives. The nursing action protects mobility and observation while the authorized team determines medication and treatment decisions.',
+            'New impaired coordination and slowed responses can reflect clinically important toxicity or another acute neurologic problem. Assisted mobility, observation and urgent review protect current function while the concentration and treatment decisions are clarified.',
           debrief:
             'Know what can be implemented immediately and which decisions need a clarified order; the two processes should proceed together.',
         }),
@@ -356,13 +363,33 @@ export const bloomLithiumCase: ClinicalCase = {
           n.items[1]!,
           'bloom-lithium-v01-analyze-information',
           'analyze',
-          'Separate an elimination mechanism, current harm and historical reassurance.'
+          'Separate an elimination mechanism, current harm and historical reassurance.',
+          {
+            prompt:
+              'Determine how each finding contributes to the current lithium assessment.',
+            columns: [
+              {
+                id: 'clearance',
+                text: 'Helps explain reduced lithium clearance',
+              },
+              { id: 'clinical', text: 'Supports current neurologic harm' },
+              { id: 'baseline', text: 'Provides historical context' },
+            ],
+            reasoning:
+              'Losses, reduced intake and NSAID exposure can lower lithium clearance. The new motor and cognitive findings show current clinical harm, while the older correctly timed result describes stability before those changes occurred.',
+          }
         ),
         adapt(
           n.items[2]!,
           'bloom-lithium-v01-analyze-working-concern',
           'analyze',
-          'Integrate exposure, clearance and an evolving examination while retaining competing explanations.'
+          'Integrate exposure, clearance and an evolving examination while retaining competing explanations.',
+          {
+            prompt:
+              'Which explanation best accounts for the combined neurologic, renal and exposure changes?',
+            reasoning:
+              'The combination of chronic lithium exposure, reduced renal clearance and new bilateral coordination and cognitive changes supports clinically important accumulation. Volume depletion, electrolyte disturbance and a structural neurologic problem may also contribute and should remain under evaluation.',
+          }
         ),
         adapt(
           n.items[3]!,
@@ -371,7 +398,7 @@ export const bloomLithiumCase: ClinicalCase = {
           'Judge which components make the proposed monitored approach responsive to changing risk.',
           {
             prompt:
-              'Which TWO features are most important when judging whether this monitored approach remains adequate as Nadia changes?',
+              'Which TWO parts of the monitoring plan best detect harm or an inadequate response in Nadia?',
           }
         ),
         adapt(
@@ -380,6 +407,10 @@ export const bloomLithiumCase: ClinicalCase = {
           'evaluate',
           'Judge readiness to reduce care when the concentration and neurologic recovery differ.',
           {
+            prompt:
+              'For each finding, decide whether the stated recovery target has improved or remains unresolved.',
+            reasoning:
+              'Serum lithium can fall before neurologic tissue effects and independent function recover. Improving alertness and secretion handling are favorable, but persistent tremor, unsafe gait and above-baseline creatinine still affect monitoring, mobility and disposition.',
             rows:
               n.items[5]!.format === 'matrix'
                 ? n.items[5]!.rows.map((row, index) =>
@@ -408,7 +439,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'Both proposals require clinician review; current IV orders continue until a replacement is explicitly ordered.',
           ],
           prompt:
-            'Construct one conditional replacement plan, matching the fluid route, its surveillance and its deterioration contingency.',
+            'Build the next fluid plan, including how to assess its effect and respond if it is not tolerated.',
           compatibility:
             'The IV pathway needs prescribed delivery, renal/fluid-balance assessment and monitoring for intolerance. An oral-transition proposal needs documented swallow clearance, actual intake and reassessment of renal and neurologic response. Swallow clearance alone cannot establish IV-fluid tolerance, and an IV input/output record cannot establish that oral intake is safe or adequate.',
           contingency:
@@ -462,8 +493,8 @@ export const bloomLithiumCase: ClinicalCase = {
                 ),
                 option(
                   'd',
-                  'Use independent walking as the next reassessment task to establish discharge readiness quickly.',
-                  'Nadia is currently unsafe without help. An unassisted mobility trial creates avoidable harm and does not replace the ordered neurologic and renal follow-up.'
+                  'Use the next supported mobility assessment and nausea score as the main measures of fluid-plan success.',
+                  'Mobility and nausea are useful outcomes, but they do not establish renal response, fluid tolerance or adequate safe intake. The fluid route needs those specific checks as well.'
                 ),
               ],
               'The selected route determines which delivery, safety and adequacy evidence must accompany the common clinical observations.'
@@ -502,7 +533,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'The replacement route determines its monitoring and contingency.',
           ],
           reasoning:
-            'Construct the action, surveillance and contingency as one clinically usable proposal. Individually reasonable statements are insufficient if the chosen route’s delivery, tolerance or safety requirements are left untested.',
+            'Reduced filtration can prolong lithium exposure, while residual incoordination can make intake unsafe. IV replacement requires fluid and respiratory tolerance checks; an oral transition requires swallowing clearance and adequate measured intake. Both need neurologic reassessment.',
           debrief:
             'A patient-specific plan connects its intervention to evidence of benefit, tolerance and a response when its assumptions fail. More than one coherent conditional proposal can satisfy those requirements.',
         }),
@@ -519,7 +550,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'A laboratory delay has not changed the prescribed observation plan.',
           ],
           prompt:
-            'Adapt the plan to the laboratory constraint, constructing one complete collection-and-care pathway.',
+            'How should the team obtain the timed sample while maintaining Nadia’s care?',
           slots: [
             slot(
               'action',
@@ -537,8 +568,8 @@ export const bloomLithiumCase: ClinicalCase = {
                 ),
                 option(
                   'c',
-                  'Cancel the next sample because the earlier value was improving.',
-                  'The timed series was requested to follow the actual course. A prior downward trend does not authorize cancelling a specialist-directed reassessment.'
+                  'Ask to use the earlier downward trend and the next routine local sample rather than the agreed urgent collection.',
+                  'A downward trend is useful, but residual neurologic findings and the ordered timed series still need reassessment. The available urgent collection routes meet that objective without an unagreed delay.'
                 ),
                 option(
                   'd',
@@ -564,8 +595,8 @@ export const bloomLithiumCase: ClinicalCase = {
                 ),
                 option(
                   'c',
-                  'Send the previous concentration without its dose and collection times to reduce handoff complexity.',
-                  'The timing context matters to interpretation, especially with chronic exposure and changing clearance. Removing it weakens rather than streamlines the clinical handoff.'
+                  'Send the latest concentration and current examination, using the receiving service’s routine sampling timetable.',
+                  'The current facts are useful, but the time-critical collection and exposure timeline still need explicit ownership. A routine receiving timetable may not meet the requested interval.'
                 ),
                 option(
                   'd',
@@ -609,7 +640,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'Clinical abnormalities and medication holds persist.',
           ],
           reasoning:
-            'Changing a resource changes how a plan is delivered, not the underlying clinical objective. Build collection ownership, continuing observation and an actionable failure contingency into the selected pathway.',
+            'Serum concentrations and neurologic recovery may change at different rates. Residual symptoms therefore require continued examination and the directed serial sampling even when the local laboratory cannot deliver the requested timing.',
           debrief:
             'Adapt the logistics without silently reducing surveillance. A plan remains coherent only if its monitoring and escalation can occur where the patient actually is.',
         }),
@@ -633,12 +664,12 @@ export const bloomLithiumCase: ClinicalCase = {
             'No lithium has been administered in urgent care.',
           ],
           prompt:
-            'Which basic property of this formulation belongs in the sampling history?',
+            'What does the extended-release formulation add to the exposure assessment?',
           options: [
             option(
               'a',
-              'It makes the dose independent of kidney function once swallowed.',
-              'Extended release changes delivery from the dosage form, not the kidney’s role in elimination. Renal assessment remains necessary even when the product releases medicine over a longer interval.'
+              'The first concentration should capture the full exposure once the patient has arrived.',
+              'Arrival does not define completion of absorption. With uncertain timing and an extended-release product, a first sample may not describe the later peak or total course.'
             ),
             option(
               'b',
@@ -647,13 +678,13 @@ export const bloomLithiumCase: ClinicalCase = {
             ),
             option(
               'c',
-              'It turns every morning concentration into a valid maintenance trough.',
+              'A morning sample can be compared directly with a previous maintenance result before the dose time is verified.',
               'A clock time does not establish the dose-to-sample interval. Extended release does not remove the need to verify formulation, dose timing and the purpose of the sample.'
             ),
             option(
               'd',
-              'It prevents a prescription-level dose from accumulating during a new illness.',
-              'The release mechanism does not protect against impaired elimination or an interacting medicine. A prescribed dose can accumulate when renal handling changes.'
+              'The lower peak usually associated with slower delivery makes current accumulation less concerning.',
+              'Slower delivery does not protect against impaired elimination or an interacting medicine. The actual concentration trajectory and clinical effects still require assessment.'
             ),
           ],
           correct: 'b',
@@ -662,7 +693,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'Actual dose timing is still being checked.',
           ],
           reasoning:
-            'Recall the formulation property before assigning meaning to the first result. Release and elimination are separate processes that can both affect the exposure timeline.',
+            'Extended release prolongs drug delivery, while the kidneys determine elimination. Uncertain dosing, continuing absorption and changing clearance can all affect serial concentrations; a single result cannot establish the complete course.',
           debrief:
             'Document formulation as well as drug name. Do not infer a known absorption or elimination course from a single result.',
         }),
@@ -679,12 +710,12 @@ export const bloomLithiumCase: ClinicalCase = {
             'There is no post-change lithium concentration yet.',
           ],
           prompt:
-            'Which established interaction should the medication review include?',
+            'How could the new thiazide change the safety of Evan’s lithium regimen?',
           options: [
             option(
               'a',
-              'Thiazides accelerate lithium removal by stimulating hepatic metabolism.',
-              'Lithium is not mainly eliminated through hepatic metabolism. That mechanism would falsely reassure the team about a medicine interaction involving renal and sodium handling.'
+              'The main concern is thiazide-related dizziness without a change in lithium exposure.',
+              'Dizziness can occur with a diuretic, but sodium and renal handling changes can also increase lithium exposure. An isolated adverse-effect explanation misses the interaction.'
             ),
             option(
               'b',
@@ -698,8 +729,8 @@ export const bloomLithiumCase: ClinicalCase = {
             ),
             option(
               'd',
-              'Thiazides affect the laboratory display but not the amount of lithium in the body.',
-              'This is not simply a reference-interval or display interaction. The actual exposure may change, so the clinical examination and accurately timed measurements remain important.'
+              'The interaction becomes relevant mainly after a lithium dose increase.',
+              'Changed renal sodium handling can increase exposure even if lithium input is unchanged. The new diuretic and current physiology matter without a dose increase.'
             ),
           ],
           correct: 'c',
@@ -708,7 +739,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'Lithium continued without a documented follow-up result.',
           ],
           reasoning:
-            'Retrieve the relevant interaction before interpreting current evidence. A known risk is a reason to investigate; it is not proof of an overdose or of the only possible diagnosis.',
+            'Thiazide-related sodium loss can increase proximal sodium and lithium reabsorption, reducing lithium clearance. A stable lithium prescription can therefore produce changed exposure after a new diuretic; the current examination and results establish its clinical significance.',
           debrief:
             'Changes to one prescription can alter the safety of another long-standing medicine.',
         }),
@@ -725,27 +756,27 @@ export const bloomLithiumCase: ClinicalCase = {
             'The dose history is incomplete rather than a confirmed extra ingestion.',
           ],
           prompt:
-            'Why should the first sample not automatically be described as a maintenance trough?',
+            'How should the team describe the first sample while the last dose time remains uncertain?',
           options: [
             option(
               'a',
-              'The interval from the actual last dose is unknown, so the sample’s timing context is unresolved.',
+              'It is a useful current concentration, but not a verified maintenance trough.',
               'A documented collection time does not supply the missing dose time. The result will still be useful, but calling it a maintenance trough would claim a comparison that the exposure history does not support.'
             ),
             option(
               'b',
-              'The laboratory cannot measure lithium accurately until the dose history is complete.',
-              'The assay can provide a concentration despite incomplete history. The uncertainty limits interpretation of that concentration, not whether the laboratory can perform the measurement.'
+              'It can serve as the maintenance comparison because no hospital dose preceded it.',
+              'Absence of a hospital dose does not establish the interval from the actual pre-arrival dose. The measurement is useful, but its maintenance comparison remains uncertain.'
             ),
             option(
               'c',
-              'Any sample collected before a new hospital dose will be lower than the true serum concentration.',
-              'Sampling before a new dose does not itself create a predictable measurement bias. The relevant issue is the unresolved time and formulation of the preceding actual exposure.'
+              'It is best treated as a post-absorption value because the bottle is extended release.',
+              'The product does not establish when the actual last dose was taken or whether absorption is complete. Serial interpretation needs the documented uncertainty.'
             ),
             option(
               'd',
-              'The presence of a second medicine makes all lithium concentrations unsuitable for comparison.',
-              'An interaction changes exposure and the clinical questions being asked; it does not make every measurement uninterpretable. Serial results with timing, kidney findings and examination remain valuable.'
+              'It should be discounted until a later result falls within the maintenance interval.',
+              'The first result remains useful current information. Later interval membership does not supply the missing dose time or remove the need to assess current symptoms.'
             ),
           ],
           correct: 'a',
@@ -754,7 +785,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'The last actual dose remains unverified.',
           ],
           reasoning:
-            'Explain the missing relationship needed for a trough comparison. Preserve uncertainty without discarding useful current information or converting a possible extra dose into a confirmed event.',
+            'A maintenance comparison depends on the interval between the actual dose and collection. Here that interval is unknown, so the result describes current exposure without establishing a trough or confirming an extra ingestion.',
           debrief:
             'State what a result can support and what additional history is needed before it is compared with maintenance monitoring.',
         }),
@@ -770,17 +801,18 @@ export const bloomLithiumCase: ClinicalCase = {
             'A thiazide was added recently.',
             'The previous creatinine and sodium provide a baseline comparison.',
           ],
-          prompt: 'Which explanation best connects these requested tests?',
+          prompt:
+            'What should the renal and electrolyte results add to the lithium assessment?',
           options: [
             option(
               'a',
-              'Kidney tests determine whether the lithium assay needs a different reference interval for this hospital.',
-              'Reference intervals and clinical targets need interpretation, but that does not explain the central purpose of measuring renal function during this illness. The tests assess a potential change in elimination and vulnerability.'
+              'They can establish whether volume depletion alone explains the symptoms before lithium is considered.',
+              'Volume depletion and lithium effects can interact. Renal and electrolyte results inform the combined assessment rather than creating a sequential rule that first excludes one cause.'
             ),
             option(
               'b',
-              'Electrolyte abnormalities distinguish intentional from accidental lithium exposure.',
-              'Electrolytes cannot determine intent or establish whether an extra dose occurred. They help assess physiology and risk, while the actual administration history requires separate reconciliation.'
+              'They can establish the amount of any extra lithium dose from the sodium change.',
+              'The sodium change does not reliably reconstruct ingestion amount. Actual exposure needs reconciliation, while these results assess physiology and potential altered elimination.'
             ),
             option(
               'c',
@@ -799,7 +831,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'A new diuretic and reduced intake may change physiology.',
           ],
           reasoning:
-            'Explain why several measurements answer complementary questions. A serum drug result describes exposure at a time; renal and electrolyte data help interpret how that exposure may be changing.',
+            'Reduced filtration and sodium depletion can lower lithium clearance. The concentration describes exposure at one time; renal and electrolyte trends help explain whether exposure may continue changing and whether other contributors to symptoms are present.',
           debrief:
             'Connect monitoring to its purpose so a normal or abnormal result is not treated as an isolated answer.',
         }),
@@ -807,7 +839,13 @@ export const bloomLithiumCase: ClinicalCase = {
           e.items[0]!,
           'bloom-lithium-v02-apply-comparison',
           'apply',
-          'Apply a baseline comparison when a new motor change appears.'
+          'Apply a baseline comparison when a new motor change appears.',
+          {
+            prompt:
+              'Which TWO changes should lead the urgent handoff about Evan’s usual lithium regimen?',
+            reasoning:
+              'A thiazide, sodium loss and reduced renal function can increase lithium exposure despite an unchanged prescription. New coarse tremor and impaired turning add current evidence of harm, even though the last dose and any extra ingestion remain uncertain.',
+          }
         ),
         single({
           id: 'bloom-lithium-v02-apply-review',
@@ -823,17 +861,17 @@ export const bloomLithiumCase: ClinicalCase = {
             'A clinician is available while reconciliation continues.',
           ],
           prompt:
-            'Which action best applies the pathway without making the uncertain history a barrier?',
+            'What should the nurse recommend now while actual doses are still being verified?',
           options: [
             option(
               'a',
-              'Finish the pill-organizer count before arranging clinical review of the new motor findings.',
-              'An accurate count is useful, but it should proceed alongside rather than before assessment of current harm. The pathway is triggered by the examination, not by proof of an extra ingestion.'
+              'Make reconstruction of the last dose and formulation the main priority for the first clinical review.',
+              'Exposure reconstruction is important, but the new motor findings are already established. Bedside assessment and protection from further unreviewed dosing should proceed while that history is clarified.'
             ),
             option(
               'b',
-              'Treat the absence of a witnessed extra dose as reassurance and keep the usual next dose scheduled.',
-              'Accumulation can occur with prescribed use when clearance changes. Lack of a witnessed extra dose does not establish safety or satisfy the stated requirement for medication review.'
+              'Lead with thiazide-related sodium depletion and use its correction to judge the need for a lithium change.',
+              'Sodium depletion can contribute to symptoms and increase lithium reabsorption. It cannot be treated as a separate problem that must resolve before the lithium and neurologic assessment proceeds.'
             ),
             option(
               'c',
@@ -842,8 +880,8 @@ export const bloomLithiumCase: ClinicalCase = {
             ),
             option(
               'd',
-              'Repeat the first sample after the dose history is complete and defer interpretation of the current assessment.',
-              'Serial samples may be required, but repeating a laboratory test is not a substitute for clinical review of new impaired coordination. The assessment is actionable even while the history remains incomplete.'
+              'Prioritize an accurately timed repeat concentration as the main evidence for changing the observation plan.',
+              'A repeat concentration will inform care, but current impaired coordination already requires a responsive clinical observation and safety plan. The examination need not wait for a verified sampling interval.'
             ),
           ],
           correct: 'c',
@@ -853,7 +891,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'The pathway specifies immediate clinical review.',
           ],
           reasoning:
-            'Apply the pathway to evidence that is already available, while continuing the missing-information work. Neither uncertainty nor lack of a reported overdose cancels a current safety concern.',
+            'New coarse tremor and impaired turning are established changes, even though the exposure timeline remains uncertain. Accumulation can occur during prescribed use when clearance falls, so clinical review and protection from further unreviewed exposure cannot wait for a complete pill count.',
           debrief:
             'Act on verified harm while stating the uncertainty accurately. Do not require a complete causal explanation before escalating.',
         }),
@@ -861,13 +899,27 @@ export const bloomLithiumCase: ClinicalCase = {
           e.items[1]!,
           'bloom-lithium-v02-analyze-random-result',
           'analyze',
-          'Differentiate what an in-interval random sample supports from what remains unresolved.'
+          'Differentiate what an in-interval random sample supports from what remains unresolved.',
+          {
+            prompt:
+              'Which interpretations of the first concentration can the team support?',
+            columns: [
+              { id: 'supported', text: 'Supported by the current evidence' },
+              { id: 'unsupported', text: 'Needs evidence we do not yet have' },
+            ],
+          }
         ),
         adapt(
           e.items[2]!,
           'bloom-lithium-v02-analyze-rising-series',
           'analyze',
-          'Integrate a rising concentration, formulation and worsening examination without inventing an extra dose.'
+          'Integrate a rising concentration, formulation and worsening examination without inventing an extra dose.',
+          {
+            prompt:
+              'Which explanation best accounts for the rising concentration and worsening examination?',
+            reasoning:
+              'A rising concentration without further local dosing can reflect continuing absorption, impaired elimination or both. New confusion and slurred speech make that trajectory clinically concerning; the exact contribution of an unconfirmed extra dose remains unresolved.',
+          }
         ),
         adapt(
           e.items[3]!,
@@ -876,14 +928,27 @@ export const bloomLithiumCase: ClinicalCase = {
           'Judge the adequacy of the proposed surveillance during an uncertain exposure.',
           {
             prompt:
-              'Which TWO features are most important in judging whether the proposed monitored approach can detect a worsening course?',
+              'Which TWO parts of the plan are most useful for detecting a worsening course in Evan?',
+            reasoning:
+              'Chronic exposure and reduced clearance can produce neurologic effects that do not track a single serum result. A time-linked examination and laboratory series identifies divergence, while reconciled dose history and active holds reduce interpretation error and prevent further unreviewed exposure.',
           }
         ),
         adapt(
           e.items[5]!,
           'bloom-lithium-v02-evaluate-recovery',
           'evaluate',
-          'Judge clinical recovery separately from an improving concentration and resolved nausea.'
+          'Judge clinical recovery separately from an improving concentration and resolved nausea.',
+          {
+            prompt:
+              'Which conclusions about recovery and readiness for the next step are supported?',
+            columns: [
+              { id: 'improved', text: 'Shows improvement' },
+              { id: 'review', text: 'Still needs clinical reassessment' },
+              { id: 'unproven', text: 'Cannot be concluded yet' },
+            ],
+            reasoning:
+              'Orientation, nausea, coordination and renal clearance can recover at different rates. A lower concentration supports progress but does not establish safe independent mobility or authorize resumption of the regimen that preceded the renal and interaction changes.',
+          }
         ),
         plan({
           id: 'bloom-lithium-v02-create-transfer-hold',
@@ -898,7 +963,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'A copied home list conflicts with the current orders.',
           ],
           prompt:
-            'Construct a coherent medication-safety and surveillance plan for one permitted transfer decision.',
+            'Build the handoff plan that preserves the medication holds and ongoing assessment.',
           slots: [
             slot(
               'action',
@@ -988,7 +1053,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'The examination is improved but not at baseline.',
           ],
           reasoning:
-            'Create continuity by connecting the transfer decision, monitoring ownership and an actionable medication-error contingency. A correct hold statement is insufficient if the next administration system still says to give the dose.',
+            'Residual tremor and impaired turning show incomplete neurologic recovery despite a falling serum value. A conflicting administration list could reintroduce the implicated medicines before recovery and prescribing review are complete, so reconciliation and continuing observation must accompany transfer.',
           debrief:
             'Construct a plan that survives a handoff: one reconciled order set, an honest exposure timeline and an identified clinician for the next change.',
         }),
@@ -1005,7 +1070,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'The next lithium and renal collection times are documented.',
           ],
           prompt:
-            'Revise the plan for the transport constraint while preserving the clinical and medication safeguards.',
+            'How should the team revise the transfer plan when the available escort cannot provide the ordered observations?',
           slots: [
             slot(
               'action',
@@ -1095,7 +1160,7 @@ export const bloomLithiumCase: ClinicalCase = {
             'Two resource-compatible solutions are authorized.',
           ],
           reasoning:
-            'Revise the plan around the new constraint without discarding the original safety objective. Correct reconciliation and adequate transport capability are separate requirements and both must hold.',
+            'Improved orientation does not establish recovery of coordination or remove the possibility of renewed neurologic decline. A corrected medication list prevents new exposure, but it does not provide observation during transit; the escort or the timing must change to preserve that care.',
           debrief:
             'A plan is a connected set of responsibilities and conditions. Changing one resource requires checking how the other components still fit.',
         }),

@@ -108,12 +108,12 @@ const requestPairs: [string, string][] = [
 
 export const bloomStrokeCase: ClinicalCase = {
   id: 'case-room-stroke-uncertainty',
-  revision: '2026-12-07.1-bloom',
+  revision: '2026-12-08.1-bloom',
+  scoringModel: 'equal-decisions-v1',
   progression: 'blooms',
-  title: 'Stroke under uncertainty',
+  title: 'Suspected stroke',
   topic: 'Disabling deficits, uncertain timelines and competing explanations',
-  summary:
-    'Connect onset, function, imaging and treatment uncertainty, then build a coordinated plan and closed-loop handoff.',
+  summary: 'Make time-sensitive decisions as symptoms change.',
   practiceCollectionId: 'neuro_template',
   studyTopicId: 'neurologic-trends',
   reviewStatus: 'draft',
@@ -150,7 +150,8 @@ export const bloomStrokeCase: ClinicalCase = {
               'The partner can describe normal speech and movement.',
               'No new deficit is present.',
             ],
-            prompt: 'What does last known well identify in a stroke history?',
+            prompt:
+              'The stroke clinician asks for “last known well.” Which time are we reporting?',
             keyCues: [
               'The term refers to the observed baseline.',
               'Discovery of a problem may happen later.',
@@ -163,19 +164,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'c',
           [
             [
-              'The time the patient reaches a stroke-capable hospital.',
+              '“The time Jordan arrives at the stroke-capable hospital.”',
               'Arrival is an important process time, but it does not identify when the neurologic baseline was last verified. Using arrival would erase the prehospital timeline.',
             ],
             [
-              'The time the family first decides that symptoms need medical help.',
+              '“The time the partner first calls for emergency help.”',
               'The decision to seek help can follow symptom onset or discovery. It is not a substitute for the last observation of normal speech, movement and function.',
             ],
             [
-              'The latest time the patient was known to be at the usual neurologic baseline.',
+              '“The latest time someone reliably observed Jordan at the usual neurologic baseline.”',
               'This is the relevant meaning of last known well. The observer, exact time and what was normal should be documented rather than replaced by an estimate based on arrival.',
             ],
             [
-              'The time the first abnormal scan is obtained.',
+              '“The time the first scan documents an acute abnormality.”',
               'Imaging contributes to diagnosis and treatment selection, but it does not define the last observed normal state. A normal initial scan also cannot supply that missing history.',
             ],
           ]
@@ -194,7 +195,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'The question concerns the purpose of an initial emergency noncontrast scan.',
             ],
             prompt:
-              'Which question is an initial noncontrast head CT particularly important for answering in suspected acute stroke?',
+              'The team orders an initial noncontrast head CT. Which immediate question is it especially important to answer?',
             keyCues: [
               'The scan is noncontrast.',
               'The purpose is an initial emergency distinction.',
@@ -207,19 +208,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'a',
           [
             [
-              'Is intracranial hemorrhage visible?',
+              '“Is there visible intracranial bleeding?”',
               'Identifying hemorrhage is a central early purpose. A no-hemorrhage report supports the next stroke-team decisions but does not by itself establish eligibility or exclude ischemic injury.',
             ],
             [
-              'Is every ischemic stroke already visible?',
+              '“Does this scan exclude ischemia as the cause of the deficits?”',
               'Early ischemic changes may be absent or subtle. This wording asks the initial scan to exclude a process that can remain clinically important despite a no-hemorrhage result.',
             ],
             [
-              'Has the patient returned to the usual neurologic function?',
+              '“Does the image establish that normal neurologic function has returned?”',
               'Functional recovery is established by the current examination and baseline comparison. A scan cannot substitute for language, strength and other bedside observations.',
             ],
             [
-              'Was the first abnormal movement caused by a seizure?',
+              '“Does the image settle whether a seizure caused the symptoms?”',
               'The scan can identify relevant structural findings but does not, by itself, settle whether a seizure caused the current symptoms. Clinical assessment and other investigations may be needed.',
             ],
           ]
@@ -238,7 +239,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'Jordan’s work and daily activities require reliable communication and hand use.',
             ],
             prompt:
-              'Why can improvement in one symptom still leave a time-critical stroke concern?',
+              'At rounds, someone asks why an improving weakness could still need urgent stroke assessment. Which explanation fits?',
             keyCues: [
               'Direction of change and remaining disability are different facts.',
               'Language and arm function affect meaningful activities.',
@@ -251,19 +252,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'b',
           [
             [
-              'An improving symptom confirms that the event was a transient ischemic attack.',
+              '“The improvement favors a transient event, so we can judge urgency from the next examination.”',
               'The later classification depends on the full course and evaluation. Improvement alone does not establish that no deficit remains or that urgent assessment can stop.',
             ],
             [
-              'A deficit can become smaller yet still prevent essential communication or use of an arm.',
+              '“The deficit can improve yet still prevent essential communication or arm use.”',
               'This distinguishes trend from functional effect. An assessment should identify what remains disabling rather than equate some improvement with recovery.',
             ],
             [
-              'Symptom severity is determined by blood pressure rather than by the examination.',
+              '“The pressure tells us more about the current disability than the remaining language findings.”',
               'Blood pressure affects management and risk, but it does not replace the examination or the patient’s functional context when deciding what a deficit means.',
             ],
             [
-              'A lower score makes the original symptom history less relevant to the current decision.',
+              '“The lower deficit score should now carry more weight than the original timeline.”',
               'The trend and original timing remain important even if a score falls. Discarding that history could obscure both the treatment window and the nature of the residual deficit.',
             ],
           ]
@@ -282,7 +283,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'The nurse distinguishes long-term risk reduction from an acute, clinician-directed decision.',
             ],
             prompt:
-              'Which explanation best describes why a stroke-specific blood-pressure order is needed?',
+              'Why does the team need a stroke-specific pressure plan rather than the usual outpatient target?',
             keyCues: [
               'Acute treatment and long-term prevention have different immediate goals.',
               'Reperfusion eligibility and perfusion risks affect the plan.',
@@ -295,19 +296,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'd',
           [
             [
-              'The initial pressure identifies whether the neurologic problem is ischemic or hemorrhagic.',
+              '“The arrival pressure helps us decide whether the main process is ischemic or hemorrhagic.”',
               'Pressure alone cannot classify the event. Imaging, examination and the clinical timeline answer different questions and guide the treatment context.',
             ],
             [
-              'The pressure should be brought to the outpatient goal before the emergency assessment continues.',
+              '“Reaching the usual outpatient goal first gives the emergency assessment a safer starting point.”',
               'That creates an unsupported universal target and a sequential delay. Stroke assessment and the authorized pressure plan need coordinated, time-critical review.',
             ],
             [
-              'A high pressure means that later pressure changes will not affect cerebral perfusion.',
+              '“The high starting pressure provides enough reserve to use the routine lowering strategy.”',
               'High initial pressure does not make subsequent changes physiologically neutral. The clinical team must choose a context-specific plan and observe its response.',
             ],
             [
-              'The desired target and pace depend on the planned treatment and the risks of changing perfusion.',
+              '“The target and pace depend on the treatment being considered and the risks of changing cerebral perfusion.”',
               'This explains why the actual stroke-team order matters. A nursing plan includes reliable measurement, implementation of authorized treatment and reassessment rather than independent target selection.',
             ],
           ]
@@ -327,7 +328,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'The stroke clinician and urgent imaging pathway have been activated.',
             ],
             prompt:
-              'Which nursing action best applies the active pathway on receiving Jordan?',
+              'Jordan arrives with improving arm movement but disabling aphasia. Which immediate nursing plan best fits the handoff?',
             keyCues: [
               'A new focal deficit and verified last known well are documented.',
               'Persistent aphasia remains functionally significant.',
@@ -341,19 +342,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'b',
           [
             [
-              'Move to routine observation while documenting whether arm movement continues to improve.',
+              '“Use the improving motor trend to choose the next observation interval, then update the team if it reverses.”',
               'The favorable trend does not resolve the disabling aphasia. Routine observation would reduce urgency without evidence that the current functional threat has ended.',
             ],
             [
-              'Continue immediate stroke-team coordination, document the verified timeline and reassess the current deficits and vital signs.',
+              '“Keep the stroke team engaged now, verify the timeline and reassess the remaining deficits and vital signs.”',
               'This applies the active pathway to current verified findings. It preserves the information needed for time-sensitive decisions without independently selecting a reperfusion treatment.',
             ],
             [
-              'Repeat glucose before continuing imaging because a reversible cause must be excluded completely.',
+              '“Repeat the glucose before imaging so we have a second check on a reversible cause.”',
               'A current value of 118 mg/dL does not support hypoglycemia. Repeating it may be needed if the condition changes, but should not become an unsupported barrier to the already activated assessment.',
             ],
             [
-              'Complete the entire long-term hypertension history before giving the stroke team the current handoff.',
+              '“Clarify the long-term pressure history first so the stroke team receives a more complete explanation.”',
               'Background history is useful, but current focal findings and exact times should reach the team immediately. The rest of the history can be obtained in parallel.',
             ],
           ]
@@ -373,7 +374,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'No independent nursing order to lower pressure to a normal outpatient target is present.',
             ],
             prompt:
-              'Which proposed nursing workflow best fits these instructions?',
+              'The team needs imaging, a current pressure assessment and recent-dose verification. Which workflow best keeps those decisions moving?',
             keyCues: [
               'CT excludes visible hemorrhage, not the clinical ischemic concern.',
               'Pressure and exposure information are part of eligibility review.',
@@ -387,19 +388,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'c',
           [
             [
-              'Wait for the aphasia to resolve before beginning the pressure and medicine review.',
+              '“Use the next language reassessment to decide when to begin the pressure and medicine review.”',
               'That converts partial improvement into a reason to delay the information needed now. Persistent disabling symptoms remain time-sensitive during eligibility assessment.',
             ],
             [
-              'Treat the no-hemorrhage report as sufficient authorization to prepare a thrombolytic dose.',
+              '“Use the no-hemorrhage report as the main clearance step and start preparing the thrombolytic dose.”',
               'A no-hemorrhage result is important, but eligibility also requires clinical and exposure assessment and an authorized treatment decision. The nursing workflow cannot infer that decision from CT alone.',
             ],
             [
-              'Verify pressure and recent exposure while continuing the examination and obtaining the stroke team’s explicit pressure plan.',
+              '“Verify pressure and actual recent doses in parallel with the examination and the stroke team’s pressure plan.”',
               'This meets the instructions and keeps the relevant processes concurrent. It addresses a potential treatment barrier without independently choosing a drug, target or eligibility conclusion.',
             ],
             [
-              'Complete medication reconciliation before reporting the repeated pressure and current deficit.',
+              '“Finish reconciling the medication list, then report the repeated pressure and examination together.”',
               'The incomplete exposure history should be stated as a pending question, not used to withhold verified current observations. The team needs both streams as they become available.',
             ],
           ]
@@ -419,7 +420,7 @@ export const bloomStrokeCase: ClinicalCase = {
             'The current changes are improving but remain functionally important.',
           ],
           prompt:
-            'Assign the most useful clinical role to each piece of evidence.',
+            'How does each finding help the team judge Jordan’s acute neurologic change?',
           keyCues: [
             'The timeline has a named witness.',
             'The initial scan answers a specific question.',
@@ -430,14 +431,17 @@ export const bloomStrokeCase: ClinicalCase = {
           debrief:
             'Keep time, test purpose and current function visible as separate inputs to a single clinical decision.',
           columns: [
-            { id: 'time', text: 'Anchors the verified clinical timeline' },
+            {
+              id: 'time',
+              text: 'Shows when normal function was last observed',
+            },
             {
               id: 'scan',
-              text: 'Addresses hemorrhage without excluding ischemia',
+              text: 'Checks for bleeding; does not rule out ischemia',
             },
             {
               id: 'function',
-              text: 'Establishes the remaining functional deficit',
+              text: 'Shows what the patient still cannot do',
             },
           ],
           rows: [
@@ -479,7 +483,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'The verified focal onset and functional deficit remain established.',
             ],
             prompt:
-              'Which working concern best organizes the next urgent assessment?',
+              'Which clinical explanation should lead the team’s urgent assessment now?',
             keyCues: [
               'The deficit was sudden and focal.',
               'A no-hemorrhage CT does not exclude ischemia.',
@@ -493,19 +497,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'a',
           [
             [
-              'A potentially disabling ischemic stroke requiring continued urgent eligibility and vascular assessment.',
+              '“An evolving ischemic process is still causing disability; we need urgent vascular and treatment-eligibility assessment.”',
               'This fits the abrupt focal pattern and residual functional deficit without claiming that ischemia has already been confirmed. It preserves the urgent work needed to establish the appropriate treatment.',
             ],
             [
-              'A pressure-driven encephalopathy that should be assessed after the pressure reaches the usual outpatient range.',
+              '“A pressure-related encephalopathy is the main explanation; the response to pressure reduction should lead the next assessment.”',
               'Marked pressure is important, but it does not establish that explanation or justify deferring the focal-stroke assessment. The specific pressure plan belongs to the clinical team.',
             ],
             [
-              'A resolving transient event whose significance is determined by whether the next arm examination is normal.',
+              '“A resolving transient ischemic event fits best; the next motor examination should determine its significance.”',
               'That narrows the decision to one improving motor feature while ignoring persistent disabling language impairment. The whole current function and timeline remain relevant.',
             ],
             [
-              'An occult hemorrhage that must be demonstrated on a second noncontrast CT before other stroke assessment continues.',
+              '“An occult hemorrhagic process is the leading concern; repeating noncontrast CT should come before the vascular assessment.”',
               'The team may order additional imaging for a specific reason, but inventing a mandatory repeat-scan sequence would postpone vascular and eligibility assessment without evidence that it is the next required step.',
             ],
           ]
@@ -525,7 +529,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'Pressure and recent-dose verification remain under active review.',
             ],
             prompt:
-              'Which critique most directly corrects the reasoning in that handoff?',
+              'Which response best corrects the proposed handoff while preserving what actually improved?',
             keyCues: [
               'The handoff extends CT beyond its stated meaning.',
               'It substitutes a favorable motor trend for the remaining language disability.',
@@ -538,19 +542,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'd',
           [
             [
-              'Retain the lower urgency while adding the exact pressure and glucose values to make the handoff more complete.',
+              '“Keep the lower urgency but add the exact pressure and glucose so the receiver can reassess the risk.”',
               'Adding accurate measurements does not repair the conclusion that the remaining deficit is non-disabling. The core problem is how the scan and improvement were interpreted.',
             ],
             [
-              'Replace the normal-scan phrase with no hemorrhage, but let the improving arm determine the next observation interval.',
+              '“Say no hemorrhage was seen, and use the improving arm to choose the next observation interval.”',
               'That corrects one test description while preserving the same functional omission. The persisting aphasia still requires the time-critical stroke-team decision.',
             ],
             [
-              'Retain urgent care and describe the CT as confirming an ischemic lesion, while noting the improving arm.',
+              '“Keep it urgent and describe the CT as confirming ischemic stroke, while recording the motor improvement.”',
               'This preserves urgency by making a different unsupported imaging claim. The initial no-hemorrhage report does not by itself prove a completed infarct.',
             ],
             [
-              'State that hemorrhage was not seen, acknowledge motor improvement, and retain urgency because disabling aphasia and eligibility questions remain.',
+              '“No hemorrhage was seen and the arm improved, but the aphasia remains disabling and the eligibility assessment is still urgent.”',
               'This preserves the favorable information without drawing conclusions it cannot support. It directs attention to current disability and the still-pending authorized treatment decision.',
             ],
           ]
@@ -570,7 +574,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'The no-hemorrhage CT remains one part of the eligibility review.',
             ],
             prompt:
-              'Which proposal best balances potential treatment benefit with the unresolved risks?',
+              'The team is weighing treatment benefit against the remaining uncertainties. Which next plan is most defensible?',
             keyCues: [
               'The remaining deficit is functionally disabling.',
               'Pressure has changed but the specific eligibility review is incomplete.',
@@ -584,19 +588,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'b',
           [
             [
-              'Pause reperfusion assessment until the aphasia either resolves completely or stops improving.',
+              '“Follow the language trajectory first; reassess reperfusion once the improvement has either finished or plateaued.”',
               'Waiting for the natural course can remove time from a potentially useful treatment decision. The residual disability already needs assessment, and improvement alone does not settle the benefit-risk balance.',
             ],
             [
-              'Continue prompt stroke-clinician review of disabling function, pressure requirements and actual exposure while the ordered vascular assessment proceeds.',
+              '“Continue the stroke clinician’s review of disability, pressure and actual drug exposure while the ordered vascular assessment proceeds.”',
               'This keeps benefit and risk in the same time-critical decision. It neither treats all improving deficits as ineligible nor authorizes treatment before the required clinical review.',
             ],
             [
-              'Treat the falling pressure and negative hemorrhage scan as sufficient clearance, leaving the uncertain medicine history for follow-up.',
+              '“The falling pressure and no-hemorrhage scan provide the main clearance; reconcile the uncertain recent doses afterward.”',
               'The new findings are useful, but they do not replace exposure verification or the authorized eligibility decision. Deferring a relevant uncertainty does not make it irrelevant.',
             ],
             [
-              'Exclude reperfusion because the arrival pressure was markedly elevated, even if the team’s current plan addresses it.',
+              '“The arrival pressure is the deciding risk, so move away from reperfusion despite the current pressure-management plan.”',
               'Arrival pressure is a clinical consideration, not a nursing authority for a permanent blanket exclusion. The responsible team must evaluate the current pressure course and the complete treatment context.',
             ],
           ]
@@ -616,7 +620,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'The journey and the bedside interval both require real observation capability.',
             ],
             prompt:
-              'Construct one complete, authorized imaging-readiness pathway with surveillance and a deterioration response.',
+              'Which imaging-readiness plan should we take forward, including observation and the response to a new change?',
             keyCues: [
               'Vascular assessment remains urgent.',
               'Pressure and neurologic observations must continue during the actual pathway.',
@@ -631,22 +635,22 @@ export const bloomStrokeCase: ClinicalCase = {
           [
             slot(
               'action',
-              'Choose the authorized imaging-readiness pathway',
+              'Imaging route',
               [
                 [
-                  'Coordinate the immediate ordered CTA with the prepared monitored escort while the current pressure order and stroke assessment continue.',
+                  '“Proceed with the ordered CTA using the prepared monitored escort while the pressure plan and stroke assessment continue.”',
                   'This is permitted when the journey can maintain the specified observation and rescue capability. Imaging does not replace the active pressure and clinical assessment.',
                 ],
                 [
-                  'Keep Jordan at the bedside for the short clinician-directed readiness review while preparing urgent CTA and maintaining the active pressure plan.',
+                  '“Keep Jordan here for the brief clinician-directed readiness check while we prepare urgent CTA and maintain the pressure plan.”',
                   'This is the permitted alternative when immediate monitored movement is not yet feasible. It is a brief readiness process, not an open-ended wait for symptoms or routine history completion.',
                 ],
                 [
-                  'Complete pressure treatment to the routine outpatient target before arranging the ordered CTA.',
+                  '“Complete pressure treatment to the usual outpatient target, then arrange the ordered CTA.”',
                   'The case supplies a treatment-specific acute plan, not a universal normal-pressure prerequisite. This proposal adds an unsupported sequential delay to urgent imaging.',
                 ],
                 [
-                  'Use the improving arm examination to request a later routine imaging slot after the recent-dose list is complete.',
+                  '“The arm is improving; complete recent-dose verification first, then arrange the later imaging slot.”',
                   'Residual disabling aphasia and the witnessed acute timeline remain important. A favorable motor trend and incomplete secondary history do not authorize a routine imaging delay.',
                 ],
               ],
@@ -654,22 +658,22 @@ export const bloomStrokeCase: ClinicalCase = {
             ),
             slot(
               'monitor',
-              'Preserve the current examination and pressure trend',
+              'Examination and pressure',
               [
                 [
-                  'Document the predeparture deficits and pressure, maintain the specified checks during the CTA journey and hand the current trend to the imaging/receiving team.',
+                  '“Document the current deficits and pressure, continue the specified checks during CTA and hand over the latest trend.”',
                   'This covers the movement interval while treatment and clinical uncertainty remain active. A check only after arrival would miss changes during transit.',
                 ],
                 [
-                  'Maintain ordered bedside pressure and neurologic checks during readiness review, record response to authorized treatment and reassess movement capability promptly.',
+                  '“Continue the ordered bedside neuro and pressure checks, record the treatment response and reassess readiness promptly.”',
                   'This covers the temporary bedside interval and preserves the need to reassess whether the prepared imaging pathway is now feasible.',
                 ],
                 [
-                  'Use continuous oxygen saturation as the main indicator that the current neurologic and pressure state is stable.',
+                  '“Use the continuous saturation trend to judge stability during the interval before the next neurologic and pressure check.”',
                   'Normal oxygen saturation does not measure language, arm function or the pressure response. It cannot replace the specified observations during either pathway.',
                 ],
                 [
-                  'Send the initial pressure and first examination without later changes so the imaging team has one consistent baseline.',
+                  '“Send the first pressure and examination as the handoff baseline, then update the later changes after the scan.”',
                   'A baseline is useful only when accompanied by the current trend. Omitting later changes conceals rather than clarifies the patient’s present condition.',
                 ],
               ],
@@ -677,22 +681,22 @@ export const bloomStrokeCase: ClinicalCase = {
             ),
             slot(
               'escalation',
-              'Specify the response to clinical or capability change',
+              'Response to a new change',
               [
                 [
-                  'Before movement, agree the escort’s immediate clinical-response process for new neurologic decline or a pressure/treatment problem during the journey.',
+                  '“Before movement, confirm how the escort will respond to neurologic decline or a pressure-treatment problem during the journey.”',
                   'The moving pathway needs an executable response outside the bedside setting. Naming that capability is part of readiness, not a reason to abandon time-critical imaging.',
                 ],
                 [
-                  'During bedside readiness review, obtain immediate stroke-clinician reassessment for worsening function or an unexpected pressure response and update the imaging plan.',
+                  '“During readiness review, get immediate stroke-clinician reassessment for worsening function or an unexpected pressure response and update the route.”',
                   'The waiting pathway must act on new findings rather than let a logistical review become an unobserved delay. The responsible clinician adjusts the treatment or movement decision.',
                 ],
                 [
-                  'Escalate after imaging only if the scan confirms an infarct and the aphasia has not resolved.',
+                  '“Plan the next escalation around the post-scan review of persistent aphasia and any confirmed infarct.”',
                   'Current clinical deterioration and pressure problems can require action before a definitive image. The response cannot depend on confirmation of a later diagnosis.',
                 ],
                 [
-                  'Let the lower arm-deficit score determine whether a pressure response needs to be communicated before the next routine handoff.',
+                  '“Use the improving arm score to judge whether a pressure change needs discussion before the next planned handoff.”',
                   'The arm score does not define the significance of the pressure response or the persisting aphasia. The team needs relevant current findings when they occur.',
                 ],
               ],
@@ -744,7 +748,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'No thrombolytic has been independently selected by the nurse.',
             ],
             prompt:
-              'Build a complete handoff and closed-loop request, retaining critical facts without converting uncertainty into a diagnosis or treatment decision.',
+              'What complete handoff and next-step request should we give the receiving stroke clinician?',
             keyCues: [
               'Verified last known well and symptom time are different from arrival.',
               'Improvement has not removed disability.',
@@ -759,22 +763,22 @@ export const bloomStrokeCase: ClinicalCase = {
           [
             slot(
               'situation',
-              'Open with a verified clinical summary',
+              'Opening summary',
               [
                 [
-                  'Jordan was witnessed normal at 09:10 and aphasic with right-arm weakness at 09:35; aphasia and arm drift remain disabling despite improvement.',
+                  '“Jordan was normal at 09:10 and aphasic with right-arm weakness at 09:35; aphasia and drift remain disabling despite improvement.”',
                   'This accurately opens with timeline and function. The completed artifact still needs pressure, imaging meaning and the unresolved exposure/vascular questions.',
                 ],
                 [
-                  'Jordan has persistent disabling aphasia and arm drift; BP was 212/118 and is now 198/110, glucose 118, and CT showed no hemorrhage; CTA and recent-dose checks are pending.',
+                  '“Jordan still has disabling aphasia and drift. BP fell from 212/118 to 198/110, glucose is 118 and CT showed no hemorrhage; CTA and recent-dose checks are pending.”',
                   'This accurately opens with current clinical and investigation context. It must be complemented by the verified last-known-well and symptom times rather than using arrival as onset.',
                 ],
                 [
-                  'Jordan’s episode began on ED arrival at 09:55, and the better arm now indicates a non-disabling event.',
+                  '“The episode began on arrival at 09:55; the improved arm suggests the remaining event is non-disabling.”',
                   'Arrival is not the witnessed clinical onset, and the residual language deficit remains disabling. Both errors could materially distort the time-sensitive assessment.',
                 ],
                 [
-                  'Jordan has a confirmed ischemic infarct on the initial CT and needs treatment once the next pressure is normal.',
+                  '“The initial CT confirms an ischemic infarct; the next step is treatment once the pressure reaches normal.”',
                   'The supplied report is no hemorrhage rather than a confirmed infarct, and treatment eligibility is not a nurse-created normal-pressure rule. This summary overstates two conclusions.',
                 ],
               ],
@@ -782,22 +786,22 @@ export const bloomStrokeCase: ClinicalCase = {
             ),
             slot(
               'assessment',
-              'Add interpretation and the missing clinical context',
+              'Assessment and context',
               [
                 [
-                  'BP was 212/118 and is now 198/110; glucose is 118. CT did not show hemorrhage but does not exclude ischemia; the improving deficit is still disabling, with CTA and actual-dose verification unresolved.',
+                  '“BP was 212/118 and is now 198/110; glucose is 118. CT showed no hemorrhage but does not exclude ischemia. The deficit remains disabling; CTA and actual-dose checks are unresolved.”',
                   'This adds the pressure, test meaning and unresolved clinical questions needed after a timeline-focused opening. It does not treat the no-hemorrhage scan as a complete diagnosis or authorization.',
                 ],
                 [
-                  'The partner directly verifies last normal at 09:10 and focal symptoms at 09:35; the remaining aphasia and arm drift require urgent eligibility assessment despite improvement.',
+                  '“The partner verifies normal function at 09:10 and focal symptoms at 09:35. The remaining aphasia and drift still need urgent eligibility assessment.”',
                   'This adds the exact verified timeline after a current-context opening. It preserves urgency without claiming that the remaining treatment questions have already been answered.',
                 ],
                 [
-                  'The improvement makes the initial timeline less important, so use the latest examination as the main treatment-window reference.',
+                  '“The improvement shifts the treatment-window discussion toward the latest examination rather than the initial timeline.”',
                   'The latest examination describes current function, not the start of the event. A favorable trend does not replace the verified timeline or settle eligibility.',
                 ],
                 [
-                  'The high arrival pressure establishes a hypertensive cause, while the no-hemorrhage result removes the need for a vascular assessment.',
+                  '“The high arrival pressure favors a hypertensive cause; with no hemorrhage seen, the vascular assessment can follow that explanation.”',
                   'Pressure and CT contribute important information but cannot support that causal closure. A focal ischemic process and treatment-specific pressure questions remain under urgent assessment.',
                 ],
               ],
@@ -805,22 +809,22 @@ export const bloomStrokeCase: ClinicalCase = {
             ),
             slot(
               'request',
-              'Close the loop on pending decisions and responsibility',
+              'Request and responsibility',
               [
                 [
-                  'Please confirm urgent stroke-clinician review of disability, the pressure order, CTA and actual recent doses; read back the verified times and name who owns each pending result.',
+                  '“Please confirm urgent review of disability, the pressure order, CTA and actual recent doses; read back the times and identify who will review each pending result.”',
                   'This is a complete request with a check on the received facts and explicit responsibility for the unresolved work. It does not independently prescribe or assume eligibility.',
                 ],
                 [
-                  'Continue the accepted stroke pathway; confirm the receiving clinician, repeat back current deficits and times, and identify who will reconcile exposure, review CTA and direct the pressure plan.',
+                  '“Please continue the accepted pathway, confirm the receiving clinician and read back the deficits and times, with named responsibility for exposure, CTA and pressure decisions.”',
                   'This provides the same essential closed loop in a different wording. It is compatible with either complete, truthful organization of the preceding clinical information.',
                 ],
                 [
-                  'Please take over when medication reconciliation is complete; until then, record the event as resolving because the arm has improved.',
+                  '“Please take over once medication reconciliation is complete; for now, describe the event as resolving because the arm has improved.”',
                   'That delays accepted clinical responsibility while using partial improvement as an unsupported resolution label. The current verified facts and pending questions should be handed over now.',
                 ],
                 [
-                  'Please administer reperfusion treatment once the next blood pressure falls, with the remaining history added later.',
+                  '“Please proceed with reperfusion once the next pressure falls, and add the remaining history afterward.”',
                   'The request bypasses a clinician’s complete eligibility and risk-benefit decision. A pressure change alone cannot settle the remaining clinical and exposure questions.',
                 ],
               ],
@@ -878,7 +882,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'The time and date of the last actual dose are not verified.',
             ],
             prompt:
-              'Which fact most directly documents actual recent anticoagulant exposure?',
+              'The team asks whether Amari actually took apixaban recently. Which information answers that question most directly?',
             keyCues: [
               'An order and an administration are different records.',
               'The relevant history includes a dose and time.',
@@ -891,19 +895,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'a',
           [
             [
-              'A reliably verified last dose with its actual date and time.',
+              '“A reliable source confirms the last dose and its actual date and time.”',
               'This directly addresses exposure. The source of verification still matters, but it supplies information that a prescription entry or container alone cannot establish.',
             ],
             [
-              'The medicine’s presence on an older home list.',
+              '“Apixaban appears on the previously recorded home medication list.”',
               'The entry is a prompt for reconciliation, not proof that a recent dose was taken. Prescriptions can be changed or interrupted without every list being updated.',
             ],
             [
-              'A container with the patient’s name in the overnight bag.',
+              '“The overnight bag contains an apixaban bottle with Amari’s name.”',
               'The container helps identify the product and history to clarify. It does not by itself establish whether the contents were used recently or when a dose was taken.',
             ],
             [
-              'A normal routine coagulation result on admission.',
+              '“The routine coagulation result is within the laboratory range.”',
               'A routine result is not an administration record and may not reliably exclude a relevant direct oral anticoagulant effect. It cannot establish an actual last-dose time.',
             ],
           ]
@@ -921,7 +925,8 @@ export const bloomStrokeCase: ClinicalCase = {
               'Current arm and leg movement are symmetric.',
               'Speech is clear and orientation is unchanged.',
             ],
-            prompt: 'Which example describes a lateralized neurologic deficit?',
+            prompt:
+              'Which bedside finding would we describe to the team as a lateralized neurologic deficit?',
             keyCues: [
               'Lateralized refers to a side-specific finding.',
               'Global tiredness is a different type of observation.',
@@ -934,19 +939,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'c',
           [
             [
-              'Reduced alertness affecting the whole interaction.',
+              '“Alertness is reduced throughout the interaction.”',
               'This is an important global observation but does not describe a deficit localized to one side. The full examination should look for side-specific differences as well.',
             ],
             [
-              'Fatigue after a poor night’s sleep.',
+              '“Amari reports marked fatigue after a poor night’s sleep.”',
               'Fatigue can affect performance, but this description does not identify one side as different. It is not an equivalent substitute for a lateralized motor or attention finding.',
             ],
             [
-              'New weakness of the left arm compared with the right.',
+              '“The left arm is newly weaker than the right.”',
               'This is a side-specific deficit. Its cause requires assessment, but the observation is more precise than a general statement that the patient is weak.',
             ],
             [
-              'A subjective headache without a side-specific examination change.',
+              '“There is a new headache without a side-specific examination change.”',
               'Headache contributes to assessment but does not, as described here, establish a lateralized deficit. Symptoms and examination findings should be reported separately.',
             ],
           ]
@@ -965,7 +970,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'An acute brain process can also be associated with a seizure.',
             ],
             prompt:
-              'Which explanation best describes why a seizure history must be integrated with the rest of the assessment?',
+              'How should the witnessed seizure affect our discussion of a possible acute stroke?',
             keyCues: [
               'Temporal association is not proof of one exclusive cause.',
               'Persistent focal findings need clinical interpretation.',
@@ -978,19 +983,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'd',
           [
             [
-              'A witnessed seizure establishes that later weakness is postictal until the next morning.',
+              '“The seizure makes a postictal deficit the leading explanation until we see the recovery pattern.”',
               'That turns a plausible explanation into a time-based diagnosis without evaluating current focal findings or relevant imaging. Persistent deficits still need urgent assessment in an acute event.',
             ],
             [
-              'A seizure makes a subsequent glucose result unsuitable for the neurologic assessment.',
+              '“The seizure makes the later glucose less useful, so we should set that result aside.”',
               'Glucose remains a useful assessment for a potentially reversible contributor. The seizure history does not make a current measurement irrelevant.',
             ],
             [
-              'A witnessed seizure confirms that any vessel abnormality found later is incidental.',
+              '“The seizure explains the deficit better than a later vessel finding would.”',
               'A vascular finding must be interpreted with the clinical pattern and timing. The seizure does not establish that it is unrelated to the event.',
             ],
             [
-              'Postictal effects and an acute vascular process can both be considered, rather than assuming one excludes the other.',
+              '“A postictal deficit and an acute vascular process may coexist; we need the timeline and examination.”',
               'This preserves a clinically useful differential. It supports urgent evaluation of persistent focal findings without claiming that seizure and ischemia are either proven or mutually exclusive.',
             ],
           ]
@@ -1009,7 +1014,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'Current treatment pathways may use selected advanced imaging and specialist review.',
             ],
             prompt:
-              'Why should an uncertain onset be reported precisely rather than replaced by a guessed onset or a blanket exclusion?',
+              'Amari was found with deficits on waking. How should we describe the uncertain onset to the stroke team?',
             keyCues: [
               'Unknown onset is genuine uncertainty.',
               'Treatment selection can depend on more than the discovery clock time.',
@@ -1022,19 +1027,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'b',
           [
             [
-              'The discovery time can be substituted for onset whenever the initial head CT shows no hemorrhage.',
+              '“Use discovery as onset if the initial CT does not show hemorrhage.”',
               'A no-hemorrhage scan cannot reconstruct an unwitnessed symptom onset. Replacing the timeline with discovery would misstate the evidence available for treatment review.',
             ],
             [
-              'Unknown onset changes the eligibility assessment, and selected imaging may help the team determine appropriate options.',
+              '“Report last known well and discovery separately; the team may use selected imaging to assess treatment options.”',
               'This is the useful consequence of the uncertainty. It preserves the actual timeline and the need for prompt specialist assessment without asserting automatic eligibility.',
             ],
             [
-              'The last known well can be omitted if the present deficit is improving.',
+              '“Use the current improving examination as the main reference rather than the earlier last known well.”',
               'Improvement does not restore the missing onset history or eliminate the value of a verified earlier baseline. Both trend and timing remain relevant.',
             ],
             [
-              'The absence of a witnessed onset makes subsequent vascular imaging a routine rather than urgent task.',
+              '“Treat vascular imaging as a routine next step because the onset was not witnessed.”',
               'That creates an unjustified reduction in urgency. Persistent disabling findings still need the clinical and imaging assessment appropriate to the actual situation.',
             ],
           ]
@@ -1054,7 +1059,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'Left-sided deficits remain after the observed seizure ends.',
             ],
             prompt:
-              'Which nursing action best continues the active clinical pathway?',
+              'The weakness persists after the seizure. Which immediate nursing plan best supports the stroke team?',
             keyCues: [
               'The deficit was discovered before the witnessed seizure.',
               'A prior normal time is verified but onset during sleep is unknown.',
@@ -1068,19 +1073,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'c',
           [
             [
-              'Wait for the postictal period to end before updating the stroke team about persistent weakness.',
+              '“Use the next postictal reassessment before updating the stroke team about the remaining weakness.”',
               'There is no established explanation for the preceding focal deficit. Waiting for an assumed recovery could delay a time-critical assessment that is already activated.',
             ],
             [
-              'Record the seizure at 06:50 as the onset of the whole neurologic event.',
+              '“Use the 06:50 seizure as the onset time for this neurologic episode.”',
               'The focal findings were already present at 06:45, and their onset during sleep is unknown. The seizure time should be recorded accurately without replacing the earlier timeline.',
             ],
             [
-              'Continue urgent stroke-team coordination and serial examination, reporting last normal, discovery and seizure as separate verified times.',
+              '“Continue urgent assessment and serial examination, with last normal, discovery and seizure reported as separate times.”',
               'This preserves the actual sequence and supports parallel evaluation after immediate seizure/airway care. It does not independently assign a cause or select treatment.',
             ],
             [
-              'Use the normal glucose result to label the remaining weakness as nonvascular.',
+              '“The normal glucose shifts the remaining weakness toward a nonvascular explanation.”',
               'Normal glucose does not support hypoglycemia, but excluding one contributor does not establish a nonvascular diagnosis. The lateralized deficit remains clinically important.',
             ],
           ]
@@ -1100,7 +1105,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'No clinician has made a definitive reperfusion decision.',
             ],
             prompt:
-              'Which workflow best applies accurate documentation and verification to the current uncertainty?',
+              'Which documentation and verification plan gives the team a usable account without delaying current care?',
             keyCues: [
               'Three distinct event times are available.',
               'A bottle does not establish a last administered dose.',
@@ -1114,19 +1119,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'a',
           [
             [
-              'Document the verified times and current deficits, label recent apixaban use unverified and continue the assigned verification alongside urgent imaging.',
+              '“Record the verified times and deficits, mark recent apixaban use as unverified and continue checking it alongside urgent imaging.”',
               'This makes the available evidence and the missing facts visible to the responsible team. It does not let medication uncertainty replace the rest of the time-critical assessment.',
             ],
             [
-              'Enter no anticoagulant use because a recent dose cannot yet be confirmed.',
+              '“Record no recent anticoagulant use unless we can confirm a dose before the handoff.”',
               'An unconfirmed exposure is not a verified negative history. That entry could remove an important question from the eligibility review before it has been resolved.',
             ],
             [
-              'Enter a morning dose from the bottle label and let the stroke team correct it later if necessary.',
+              '“Use the labeled morning schedule as the likely dose time and ask the receiver to verify it.”',
               'A label indicates a prescribed schedule rather than actual administration. Inventing a recent dose may misdirect treatment review just as much as inventing its absence.',
             ],
             [
-              'Use 06:45 as the witnessed onset and defer medicine verification until the advanced scan is complete.',
+              '“Record 06:45 as onset and prioritize the advanced scan before checking the recent doses.”',
               'Discovery is not witnessed onset during sleep. Both the timeline and relevant exposure should be verified in parallel rather than converted into a more convenient but inaccurate history.',
             ],
           ]
@@ -1146,7 +1151,7 @@ export const bloomStrokeCase: ClinicalCase = {
             'The last actual apixaban dose is not verified.',
           ],
           prompt:
-            'Assign the main reasoning role to each piece of information.',
+            'How does each piece of information change the team’s assessment of Amari’s persistent deficit?',
           keyCues: [
             'A seizure may contribute without explaining the preceding deficit.',
             'Initial imaging and drug history answer different questions.',
@@ -1158,15 +1163,15 @@ export const bloomStrokeCase: ClinicalCase = {
           columns: [
             {
               id: 'cause',
-              text: 'Causal evidence requiring integration with the focal timeline',
+              text: 'May help explain the deficit; compare it with when focal symptoms began',
             },
             {
               id: 'scan',
-              text: 'Imaging evidence that does not exclude ischemia',
+              text: 'Checks for bleeding; does not rule out ischemia',
             },
             {
               id: 'exposure',
-              text: 'Unresolved exposure information relevant to treatment review',
+              text: 'Leaves an important recent-dose question unanswered',
             },
           ],
           rows: [
@@ -1208,7 +1213,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'Recent anticoagulant exposure is still being verified.',
             ],
             prompt:
-              'Which working model best organizes the urgent next assessment?',
+              'Which clinical explanation best fits the occlusion, persistent deficit and seizure timeline?',
             keyCues: [
               'A relevant large-vessel occlusion is now identified.',
               'The current focal deficit remains disabling.',
@@ -1222,19 +1227,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'd',
           [
             [
-              'A postictal motor deficit with a vessel finding that can be reviewed after neurologic recovery.',
+              '“Postictal dysfunction best explains the weakness; the vessel finding can be assessed after recovery.”',
               'This treats the seizure as the organizing explanation despite concordant current vascular and focal evidence. Waiting for recovery would not address the urgent assessment of the occlusion.',
             ],
             [
-              'A completed overnight event for which uncertain onset removes the need for urgent advanced imaging.',
+              '“A completed overnight ischemic event best fits; uncertain onset makes further selection imaging less urgent.”',
               'Unknown onset changes selection and imaging questions rather than automatically making the event complete or the assessment routine. The responsible stroke team must evaluate the current evidence.',
             ],
             [
-              'A medication-associated hemorrhagic event despite the no-hemorrhage scan, pending a verified dose.',
+              '“An anticoagulant-related hemorrhagic process remains the leading explanation despite the first CT.”',
               'Anticoagulant exposure matters to review, but it does not establish a hemorrhage that the supplied scan did not show. This model also fails to integrate the concordant arterial occlusion.',
             ],
             [
-              'A potentially disabling ischemic event with a large-vessel occlusion, while seizure effects and eligibility uncertainties are assessed in parallel.',
+              '“A disabling ischemic event with large-vessel occlusion leads the concern, while we assess seizure effects and eligibility in parallel.”',
               'This accounts for the new imaging and persistent examination without using either the seizure or unknown onset as a blanket exclusion. The specialists determine treatment from the complete context.',
             ],
           ]
@@ -1253,7 +1258,8 @@ export const bloomStrokeCase: ClinicalCase = {
               'The right MCA occlusion is concordant with the left-sided neurologic findings.',
               'No additional seizure is occurring at this assessment.',
             ],
-            prompt: 'Which appraisal best addresses the proposed sequence?',
+            prompt:
+              'The proposal is to complete EEG before discussing the occlusion with the stroke service. Which response best addresses that sequence?',
             keyCues: [
               'The seizure is a contributor to evaluate, not proof of an exclusive cause.',
               'Current occlusion information can be communicated immediately.',
@@ -1267,19 +1273,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'b',
           [
             [
-              'Complete the EEG first because a documented seizure is stronger evidence than a vessel image for the cause of weakness.',
+              '“Complete EEG first; the witnessed seizure is the stronger explanation for the remaining weakness.”',
               'That imposes a false ranking between complementary evidence sources. The clinical and vascular findings remain urgent and can be communicated while seizure evaluation continues.',
             ],
             [
-              'Seek immediate stroke-service review of the occlusion and disabling deficit while continuing the seizure and exposure assessment in parallel.',
+              '“Discuss the occlusion and disabling deficit with the stroke service now while seizure and dose checks continue.”',
               'This corrects both the exclusive causal claim and the unnecessary sequence. It preserves current seizure safety without delaying review of the time-sensitive vascular concern.',
             ],
             [
-              'Resolve the last apixaban dose first because the uncertain drug history makes a receiving-service discussion premature.',
+              '“Verify the last apixaban dose first so the receiving service has a settled eligibility history.”',
               'Actual exposure matters to treatment selection, but it does not prevent communicating verified current deficits and imaging. The receiving service needs the uncertainty explicitly stated now.',
             ],
             [
-              'Treat the improving alertness as the main outcome and defer the occlusion discussion until the remaining motor deficit is stable.',
+              '“Use the improving alertness to guide the next reassessment, then discuss the occlusion once the motor deficit is stable.”',
               'Improved alertness does not establish a non-disabling or completed event. The continuing neglect and arm dysfunction remain important to the urgent specialist decision.',
             ],
           ]
@@ -1299,7 +1305,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'The actual recent apixaban dose remains unverified.',
             ],
             prompt:
-              'Which handoff gives the receiving clinician the most decision-relevant account?',
+              'Which handoff gives the receiving stroke clinician the clearest account for the next decision?',
             keyCues: [
               'The timeline must distinguish last normal from discovery.',
               'The seizure sequence and current disability matter.',
@@ -1313,19 +1319,19 @@ export const bloomStrokeCase: ClinicalCase = {
           'c',
           [
             [
-              'Wake-up onset at 06:45, current improving weakness after seizure, normal CT and apixaban on the home list; please advise routine observation while we verify the dose.',
+              '“Wake-up onset at 06:45, improving weakness after seizure, normal CT and apixaban on the list; advise the observation plan while we verify the dose.”',
               'This makes discovery into onset, extends no hemorrhage into normal CT and reduces urgency despite disabling focal and vascular findings. It also overstates the exposure evidence.',
             ],
             [
-              'Last normal 23:00 with right MCA occlusion and residual left weakness; apixaban is on the list, so the main next task is confirming exclusion from acute treatment.',
+              '“Last normal 23:00, right MCA occlusion and left weakness; apixaban is listed, so please confirm whether acute treatment is excluded.”',
               'Some important facts are correct, but the request predetermines exclusion from an unverified prescription history and omits the seizure sequence and selected imaging-based review.',
             ],
             [
-              'Last normal 23:00, discovered deficits 06:45, seizure 06:50; left neglect and arm weakness persist, BP 184/98, glucose 104, no hemorrhage on CT and right MCA occlusion; recent apixaban use is unverified.',
+              '“Last normal 23:00, deficits discovered 06:45, seizure 06:50. Left neglect and arm weakness persist; BP 184/98, glucose 104, no hemorrhage on CT, right MCA occlusion and recent apixaban use unverified.”',
               'This distinguishes the verified sequence, present disability, relevant physiologic and imaging data and the unresolved exposure. It supports an urgent specialist decision without inventing eligibility or exclusion.',
             ],
             [
-              'Persistent left weakness with a right MCA occlusion after a seizure; the no-hemorrhage scan and stable glucose support proceeding directly to reperfusion before the unknown dose is clarified.',
+              '“Persistent left weakness and right MCA occlusion after seizure; the no-hemorrhage scan and normal glucose support proceeding to treatment before clarifying the dose.”',
               'The current evidence supports urgent review, but it does not authorize bypassing the responsible team’s complete selection and safety assessment. A handoff should not independently choose the treatment.',
             ],
           ]
@@ -1345,7 +1351,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'No active seizure is occurring, but recurrence and neurologic deterioration need a response plan.',
             ],
             prompt:
-              'Build one complete proposal for an approved route, linking clinical observation and a response to new events.',
+              'Which complete plan should we take forward for the approved imaging or transfer route?',
             keyCues: [
               'The selection route is specialist directed and time-sensitive.',
               'An imaging task must not conceal a gap in clinical surveillance.',
@@ -1360,22 +1366,22 @@ export const bloomStrokeCase: ClinicalCase = {
           [
             slot(
               'action',
-              'Choose the specialist-approved assessment route',
+              'Approved assessment route',
               [
                 [
-                  'Prepare the local perfusion study with the monitored team while communicating current deficits and continuing assigned medicine verification.',
+                  '“Prepare the approved local perfusion study with monitoring, current deficits communicated and medicine verification continuing.”',
                   'This is an approved route when its actual readiness supports timely selection. It preserves current clinical information and parallel exposure work rather than delaying one for the other.',
                 ],
                 [
-                  'Prepare the accepted monitored transfer, sending the current images, exact event timeline and explicit unresolved dose history to the comprehensive center.',
+                  '“Prepare the accepted monitored transfer with current images, exact event times and the unresolved dose history sent to the center.”',
                   'The alternative can preserve timely specialist assessment when actual system readiness favors transfer. The nursing proposal does not independently choose a reperfusion procedure.',
                 ],
                 [
-                  'Complete EEG and a fully reconciled medicine list before preparing either approved imaging route.',
+                  '“Complete EEG and the recent-dose review first so either imaging route starts with a clearer explanation.”',
                   'The case does not make those pending tasks prerequisites for preparing and communicating the urgent selection pathway. A serial wait would not address the known disabling vascular concern.',
                 ],
                 [
-                  'Use the wake-up interval to request routine next-day imaging because the event has no witnessed onset.',
+                  '“Use a next-day imaging plan because this is a wake-up event without a witnessed onset.”',
                   'Unknown onset requires the appropriate selection assessment rather than a blanket reduction in urgency. Current focal findings and the arterial occlusion remain actionable information.',
                 ],
               ],
@@ -1383,22 +1389,22 @@ export const bloomStrokeCase: ClinicalCase = {
             ),
             slot(
               'monitor',
-              'Cover the active imaging or transfer interval',
+              'Observation during the route',
               [
                 [
-                  'Document the current side-specific examination and vital signs before local imaging, with a capable observer and seizure-response access throughout the study.',
+                  '“Document the current side-specific examination and vital signs, with a capable observer and seizure-response access during local imaging.”',
                   'The local study still needs clinical surveillance. Imaging staff and equipment do not substitute for a plan to detect a new deficit, breathing change or recurrent seizure during the procedure.',
                 ],
                 [
-                  'Assign transport-capable neurologic and physiologic observation, verify seizure-response resources and confirm the receiving examination and imaging handoff.',
+                  '“Assign transport-capable observation, verify seizure-response resources and confirm the examination and imaging handoff at arrival.”',
                   'The accepted transfer must cover the journey and reception, not only the destination’s capabilities. This supports recognition and communication of change while exposure questions remain pending.',
                 ],
                 [
-                  'Use the greater alertness after the seizure as the main trend until a new scan is complete.',
+                  '“Use the improving alertness as the main interval trend until the new scan supplies the next assessment point.”',
                   'Alertness is useful but incomplete. Neglect, side-specific movement, physiologic observations and a recurrence response remain relevant during either active route.',
                 ],
                 [
-                  'Send the original baseline and let the receiving clinician reconstruct the current deficit from the imaging.',
+                  '“Send the original baseline, with the receiving clinician to reconcile current deficits against the new imaging.”',
                   'The baseline is important alongside the current examination. Imaging does not replace a side-specific current functional account or show every change occurring during transport or the study.',
                 ],
               ],
@@ -1406,22 +1412,22 @@ export const bloomStrokeCase: ClinicalCase = {
             ),
             slot(
               'escalation',
-              'Make the route-specific immediate response explicit',
+              'Response during the route',
               [
                 [
-                  'For new deficits, a recurrent seizure or breathing change during local imaging, activate the agreed onsite response and notify the stroke clinician promptly.',
+                  '“For new deficits, seizure or breathing change during local imaging, activate the agreed onsite response and notify the stroke clinician.”',
                   'This gives the local pathway a usable response to the patient’s actual competing risks. It avoids treating completion of imaging as a prerequisite for managing a new clinical event.',
                 ],
                 [
-                  'Agree the escort’s response to seizure or neurologic/physiologic decline and the receiving-clinician contact before departure; reassess route readiness if those events occur.',
+                  '“Before departure, agree the escort response and receiving-clinician contact for seizure or clinical decline; reassess readiness if either occurs.”',
                   'This makes the transfer pathway clinically operational. A destination telephone number alone would not provide immediate help during the journey.',
                 ],
                 [
-                  'Attribute another episode of weakness to the witnessed seizure unless a new hemorrhage is shown.',
+                  '“Use the known seizure as the explanation for another weakness episode while reviewing whether new imaging changes that view.”',
                   'A new clinical change requires reassessment, and a no-hemorrhage history cannot establish a postictal cause. This threshold could miss important vascular or other deterioration.',
                 ],
                 [
-                  'Wait for the medicine history to establish whether a new seizure changes treatment eligibility before seeking bedside help.',
+                  '“Clarify the medicine history and eligibility implications of a new seizure before requesting another bedside assessment.”',
                   'Immediate seizure and airway care do not depend on completing the exposure history. Eligibility review and response to a new event should occur in parallel through the responsible team.',
                 ],
               ],
@@ -1471,7 +1477,7 @@ export const bloomStrokeCase: ClinicalCase = {
               'Several truthful wordings are acceptable; omitting a critical fact is a different issue from choosing a different order of presentation.',
             ],
             prompt:
-              'Construct the complete handoff and an accepted next-step request without guessing onset, exposure or the cause of all deficits.',
+              'What complete handoff and accepted next-step request should we give the receiving team?',
             keyCues: [
               'Discovery is not a witnessed onset.',
               'The seizure does not remove the concordant vascular concern.',
@@ -1486,22 +1492,22 @@ export const bloomStrokeCase: ClinicalCase = {
           [
             slot(
               'situation',
-              'Open with a verified clinical summary',
+              'Opening summary',
               [
                 [
-                  'Amari was last observed normal at 23:00; left deficits were discovered at 06:45 and a seizure occurred at 06:50. Left neglect and arm weakness remain disabling despite improved alertness.',
+                  '“Amari was last normal at 23:00, left deficits were found at 06:45 and seizure occurred at 06:50. Left neglect and arm weakness remain disabling despite greater alertness.”',
                   'This preserves the exact sequence and current function. It needs the complementary imaging, physiologic and exposure information to form a complete handoff.',
                 ],
                 [
-                  'Amari has disabling left neglect and arm weakness, BP 184/98 and glucose 104; CT showed no hemorrhage and CTA a right MCA occlusion. Recent apixaban use is still unverified.',
+                  '“Amari has disabling left neglect and weakness, BP 184/98 and glucose 104; CT showed no hemorrhage and CTA a right MCA occlusion. Recent apixaban use is unverified.”',
                   'This accurately opens with current clinical and investigation context. The full handoff still needs the verified last-normal, discovery and seizure times.',
                 ],
                 [
-                  'Amari’s stroke started at the 06:50 seizure, with improving symptoms afterward and apixaban listed at home.',
+                  '“The stroke started with the seizure at 06:50; symptoms have improved since, and apixaban is on the home list.”',
                   'The focal deficit was already discovered before that seizure and onset during sleep is unknown. A home prescription also does not establish actual recent exposure.',
                 ],
                 [
-                  'Amari has a postictal deficit and an incidental MCA occlusion after a normal CT.',
+                  '“The deficit is postictal, with an incidental MCA occlusion after a normal CT.”',
                   'This supplies a causal certainty the current evidence does not establish and misstates a no-hemorrhage report as normal CT. Persistent concordant focal and vascular findings remain important.',
                 ],
               ],
@@ -1509,22 +1515,22 @@ export const bloomStrokeCase: ClinicalCase = {
             ),
             slot(
               'assessment',
-              'Add the complementary facts and their meaning',
+              'Assessment and context',
               [
                 [
-                  'BP is 184/98 and glucose 104. No hemorrhage was seen, but the right MCA occlusion and persistent deficit remain urgent; seizure effects may coexist, and the last apixaban dose is unverified.',
+                  '“BP is 184/98 and glucose 104. No hemorrhage was seen, but the occlusion and persistent deficit remain urgent; seizure effects may coexist, and the last apixaban dose is unverified.”',
                   'This provides the current physiologic, imaging and exposure context after a timeline-focused opening. It does not declare a single cause or an automatic treatment decision.',
                 ],
                 [
-                  'Last normal was directly verified at 23:00, discovery was 06:45 and the seizure at 06:50; onset during sleep remains unknown, and seizure effects do not explain away the persistent lateralized deficit.',
+                  '“Last normal was verified at 23:00, discovery at 06:45 and seizure at 06:50. Onset during sleep is unknown; seizure effects do not settle the persistent one-sided deficit.”',
                   'This supplies the exact sequence after a current-context opening and states why the seizure should not close the vascular assessment. It preserves genuine onset uncertainty.',
                 ],
                 [
-                  'Use 06:45 for the onset because the earlier normal examination is outside the usual early time window.',
+                  '“Use 06:45 as onset because the earlier normal examination is outside the usual early window.”',
                   'An inconvenient interval does not justify changing a verified history. The team needs the actual last-normal and discovery times to use the appropriate selection pathway.',
                 ],
                 [
-                  'The apixaban bottle and seizure are sufficient to exclude urgent reperfusion assessment despite the vascular finding.',
+                  '“The apixaban bottle and seizure shift the balance away from urgent reperfusion assessment despite the occlusion.”',
                   'The bottle does not establish actual dose timing, and the seizure does not establish an exclusive cause. Those questions belong in the prompt specialist review rather than a blanket nursing exclusion.',
                 ],
               ],
@@ -1532,22 +1538,22 @@ export const bloomStrokeCase: ClinicalCase = {
             ),
             slot(
               'request',
-              'Close the loop on the selection and exposure work',
+              'Request and responsibility',
               [
                 [
-                  'Please confirm urgent stroke-clinician review of the occlusion and disabling deficit, read back the event times, and name who will complete imaging selection and actual-dose verification.',
+                  '“Please confirm urgent review of the occlusion and disability, read back the event times and identify who will complete imaging selection and actual-dose checks.”',
                   'This requests the appropriate authorized decision while checking receipt of critical facts and assigning the unresolved work. It does not independently select or exclude a therapy.',
                 ],
                 [
-                  'Continue the accepted acute pathway; confirm the receiving clinician and a read-back of current deficits and timeline, with explicit ownership of the remaining imaging, pressure and medicine questions.',
+                  '“Continue the accepted pathway; confirm the receiving clinician, read back deficits and times and assign the remaining imaging, pressure and medicine questions.”',
                   'This is an alternative complete closed-loop request. It is compatible with either truthful clinical organization when the rest of the handoff contains the required facts.',
                 ],
                 [
-                  'Accept the patient after the local team proves whether the episode was postictal or vascular.',
+                  '“Please accept the handoff after our local seizure assessment settles the main explanation for the deficit.”',
                   'This asks for causal certainty before transfer of actionable information and responsibility. The current findings can support an urgent accepted review while those questions remain under assessment.',
                 ],
                 [
-                  'Proceed with the chosen reperfusion treatment using the current images, and add the dose history after the procedure.',
+                  '“Proceed with the selected reperfusion treatment from the current images, with the dose history to follow afterward.”',
                   'Urgent review is warranted, but the handoff cannot bypass the responsible team’s selection and safety assessment or independently make an unresolved treatment decision.',
                 ],
               ],

@@ -40,7 +40,11 @@ import {
 import { readRoundSessions, rapidRoundAttempt } from './rapid-round-session'
 import { getRapidRound } from './rapid-rounds'
 import { ROUND_SESSIONS_KEY } from './round-history'
-import { allClinicalCases } from './case-room'
+import {
+  allClinicalCaseVersions,
+  resolveClinicalCase,
+  clinicalCaseHref,
+} from './case-room'
 import { bloomStage } from './blooms-taxonomy'
 import {
   clinicalCaseAttempt,
@@ -75,6 +79,13 @@ export function readProgress(storage?: ProgressStorage): ProgressSnapshot {
   try {
     const saved = storage ?? localStorage
     result.attempts = readAttempts(saved.getItem(historyKey))
+    result.attempts = result.attempts.map((attempt) => {
+      const story =
+        attempt.kind === 'evolving-case'
+          ? resolveClinicalCase(attempt.contentId, attempt.revision)
+          : undefined
+      return story ? { ...attempt, href: clinicalCaseHref(story) } : attempt
+    })
     const add = (record: AttemptRecord) => {
       if (!result.attempts.some((item) => item.id === record.id))
         result.attempts.push(record)
@@ -127,7 +138,7 @@ export function readProgress(storage?: ProgressStorage): ProgressSnapshot {
           updatedAt: session.updatedAt,
         })
     }
-    for (const story of allClinicalCases) {
+    for (const story of allClinicalCaseVersions) {
       const session = readSession(
         saved.getItem(
           `${learningStoragePrefix}${clinicalCaseSessionId(story)}`
@@ -141,7 +152,7 @@ export function readProgress(storage?: ProgressStorage): ProgressSnapshot {
         result.unfinished.push({
           id: session.attemptId,
           title: story.title,
-          href: `/evolving/${story.id}`,
+          href: clinicalCaseHref(story),
           kind: 'evolving-case',
           detail: `${session.mode === 'guided' ? 'Guided' : 'Independent'} case · ${story.progression === 'blooms' ? `${bloomStage(story.variants.find((v) => v.id === session.variantId)!.items[session.index]!.bloomLevel!).title} · ` : ''}Decision ${session.index + 1} of ${story.variants.find((v) => v.id === session.variantId)!.items.length}`,
           updatedAt: session.updatedAt,

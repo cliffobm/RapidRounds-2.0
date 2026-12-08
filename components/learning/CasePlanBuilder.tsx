@@ -151,15 +151,15 @@ export function CasePlanReview({
       </p>
       {!coherent && (
         <p>
-          Points can reflect useful components even when the whole response does
-          not fit. Review the unmet criteria before carrying it forward.
+          Some parts fit, but the whole plan needs another look. Review the
+          feedback below.
         </p>
       )}
       {criteria.map((criterion) => (
         <div className="case-plan-criterion" key={criterion.id}>
           <p>
             <strong>
-              {criterion.label} · {criterion.earned} / 1
+              {criterion.label} · {criterion.earned ? 'Met' : 'Review needed'}
             </strong>
           </p>
           <p>{criterion.feedback}</p>
