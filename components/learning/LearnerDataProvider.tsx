@@ -11,6 +11,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@/store/useAuth'
 import { DATABASE_CONFIGURED } from '@/lib/env'
+import { testerPublicPages } from '@/lib/tester-access'
 import {
   historyKey,
   readAttempts,
@@ -90,8 +91,7 @@ export default function LearnerDataProvider({
     loading = useAuth((s) => s.loading)
   const id = user?.id ?? null,
     pathname = usePathname()
-  const publicAuth =
-    pathname === '/tester-login' || pathname?.startsWith('/auth')
+  const publicAuth = testerPublicPages.includes(pathname ?? '')
   const [view, setView] = useState<{
     owner: string | null
     ready: boolean

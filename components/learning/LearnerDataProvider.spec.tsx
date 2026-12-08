@@ -21,12 +21,13 @@ import { historyKey, readAttempts } from '@/lib/learning/attempt-history'
 const state = vi.hoisted(() => ({
   user: { id: 'a' } as { id: string } | null,
   fetch: vi.fn(),
+  pathname: '/home',
 }))
 vi.mock('@/lib/env', () => ({ DATABASE_CONFIGURED: true }))
 vi.mock('@/store/useAuth', () => ({
   useAuth: (selector: any) => selector({ user: state.user, loading: false }),
 }))
-vi.mock('next/navigation', () => ({ usePathname: () => '/home' }))
+vi.mock('next/navigation', () => ({ usePathname: () => state.pathname }))
 const key = 'rapidrounds-session-v1:case:tavr'
 const response = (owner = 'a', records: unknown[] = []) =>
   new Response(
@@ -62,6 +63,7 @@ beforeEach(() => {
   localStorage.clear()
   setLearnerScope(null)
   state.user = { id: 'a' }
+  state.pathname = '/home'
   state.fetch.mockReset()
   vi.stubGlobal('fetch', state.fetch)
 })
@@ -70,6 +72,38 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 describe('learner data lifecycle', () => {
+  it.each(['/tester-register', '/tester-enroll', '/auth/sign-in'])(
+    'renders public auth page %s before a learner has an account',
+    async (pathname) => {
+      state.user = null
+      state.pathname = pathname
+      render(
+        <LearnerDataProvider>
+          <Probe />
+        </LearnerDataProvider>
+      )
+      expect(screen.getByText('Owned workspace')).toBeInTheDocument()
+      expect(
+        screen.queryByText('Sign in to open your saved rounds.')
+      ).not.toBeInTheDocument()
+      expect(state.fetch).not.toHaveBeenCalled()
+    }
+  )
+  it('keeps lookalike registration paths behind the learner guard', async () => {
+    state.user = null
+    state.pathname = '/tester-register/unknown'
+    render(
+      <LearnerDataProvider>
+        <Probe />
+      </LearnerDataProvider>
+    )
+    await waitFor(() =>
+      expect(
+        screen.getByText('Sign in to open your saved rounds.')
+      ).toBeInTheDocument()
+    )
+    expect(screen.queryByText('Owned workspace')).not.toBeInTheDocument()
+  })
   it('keeps the first account completion canonical when another device submits different responses for the same attempt', async () => {
     let session = createRoundSession(rapidRounds[0]!.id, 'independent')
     for (const p of rapidRounds[0]!.steps)

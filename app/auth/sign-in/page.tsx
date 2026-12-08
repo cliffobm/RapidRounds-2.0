@@ -2,6 +2,7 @@ import TesterSignIn from '@/components/auth/TesterSignIn'
 import { DATABASE_CONFIGURED } from '@/lib/env'
 import { safeTesterDestination } from '@/lib/tester-access'
 import { redirect } from 'next/navigation'
+import { testerEnrollmentEnabled } from '@/lib/tester-enrollment'
 import '../../auth-review.css'
 export default async function SignInPage({
   searchParams,
@@ -33,6 +34,10 @@ export default async function SignInPage({
     <TesterSignIn
       configured={DATABASE_CONFIGURED}
       initialNotice={notice}
+      googleEnabled={
+        testerEnrollmentEnabled() &&
+        process.env.RR_TESTER_GOOGLE_ENABLED === 'true'
+      }
       redirectTo={safeTesterDestination(redirectTo ?? '/account')}
     />
   )

@@ -14,6 +14,7 @@
     "test:e2e": "npx playwright test",
     "qbank:validate": "ts-node packages/qbank-tools/src/validate.ts qbank/banks",
     "test:cjis": "node --test cjis/*.test.mjs",
+    "tester:invite": "vite-node --config vitest.config.ts scripts/create-tester-invite.ts",
     "cjis:generate": "vite-node --config vitest.config.ts scripts/cjis-quality.ts generate",
     "cjis:check": "vite-node --config vitest.config.ts scripts/cjis-quality.ts check",
     "cjis:export": "vite-node --config vitest.config.ts scripts/cjis-quality.ts export",

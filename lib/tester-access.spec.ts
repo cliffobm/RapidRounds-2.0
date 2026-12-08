@@ -54,6 +54,9 @@ describe('tester destination validation', () => {
       '/tester-login',
       '/tester-login?redirectTo=/practice',
       '/auth',
+      '/tester-invite',
+      '/tester-register',
+      '/tester-enroll',
       '/auth/sign-in',
       '/auth/callback?code=private-code',
       '/api/metrics/log',
@@ -100,9 +103,16 @@ describe('public tester resources', () => {
       '/auth/sign-in',
       '/auth/callback',
       '/auth',
+      '/tester-invite',
+      '/tester-register',
+      '/tester-enroll',
     ])
     expect(testerPublicPages).not.toContain('/auth/anything')
     expect(testerPublicPages).not.toContain('/tester-login/anything')
+    expect(testerPublicPages).not.toContain('/tester-enroll/anything')
+    expect(safeTesterDestination('/tester-enroll?redirectTo=/home')).toBe(
+      '/home'
+    )
   })
 
   it('permits Next static bundles and the actual public brand assets', () => {
