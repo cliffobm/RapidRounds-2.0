@@ -69,6 +69,7 @@ const normalized = (text: string) =>
     .trim()
 
 function answersFor(item: CaseItem): string[] {
+  if (item.format === 'plan') return [...item.examples[0]!]
   return item.format === 'matrix'
     ? item.rows.map((row) => `${row.id}:${row.correct}`)
     : item.format === 'single'
@@ -368,6 +369,10 @@ describe('medication cases and Study pathway', () => {
               )
             ).toBe(true)
           } else {
+            if (item.format === 'plan')
+              throw new Error(
+                'Published medication cases must retain their original formats'
+              )
             expect(item.options).toHaveLength(item.format === 'single' ? 4 : 5)
             expect(
               item.options.every((option) => option.rationale.length > 50)

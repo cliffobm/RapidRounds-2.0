@@ -4,6 +4,7 @@ import {
   availablePoints,
   completeCaseAnswer,
   scoreCaseItem,
+  validCaseSelection,
   type ClinicalCase,
 } from './clinical-case-types'
 import { contentRevision } from './sessions'
@@ -16,8 +17,8 @@ const base = z.object({
   variantId: z.enum(['v01', 'v02']),
   mode: z.enum(['guided', 'check']),
   started: z.boolean(),
-  index: z.number().int().min(0).max(5),
-  answers: z.array(z.array(z.string().max(180)).max(8)).max(6),
+  index: z.number().int().min(0).max(23),
+  answers: z.array(z.array(z.string().max(180)).max(8)).max(24),
   selected: z.array(z.string().max(180)).max(8),
   complete: z.boolean(),
   updatedAt: z.string().datetime(),
@@ -46,7 +47,7 @@ export function clinicalCaseSessionSchema(story: ClinicalCase) {
         code: 'custom',
         message: 'Case responses do not match this version.',
       })
-    if (!variant || variant.items.length !== 6) {
+    if (!variant || variant.items.length < 1 || variant.items.length > 24) {
       fail()
       return
     }
@@ -69,7 +70,8 @@ export function clinicalCaseSessionSchema(story: ClinicalCase) {
       fail()
     if (
       session.complete &&
-      (session.index !== 5 || session.answers.length !== 6)
+      (session.index !== variant.items.length - 1 ||
+        session.answers.length !== variant.items.length)
     )
       fail()
     if (
@@ -86,24 +88,7 @@ export function clinicalCaseSessionSchema(story: ClinicalCase) {
     )
       fail()
     const current = variant.items[session.index]!
-    const selectionValid =
-      new Set(session.selected).size === session.selected.length &&
-      (current.format === 'matrix'
-        ? session.selected.every((id) =>
-            current.rows.some((r) =>
-              current.columns.some((c) => id === `${r.id}:${c.id}`)
-            )
-          ) &&
-          current.rows.every(
-            (r) =>
-              session.selected.filter((id) => id.startsWith(`${r.id}:`))
-                .length <= 1
-          )
-        : session.selected.length <=
-            (current.format === 'select-n' ? current.select : 1) &&
-          session.selected.every((id) =>
-            current.options.some((o) => o.id === id)
-          ))
+    const selectionValid = validCaseSelection(current, session.selected)
     if (!selectionValid) fail()
     const committed = session.answers[session.index]
     if (
@@ -136,16 +121,16 @@ export function clinicalCaseAttempt(
     contentId: story.id,
     revision: story.revision,
     title: story.title,
-    level: 'challenge',
+    level: story.progression === 'blooms' ? 'mixed' : 'challenge',
     mode: valid.mode,
     variant: variant.label,
     variantId: variant.id,
     correct: variant.items.filter(
       (item, i) => scores[i] === availablePoints(item)
     ).length,
-    answered: 6,
+    answered: variant.items.length,
     skipped: 0,
-    assisted: valid.mode === 'guided' ? 6 : 0,
+    assisted: valid.mode === 'guided' ? variant.items.length : 0,
     credit: { earned, possible },
     completedAt,
     source: 'tracked',
@@ -156,10 +141,15 @@ export function clinicalCaseAttempt(
       assisted: valid.mode === 'guided',
       skipped: false,
     })),
-    skills: variant.items.map((item, i) => ({
-      skill: item.skill,
-      correct: Number(scores[i] === availablePoints(item)),
-      answered: 1,
-    })),
+    skills: [...new Set(variant.items.map((item) => item.skill))].map(
+      (skill) => ({
+        skill,
+        correct: variant.items.filter(
+          (item, i) =>
+            item.skill === skill && scores[i] === availablePoints(item)
+        ).length,
+        answered: variant.items.filter((item) => item.skill === skill).length,
+      })
+    ),
   }
 }

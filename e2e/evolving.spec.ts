@@ -257,7 +257,7 @@ test('focus interface streamlines entry and a ten-question check saves progress 
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'One place to start. More ways to go deeper.',
+      name: 'Clinical Case Room',
       exact: true,
     })
   ).toBeVisible()
