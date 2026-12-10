@@ -38,12 +38,14 @@ export default function TesterSignIn({
   configured,
   initialNotice = '',
   requireSignIn = false,
+  googleEnabled = false,
   redirectTo = '/home',
   navigate = navigateToApp,
 }: {
   configured: boolean
   initialNotice?: string
   requireSignIn?: boolean
+  googleEnabled?: boolean
   redirectTo?: string
   navigate?: (destination: string) => void
 }) {
@@ -78,17 +80,42 @@ export default function TesterSignIn({
     }
   }
 
+  async function googleSignIn() {
+    if (!configured || !googleEnabled || submitting.current) return
+    submitting.current = true
+    setLoading(true)
+    setError('')
+    try {
+      const { data, error: authError } =
+        await supabaseClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeTesterDestination(redirectTo))}`,
+          },
+        })
+      if (authError || !data.url)
+        throw authError ?? new Error('No authorization URL')
+    } catch (authError) {
+      setError(
+        authError instanceof TypeError
+          ? 'We could not connect to Google sign-in. Check your connection and try again.'
+          : 'Google sign-in did not finish. Try again, or use your email and password.'
+      )
+      submitting.current = false
+      setLoading(false)
+    }
+  }
+
   return (
     <div className="rr-auth-review">
       <section className="rr-auth-panel" aria-labelledby="tester-sign-in-title">
         <div className="rr-auth-symbol" aria-hidden="true">
           <LockKeyhole size={25} />
         </div>
-        <p className="eyebrow">PRIVATE COLLEAGUE REVIEW</p>
+        <p className="eyebrow">PRIVATE REVIEW</p>
         <h1 id="tester-sign-in-title">Tester sign in</h1>
         <p id="tester-sign-in-description" className="rr-auth-description">
-          Use the email and password for the tester account provided by your
-          review organizer. No Vercel account is needed.
+          Sign in with your tester account. No Vercel account is needed.
         </p>
         {!configured && (
           <div className="rr-auth-notice" role="status">
@@ -152,6 +179,18 @@ export default function TesterSignIn({
             </button>
           </fieldset>
         </form>
+        {configured && googleEnabled && (
+          <div className="rr-auth-actions">
+            <button
+              className="rr-button-secondary"
+              type="button"
+              disabled={loading}
+              onClick={googleSignIn}
+            >
+              Continue with Google
+            </button>
+          </div>
+        )}
         {error && (
           <p className="rr-auth-error" role="alert">
             {error}

@@ -18,6 +18,7 @@ import { Logo } from '@/components/ui/Logo'
 import { useTheme } from '@/app/providers'
 import { useAuth } from '@/store/useAuth'
 import { DATABASE_CONFIGURED } from '@/lib/env'
+import { testerPublicPages } from '@/lib/tester-access'
 const navigation = [
   { href: '/home', title: 'Home', icon: Home },
   { href: '/rapid-rounds', title: 'Rounds', icon: Layers3 },
@@ -110,13 +111,12 @@ function HeaderActions() {
 // re-render the server page slot while Next is still hydrating its content.
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const isSignInPage =
-    pathname === '/tester-login' || pathname === '/auth/sign-in'
-  if (isSignInPage)
+  const isAuthPage = testerPublicPages.includes(pathname ?? '')
+  if (isAuthPage)
     return (
       <div className="rr-app rr-login-app">
         <a href="#main-content" className="rr-skip">
-          Skip to sign in
+          Skip to content
         </a>
         <header className="rr-topbar">
           <div className="rr-topbar-inner">

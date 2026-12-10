@@ -33,6 +33,9 @@ jobs:
           fi
       - run: npx playwright test --config playwright.cjis.config.ts
       - run: npx playwright test --config playwright.tester.config.ts
+      # Feature-on registration UI uses only intercepted Auth requests and fake
+      # local credentials. It never provisions a hosted account or entitlement.
+      - run: npx playwright test --config playwright.registration.config.ts
       # This local feature-on dev server runs last: it uses the same Next build
       # directory as the preceding default-off production/browser checks.
       - run: npx playwright test --config playwright.benchmark.config.ts
@@ -44,6 +47,7 @@ jobs:
             test-results/
             tester-test-results/
             benchmark-test-results/
+            registration-test-results/
           retention-days: 7
   legacy-regressions:
     runs-on: ubuntu-latest

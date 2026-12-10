@@ -58,4 +58,7 @@ export const testerPublicPages = [
   '/auth/sign-in',
   '/auth/callback',
   '/auth',
+  '/tester-invite',
+  '/tester-register',
+  '/tester-enroll',
 ]

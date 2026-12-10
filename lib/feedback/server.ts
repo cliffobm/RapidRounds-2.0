@@ -2,6 +2,7 @@ import 'server-only'
 import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { DATABASE_CONFIGURED, SUPABASE_CONFIG } from '@/lib/env'
+import { isAdmittedTester } from '@/lib/tester-enrollment'
 
 // Feedback has a separate, narrow data path. The inherited application data,
 // payment and AI endpoints remain disabled in the review edition.
@@ -73,11 +74,7 @@ export async function feedbackIdentity() {
   } = await client.auth.getUser()
   if (error || !user || user.is_anonymous)
     return { client: null, user: null, reviewer: false, status: 401 } as const
-  const invited = (process.env.RR_TESTER_USER_IDS ?? '')
-    .split(',')
-    .map((v) => v.trim())
-    .filter(Boolean)
-  if (!invited.includes(user.id))
+  if (!isAdmittedTester(user))
     return { client: null, user: null, reviewer: false, status: 403 } as const
   const membership = await client
     .from('rr_feedback_members')

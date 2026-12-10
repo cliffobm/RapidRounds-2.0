@@ -11,6 +11,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@/store/useAuth'
 import { DATABASE_CONFIGURED } from '@/lib/env'
+import { testerPublicPages } from '@/lib/tester-access'
 import {
   historyKey,
   readAttempts,
@@ -90,8 +91,7 @@ export default function LearnerDataProvider({
     loading = useAuth((s) => s.loading)
   const id = user?.id ?? null,
     pathname = usePathname()
-  const publicAuth =
-    pathname === '/tester-login' || pathname?.startsWith('/auth')
+  const publicAuth = testerPublicPages.includes(pathname ?? '')
   const [view, setView] = useState<{
     owner: string | null
     ready: boolean
@@ -140,7 +140,8 @@ export default function LearnerDataProvider({
     let cancelled = false,
       busy = false,
       ready = false,
-      bootstrapped = false
+      bootstrapped = false,
+      membershipUnavailable = false
     const receiptKey = `rr.learning.sync.v1:${id}`
     let receipts: Record<string, CheckpointReceipt> = {}
     try {
@@ -162,13 +163,35 @@ export default function LearnerDataProvider({
     const update = (patch: Partial<typeof view>) => {
       if (!cancelled) setView((v) => ({ ...v, ...patch, owner: id }))
     }
+    const keepAccountDeviceProgress = () => {
+      // An admitted reviewer can lack cloud membership. Keep their UUID-owned
+      // records locally without treating this permission boundary as an outage.
+      membershipUnavailable = true
+      ready = true
+      conflicts.clear()
+      update({
+        ready: true,
+        state: 'device',
+        summary: null,
+        conflicts: [],
+        notice:
+          'Progress stays with this account in this browser. Cloud saving is not enabled for this account. Return to this browser to resume your work.',
+      })
+    }
     const notify = () => window.dispatchEvent(new Event('rapidrounds-progress'))
     const list = () =>
       Array.from({ length: storage.length }, (_, i) => storage.key(i)!).filter(
         (k) => k && k !== historyKey
       )
     const flush = async () => {
-      if (cancelled || busy || !ready || currentLearnerScope() !== id) return
+      if (
+        cancelled ||
+        busy ||
+        !ready ||
+        membershipUnavailable ||
+        currentLearnerScope() !== id
+      )
+        return
       let attempts: AttemptRecord[] = []
       try {
         attempts = readAttempts(storage.getItem(historyKey))
@@ -219,6 +242,11 @@ export default function LearnerDataProvider({
           body: JSON.stringify({ attempts, records }),
           cache: 'no-store',
         })
+        if (cancelled) return
+        if (response.status === 403) {
+          keepAccountDeviceProgress()
+          return
+        }
         const data = await response.json()
         if (!response.ok)
           throw Error(data.error ?? 'Account saving is unavailable.')
@@ -298,15 +326,20 @@ export default function LearnerDataProvider({
       if (successful && !bootstrapped) void bootstrap()
     }
     const bootstrap = async () => {
-      if (busy) return
+      if (cancelled || busy || membershipUnavailable) return
       busy = true
       const background = ready
       update({ ready, state: 'loading', notice: '' })
       try {
         const response = await fetch('/api/learning-progress', {
-            cache: 'no-store',
-          }),
-          data = await response.json()
+          cache: 'no-store',
+        })
+        if (cancelled) return
+        if (response.status === 403) {
+          keepAccountDeviceProgress()
+          return
+        }
+        const data = await response.json()
         if (!response.ok || data.owner !== id)
           throw Error(
             data.error ?? 'Your account history could not be verified.'
@@ -440,11 +473,15 @@ export default function LearnerDataProvider({
         receipt(detail.key, conflict.version, JSON.stringify(conflict.value))
         update({ conflicts: [...conflicts.values()] })
       }
-      if (!busy) update({ state: conflicts.size ? 'conflict' : 'saving' })
+      if (!busy && !membershipUnavailable)
+        update({ state: conflicts.size ? 'conflict' : 'saving' })
     }
     actions.current = {
       retry: () => {
-        if (!bootstrapped) void bootstrap()
+        if (membershipUnavailable) {
+          membershipUnavailable = false
+          void bootstrap()
+        } else if (!bootstrapped) void bootstrap()
         else void flush()
       },
       importHistory: async () => {
@@ -461,7 +498,10 @@ export default function LearnerDataProvider({
           )
         )
         list().forEach((k) => dirty.add(k))
-        update({ importAvailable: false, state: 'saving' })
+        update({
+          importAvailable: false,
+          state: membershipUnavailable ? 'device' : 'saving',
+        })
         notify()
         await flush()
       },
@@ -545,9 +585,12 @@ export function LearningSyncStatus() {
           }[sync.state]
         }
       </span>
-      {sync.state === 'offline' && (
+      {(sync.state === 'offline' ||
+        (sync.state === 'device' && !!sync.notice)) && (
         <button className="text-link" onClick={sync.retry}>
-          Retry account saving
+          {sync.state === 'device'
+            ? 'Check account saving'
+            : 'Retry account saving'}
         </button>
       )}
       {sync.notice && <p>{sync.notice}</p>}

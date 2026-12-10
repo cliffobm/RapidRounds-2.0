@@ -49,22 +49,25 @@ export default function ReviewAccount({
         <div className="rr-auth-symbol" aria-hidden="true">
           <Check size={25} />
         </div>
-        <p className="eyebrow">COLLEAGUE REVIEW</p>
+        <p className="eyebrow">PRIVATE REVIEW</p>
         <h1 id="review-account-title">Your review account</h1>
         <p className="rr-auth-description">You are signed in as</p>
         <p className="rr-auth-email">{email}</p>
         <div className="rr-auth-notice">
-          <strong>Progress stays on this device.</strong>
+          <strong>Your progress and settings</strong>
           <p>
-            Sign-in confirms your tester account. Scores, unfinished activities,
-            and settings are saved in this browser and do not sync between
-            devices or accounts. Use separate browser profiles on a shared
-            device. Signing out does not erase saved practice.
+            Learning progress is kept separately for each signed-in account in
+            this browser. Cross-device sync is available only when enabled for
+            your review access; check its status on the Progress page.
+          </p>
+          <p>
+            Display and accessibility settings apply to this browser. Signing
+            out does not erase saved practice.
           </p>
         </div>
         <nav className="rr-auth-actions" aria-label="Continue your review">
           <Link href="/review-guide" className="rr-auth-text-link">
-            Colleague review guide →
+            Review guide →
           </Link>
           <Link href="/home" className="rr-button rr-button-mint">
             Review Home

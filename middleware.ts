@@ -12,6 +12,7 @@ import {
   testerPublicPages,
   TESTER_REVIEW_HOST,
 } from '@/lib/tester-access'
+import { enrollmentReady, isAdmittedTester } from '@/lib/tester-enrollment'
 
 export const runtime = 'nodejs'
 
@@ -46,6 +47,19 @@ export async function middleware(request: NextRequest) {
         ),
         true
       )
+    // Enrollment verifies the session, invitation and request origin itself.
+    // A new student cannot pass the ordinary admission gate until it completes.
+    if (pathname === '/api/tester-enroll' && enrollmentReady()) {
+      if (request.method !== 'POST')
+        return privateResponse(
+          NextResponse.json(
+            { error: 'Method not allowed' },
+            { status: 405, headers: { Allow: 'POST' } }
+          ),
+          true
+        )
+      return privateResponse(NextResponse.next({ request }), true)
+    }
     // Auth goes directly to the isolated Supabase Auth service. Review builds
     // must never execute the inherited payment, AI, metrics or database APIs.
     if (
@@ -176,14 +190,7 @@ export async function middleware(request: NextRequest) {
       response.cookies.getAll().forEach((cookie) => denied.cookies.set(cookie))
       return denied
     }
-    if (
-      gated &&
-      !(process.env.RR_TESTER_USER_IDS ?? '')
-        .split(',')
-        .map((id) => id.trim())
-        .filter(Boolean)
-        .includes(user.id)
-    ) {
+    if (gated && !isAdmittedTester(user)) {
       const denied = deny(true)
       response.cookies.getAll().forEach((cookie) => denied.cookies.set(cookie))
       return denied

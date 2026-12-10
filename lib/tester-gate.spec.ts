@@ -431,6 +431,102 @@ describe('tester identity and session safety', () => {
 })
 
 describe('review cloud API isolation', () => {
+  it('admits a server-verified cohort tester without adding its UUID manually, while ignoring editable role metadata', async () => {
+    vi.stubEnv('RR_TESTER_USER_IDS', '')
+    vi.stubEnv('RR_TESTER_ENROLLMENT_ENABLED', 'true')
+    vi.stubEnv('RR_TESTER_COHORT', 'student-pilot')
+    vi.stubEnv(
+      'NEXT_PUBLIC_SUPABASE_URL',
+      'https://ztjudfbsvwqnmqqgkknn.supabase.co'
+    )
+    const claim = {
+      cohort: 'student-pilot',
+      expires_at: new Date(Date.now() + 86400000).toISOString(),
+    }
+    const student = {
+      id: 'student',
+      email: 'student@example.com',
+      email_confirmed_at: '2026-01-01T00:00:00Z',
+      is_anonymous: false,
+    }
+    mock.getUser.mockResolvedValue({
+      data: {
+        user: { ...student, app_metadata: { rapidrounds_tester: claim } },
+      },
+      error: null,
+    })
+    const admitted = await middleware(request('/practice'))
+    expect(admitted.headers.get('x-middleware-next')).toBe('1')
+    expectPrivate(admitted)
+    mock.getUser.mockResolvedValue({
+      data: {
+        user: {
+          ...student,
+          user_metadata: { rapidrounds_tester: claim, role: 'admin' },
+        },
+      },
+      error: null,
+    })
+    const rejected = await middleware(request('/practice'))
+    expect(
+      new URL(rejected.headers.get('location')!).searchParams.get('status')
+    ).toBe('tester-not-invited')
+    vi.stubEnv('RR_TESTER_COHORT', 'new-cohort')
+    mock.getUser.mockResolvedValue({
+      data: {
+        user: { ...student, app_metadata: { rapidrounds_tester: claim } },
+      },
+      error: null,
+    })
+    const revoked = await middleware(request('/practice'))
+    expect(
+      new URL(revoked.headers.get('location')!).searchParams.get('status')
+    ).toBe('tester-not-invited')
+  })
+  it('opens only the exact enrollment POST route when configured and keeps other cloud endpoints disabled', async () => {
+    vi.stubEnv('RR_TESTER_ENROLLMENT_ENABLED', 'true')
+    vi.stubEnv('RR_TESTER_COHORT', 'student-pilot')
+    vi.stubEnv(
+      'NEXT_PUBLIC_SUPABASE_URL',
+      'https://ztjudfbsvwqnmqqgkknn.supabase.co'
+    )
+    vi.stubEnv(
+      'RR_TESTER_INVITE_SECRET',
+      'fixture-invite-secret-not-for-use-32-characters'
+    )
+    vi.stubEnv(
+      'RR_REVIEW_AUTH_ADMIN_KEY',
+      'fixture-auth-key-not-for-use-32-characters'
+    )
+    vi.stubEnv(
+      'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
+      'sb_publishable_fixture_only'
+    )
+    const post = await middleware(
+      request('/api/tester-enroll', { method: 'POST' })
+    )
+    expect(post.headers.get('x-middleware-next')).toBe('1')
+    expectPrivate(post)
+    expect(mock.getUser).not.toHaveBeenCalled()
+    for (const method of ['GET', 'HEAD', 'PUT'])
+      expect(
+        (await middleware(request('/api/tester-enroll', { method }))).status
+      ).toBe(405)
+    for (const path of [
+      '/api/tester-enroll/extra',
+      '/api/tester-enroll.json',
+      '/api/challenge-benchmark',
+      '/api/create-checkout',
+    ])
+      expect((await middleware(request(path, { method: 'POST' }))).status).toBe(
+        503
+      )
+    vi.stubEnv('RR_TESTER_ENROLLMENT_ENABLED', 'false')
+    expect(
+      (await middleware(request('/api/tester-enroll', { method: 'POST' })))
+        .status
+    ).toBe(503)
+  })
   it('keeps the public tester host gated even if its environment flag is removed', async () => {
     vi.stubEnv('RR_REQUIRE_TESTER_LOGIN', 'false')
     vi.stubEnv('RR_TESTER_USER_IDS', '')

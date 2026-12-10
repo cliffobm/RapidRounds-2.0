@@ -182,5 +182,6 @@ playwright-report/
 test-results/
 tester-test-results/
 benchmark-test-results/
+registration-test-results/
 
 .vercel
