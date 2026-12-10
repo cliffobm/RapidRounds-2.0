@@ -4,6 +4,7 @@ import type { AttemptRecord } from './attempt-history'
 import type { PillarId } from './pillars'
 import { matchesAnswer } from './evolving-types'
 import { summarizePractice } from './practice-result'
+import { topicForCollection } from './learning-evidence'
 import {
   PRACTICE_LIBRARY_REVISION,
   LEGACY_PRACTICE_LIBRARY_REVISION,
@@ -221,6 +222,31 @@ export function practiceAttemptRecord(
     completedAt: source === 'tracked' ? session.updatedAt : null,
     source,
     href: `/practice?session=${session.id}`,
+    responses: session.answers.map((answer, index) => ({
+      itemId: session.ids[index]!,
+      selected: answer.selected === null ? [] : [answer.selected],
+      assisted: answer.assisted,
+      skipped: answer.selected === null,
+    })),
+    itemOutcomes: session.answers.map((answer, index) => {
+      const question = getPracticeQuestion(
+        session.ids[index]!,
+        session.revision
+      )!
+      return {
+        itemId: question.id,
+        // This hash resolves the exact question/answer definitions, including
+        // archived libraries. Item wording is not inferred from today's bank.
+        revision: session.revision,
+        ...topicForCollection(question.collectionId, question.collectionTitle),
+        ...(question.skill ? { skill: question.skill } : {}),
+        level: question.level,
+        earned: Number(outcomes[index]!.correct),
+        possible: 1,
+        assisted: answer.assisted,
+        skipped: answer.selected === null,
+      }
+    }),
     skills: [...skills.values()],
   }
 }
