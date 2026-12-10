@@ -6,6 +6,17 @@ import type { AttemptRecord } from '@/lib/learning/attempt-history'
 import { formatResponseTime } from '@/lib/learning/rapid-response-session'
 import { readProgress, type ProgressSnapshot } from '@/lib/learning/progress'
 import RapidRoundProgress from './RapidRoundProgress'
+import LearningEvidenceOverview from './LearningEvidenceOverview'
+import {
+  loadRemediationSession,
+  loadRemediationArchive,
+  remediationStorageNeedsRecovery,
+  readRemediationSession,
+  readRemediationArchive,
+  REMEDIATION_KEY,
+  REMEDIATION_ARCHIVE_KEY,
+} from '@/lib/learning/remediation'
+import { currentLearnerScope, learnerStorage } from '@/lib/learning/storage'
 import { useLearningSync, LearningSyncStatus } from './LearnerDataProvider'
 import { useAuth } from '@/store/useAuth'
 import { readAttempts } from '@/lib/learning/attempt-history'
@@ -88,19 +99,9 @@ function ResultCard({
           </p>
         </div>
         <div className="progress-result-score">
-          <strong>
-            {attempt.kind === 'rapid-round'
-              ? `${attempt.skills.reduce((n, s) => n + s.correct, 0)} connections`
-              : percentage === null
-                ? '—'
-                : `${percentage}%`}
-          </strong>
+          <strong>{percentage === null ? '—' : `${percentage}%`}</strong>
           <span>
-            {attempt.kind === 'rapid-round'
-              ? 'Judgment decisions matched'
-              : percentage === null
-                ? 'No scored answers'
-                : 'Practice score'}
+            {percentage === null ? 'No scored answers' : 'Practice score'}
           </span>
         </div>
       </div>
@@ -115,11 +116,7 @@ function ResultCard({
       </p>
       <dl className="progress-result-counts">
         <div>
-          <dt>
-            {attempt.kind === 'rapid-round'
-              ? 'Prompts fully matched'
-              : 'Correct'}
-          </dt>
+          <dt>Full-credit decisions</dt>
           <dd>
             {attempt.correct} of {attempt.answered} answered
           </dd>
@@ -139,6 +136,12 @@ function ResultCard({
           </dd>
         </div>
       </dl>
+      {attempt.credit ? (
+        <p className="progress-result-meta">
+          {Number(attempt.credit.earned.toFixed(1))} / {attempt.credit.possible}{' '}
+          credits earned. Multi-part decisions can earn partial credit.
+        </p>
+      ) : null}
       {attempt.timing && (
         <p className="progress-timing">
           Active time {formatResponseTime(attempt.timing.activeMs)} ·{' '}
@@ -194,17 +197,19 @@ function ResultCard({
         )}
         {attempt.kind === 'rapid-round' && attempt.credit && (
           <p>
-            Prompt credit: {attempt.credit.earned.toFixed(2)} of{' '}
-            {attempt.credit.possible}. Matrix rows contribute equally. These
-            totals include any answered knowledge warm-up; judgment connections
-            are shown separately above. Optional scenario writing is ungraded.
+            {Number(attempt.credit.earned.toFixed(1))} of{' '}
+            {attempt.credit.possible} credits earned. Multi-part decisions can
+            earn partial credit. These totals include any answered knowledge
+            warm-up. Optional writing is ungraded.
           </p>
         )}
         <p>
           Content revision: {attempt.revision}. Comparisons use the same
           activity, content version, case variant, reasoning level, practice
-          mode and number of decisions. Reference use does not reduce your
-          score. Unanswered handoffs are excluded.
+          mode and number of decisions. Random practice sets are compared only
+          when their recorded question identities match. Older practice
+          summaries without those identities are not compared. Reference use
+          does not reduce your score. Unanswered handoffs are excluded.
         </p>
       </details>
       <Link className="progress-revisit" href={attempt.href}>
@@ -305,16 +310,33 @@ export default function ProgressExperience() {
     }
   }
   async function exportProgress() {
+    const owner = userId ?? null
+    const assertOwner = () => {
+      if (
+        currentLearnerScope() !== owner ||
+        (useAuth.getState().user?.id ?? null) !== owner
+      )
+        throw Error('Account changed during export')
+    }
     try {
+      assertOwner()
       setExportNotice('Preparing your progress export…')
       const exported = new Map(allAttempts.map((a) => [a.id, a]))
+      // Pin browser data to the initiating owner before any asynchronous work.
+      const storage = learnerStorage(owner)
+      const reviewRaw = storage.getItem(REMEDIATION_KEY)
+      const review = readRemediationSession(reviewRaw)
+      const archives =
+        readRemediationArchive(storage.getItem(REMEDIATION_ARCHIVE_KEY)) ?? []
       if (userId && sync.summary) {
         let page = 0
         for (;;) {
           const response = await fetch(`/api/learning-progress?page=${page}`, {
-              cache: 'no-store',
-            }),
-            data = await response.json()
+            cache: 'no-store',
+          })
+          assertOwner()
+          const data = await response.json()
+          assertOwner()
           if (!response.ok || data.owner !== userId)
             throw Error('Account export unavailable')
           for (const a of readAttempts(JSON.stringify(data.attempts)))
@@ -323,6 +345,7 @@ export default function ProgressExperience() {
           page++
         }
       }
+      assertOwner()
       const blob = new Blob(
         [
           JSON.stringify(
@@ -331,6 +354,9 @@ export default function ProgressExperience() {
               exportedAt: new Date().toISOString(),
               attempts: [...exported.values()],
               unfinished: snapshot.unfinished,
+              browserOnlyReview: review?.ownerId === owner ? review : null,
+              browserOnlyReviewRaw: reviewRaw,
+              browserOnlyReviewArchives: archives,
             },
             null,
             2
@@ -343,9 +369,13 @@ export default function ProgressExperience() {
       link.href = url
       link.download = `rapidrounds-progress-${new Date().toISOString().slice(0, 10)}.json`
       document.body.appendChild(link)
-      link.click()
-      link.remove()
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      try {
+        assertOwner()
+        link.click()
+      } finally {
+        link.remove()
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      }
       setExportNotice('Your progress export is ready in your downloads.')
     } catch {
       setExportNotice(
@@ -358,12 +388,8 @@ export default function ProgressExperience() {
     <div className="rr-experience pathway-layout progress-experience page-enter">
       <p className="eyebrow">YOUR LEARNING</p>
       <h1>Progress</h1>
-      <RapidRoundProgress showEmpty />
       <p className="progress-lead">
         Pick up where you left off. See what to practice next.
-      </p>
-      <p className="progress-local-note">
-        Review your first responses and choose a specific next practice target.
       </p>
       {sync.importAvailable && (
         <section className="learning-history-import">
@@ -400,25 +426,32 @@ export default function ProgressExperience() {
               still available below.
             </p>
           )}
-          <section
-            className="progress-overview"
-            aria-label="Your activity summary"
-          >
-            <div>
-              <strong>
-                {Math.max(trackedTotal, sync.summary?.attempts ?? 0)}
-              </strong>
-              <span>Completed practice attempts</span>
-            </div>
-            <div>
-              <strong>{snapshot.unfinished.length}</strong>
-              <span>Activities to continue</span>
-            </div>
-            <div>
-              <strong>{allAttempts.length - trackedTotal}</strong>
-              <span>Earlier saved results</span>
-            </div>
-          </section>
+          <LearningEvidenceOverview attempts={allAttempts} />
+          <details className="progress-history-method">
+            <summary>Rapid Round activity</summary>
+            <RapidRoundProgress showEmpty />
+          </details>
+          {allAttempts.length || snapshot.unfinished.length ? (
+            <section
+              className="progress-overview"
+              aria-label="Your activity summary"
+            >
+              <div>
+                <strong>
+                  {Math.max(trackedTotal, sync.summary?.attempts ?? 0)}
+                </strong>
+                <span>Completed practice attempts</span>
+              </div>
+              <div>
+                <strong>{snapshot.unfinished.length}</strong>
+                <span>Activities to continue</span>
+              </div>
+              <div>
+                <strong>{allAttempts.length - trackedTotal}</strong>
+                <span>Earlier saved results</span>
+              </div>
+            </section>
+          ) : null}
           {snapshot.unfinished.length > 0 && (
             <section
               className="progress-resume"
@@ -440,7 +473,7 @@ export default function ProgressExperience() {
               </ul>
             </section>
           )}
-          {!snapshot.attempts.length ? (
+          {!allAttempts.length ? (
             <section
               className="progress-empty"
               aria-labelledby="progress-empty-heading"
@@ -455,6 +488,20 @@ export default function ProgressExperience() {
                   Choose a case
                 </Link>
               </div>
+              {loadRemediationSession() ||
+              loadRemediationArchive().length ||
+              remediationStorageNeedsRecovery() ? (
+                <>
+                  <button
+                    type="button"
+                    className="rr-button-secondary"
+                    onClick={exportProgress}
+                  >
+                    Export progress
+                  </button>
+                  {exportNotice ? <p role="status">{exportNotice}</p> : null}
+                </>
+              ) : null}
             </section>
           ) : (
             <>
@@ -466,8 +513,8 @@ export default function ProgressExperience() {
                   <div>
                     <h2 id="progress-history-heading">Practice history</h2>
                     <p>
-                      Compare repeat practice within the same case version,
-                      level and mode.
+                      Review your results. Identical repeated sets are kept
+                      separate from new independent work above.
                     </p>
                   </div>
                   <button

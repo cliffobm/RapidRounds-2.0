@@ -36,6 +36,8 @@ function NavigationLinks() {
         const active =
           mounted &&
           (pathname?.startsWith(href) ||
+            (href === '/progress' &&
+              pathname === '/review/medication-safety') ||
             (href === '/practice' &&
               (pathname?.startsWith('/quiz') ||
                 pathname?.startsWith('/quick-check'))) ||

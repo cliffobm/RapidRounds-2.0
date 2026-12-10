@@ -338,6 +338,16 @@ export default function ClinicalCaseExperience({
             </div>
           )}
           <div className="completion-actions">
+            {['medications-safety', 'medication-toxicity'].includes(
+              story.practiceCollectionId
+            ) ? (
+              <Link
+                className="rr-button-secondary"
+                href="/review/medication-safety"
+              >
+                Review medication safety →
+              </Link>
+            ) : null}
             {/* Completed sessions are already saved. Direct navigation keeps
                 remediation reliable if a client route transition stalls. */}
             <a

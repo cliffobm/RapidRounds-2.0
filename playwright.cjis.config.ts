@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './e2e',
   testMatch: [
+    'progress-remediation.spec.ts',
     'bloom-case-room.spec.ts',
     'ncjmm-pilot.spec.ts',
     'medication-pack.spec.ts',

@@ -37,6 +37,36 @@ export function isLearningHref(value: string) {
   }
 }
 const count = z.number().int().min(0).max(100)
+export const itemOutcomeSchema = z
+  .object({
+    itemId: z.string().min(1).max(180),
+    revision: z.string().min(1).max(150),
+    topicId: z.string().min(1).max(100),
+    topicTitle: z.string().min(1).max(180),
+    skill: z
+      .string()
+      .refine((value) => pillars.some((pillar) => pillar.id === value))
+      .transform((value) => value as (typeof pillars)[number]['id'])
+      .optional(),
+    level: z.enum(['foundation', 'challenge', 'advanced', 'unclassified']),
+    bloomLevel: z
+      .enum([
+        'remember',
+        'understand',
+        'apply',
+        'analyze',
+        'evaluate',
+        'create',
+      ])
+      .optional(),
+    earned: z.number().finite().min(0).max(100),
+    possible: z.number().finite().positive().max(100),
+    assisted: z.boolean(),
+    skipped: z.boolean(),
+  })
+  .refine((outcome) => outcome.earned <= outcome.possible)
+  .refine((outcome) => !outcome.skipped || outcome.earned === 0)
+export type ItemOutcome = z.infer<typeof itemOutcomeSchema>
 export const attemptRecordSchema = z
   .object({
     id: z.string().min(1).max(240),
@@ -88,6 +118,7 @@ export const attemptRecordSchema = z
       )
       .max(100)
       .optional(),
+    itemOutcomes: z.array(itemOutcomeSchema).min(1).max(100).optional(),
     completedAt: z.string().datetime().nullable(),
     source: z.enum(['tracked', 'saved']),
     href: z.string().refine(isLearningHref),
@@ -123,7 +154,13 @@ export const attemptRecordSchema = z
         : record.completedAt !== null) &&
       record.skills.every((skill) => skill.correct <= skill.answered) &&
       new Set(record.skills.map((skill) => skill.skill)).size ===
-        record.skills.length
+        record.skills.length &&
+      (!record.itemOutcomes ||
+        (record.itemOutcomes.length === record.answered + record.skipped &&
+          record.itemOutcomes.filter((item) => item.skipped).length ===
+            record.skipped &&
+          new Set(record.itemOutcomes.map((item) => item.itemId)).size ===
+            record.itemOutcomes.length))
   )
 export type AttemptRecord = z.infer<typeof attemptRecordSchema>
 export function readAttempts(raw: string | null): AttemptRecord[] {

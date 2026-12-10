@@ -21,6 +21,13 @@ export function comparisonKey(attempt: AttemptRecord) {
     attempt.level,
     attempt.mode,
     attempt.answered + attempt.skipped,
+    // Random sets of equal length are not identical repeat practice. Older
+    // summaries without item identities cannot establish a matched set.
+    attempt.kind === 'practice'
+      ? attempt.responses?.length
+        ? attempt.responses.map((item) => item.itemId).sort()
+        : ['unknown-items', attempt.id]
+      : null,
   ])
 }
 

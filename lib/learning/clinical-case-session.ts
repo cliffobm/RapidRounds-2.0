@@ -9,6 +9,7 @@ import {
   type ClinicalCase,
 } from './clinical-case-types'
 import { contentRevision } from './sessions'
+import { topicForCollection } from './learning-evidence'
 
 export const clinicalCaseSessionId = (story: ClinicalCase) =>
   `ncjmm:${story.id}:${contentRevision([story.revision, story.variants])}`
@@ -139,6 +140,24 @@ export function clinicalCaseAttempt(
     responses: variant.items.map((item, i) => ({
       itemId: item.id,
       selected: valid.answers[i]!,
+      assisted: valid.mode === 'guided',
+      skipped: false,
+    })),
+    itemOutcomes: variant.items.map((item, i) => ({
+      itemId: item.id,
+      revision: story.revision,
+      ...topicForCollection(story.practiceCollectionId, story.topic),
+      skill: item.skill,
+      // Bloom's cognitive process is recorded separately. It is not an
+      // empirical difficulty calibration and must not create a false trend.
+      level: 'unclassified',
+      ...(item.bloomLevel ? { bloomLevel: item.bloomLevel } : {}),
+      earned:
+        story.scoringModel === 'equal-decisions-v1'
+          ? scores[i]! / availablePoints(item)
+          : scores[i]!,
+      possible:
+        story.scoringModel === 'equal-decisions-v1' ? 1 : availablePoints(item),
       assisted: valid.mode === 'guided',
       skipped: false,
     })),

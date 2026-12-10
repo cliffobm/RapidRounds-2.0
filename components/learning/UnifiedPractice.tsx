@@ -503,6 +503,17 @@ export default function UnifiedPractice({
               }))
             )}
           />
+          {session.ids.some(
+            (id) =>
+              getPracticeQuestion(id, session.revision)?.collectionId ===
+              'medications-safety'
+          ) ? (
+            <p className="learning-optional-review">
+              <Link href="/review/medication-safety" className="text-link">
+                Review medication safety →
+              </Link>
+            </p>
+          ) : null}
           <section
             aria-labelledby="practice-review-title"
             className="practice-review"

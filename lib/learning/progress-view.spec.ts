@@ -31,6 +31,37 @@ function attempt(overrides: Partial<AttemptRecord> = {}): AttemptRecord {
 }
 
 describe('practice progress presentation', () => {
+  it('never compares different random practice sets or legacy summaries without identities', () => {
+    const response = (itemId: string) => ({
+      itemId,
+      selected: ['A'],
+      assisted: false,
+      skipped: false,
+    })
+    const first = attempt({
+      kind: 'practice',
+      responses: [response('a'), response('b')],
+    })
+    const different = {
+      ...first,
+      id: 'different',
+      responses: [response('a'), response('c')],
+      completedAt: '2026-10-22T12:00:00.000Z',
+    }
+    const same = {
+      ...different,
+      id: 'same',
+      responses: [response('b'), response('a')],
+    }
+    expect(comparisonKey(first)).not.toBe(comparisonKey(different))
+    expect(comparisonKey(first)).toBe(comparisonKey(same))
+    expect(
+      comparePracticeAttempt(different, [first, different]).firstChange
+    ).toBeNull()
+    expect(comparisonKey({ ...first, responses: undefined })).not.toBe(
+      comparisonKey({ ...different, responses: undefined })
+    )
+  })
   it('uses answered decisions as the denominator, rounds and handles no scored decisions', () => {
     expect(
       practicePercentage(attempt({ correct: 4, answered: 5, skipped: 1 }))
