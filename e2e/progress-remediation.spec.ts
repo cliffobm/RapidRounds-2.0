@@ -125,6 +125,7 @@ test('saved waiting state becomes a different-item recheck and remains separate 
   )
   await page.reload()
   await page.getByRole('link', { name: 'Take the recheck →' }).click()
+  await expect(page).toHaveURL(/\/review\/medication-safety$/)
   const question = pack.steps[8]!
   await expect(
     page.getByRole('heading', { name: question.prompt, exact: true })

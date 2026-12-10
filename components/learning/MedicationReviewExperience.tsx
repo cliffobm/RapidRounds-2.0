@@ -120,9 +120,9 @@ function MedicationReviewWorkspace({ owner }: { owner: string | null }) {
     <div
       className={`rr-experience pathway-layout remediation-experience page-enter${session ? 'remediation-active' : ''}`}
     >
-      <Link href="/progress" className="back-link">
+      <a href="/progress" className="back-link">
         ← Progress
-      </Link>
+      </a>
       <p className="eyebrow">FOCUSED REVIEW</p>
       <h1>Medication safety</h1>
       <p className="eyebrow">OPIOIDS, SEDATION AND BREATHING</p>
@@ -322,9 +322,9 @@ function MedicationReviewWorkspace({ owner }: { owner: string | null }) {
                 >
                   Practice medication questions →
                 </Link>
-                <Link href="/progress" className="rr-button-secondary">
+                <a href="/progress" className="rr-button-secondary">
                   View progress
-                </Link>
+                </a>
               </div>
             </section>
           )}

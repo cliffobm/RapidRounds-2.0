@@ -62,7 +62,9 @@ function ReviewStatus() {
               ? 'Your different-patient recheck is ready.'
               : `${summary.answered} of ${summary.total} decisions completed.`}
       </p>
-      <Link className="rr-button-secondary" href="/review/medication-safety">
+      {/* Read saved browser checkpoints on a fresh route load. A prefetched
+          transition must not strand a learner on the due-recheck card. */}
+      <a className="rr-button-secondary" href="/review/medication-safety">
         {summary.complete
           ? 'Review your answers →'
           : summary.recheck === 'due'
@@ -70,7 +72,7 @@ function ReviewStatus() {
             : summary.waiting
               ? 'View saved review →'
               : 'Continue review →'}
-      </Link>
+      </a>
       <p className="progress-local-note">
         Browser-only review. Guided results and the later recheck stay separate
         from practice trends.
@@ -111,9 +113,9 @@ export default function LearningEvidenceOverview({
             different opioid or sedative-safety decisions in more than one
             session. Review breathing, sedation and changing kidney function.
           </p>
-          <Link href="/review/medication-safety" className="rr-button">
+          <a href="/review/medication-safety" className="rr-button">
             Review medication safety →
-          </Link>
+          </a>
         </div>
       ) : null}
       {topics.length ? (
@@ -223,9 +225,9 @@ export default function LearningEvidenceOverview({
       {!medicationReview && !hasSavedReview ? (
         <p className="learning-optional-review">
           Want a focused refresher?{' '}
-          <Link href="/review/medication-safety">
+          <a href="/review/medication-safety">
             Review opioids, sedation and breathing →
-          </Link>
+          </a>
         </p>
       ) : null}
       <details className="progress-history-method">
