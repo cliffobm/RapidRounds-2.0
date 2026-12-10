@@ -508,7 +508,9 @@ const archiveSchema = z
   .max(10)
 export type RemediationArchiveEntry = z.infer<typeof archiveSchema>[number]
 
-function readArchive(raw: string | null): RemediationArchiveEntry[] | null {
+export function readRemediationArchive(
+  raw: string | null
+): RemediationArchiveEntry[] | null {
   if (raw === null) return []
   try {
     const parsed = archiveSchema.safeParse(JSON.parse(raw))
@@ -520,7 +522,11 @@ function readArchive(raw: string | null): RemediationArchiveEntry[] | null {
 
 export function loadRemediationArchive(): RemediationArchiveEntry[] {
   try {
-    return readArchive(learningStorage.getItem(REMEDIATION_ARCHIVE_KEY)) ?? []
+    return (
+      readRemediationArchive(
+        learningStorage.getItem(REMEDIATION_ARCHIVE_KEY)
+      ) ?? []
+    )
   } catch {
     return []
   }
@@ -545,7 +551,9 @@ export function recoverRemediationSession(
     const storage = learnerStorage(owner)
     const raw = storage.getItem(REMEDIATION_KEY)
     if (raw === null || readRemediationSession(raw)) return null
-    const archive = readArchive(storage.getItem(REMEDIATION_ARCHIVE_KEY))
+    const archive = readRemediationArchive(
+      storage.getItem(REMEDIATION_ARCHIVE_KEY)
+    )
     if (!archive || archive.length >= 10) return null
     const next = newRemediationSession(now)
     storage.setItem(

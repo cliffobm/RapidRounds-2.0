@@ -11,8 +11,12 @@ import {
   loadRemediationSession,
   loadRemediationArchive,
   remediationStorageNeedsRecovery,
+  readRemediationSession,
+  readRemediationArchive,
+  REMEDIATION_KEY,
+  REMEDIATION_ARCHIVE_KEY,
 } from '@/lib/learning/remediation'
-import { learningStorage } from '@/lib/learning/storage'
+import { currentLearnerScope, learnerStorage } from '@/lib/learning/storage'
 import { useLearningSync, LearningSyncStatus } from './LearnerDataProvider'
 import { useAuth } from '@/store/useAuth'
 import { readAttempts } from '@/lib/learning/attempt-history'
@@ -306,16 +310,33 @@ export default function ProgressExperience() {
     }
   }
   async function exportProgress() {
+    const owner = userId ?? null
+    const assertOwner = () => {
+      if (
+        currentLearnerScope() !== owner ||
+        (useAuth.getState().user?.id ?? null) !== owner
+      )
+        throw Error('Account changed during export')
+    }
     try {
+      assertOwner()
       setExportNotice('Preparing your progress export…')
       const exported = new Map(allAttempts.map((a) => [a.id, a]))
+      // Pin browser data to the initiating owner before any asynchronous work.
+      const storage = learnerStorage(owner)
+      const reviewRaw = storage.getItem(REMEDIATION_KEY)
+      const review = readRemediationSession(reviewRaw)
+      const archives =
+        readRemediationArchive(storage.getItem(REMEDIATION_ARCHIVE_KEY)) ?? []
       if (userId && sync.summary) {
         let page = 0
         for (;;) {
           const response = await fetch(`/api/learning-progress?page=${page}`, {
-              cache: 'no-store',
-            }),
-            data = await response.json()
+            cache: 'no-store',
+          })
+          assertOwner()
+          const data = await response.json()
+          assertOwner()
           if (!response.ok || data.owner !== userId)
             throw Error('Account export unavailable')
           for (const a of readAttempts(JSON.stringify(data.attempts)))
@@ -324,6 +345,7 @@ export default function ProgressExperience() {
           page++
         }
       }
+      assertOwner()
       const blob = new Blob(
         [
           JSON.stringify(
@@ -332,11 +354,9 @@ export default function ProgressExperience() {
               exportedAt: new Date().toISOString(),
               attempts: [...exported.values()],
               unfinished: snapshot.unfinished,
-              browserOnlyReview: loadRemediationSession(),
-              browserOnlyReviewRaw: learningStorage.getItem(
-                'rapidrounds-remediation-v1'
-              ),
-              browserOnlyReviewArchives: loadRemediationArchive(),
+              browserOnlyReview: review?.ownerId === owner ? review : null,
+              browserOnlyReviewRaw: reviewRaw,
+              browserOnlyReviewArchives: archives,
             },
             null,
             2
@@ -349,9 +369,13 @@ export default function ProgressExperience() {
       link.href = url
       link.download = `rapidrounds-progress-${new Date().toISOString().slice(0, 10)}.json`
       document.body.appendChild(link)
-      link.click()
-      link.remove()
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      try {
+        assertOwner()
+        link.click()
+      } finally {
+        link.remove()
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      }
       setExportNotice('Your progress export is ready in your downloads.')
     } catch {
       setExportNotice(
