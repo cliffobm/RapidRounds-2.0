@@ -12,14 +12,27 @@ export function currentLearnerScope() {
 export function isLearningRecordKey(key: string) {
   return (
     key.length <= 240 &&
-    /^(?:rapidrounds-(?:attempt-history-v1|activity-v1|practice-sessions-v1|rapid-response-v1|study-v1|quick-attempt)|rapidrounds-(?:session-v1|evolving-v1|evolving-archive|quick-v1|study-session-v1|clinical-study-v1):[a-zA-Z0-9:_-]+|rr\.(?:blueprint\.rounds|round-completions|round-rotation)\.v1|scenario_(?:progress|completion)_[a-zA-Z0-9_-]+|scenario_completions)$/.test(
+    /^(?:rapidrounds-(?:attempt-history-v1|activity-v1|practice-sessions-v1|rapid-response-v1|study-v1|quick-attempt|remediation-v1|remediation-archive-v1)|rapidrounds-(?:session-v1|evolving-v1|evolving-archive|quick-v1|study-session-v1|clinical-study-v1):[a-zA-Z0-9:_-]+|rr\.(?:blueprint\.rounds|round-completions|round-rotation)\.v1|scenario_(?:progress|completion)_[a-zA-Z0-9_-]+|scenario_completions)$/.test(
       key
     )
+  )
+}
+// This pilot pathway belongs to one account in this browser. Keep it inside
+// normal account clearing, but outside cloud synchronization and device import.
+export function isCloudLearningRecordKey(key: string) {
+  return (
+    isLearningRecordKey(key) &&
+    ![
+      'rapidrounds-remediation-v1',
+      'rapidrounds-remediation-archive-v1',
+    ].includes(key)
   )
 }
 function ownerKey(id: string | null, key: string) {
   return id ? `${prefix}${id}:${key}` : key
 }
+export const REMEDIATION_STORAGE_EVENT_KEY = (id: string | null) =>
+  ownerKey(id, 'rapidrounds-remediation-v1')
 export function hydrateLearningRecord(
   id: string | null,
   key: string,
@@ -104,7 +117,7 @@ export function deviceLearningRecords() {
   return Array.from(
     { length: storage.length },
     (_, i) => storage.key(i)!
-  ).filter(Boolean)
+  ).filter((key) => Boolean(key) && isCloudLearningRecordKey(key))
 }
 export function importDeviceLearningRecords(id: string) {
   if (id !== learnerId) throw new Error('Sign in to import your own history')

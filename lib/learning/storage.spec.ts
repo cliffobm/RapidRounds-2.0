@@ -4,16 +4,38 @@ import {
   hydrateLearningRecord,
   importDeviceLearningRecords,
   isLearningRecordKey,
+  isCloudLearningRecordKey,
   learnerStorage,
   learningStorage,
   setLearnerScope,
 } from './storage'
+import { cloudRecordSchema } from './cloud-contract'
 beforeEach(() => {
   window.localStorage.clear()
   setLearnerScope(null)
 })
 afterEach(() => setLearnerScope(null))
 describe('owned learning cache', () => {
+  it('isolates browser-only reviews, rejects cloud uploads and clears only the current owner', () => {
+    const key = 'rapidrounds-remediation-v1'
+    setLearnerScope('a')
+    learningStorage.setItem(key, '{"owner":"a"}')
+    setLearnerScope('b')
+    expect(learningStorage.getItem(key)).toBeNull()
+    learningStorage.setItem(key, '{"owner":"b"}')
+    expect(isLearningRecordKey(key)).toBe(true)
+    expect(isCloudLearningRecordKey(key)).toBe(false)
+    expect(
+      cloudRecordSchema.safeParse({ key, value: {}, version: 0 }).success
+    ).toBe(false)
+    learnerStorage('a').clear()
+    expect(learnerStorage('a').getItem(key)).toBeNull()
+    expect(learningStorage.getItem(key)).toBe('{"owner":"b"}')
+    learnerStorage(null).setItem(key, '{"owner":null}')
+    learnerStorage('b').removeItem(key)
+    expect(importDeviceLearningRecords('b')).toBe(0)
+    expect(learningStorage.getItem(key)).toBeNull()
+  })
   it('keeps authenticated history and checkpoints separate between learners and from device history', () => {
     window.localStorage.setItem(
       'rapidrounds-attempt-history-v1',

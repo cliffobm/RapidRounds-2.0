@@ -19,6 +19,7 @@ import {
 } from '@/lib/learning/attempt-history'
 import {
   cloudRecordSchema,
+  learningAttemptBatch,
   type CloudRecord,
   type LearningSummary,
 } from '@/lib/learning/cloud-contract'
@@ -27,6 +28,7 @@ import {
   deviceLearningRecords,
   hydrateLearningRecord,
   importDeviceLearningRecords,
+  isCloudLearningRecordKey,
   learnerStorage,
   learningDataEvent,
   setLearnerScope,
@@ -181,7 +183,7 @@ export default function LearnerDataProvider({
     const notify = () => window.dispatchEvent(new Event('rapidrounds-progress'))
     const list = () =>
       Array.from({ length: storage.length }, (_, i) => storage.key(i)!).filter(
-        (k) => k && k !== historyKey
+        (k) => k && k !== historyKey && isCloudLearningRecordKey(k)
       )
     const flush = async () => {
       if (
@@ -194,9 +196,11 @@ export default function LearnerDataProvider({
         return
       let attempts: AttemptRecord[] = []
       try {
-        attempts = readAttempts(storage.getItem(historyKey))
-          .filter((a) => !acknowledged.has(a.id))
-          .slice(0, 50)
+        attempts = learningAttemptBatch(
+          readAttempts(storage.getItem(historyKey)).filter(
+            (a) => !acknowledged.has(a.id)
+          )
+        )
       } catch {
         return
       }
@@ -206,7 +210,7 @@ export default function LearnerDataProvider({
         for (const key of dirty) {
           if (conflicts.has(key)) continue
           const raw = storage.getItem(key) ?? 'null'
-          if (records.length && size + raw.length > 600000) break
+          if (size + raw.length > 650000) break
           const value = JSON.parse(raw)
           const parsed = cloudRecordSchema.safeParse({
             key,
@@ -462,6 +466,7 @@ export default function LearnerDataProvider({
     const changed = (event: Event) => {
       const detail = (event as CustomEvent).detail
       if (detail?.owner !== id) return
+      if (detail.key && !isCloudLearningRecordKey(detail.key)) return
       if (detail.key && detail.key !== historyKey) dirty.add(detail.key)
       const conflict = conflicts.get(detail.key)
       if (
