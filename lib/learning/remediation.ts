@@ -1,9 +1,10 @@
 import { z } from 'zod'
 import type { PillarId } from './pillars'
 import { contentRevision } from './sessions'
-import { currentLearnerScope, learningStorage } from './storage'
+import { currentLearnerScope, learnerStorage, learningStorage } from './storage'
 
 export const REMEDIATION_KEY = 'rapidrounds-remediation-v1'
+export const REMEDIATION_ARCHIVE_KEY = 'rapidrounds-remediation-archive-v1'
 export const RECHECK_DELAY_MS = 24 * 60 * 60 * 1000
 
 export type RemediationStep = {
@@ -491,6 +492,83 @@ export function loadRemediationSession(): RemediationSession | null {
     )
     return session?.ownerId === currentLearnerScope() ? session : null
   } catch {
+    return null
+  }
+}
+
+const archiveSchema = z
+  .array(
+    z
+      .object({
+        archivedAt: z.string().datetime(),
+        raw: z.string(),
+      })
+      .strict()
+  )
+  .max(10)
+export type RemediationArchiveEntry = z.infer<typeof archiveSchema>[number]
+
+function readArchive(raw: string | null): RemediationArchiveEntry[] | null {
+  if (raw === null) return []
+  try {
+    const parsed = archiveSchema.safeParse(JSON.parse(raw))
+    return parsed.success ? parsed.data : null
+  } catch {
+    return null
+  }
+}
+
+export function loadRemediationArchive(): RemediationArchiveEntry[] {
+  try {
+    return readArchive(learningStorage.getItem(REMEDIATION_ARCHIVE_KEY)) ?? []
+  } catch {
+    return []
+  }
+}
+
+export function remediationStorageNeedsRecovery(): boolean {
+  try {
+    const raw = learningStorage.getItem(REMEDIATION_KEY)
+    return raw !== null && readRemediationSession(raw) === null
+  } catch {
+    return false
+  }
+}
+
+// Called only after an explicit recovery action. Never reinterpret older
+// answers against new content, discard old snapshots, or reset valid work.
+export function recoverRemediationSession(
+  now = new Date().toISOString()
+): RemediationSession | null {
+  try {
+    const owner = currentLearnerScope()
+    const storage = learnerStorage(owner)
+    const raw = storage.getItem(REMEDIATION_KEY)
+    if (raw === null || readRemediationSession(raw)) return null
+    const archive = readArchive(storage.getItem(REMEDIATION_ARCHIVE_KEY))
+    if (!archive || archive.length >= 10) return null
+    const next = newRemediationSession(now)
+    storage.setItem(
+      REMEDIATION_ARCHIVE_KEY,
+      JSON.stringify([...archive, { archivedAt: now, raw }])
+    )
+    // A storage subscriber or another tab may have changed account/work while
+    // the archive was written. Keep that active work; the snapshot is harmless.
+    if (
+      currentLearnerScope() !== owner ||
+      storage.getItem(REMEDIATION_KEY) !== raw
+    )
+      return null
+    storage.removeItem(REMEDIATION_KEY)
+    if (
+      currentLearnerScope() !== owner ||
+      storage.getItem(REMEDIATION_KEY) !== null
+    )
+      return null
+    return saveRemediationSession(next) ? next : null
+  } catch {
+    // An archive written before a later failure remains available for export.
+    // In particular, never remove active data if the archive write failed.
     return null
   }
 }

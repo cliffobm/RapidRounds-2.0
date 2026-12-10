@@ -22,4 +22,6 @@ The first eight answers receive teaching explanations. Their raw score is a revi
 
 The pathway is retained in account-scoped browser storage. It is excluded from cloud synchronization and general attempt history. Clearing browser learning data can remove it; it does not follow the learner to another device. Answer prefixes are protected against accidental stale-tab overwrites, not against deliberate local-storage tampering. A new account must not inherit another account's answers.
 
+An explicit recovery action can preserve an incompatible prior record as an exact raw snapshot before starting the current version. Recovery cannot reset a valid current review. Up to ten snapshots are retained for export; a full or unreadable archive blocks recovery rather than silently dropping older work. Archive-write failure leaves the active record intact. If a later replacement step fails, the archived copy remains available in the same account's browser storage.
+
 Before wider release, a qualified nurse educator and pharmacist should review clinical accuracy, action scope, distractor plausibility and rationale sufficiency. Student feedback informs clarity/usability and does not replace that review. Further testing should assess whether learners can apply the reasoning to different drug mechanisms and unfamiliar cases.

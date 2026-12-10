@@ -2,12 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   answerRemediationStep,
   loadRemediationSession,
+  loadRemediationArchive,
   medicationRemediationPack,
   newRemediationSession,
   nextRemediationStep,
   readRemediationSession,
   RECHECK_DELAY_MS,
   REMEDIATION_KEY,
+  REMEDIATION_ARCHIVE_KEY,
+  recoverRemediationSession,
+  remediationStorageNeedsRecovery,
   remediationSummary,
   saveRemediationSession,
   type RemediationSession,
@@ -222,5 +226,159 @@ describe('medication safety remediation', () => {
     expect(nextRemediationStep(invalid)).toBeNull()
     expect(answerRemediationStep(invalid, 'B')).toBeNull()
     expect(nextRemediationStep(newRemediationSession(start), 'bad')).toBeNull()
+  })
+
+  it('recovers an older revision only by archiving its exact raw record first', () => {
+    const prior = answerRemediationStep(
+      newRemediationSession(start),
+      'B',
+      at(1)
+    )!
+    const raw = `  ${JSON.stringify({ ...prior, revision: 'earlier-content-revision' })}\n`
+    learnerStorage('tester-A').setItem(REMEDIATION_KEY, raw)
+    expect(remediationStorageNeedsRecovery()).toBe(true)
+    expect(loadRemediationSession()).toBeNull()
+    const recovered = recoverRemediationSession(at(2))!
+    expect(recovered).toMatchObject({
+      ownerId: 'tester-A',
+      answers: [],
+      startedAt: at(2),
+    })
+    expect(recovered.id).not.toBe(prior.id)
+    expect(loadRemediationSession()).toEqual(recovered)
+    expect(loadRemediationArchive()).toEqual([{ archivedAt: at(2), raw }])
+    expect(remediationStorageNeedsRecovery()).toBe(false)
+    setLearnerScope('tester-B')
+    expect(loadRemediationArchive()).toEqual([])
+    expect(loadRemediationSession()).toBeNull()
+    expect(remediationStorageNeedsRecovery()).toBe(false)
+    setLearnerScope('tester-A')
+    expect(loadRemediationArchive()[0]!.raw).toBe(raw)
+  })
+
+  it('never uses recovery to reset a valid active session or create work without a retained record', () => {
+    expect(recoverRemediationSession(start)).toBeNull()
+    const valid = answerRemediationStep(
+      newRemediationSession(start),
+      'B',
+      at(1)
+    )!
+    expect(saveRemediationSession(valid)).toBe(true)
+    expect(remediationStorageNeedsRecovery()).toBe(false)
+    expect(recoverRemediationSession(at(2))).toBeNull()
+    expect(loadRemediationSession()).toEqual(valid)
+    expect(loadRemediationArchive()).toEqual([])
+  })
+
+  it('preserves the active raw record if writing its archive fails', () => {
+    const raw = '{an unreadable prior version'
+    learnerStorage('tester-A').setItem(REMEDIATION_KEY, raw)
+    const original = Storage.prototype.setItem
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+      this: Storage,
+      key,
+      value
+    ) {
+      if (key.endsWith(REMEDIATION_ARCHIVE_KEY))
+        throw new DOMException('Full', 'QuotaExceededError')
+      original.call(this, key, value)
+    })
+    expect(recoverRemediationSession(start)).toBeNull()
+    expect(learnerStorage('tester-A').getItem(REMEDIATION_KEY)).toBe(raw)
+    expect(loadRemediationArchive()).toEqual([])
+  })
+
+  it('keeps an archived copy if removing old work or saving new work fails', () => {
+    const raw = 'legacy content'
+    learnerStorage('tester-A').setItem(REMEDIATION_KEY, raw)
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+      throw new DOMException('Denied', 'SecurityError')
+    })
+    expect(recoverRemediationSession(start)).toBeNull()
+    expect(learnerStorage('tester-A').getItem(REMEDIATION_KEY)).toBe(raw)
+    expect(loadRemediationArchive()).toEqual([{ archivedAt: start, raw }])
+    vi.restoreAllMocks()
+    const original = Storage.prototype.setItem
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+      this: Storage,
+      key,
+      value
+    ) {
+      if (key.endsWith(`:${REMEDIATION_KEY}`))
+        throw new DOMException('Full', 'QuotaExceededError')
+      original.call(this, key, value)
+    })
+    expect(recoverRemediationSession(at(1))).toBeNull()
+    expect(learnerStorage('tester-A').getItem(REMEDIATION_KEY)).toBeNull()
+    expect(loadRemediationArchive().map((entry) => entry.raw)).toEqual([
+      raw,
+      raw,
+    ])
+  })
+
+  it('refuses to discard snapshots when the archive is full or unreadable', () => {
+    const storage = learnerStorage('tester-A')
+    storage.setItem(REMEDIATION_KEY, 'legacy')
+    const entries = Array.from({ length: 10 }, (_, index) => ({
+      archivedAt: at(index),
+      raw: `older-${index}`,
+    }))
+    const full = JSON.stringify(entries)
+    storage.setItem(REMEDIATION_ARCHIVE_KEY, full)
+    expect(recoverRemediationSession(at(20))).toBeNull()
+    expect(storage.getItem(REMEDIATION_KEY)).toBe('legacy')
+    expect(storage.getItem(REMEDIATION_ARCHIVE_KEY)).toBe(full)
+    expect(loadRemediationArchive()).toEqual(entries)
+    storage.setItem(REMEDIATION_ARCHIVE_KEY, '{')
+    expect(recoverRemediationSession(at(20))).toBeNull()
+    expect(storage.getItem(REMEDIATION_KEY)).toBe('legacy')
+    expect(storage.getItem(REMEDIATION_ARCHIVE_KEY)).toBe('{')
+  })
+
+  it('does not overwrite valid work installed by another tab during recovery', () => {
+    const storage = learnerStorage('tester-A')
+    storage.setItem(REMEDIATION_KEY, 'legacy')
+    const replacement = newRemediationSession(start)
+    const original = Storage.prototype.setItem
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+      this: Storage,
+      key,
+      value
+    ) {
+      original.call(this, key, value)
+      if (key.endsWith(REMEDIATION_ARCHIVE_KEY)) {
+        original.call(
+          this,
+          key.replace(REMEDIATION_ARCHIVE_KEY, REMEDIATION_KEY),
+          JSON.stringify(replacement)
+        )
+      }
+    })
+    expect(recoverRemediationSession(at(1))).toBeNull()
+    expect(loadRemediationSession()).toEqual(replacement)
+    expect(loadRemediationArchive()).toEqual([
+      { archivedAt: at(1), raw: 'legacy' },
+    ])
+  })
+
+  it('stops recovery if the browser account changes during archiving', () => {
+    learnerStorage('tester-A').setItem(REMEDIATION_KEY, 'legacy-A')
+    const original = Storage.prototype.setItem
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+      this: Storage,
+      key,
+      value
+    ) {
+      original.call(this, key, value)
+      if (key.endsWith(REMEDIATION_ARCHIVE_KEY)) setLearnerScope('tester-B')
+    })
+    expect(recoverRemediationSession(start)).toBeNull()
+    expect(loadRemediationSession()).toBeNull()
+    expect(loadRemediationArchive()).toEqual([])
+    expect(learnerStorage('tester-A').getItem(REMEDIATION_KEY)).toBe('legacy-A')
+    setLearnerScope('tester-A')
+    expect(loadRemediationArchive()).toEqual([
+      { archivedAt: start, raw: 'legacy-A' },
+    ])
   })
 })
