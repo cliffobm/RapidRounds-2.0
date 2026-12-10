@@ -59,7 +59,7 @@ describe('server-gated tester registration page', () => {
       screen.queryByRole('button', { name: 'Continue with Google' })
     ).not.toBeInTheDocument()
   })
-  it('renders an invited student form without exposing the invitation value and only shows configured Google', async () => {
+  it('renders an invited tester form without exposing the invitation value and only shows configured Google', async () => {
     vi.stubEnv('RR_TESTER_GOOGLE_ENABLED', 'true')
     const view = render(
       await Page({

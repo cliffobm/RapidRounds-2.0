@@ -10,7 +10,7 @@ import { safeTesterDestination } from '@/lib/tester-access'
 import '../auth-review.css'
 
 export const metadata: Metadata = {
-  title: 'Join the student review | RapidRounds',
+  title: 'Join the private review | RapidRounds',
   robots: { index: false, follow: false },
 }
 export const dynamic = 'force-dynamic'

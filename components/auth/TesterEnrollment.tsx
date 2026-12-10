@@ -8,7 +8,7 @@ const navigateTo = (destination: string) => window.location.assign(destination)
 const enrollmentMessages = [
   'Sign in with a confirmed email to join. You can return to registration below.',
   'Your invitation is no longer valid. Open a current invitation link and try again.',
-  'Student registration is not ready yet. Ask the review organizer to check the setup.',
+  'Tester registration is not ready yet. Ask the review organizer to check the setup.',
   'We could not complete enrollment. Try again.',
   'We could not confirm enrollment. Try again.',
 ]
@@ -70,7 +70,7 @@ export default function TesterEnrollment({
             return
           }
           throw new Error(
-            'Student registration is not ready yet. Ask the review organizer to check the setup.'
+            'Tester registration is not ready yet. Ask the review organizer to check the setup.'
           )
         }
         throw new Error('We could not complete enrollment. Try again.')
@@ -106,7 +106,7 @@ export default function TesterEnrollment({
         className="rr-auth-panel"
         aria-labelledby="tester-enrollment-title"
       >
-        <p className="eyebrow">STUDENT REVIEW</p>
+        <p className="eyebrow">PRIVATE REVIEW</p>
         <h1 id="tester-enrollment-title">Join the review</h1>
         {available ? (
           <>
@@ -125,7 +125,7 @@ export default function TesterEnrollment({
             ) : (
               <>
                 <p className="rr-auth-description">
-                  Confirm your student tester access to start learning.
+                  Confirm your tester access to start learning.
                 </p>
                 <button
                   type="button"
@@ -150,7 +150,7 @@ export default function TesterEnrollment({
         ) : (
           <>
             <p className="rr-auth-notice" role="status">
-              Open your invitation link to join the student review.
+              Open your invitation link to join the private review.
             </p>
             <Link href="/tester-login" className="rr-auth-text-link">
               Already enrolled? Sign in →

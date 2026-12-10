@@ -323,7 +323,7 @@ test('Join review uses a same-origin enrollment POST and navigates only after a 
 })
 
 for (const status of [401, 403]) {
-  test(`denied enrollment ${status} keeps the student on the confirmation page`, async ({
+  test(`denied enrollment ${status} keeps the tester on the confirmation page`, async ({
     page,
   }) => {
     await openInvitation(page)

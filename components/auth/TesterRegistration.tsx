@@ -144,12 +144,12 @@ export default function TesterRegistration({
         <div className="rr-auth-symbol" aria-hidden="true">
           <UserRoundPlus size={25} />
         </div>
-        <p className="eyebrow">STUDENT REVIEW</p>
+        <p className="eyebrow">PRIVATE REVIEW</p>
         <h1 id="tester-register-title">Join RapidRounds</h1>
         {!available ? (
           <>
             <p className="rr-auth-notice" role="status">
-              Open your invitation link to join the student review. If it has
+              Open your invitation link to join the private review. If it has
               expired, ask your review organizer for a new link.
             </p>
             <Link className="rr-auth-text-link" href="/tester-login">

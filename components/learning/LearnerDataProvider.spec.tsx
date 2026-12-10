@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { useState } from 'react'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import LearnerDataProvider, {
   useLearningSync,
@@ -59,6 +60,24 @@ function Probe() {
     </>
   )
 }
+function AccountCheckpoint() {
+  const [index, setIndex] = useState(
+    () => JSON.parse(learningStorage.getItem(key) ?? '{"index":0}').index
+  )
+  return (
+    <>
+      <output aria-label="Saved checkpoint">{index}</output>
+      <button
+        onClick={() => {
+          learningStorage.setItem(key, JSON.stringify({ index: index + 1 }))
+          setIndex(index + 1)
+        }}
+      >
+        Next decision
+      </button>
+    </>
+  )
+}
 beforeEach(() => {
   localStorage.clear()
   setLearnerScope(null)
@@ -69,6 +88,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   setLearnerScope(null)
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 describe('learner data lifecycle', () => {
@@ -317,5 +337,120 @@ describe('learner data lifecycle', () => {
     )
     await screen.findByText('Saved to your account')
     expect(state.fetch).toHaveBeenCalledTimes(2)
+  })
+  it('keeps an unprovisioned account local without automatic retries until the learner checks saving', async () => {
+    vi.useFakeTimers()
+    hydrateLearningRecord('a', key, '{"index":1}')
+    state.fetch
+      .mockResolvedValueOnce(new Response('', { status: 403 }))
+      .mockResolvedValueOnce(response())
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ saved: [{ key, version: 1 }], conflicts: [] })
+        )
+      )
+    render(
+      <LearnerDataProvider>
+        <Probe />
+      </LearnerDataProvider>
+    )
+    await act(async () => vi.advanceTimersByTimeAsync(0))
+    expect(screen.getByText('Owned workspace')).toBeInTheDocument()
+    expect(screen.getByText('Device progress')).toBeInTheDocument()
+    expect(
+      screen.getByText(/Progress stays with this account in this browser/)
+    ).toBeInTheDocument()
+    expect(learningStorage.getItem(key)).toBe('{"index":1}')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }))
+    await act(async () => {
+      window.dispatchEvent(new Event('online'))
+      await vi.advanceTimersByTimeAsync(10000)
+    })
+    expect(learningStorage.getItem(key)).toBe('{"index":2}')
+    expect(screen.getByText('Device progress')).toBeInTheDocument()
+    expect(state.fetch).toHaveBeenCalledTimes(1)
+    expect(
+      state.fetch.mock.calls.some((call) => call[1]?.method === 'POST')
+    ).toBe(false)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Check account saving' })
+    )
+    await act(async () => vi.advanceTimersByTimeAsync(0))
+    expect(state.fetch).toHaveBeenCalledTimes(2)
+    fireEvent.click(screen.getByRole('button', { name: 'Flush now' }))
+    await act(async () => vi.advanceTimersByTimeAsync(0))
+    expect(screen.getByText('Saved to your account')).toBeInTheDocument()
+    expect(state.fetch).toHaveBeenCalledTimes(3)
+    expect(JSON.parse(state.fetch.mock.calls[2]![1].body).records).toEqual([
+      { key, value: { index: 2 }, version: 0 },
+    ])
+  })
+  it('stops automatic saves after a previously provisioned account returns 403', async () => {
+    vi.useFakeTimers()
+    state.fetch
+      .mockResolvedValueOnce(response())
+      .mockResolvedValue(new Response('', { status: 403 }))
+    render(
+      <LearnerDataProvider>
+        <Probe />
+      </LearnerDataProvider>
+    )
+    await act(async () => vi.advanceTimersByTimeAsync(0))
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Flush now' }))
+    await act(async () => vi.advanceTimersByTimeAsync(0))
+    expect(screen.getByText('Device progress')).toBeInTheDocument()
+    expect(screen.getByLabelText('Account attempt total')).toHaveTextContent(
+      'Unknown'
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }))
+    await act(async () => {
+      window.dispatchEvent(new Event('online'))
+      await vi.advanceTimersByTimeAsync(10000)
+    })
+    expect(state.fetch).toHaveBeenCalledTimes(2)
+    expect(learningStorage.getItem(key)).toBe('{"index":2}')
+  })
+  it('restores only the current account checkpoint across switching, logout and reload in device mode', async () => {
+    hydrateLearningRecord('a', key, '{"index":1}')
+    hydrateLearningRecord('b', key, '{"index":3}')
+    state.fetch.mockImplementation(
+      async () => new Response('', { status: 403 })
+    )
+    const workspace = () => (
+      <LearnerDataProvider>
+        <AccountCheckpoint />
+      </LearnerDataProvider>
+    )
+    const view = render(workspace())
+    await screen.findByRole('button', { name: 'Next decision' })
+    expect(screen.getByLabelText('Saved checkpoint')).toHaveTextContent('1')
+    fireEvent.click(screen.getByRole('button', { name: 'Next decision' }))
+
+    state.user = { id: 'b' }
+    view.rerender(workspace())
+    await waitFor(() =>
+      expect(screen.getByLabelText('Saved checkpoint')).toHaveTextContent('3')
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Next decision' }))
+    expect(learnerStorage('a').getItem(key)).toBe('{"index":2}')
+    expect(learnerStorage('b').getItem(key)).toBe('{"index":4}')
+
+    state.user = null
+    view.rerender(workspace())
+    await screen.findByText('Sign in to open your saved rounds.')
+    expect(screen.queryByLabelText('Saved checkpoint')).not.toBeInTheDocument()
+    state.user = { id: 'a' }
+    view.rerender(workspace())
+    await waitFor(() =>
+      expect(screen.getByLabelText('Saved checkpoint')).toHaveTextContent('2')
+    )
+    view.unmount()
+    render(workspace())
+    await screen.findByRole('button', { name: 'Next decision' })
+    expect(screen.getByLabelText('Saved checkpoint')).toHaveTextContent('2')
+    expect(learnerStorage('b').getItem(key)).toBe('{"index":4}')
   })
 })

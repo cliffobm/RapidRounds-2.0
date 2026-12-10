@@ -99,7 +99,7 @@ describe('confirmed invitation enrollment', () => {
     render(<TesterEnrollment available navigate={navigate} />)
     fireEvent.click(screen.getByRole('button', { name: 'Join review' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Student registration is not ready yet.'
+      'Tester registration is not ready yet.'
     )
     expect(
       screen.queryByRole('link', { name: 'Sign in again →' })

@@ -112,7 +112,7 @@ export default function TesterSignIn({
         <div className="rr-auth-symbol" aria-hidden="true">
           <LockKeyhole size={25} />
         </div>
-        <p className="eyebrow">PRIVATE COLLEAGUE REVIEW</p>
+        <p className="eyebrow">PRIVATE REVIEW</p>
         <h1 id="tester-sign-in-title">Tester sign in</h1>
         <p id="tester-sign-in-description" className="rr-auth-description">
           Sign in with your tester account. No Vercel account is needed.

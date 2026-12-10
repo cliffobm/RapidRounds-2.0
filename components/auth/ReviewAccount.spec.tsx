@@ -39,10 +39,25 @@ describe('ReviewAccount', () => {
     expect(
       screen.getByText('colleague@example.com', { exact: true })
     ).toBeVisible()
-    expect(screen.getByText('Progress stays on this device.')).toBeVisible()
+    expect(screen.getByText('Your progress and settings')).toBeVisible()
     expect(
-      screen.getByText(/do not sync between devices or accounts/)
+      screen.getByText(
+        /kept separately for each signed-in account in this browser/
+      )
     ).toBeVisible()
+    expect(
+      screen.getByText(
+        /Cross-device sync is available only when enabled for your review access/
+      )
+    ).toBeVisible()
+    expect(
+      screen.getByText(
+        /Display and accessibility settings apply to this browser/
+      )
+    ).toBeVisible()
+    expect(
+      screen.queryByText(/Use separate browser profiles/)
+    ).not.toBeInTheDocument()
     expect(
       screen.getByText(/Signing out does not erase saved practice/)
     ).toBeVisible()
