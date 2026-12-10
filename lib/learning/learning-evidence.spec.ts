@@ -336,6 +336,61 @@ describe('retained learning evidence', () => {
     })
   })
 
+  it('does not guess first exposure from UUID order when checks share a timestamp', () => {
+    const first = attempt('a', 1, [outcome()])
+    const second = attempt('b', 1, [outcome({ earned: 1 })])
+    const forward = learningEvidence([first, second])[0]!
+    const reversedIds = learningEvidence([
+      { ...second, id: 'a' },
+      { ...first, id: 'b' },
+    ])[0]!
+    expect(forward).toEqual(reversedIds)
+    expect(forward).toMatchObject({
+      independentCount: 0,
+      familiarCount: 2,
+      status: 'insufficient',
+      recommendationEligible: false,
+    })
+  })
+
+  it('keeps simultaneous guided exposure and checks separate regardless of IDs or date precision', () => {
+    const check = attempt('a', 1, [outcome({ earned: 1 })])
+    const guided = attempt('b', 1, [outcome()], {
+      mode: 'guided',
+      completedAt: '2026-12-01T12:00:00Z',
+    })
+    const forward = learningEvidence([check, guided])[0]!
+    const reversedIds = learningEvidence([
+      { ...guided, id: 'a' },
+      { ...check, id: 'b' },
+    ])[0]!
+    expect(forward.independentCount).toBe(0)
+    expect(forward.familiarCount).toBe(1)
+    expect(forward.guidedCount).toBe(1)
+    expect(reversedIds).toMatchObject({
+      independentCount: 0,
+      familiarCount: 1,
+      guidedCount: 1,
+      status: 'insufficient',
+    })
+  })
+
+  it('orders actual instants correctly when timestamps use different fractional precision', () => {
+    const earlier = attempt('z', 1, [outcome()], {
+      mode: 'guided',
+      completedAt: '2026-12-01T12:00:00Z',
+    })
+    const later = attempt('a', 1, [outcome({ earned: 1 })], {
+      completedAt: '2026-12-01T12:00:00.500Z',
+    })
+    expect(learningEvidence([later, earlier])[0]).toMatchObject({
+      independentCount: 0,
+      familiarCount: 1,
+      guidedCount: 1,
+      lastPracticedAt: later.completedAt,
+    })
+  })
+
   it('keeps related case-stage variants familiar even when item wording and IDs differ', () => {
     const first = attempt(
       'case1',

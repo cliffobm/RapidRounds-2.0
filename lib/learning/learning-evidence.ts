@@ -203,8 +203,22 @@ export function learningEvidence(
     )
     .sort(
       (a, b) =>
-        a.completedAt!.localeCompare(b.completedAt!) || a.id.localeCompare(b.id)
+        Date.parse(a.completedAt!) - Date.parse(b.completedAt!) ||
+        a.id.localeCompare(b.id)
     )
+  const simultaneous = new Map<string, Set<string>>()
+  const timedExposureKey = (attempt: AttemptRecord, item: ItemOutcome) =>
+    JSON.stringify([
+      Date.parse(attempt.completedAt!),
+      exposureKey(attempt, item),
+    ])
+  for (const attempt of dated)
+    for (const item of attempt.itemOutcomes ?? []) {
+      const key = timedExposureKey(attempt, item)
+      const owners = simultaneous.get(key) ?? new Set<string>()
+      owners.add(attempt.id)
+      simultaneous.set(key, owners)
+    }
   for (const attempt of dated) {
     const seenHere = new Set<string>()
     for (const item of attempt.itemOutcomes ?? []) {
@@ -223,7 +237,13 @@ export function learningEvidence(
       topic.lastPracticedAt = attempt.completedAt
       if (item.skipped) continue
       if (attempt.mode !== 'check' || item.assisted) topic.guided += 1
-      else if (exposed.has(exposureKey(attempt, item))) topic.familiar += 1
+      else if (
+        exposed.has(exposureKey(attempt, item)) ||
+        // Equal timestamps cannot establish which attempt came first. A UUID
+        // tie-breaker must never create independent evidence from that guess.
+        simultaneous.get(timedExposureKey(attempt, item))!.size > 1
+      )
+        topic.familiar += 1
       else
         topic.independent.push({
           ...item,
