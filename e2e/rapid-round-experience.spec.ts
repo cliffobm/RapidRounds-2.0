@@ -112,6 +112,12 @@ for (const story of rapidRounds) {
     await expect(
       page.locator('.progress-result').filter({ hasText: story.title })
     ).toHaveCount(1)
+    // The older round-path panel is now optional, below recorded practice
+    // patterns. Learners open it deliberately to inspect scenario coverage.
+    await expect(
+      page.getByText('1 of 10 scenario families explored')
+    ).not.toBeVisible()
+    await page.getByText('Rapid Round activity', { exact: true }).click()
     await expect(
       page.getByText('1 of 10 scenario families explored')
     ).toBeVisible()
