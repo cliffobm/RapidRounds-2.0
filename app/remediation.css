@@ -1,8 +1,15 @@
 .remediation-experience {
   padding-bottom: 120px;
 }
-.remediation-active h1 {
+.remediation-experience.remediation-active h1 {
   font-size: 2rem;
+}
+.review-next-target {
+  margin: 20px 0;
+  padding: 18px;
+  border-left: 3px solid var(--rr-ink);
+  background: var(--rr-bg);
+  border-radius: 8px;
 }
 .remediation-panel,
 .remediation-history {

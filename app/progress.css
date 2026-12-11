@@ -4,6 +4,53 @@
 .learning-evidence {
   margin: 24px 0 36px;
 }
+.focused-reviews {
+  margin: 20px 0 28px;
+}
+.focused-reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.focused-review-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--rr-line);
+  border-radius: 20px;
+  background: var(--rr-surface);
+  min-width: 0;
+}
+.focused-review-card > .learning-pattern-status {
+  align-self: flex-start;
+}
+.focused-review-card p {
+  line-height: 1.65;
+  color: var(--rr-muted);
+}
+.focused-review-card > .rr-button,
+.focused-review-card > .rr-button-secondary {
+  margin-top: auto;
+}
+.focused-review-card summary,
+.focused-review-catalog > summary {
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+  font-weight: 700;
+}
+.focused-review-card details {
+  font-size: 0.875rem;
+  color: var(--rr-muted);
+  line-height: 1.65;
+}
+.focused-review-card .text-link {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
 .learning-evidence-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

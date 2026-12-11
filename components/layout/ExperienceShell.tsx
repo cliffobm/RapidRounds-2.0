@@ -37,7 +37,9 @@ function NavigationLinks() {
           mounted &&
           (pathname?.startsWith(href) ||
             (href === '/progress' &&
-              pathname === '/review/medication-safety') ||
+              /^\/review\/(medication-safety|renal-metabolic|cardiorespiratory-deterioration)$/.test(
+                pathname ?? ''
+              )) ||
             (href === '/practice' &&
               (pathname?.startsWith('/quiz') ||
                 pathname?.startsWith('/quick-check'))) ||

@@ -1,0 +1,222 @@
+import { test, expect } from '@playwright/test'
+import { getRemediationPack } from '../lib/learning/remediation-packs'
+import { remediationRecordKey } from '../lib/learning/storage'
+import { RECHECK_DELAY_MS } from '../lib/learning/remediation-pathway'
+import {
+  newRemediationSession as newMedication,
+  answerRemediationStep as answerMedication,
+  medicationRemediationPack,
+  REMEDIATION_KEY,
+} from '../lib/learning/remediation'
+
+for (const packId of [
+  'renal-metabolic',
+  'cardiorespiratory-deterioration',
+] as const) {
+  const pack = getRemediationPack(packId)
+  test(`${packId}: phone entry, explanation, resume and matching case link`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/progress')
+    await page
+      .getByRole('link', {
+        name:
+          packId === 'renal-metabolic'
+            ? 'Review renal and metabolic trends →'
+            : 'Review cardiorespiratory deterioration →',
+        exact: true,
+      })
+      .click()
+    await expect(page).toHaveURL(new RegExp(`/review/${packId}$`))
+    await page
+      .getByRole('button', { name: 'Start review →', exact: true })
+      .click()
+    const step = pack.steps[0]!
+    await page
+      .getByRole('radio', {
+        name: step.options.find((option) => option.id === step.correct)!.text,
+        exact: true,
+      })
+      .check()
+    await page
+      .getByRole('button', { name: 'Submit answer', exact: true })
+      .click()
+    await expect(
+      page.getByRole('heading', { name: 'Correct', exact: true })
+    ).toBeVisible()
+    await page.reload()
+    await expect(
+      page.getByRole('heading', { name: pack.steps[1]!.prompt, exact: true })
+    ).toBeVisible()
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth
+      )
+    ).toBe(true)
+    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
+    const issues = await page.evaluate(async () => {
+      const result = await (window as any).axe.run(document, {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag22aa'] },
+      })
+      return result.violations.map((issue: any) => ({
+        id: issue.id,
+        nodes: issue.nodes.map((node: any) => node.target),
+      }))
+    })
+    expect(issues).toEqual([])
+    await page.screenshot({
+      path: `test-results/${packId}-mobile.png`,
+      fullPage: true,
+      animations: 'disabled',
+    })
+    await page.getByRole('link', { name: '← Progress', exact: true }).click()
+    const card = page.getByRole('region', { name: pack.title, exact: true })
+    await expect(
+      card.getByText('1 of 9 decisions completed.', { exact: true })
+    ).toBeVisible()
+    await card
+      .getByRole('link', { name: 'Continue review →', exact: true })
+      .click()
+    await expect(
+      page.getByRole('heading', { name: pack.steps[1]!.prompt, exact: true })
+    ).toBeVisible()
+  })
+  test(`${packId}: saved next-day recheck completes with raw score and a concrete follow-up`, async ({
+    page,
+  }) => {
+    await page.goto(`/review/${packId}`)
+    await page
+      .getByRole('button', { name: 'Start review →', exact: true })
+      .click()
+    for (let index = 0; index < 8; index++) {
+      const step = pack.steps[index]!
+      const option = step.options.find((option) =>
+        index === 0 ? option.id !== step.correct : option.id === step.correct
+      )!
+      await page.getByRole('radio', { name: option.text, exact: true }).check()
+      await page
+        .getByRole('button', { name: 'Submit answer', exact: true })
+        .click()
+      await page
+        .getByRole('button', {
+          name: index === 7 ? 'View next step' : 'Next decision →',
+          exact: true,
+        })
+        .click()
+    }
+    await expect(
+      page.getByRole('heading', {
+        name: 'Come back for a fresh check',
+        exact: true,
+      })
+    ).toBeVisible()
+    await expect(page.getByRole('radio')).toHaveCount(0)
+    await page.goto('/progress')
+    await expect(
+      page
+        .getByRole('region', { name: pack.title, exact: true })
+        .getByRole('link', { name: 'View saved review →', exact: true })
+    ).toBeVisible()
+    await page.evaluate(
+      ({ key, shift }) => {
+        const value = JSON.parse(localStorage.getItem(key)!)
+        const earlier = (date: string) =>
+          new Date(Date.parse(date) - shift).toISOString()
+        value.startedAt = earlier(value.startedAt)
+        value.updatedAt = earlier(value.updatedAt)
+        value.dueAt = earlier(value.dueAt)
+        value.answers = value.answers.map((answer: any) => ({
+          ...answer,
+          answeredAt: earlier(answer.answeredAt),
+        }))
+        localStorage.setItem(key, JSON.stringify(value))
+      },
+      { key: remediationRecordKey(packId), shift: RECHECK_DELAY_MS + 60_000 }
+    )
+    await page.reload()
+    await page
+      .getByRole('region', { name: pack.title, exact: true })
+      .getByRole('link', { name: 'Take the recheck →', exact: true })
+      .click()
+    await expect(page).toHaveURL(new RegExp(`/review/${packId}$`))
+    const recheck = pack.steps[8]!
+    await expect(
+      page.getByRole('heading', { name: recheck.prompt, exact: true })
+    ).toBeVisible()
+    await page
+      .getByRole('radio', {
+        name: recheck.options.find((option) => option.id === recheck.correct)!
+          .text,
+        exact: true,
+      })
+      .check()
+    await page
+      .getByRole('button', { name: 'Submit answer', exact: true })
+      .click()
+    await page
+      .getByRole('button', { name: 'View review results', exact: true })
+      .click()
+    await expect(
+      page.getByRole('heading', { name: 'One skill to revisit', exact: true })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('link', {
+        name: 'Apply this reasoning in a case →',
+        exact: true,
+      })
+    ).toHaveAttribute(
+      'href',
+      packId === 'renal-metabolic'
+        ? '/evolving/case-room-kidney-trend'
+        : '/evolving/case-room-respiratory-change'
+    )
+    await expect(page.getByText(/does not establish mastery/)).toBeVisible()
+    await page.goto('/progress')
+    await expect(
+      page
+        .getByRole('region', { name: pack.title, exact: true })
+        .getByText(/Review finished: 8 of 9 answers correct/)
+    ).toBeVisible()
+  })
+}
+test('existing medication checkpoints survive use of a new renal pathway', async ({
+  page,
+}) => {
+  const initial = newMedication(new Date().toISOString())
+  const old = answerMedication(
+    initial,
+    medicationRemediationPack.steps[0]!.correct,
+    new Date().toISOString()
+  )!
+  await page.addInitScript(
+    ({ key, record }) => {
+      if (!localStorage.getItem(key))
+        localStorage.setItem(key, JSON.stringify(record))
+    },
+    { key: REMEDIATION_KEY, record: old }
+  )
+  await page.goto('/review/renal-metabolic')
+  await page
+    .getByRole('button', { name: 'Start review →', exact: true })
+    .click()
+  const first = getRemediationPack('renal-metabolic').steps[0]!
+  await page
+    .getByRole('radio', { name: first.options[0]!.text, exact: true })
+    .check()
+  await page.getByRole('button', { name: 'Submit answer', exact: true }).click()
+  await page.goto('/review/medication-safety')
+  await expect(
+    page.getByRole('heading', {
+      name: medicationRemediationPack.steps[1]!.prompt,
+      exact: true,
+    })
+  ).toBeVisible()
+  expect(
+    await page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key)!),
+      REMEDIATION_KEY
+    )
+  ).toEqual(old)
+})

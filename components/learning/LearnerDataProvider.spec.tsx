@@ -10,6 +10,7 @@ import {
   learnerStorage,
   learningStorage,
   setLearnerScope,
+  remediationRecordKey,
 } from '@/lib/learning/storage'
 import { checkpointHash } from '@/lib/learning/sync-checkpoint'
 import {
@@ -92,49 +93,56 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 describe('learner data lifecycle', () => {
-  it('never uploads browser-only review checkpoints or archives, including after local changes', async () => {
-    const active = 'rapidrounds-remediation-v1'
-    const archive = 'rapidrounds-remediation-archive-v1'
-    hydrateLearningRecord('a', active, '{"private":"active"}')
-    hydrateLearningRecord('a', archive, '[{"private":"archive"}]')
-    state.fetch.mockImplementation(async (_url, init) =>
-      init?.method === 'POST'
-        ? new Response(
-            JSON.stringify({
-              saved: [],
-              summary: { attempts: 0, roundIds: [] },
-            }),
-            { status: 200 }
-          )
-        : response()
-    )
-    render(
-      <LearnerDataProvider>
-        <Probe />
-      </LearnerDataProvider>
-    )
-    await screen.findByText('Owned workspace')
-    await act(async () => {
-      learningStorage.setItem(active, '{"private":"changed"}')
-      learningStorage.setItem(archive, '[]')
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Flush now' }))
-    expect(
-      state.fetch.mock.calls.some((call) => call[1]?.method === 'POST')
-    ).toBe(false)
-    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Flush now' }))
-    await waitFor(() =>
+  it.each([
+    'medication-safety',
+    'renal-metabolic',
+    'cardiorespiratory-deterioration',
+  ] as const)(
+    'never uploads %s browser-only review checkpoints or archives, including after local changes',
+    async (packId) => {
+      const active = remediationRecordKey(packId)
+      const archive = remediationRecordKey(packId, true)
+      hydrateLearningRecord('a', active, '{"private":"active"}')
+      hydrateLearningRecord('a', archive, '[{"private":"archive"}]')
+      state.fetch.mockImplementation(async (_url, init) =>
+        init?.method === 'POST'
+          ? new Response(
+              JSON.stringify({
+                saved: [],
+                summary: { attempts: 0, roundIds: [] },
+              }),
+              { status: 200 }
+            )
+          : response()
+      )
+      render(
+        <LearnerDataProvider>
+          <Probe />
+        </LearnerDataProvider>
+      )
+      await screen.findByText('Owned workspace')
+      await act(async () => {
+        learningStorage.setItem(active, '{"private":"changed"}')
+        learningStorage.setItem(archive, '[]')
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Flush now' }))
       expect(
         state.fetch.mock.calls.some((call) => call[1]?.method === 'POST')
-      ).toBe(true)
-    )
-    for (const call of state.fetch.mock.calls) {
-      expect(call[1]?.body ?? '').not.toContain(active)
-      expect(call[1]?.body ?? '').not.toContain(archive)
-      expect(call[1]?.body ?? '').not.toContain('private')
+      ).toBe(false)
+      fireEvent.click(screen.getByRole('button', { name: 'Save draft' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Flush now' }))
+      await waitFor(() =>
+        expect(
+          state.fetch.mock.calls.some((call) => call[1]?.method === 'POST')
+        ).toBe(true)
+      )
+      for (const call of state.fetch.mock.calls) {
+        expect(call[1]?.body ?? '').not.toContain(active)
+        expect(call[1]?.body ?? '').not.toContain(archive)
+        expect(call[1]?.body ?? '').not.toContain('private')
+      }
     }
-  })
+  )
   it.each(['/tester-register', '/tester-enroll', '/auth/sign-in'])(
     'renders public auth page %s before a learner has an account',
     async (pathname) => {

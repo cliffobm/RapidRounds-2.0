@@ -8,15 +8,21 @@ import { readProgress, type ProgressSnapshot } from '@/lib/learning/progress'
 import RapidRoundProgress from './RapidRoundProgress'
 import LearningEvidenceOverview from './LearningEvidenceOverview'
 import {
-  loadRemediationSession,
-  loadRemediationArchive,
-  remediationStorageNeedsRecovery,
   readRemediationSession,
   readRemediationArchive,
   REMEDIATION_KEY,
   REMEDIATION_ARCHIVE_KEY,
 } from '@/lib/learning/remediation'
-import { currentLearnerScope, learnerStorage } from '@/lib/learning/storage'
+import {
+  currentLearnerScope,
+  learnerStorage,
+  remediationRecordKey,
+} from '@/lib/learning/storage'
+import { remediationPacks } from '@/lib/learning/remediation-packs'
+import {
+  readRemediationSession as readPathwaySession,
+  readRemediationArchive as readPathwayArchive,
+} from '@/lib/learning/remediation-pathway'
 import { useLearningSync, LearningSyncStatus } from './LearnerDataProvider'
 import { useAuth } from '@/store/useAuth'
 import { readAttempts } from '@/lib/learning/attempt-history'
@@ -53,6 +59,18 @@ const emptySnapshot: ProgressSnapshot = {
   attempts: [],
   unfinished: [],
   storageUnavailable: false,
+}
+function hasFocusedRecords() {
+  try {
+    const storage = learnerStorage(currentLearnerScope())
+    return remediationPacks.some(
+      (pack) =>
+        storage.getItem(remediationRecordKey(pack.id)) !== null ||
+        storage.getItem(remediationRecordKey(pack.id, true)) !== null
+    )
+  } catch {
+    return false
+  }
 }
 
 function topicKey(attempt: AttemptRecord) {
@@ -328,6 +346,19 @@ export default function ProgressExperience() {
       const review = readRemediationSession(reviewRaw)
       const archives =
         readRemediationArchive(storage.getItem(REMEDIATION_ARCHIVE_KEY)) ?? []
+      const reviews = remediationPacks.map((pack) => {
+        const raw = storage.getItem(remediationRecordKey(pack.id))
+        const archiveRaw = storage.getItem(remediationRecordKey(pack.id, true))
+        const session = readPathwaySession(pack.id, raw)
+        return {
+          packId: pack.id,
+          revision: pack.revision,
+          session: session?.ownerId === owner ? session : null,
+          raw,
+          archives: readPathwayArchive(pack.id, archiveRaw) ?? [],
+          archiveRaw,
+        }
+      })
       if (userId && sync.summary) {
         let page = 0
         for (;;) {
@@ -357,6 +388,7 @@ export default function ProgressExperience() {
               browserOnlyReview: review?.ownerId === owner ? review : null,
               browserOnlyReviewRaw: reviewRaw,
               browserOnlyReviewArchives: archives,
+              browserOnlyReviews: reviews,
             },
             null,
             2
@@ -488,9 +520,7 @@ export default function ProgressExperience() {
                   Choose a case
                 </Link>
               </div>
-              {loadRemediationSession() ||
-              loadRemediationArchive().length ||
-              remediationStorageNeedsRecovery() ? (
+              {hasFocusedRecords() ? (
                 <>
                   <button
                     type="button"
