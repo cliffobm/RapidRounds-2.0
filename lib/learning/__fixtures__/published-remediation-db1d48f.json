@@ -1,0 +1,133 @@
+{
+  "format": "rapidrounds-published-remediation-fixtures-v1",
+  "sourceCommit": "db1d48fd898d99e8cb253ddda810a89fcae22af8",
+  "synthetic": true,
+  "sessions": [
+    {
+      "packId": "renal-metabolic",
+      "sourcePath": "lib/learning/remediation-packs/renal-metabolic.ts",
+      "publishedRevision": "renal-review-1:5897eea1",
+      "publishedDecisionCount": 9,
+      "expectedPriorCorrect": 8,
+      "publishedRecheck": {
+        "itemId": "renal-review-delayed-new-patient",
+        "correct": "C"
+      },
+      "session": {
+        "formatVersion": 1,
+        "id": "review:renal-metabolic:synthetic-published-db1d48f",
+        "ownerId": null,
+        "packId": "renal-metabolic",
+        "revision": "renal-review-1:5897eea1",
+        "startedAt": "2026-12-11T14:00:00.000Z",
+        "updatedAt": "2026-12-11T14:08:00.000Z",
+        "answers": [
+          {
+            "itemId": "renal-review-output-trend",
+            "selected": "A",
+            "answeredAt": "2026-12-11T14:01:00.000Z"
+          },
+          {
+            "itemId": "renal-review-baseline-creatinine",
+            "selected": "C",
+            "answeredAt": "2026-12-11T14:02:00.000Z"
+          },
+          {
+            "itemId": "renal-review-losses-and-edema",
+            "selected": "B",
+            "answeredAt": "2026-12-11T14:03:00.000Z"
+          },
+          {
+            "itemId": "renal-review-potassium-sample",
+            "selected": "D",
+            "answeredAt": "2026-12-11T14:04:00.000Z"
+          },
+          {
+            "itemId": "renal-review-potassium-ecg",
+            "selected": "A",
+            "answeredAt": "2026-12-11T14:05:00.000Z"
+          },
+          {
+            "itemId": "renal-review-acid-base-reassessment",
+            "selected": "C",
+            "answeredAt": "2026-12-11T14:06:00.000Z"
+          },
+          {
+            "itemId": "renal-review-transfer-congestion",
+            "selected": "B",
+            "answeredAt": "2026-12-11T14:07:00.000Z"
+          },
+          {
+            "itemId": "renal-review-transfer-medicines",
+            "selected": "D",
+            "answeredAt": "2026-12-11T14:08:00.000Z"
+          }
+        ],
+        "dueAt": "2026-12-12T14:08:00.000Z"
+      }
+    },
+    {
+      "packId": "cardiorespiratory-deterioration",
+      "sourcePath": "lib/learning/remediation-packs/cardiorespiratory.ts",
+      "publishedRevision": "cardiorespiratory-review-1:3ba42736",
+      "publishedDecisionCount": 9,
+      "expectedPriorCorrect": 8,
+      "publishedRecheck": {
+        "itemId": "cardiorespiratory-review-delayed-mixed-response",
+        "correct": "A"
+      },
+      "session": {
+        "formatVersion": 1,
+        "id": "review:cardiorespiratory-deterioration:synthetic-published-db1d48f",
+        "ownerId": null,
+        "packId": "cardiorespiratory-deterioration",
+        "revision": "cardiorespiratory-review-1:3ba42736",
+        "startedAt": "2026-12-11T14:00:00.000Z",
+        "updatedAt": "2026-12-11T14:08:00.000Z",
+        "answers": [
+          {
+            "itemId": "cardiorespiratory-review-increasing-support",
+            "selected": "C",
+            "answeredAt": "2026-12-11T14:01:00.000Z"
+          },
+          {
+            "itemId": "cardiorespiratory-review-pressure-perfusion",
+            "selected": "A",
+            "answeredAt": "2026-12-11T14:02:00.000Z"
+          },
+          {
+            "itemId": "cardiorespiratory-review-tiring-breathing",
+            "selected": "D",
+            "answeredAt": "2026-12-11T14:03:00.000Z"
+          },
+          {
+            "itemId": "cardiorespiratory-review-congestion-perfusion",
+            "selected": "B",
+            "answeredAt": "2026-12-11T14:04:00.000Z"
+          },
+          {
+            "itemId": "cardiorespiratory-review-urgent-breathing-response",
+            "selected": "B",
+            "answeredAt": "2026-12-11T14:05:00.000Z"
+          },
+          {
+            "itemId": "cardiorespiratory-review-reconsider-fluid-plan",
+            "selected": "C",
+            "answeredAt": "2026-12-11T14:06:00.000Z"
+          },
+          {
+            "itemId": "cardiorespiratory-review-transfer-copd",
+            "selected": "A",
+            "answeredAt": "2026-12-11T14:07:00.000Z"
+          },
+          {
+            "itemId": "cardiorespiratory-review-transfer-cardiac",
+            "selected": "D",
+            "answeredAt": "2026-12-11T14:08:00.000Z"
+          }
+        ],
+        "dueAt": "2026-12-12T14:08:00.000Z"
+      }
+    }
+  ]
+}
