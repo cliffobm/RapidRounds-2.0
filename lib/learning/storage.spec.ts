@@ -7,6 +7,8 @@ import {
   isCloudLearningRecordKey,
   learnerStorage,
   learningStorage,
+  remediationRecordKey,
+  REMEDIATION_STORAGE_EVENT_KEY,
   setLearnerScope,
 } from './storage'
 import { cloudRecordSchema } from './cloud-contract'
@@ -16,6 +18,53 @@ beforeEach(() => {
 })
 afterEach(() => setLearnerScope(null))
 describe('owned learning cache', () => {
+  it('bounds all pathway keys, keeps them browser-only and preserves the legacy medication key', () => {
+    expect(remediationRecordKey('medication-safety')).toBe(
+      'rapidrounds-remediation-v1'
+    )
+    expect(REMEDIATION_STORAGE_EVENT_KEY('tester')).toBe(
+      'rr.learner.v2:tester:rapidrounds-remediation-v1'
+    )
+    for (const packId of [
+      'medication-safety',
+      'renal-metabolic',
+      'cardiorespiratory-deterioration',
+    ] as const)
+      for (const archive of [false, true]) {
+        const key = remediationRecordKey(packId, archive)
+        expect(isLearningRecordKey(key)).toBe(true)
+        expect(isCloudLearningRecordKey(key)).toBe(false)
+        expect(
+          cloudRecordSchema.safeParse({ key, value: {}, version: 0 }).success
+        ).toBe(false)
+        learnerStorage(null).setItem(key, 'unowned')
+        learnerStorage('a').setItem(key, 'a')
+        learnerStorage('b').setItem(key, 'b')
+      }
+    setLearnerScope('b')
+    expect(importDeviceLearningRecords('b')).toBe(0)
+    learnerStorage('a').clear()
+    for (const packId of [
+      'medication-safety',
+      'renal-metabolic',
+      'cardiorespiratory-deterioration',
+    ] as const)
+      for (const archive of [false, true]) {
+        const key = remediationRecordKey(packId, archive)
+        expect(learnerStorage('a').getItem(key)).toBeNull()
+        expect(learnerStorage('b').getItem(key)).toBe('b')
+      }
+    expect(REMEDIATION_STORAGE_EVENT_KEY('a', 'renal-metabolic')).toBe(
+      'rr.learner.v2:a:rapidrounds-remediation-v1:renal-metabolic'
+    )
+    for (const key of [
+      'rapidrounds-remediation-v1:medication-safety',
+      'rapidrounds-remediation-v1:unknown',
+      'rapidrounds-remediation-archive-v1:renal-metabolic:other',
+      'rapidrounds-remediation-v1:renal-metabolic/other',
+    ])
+      expect(isLearningRecordKey(key)).toBe(false)
+  })
   it('isolates browser-only reviews, rejects cloud uploads and clears only the current owner', () => {
     const key = 'rapidrounds-remediation-v1'
     setLearnerScope('a')

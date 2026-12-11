@@ -1,3 +1,5 @@
+import type { RemediationPackId } from './remediation-types'
+
 // Learning data has one owner on a shared browser. Device preferences and
 // feedback drafts are deliberately outside this store.
 export const learningDataEvent = 'rr-learning-data'
@@ -12,7 +14,7 @@ export function currentLearnerScope() {
 export function isLearningRecordKey(key: string) {
   return (
     key.length <= 240 &&
-    /^(?:rapidrounds-(?:attempt-history-v1|activity-v1|practice-sessions-v1|rapid-response-v1|study-v1|quick-attempt|remediation-v1|remediation-archive-v1)|rapidrounds-(?:session-v1|evolving-v1|evolving-archive|quick-v1|study-session-v1|clinical-study-v1):[a-zA-Z0-9:_-]+|rr\.(?:blueprint\.rounds|round-completions|round-rotation)\.v1|scenario_(?:progress|completion)_[a-zA-Z0-9_-]+|scenario_completions)$/.test(
+    /^(?:rapidrounds-(?:attempt-history-v1|activity-v1|practice-sessions-v1|rapid-response-v1|study-v1|quick-attempt)|rapidrounds-remediation(?:-archive)?-v1(?::(?:renal-metabolic|cardiorespiratory-deterioration))?|rapidrounds-(?:session-v1|evolving-v1|evolving-archive|quick-v1|study-session-v1|clinical-study-v1):[a-zA-Z0-9:_-]+|rr\.(?:blueprint\.rounds|round-completions|round-rotation)\.v1|scenario_(?:progress|completion)_[a-zA-Z0-9_-]+|scenario_completions)$/.test(
       key
     )
   )
@@ -22,17 +24,31 @@ export function isLearningRecordKey(key: string) {
 export function isCloudLearningRecordKey(key: string) {
   return (
     isLearningRecordKey(key) &&
-    ![
-      'rapidrounds-remediation-v1',
-      'rapidrounds-remediation-archive-v1',
-    ].includes(key)
+    !/^rapidrounds-remediation(?:-archive)?-v1(?::|$)/.test(key)
   )
 }
 function ownerKey(id: string | null, key: string) {
   return id ? `${prefix}${id}:${key}` : key
 }
-export const REMEDIATION_STORAGE_EVENT_KEY = (id: string | null) =>
-  ownerKey(id, 'rapidrounds-remediation-v1')
+export function remediationRecordKey(
+  packId: RemediationPackId,
+  archive = false
+) {
+  const base = archive
+    ? 'rapidrounds-remediation-archive-v1'
+    : 'rapidrounds-remediation-v1'
+  if (packId === 'medication-safety') return base
+  if (
+    packId === 'renal-metabolic' ||
+    packId === 'cardiorespiratory-deterioration'
+  )
+    return `${base}:${packId}`
+  throw new Error('Unsupported review pathway')
+}
+export const REMEDIATION_STORAGE_EVENT_KEY = (
+  id: string | null,
+  packId: RemediationPackId = 'medication-safety'
+) => ownerKey(id, remediationRecordKey(packId))
 export function hydrateLearningRecord(
   id: string | null,
   key: string,
