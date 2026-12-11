@@ -17,6 +17,8 @@ import {
   type RemediationSession,
 } from './remediation'
 import { learnerStorage, setLearnerScope } from './storage'
+import published from './__fixtures__/published-medication-fa5f477.json'
+import * as pathway from './remediation-pathway'
 
 const start = '2026-12-10T12:00:00.000Z'
 const at = (minutes: number) =>
@@ -42,6 +44,111 @@ describe('medication safety remediation', () => {
     setLearnerScope(null)
     vi.restoreAllMocks()
   })
+
+  it.each(published.sessions)(
+    'preserves the fa5f477 published $state record before explicit recovery without regrading prior answers',
+    (fixture) => {
+      expect(published.sourceCommit).toBe(
+        'fa5f477e3303675a4ed246fe5ec75515448e1f96'
+      )
+      expect(published.synthetic).toBe(true)
+      expect(published.publishedRevision).toBe('med-review-1:d840cb87')
+      expect(fixture.session.ownerId).toBeNull()
+      expect(fixture.session.answers).toHaveLength(fixture.expectedPriorCorrect)
+      expect(medicationRemediationPack.revision).not.toBe(
+        published.publishedRevision
+      )
+      const old = {
+        ...fixture.session,
+        ownerId: 'tester-A',
+      } as RemediationSession
+      const raw = `  ${JSON.stringify(old)}\n`
+      const storage = learnerStorage('tester-A')
+      storage.setItem(REMEDIATION_KEY, raw)
+      expect(readRemediationSession(raw)).toBeNull()
+      expect(loadRemediationSession()).toBeNull()
+      expect(remediationStorageNeedsRecovery()).toBe(true)
+      expect(nextRemediationStep(old, old.dueAt!)).toBeNull()
+      expect(() => remediationSummary(old, old.dueAt!)).toThrow('current pack')
+      expect(saveRemediationSession(old)).toBe(false)
+      expect(
+        pathway.readRemediationSession('medication-safety', raw)
+      ).toBeNull()
+      expect(pathway.loadRemediationSession('medication-safety')).toBeNull()
+      expect(
+        pathway.nextRemediationStep(
+          'medication-safety',
+          old as pathway.RemediationSession,
+          old.dueAt!
+        )
+      ).toBeNull()
+      expect(() =>
+        pathway.remediationSummary(
+          'medication-safety',
+          old as pathway.RemediationSession,
+          old.dueAt!
+        )
+      ).toThrow('current pack')
+      expect(
+        saveRemediationSession(
+          newRemediationSession('2026-12-13T12:00:00.000Z')
+        )
+      ).toBe(false)
+      expect(storage.getItem(REMEDIATION_KEY)).toBe(raw)
+
+      const restart = '2026-12-13T12:00:00.000Z'
+      const fresh =
+        fixture.state === 'waiting'
+          ? recoverRemediationSession(restart)!
+          : pathway.recoverRemediationSession('medication-safety', restart)!
+      expect(fresh).not.toBeNull()
+      expect(fresh.id).not.toBe(old.id)
+      expect(fresh.revision).toBe(medicationRemediationPack.revision)
+      expect(fresh.answers).toEqual([])
+      expect(fresh.dueAt).toBeNull()
+      expect(loadRemediationArchive()).toEqual([{ archivedAt: restart, raw }])
+      expect(pathway.loadRemediationArchive('medication-safety')).toEqual([
+        { archivedAt: restart, raw },
+      ])
+      expect(loadRemediationSession()).toEqual(fresh)
+      expect(pathway.loadRemediationSession('medication-safety')).toEqual(fresh)
+      expect(remediationSummary(fresh, restart)).toMatchObject({
+        earned: 0,
+        possible: 0,
+        complete: false,
+        recheck: 'pending',
+        dueAt: null,
+      })
+      expect(nextRemediationStep(fresh, restart)?.id).toBe(
+        medicationRemediationPack.steps[0]!.id
+      )
+      expect(
+        pathway.recoverRemediationSession('medication-safety', restart)
+      ).toBeNull()
+      const first = pathway.answerRemediationStep(
+        'medication-safety',
+        fresh as pathway.RemediationSession,
+        medicationRemediationPack.steps[0]!.correct,
+        '2026-12-13T12:01:00.000Z'
+      )!
+      expect(pathway.saveRemediationSession('medication-safety', first)).toBe(
+        true
+      )
+      expect(remediationSummary(first)).toMatchObject({
+        earned: 1,
+        possible: 1,
+        complete: false,
+        recheck: 'pending',
+        dueAt: null,
+      })
+      expect(loadRemediationArchive()).toEqual([{ archivedAt: restart, raw }])
+      setLearnerScope('tester-B')
+      expect(loadRemediationSession()).toBeNull()
+      expect(loadRemediationArchive()).toEqual([])
+      setLearnerScope('tester-A')
+      expect(loadRemediationArchive()).toEqual([{ archivedAt: restart, raw }])
+    }
+  )
 
   it('offers distinct questions through diagnosis, support, prioritization, transfer and a later recheck', () => {
     const steps = medicationRemediationPack.steps

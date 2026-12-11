@@ -5,6 +5,11 @@ December 11, 2026 development review. This extends the flow described in
 apply. The release PR records the tested source commit and actual verification
 results. Passing software tests is not qualified clinical approval.
 
+The subsequent [medication question review](MEDICATION-REMEDIATION-QUALITY-REVIEW.md)
+updates the medication content revision through explicit preservation of previous
+answers. Its legacy browser keys and public APIs remain intact. Statements below
+about retaining the original medication content describe the expansion release.
+
 ## What learners see
 
 Progress now offers three focused reviews without adding another navigation mode:
