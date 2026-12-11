@@ -1,0 +1,29 @@
+name: Review cloud migration preflight
+on:
+  pull_request:
+    paths:
+      - .github/workflows/review-cloud-preflight.yml
+permissions:
+  contents: read
+jobs:
+  migration-name:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # No project link, credentials, Docker or hosted database operations.
+      # The CLI generates the migration path; it is never fabricated by hand.
+      - name: Generate review migration path using the CLI
+        run: |
+          npx --yes supabase@3.6.0 --version
+          npx --yes supabase@3.6.0 --help
+          npx --yes supabase@3.6.0 migration --help
+          npx --yes supabase@3.6.0 migration new --help
+          npx --yes supabase@3.6.0 migration new review_learning_sync
+          node -e "const fs=require('fs');const names=fs.readdirSync('supabase/migrations').filter(n=>/_review_learning_sync.sql$/.test(n));if(names.length!==1)throw Error('Expected one generated migration');console.log('GENERATED_REVIEW_MIGRATION=supabase/migrations/'+names[0]);"
