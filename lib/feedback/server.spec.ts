@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mock = vi.hoisted(() => ({
   configured: true,
+  reviewEnabled: false,
   url: 'https://ztjudfbsvwqnmqqgkknn.supabase.co',
   create: vi.fn(),
   getUser: vi.fn(),
@@ -9,6 +10,7 @@ const mock = vi.hoisted(() => ({
   fetch: vi.fn(),
 }))
 vi.mock('server-only', () => ({}))
+vi.mock('@/lib/learning/review-cloud-flags', () => ({reviewLearningSyncEnabled: () => mock.reviewEnabled}))
 vi.mock('next/headers', () => ({
   cookies: async () => ({ getAll: () => [], set: vi.fn() }),
 }))
@@ -30,6 +32,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   vi.stubEnv('RR_TESTER_USER_IDS', 'tester-a')
   vi.stubGlobal('fetch', mock.fetch)
+  mock.reviewEnabled = false
   mock.configured = true
   mock.url = 'https://ztjudfbsvwqnmqqgkknn.supabase.co'
   mock.getUser.mockResolvedValue({
@@ -53,6 +56,21 @@ afterEach(() => {
 })
 
 describe('feedback identity and isolated service', () => {
+  it('adds only the exact learning membership, review read and controlled RPC paths when enabled', async () => {
+    await feedbackClient()
+    const restrictedFetch = mock.create.mock.calls[0]![2].global.fetch as typeof fetch
+    mock.fetch.mockResolvedValue(new Response('{}'))
+    const origin = 'https://ztjudfbsvwqnmqqgkknn.supabase.co'
+    const paths = ['/rest/v1/rr_learning_members','/rest/v1/rr_learning_reviews','/rest/v1/rpc/rr_learning_review_apply']
+    for (const path of paths) await expect(restrictedFetch(origin + path)).rejects.toThrow('outside')
+    mock.reviewEnabled = true
+    for (const path of paths) await restrictedFetch(origin + path)
+    for (const path of ['/rest/v1/rr_learning_reviews/extra','/rest/v1/rpc/rr_learning_review_apply_extra',
+      '/rest/v1/rr_learning_private.review_operations','/rest/v1/rpc/rr_challenge_apply_batch'])
+      await expect(restrictedFetch(origin + path)).rejects.toThrow('outside')
+    expect(mock.fetch).toHaveBeenCalledTimes(3)
+  })
+
   it('permits only the four exact challenge RPCs when both flags are enabled', async () => {
     await feedbackClient()
     const restrictedFetch = mock.create.mock.calls[0]![2].global

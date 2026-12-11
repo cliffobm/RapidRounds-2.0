@@ -32,6 +32,8 @@ import {
   learnerStorage,
   learningDataEvent,
   setLearnerScope,
+  learningEventChange,
+  learningStorageEventKey,
 } from '@/lib/learning/storage'
 import {
   checkpointDecision,
@@ -43,6 +45,24 @@ import {
   ROUND_COMPLETIONS_KEY,
   readCompletedRoundIds,
 } from '@/lib/learning/round-dashboard'
+
+import {
+  configureCloudCapture,
+  enqueueAttempt,
+  queueCheckpoint,
+  pendingAttempts,
+  pendingCheckpoints,
+  acknowledgeAttempts,
+  recordAcknowledgedAttempts,
+  acknowledgeCheckpoint,
+  isOutboxEntryDue,
+  markOutboxFailure,
+  outboxHasUnreadableEntries,
+  isCloudOutboxStorageEvent,
+  discardCheckpointWrite,
+} from '@/lib/learning/cloud-outbox'
+import { useReviewCloudSync, type ReviewConflict } from './useReviewCloudSync'
+import type { RemediationPackId } from '@/lib/learning/remediation-types'
 
 type SyncState =
   | 'device'
@@ -60,6 +80,10 @@ type Context = {
   importHistory: () => Promise<void>
   conflicts: CloudRecord[]
   resolve: (key: string, source: 'account' | 'device') => void
+  reviewState: SyncState
+  reviewNotice: string
+  reviewConflicts: ReviewConflict[]
+  continueAccountReview: (packId: RemediationPackId) => void
 }
 const defaultContext: Context = {
   state: 'device',
@@ -70,6 +94,10 @@ const defaultContext: Context = {
   importHistory: async () => {},
   conflicts: [],
   resolve: () => {},
+  reviewState: 'device',
+  reviewNotice: '',
+  reviewConflicts: [],
+  continueAccountReview: () => {},
 }
 const LearnerContext = createContext<Context>(defaultContext)
 export const useLearningSync = () => useContext(LearnerContext)
@@ -118,6 +146,7 @@ export default function LearnerDataProvider({
   })
   useEffect(() => {
     setLearnerScope(id)
+    configureCloudCapture(id, DATABASE_CONFIGURED && !!id)
     if (!DATABASE_CONFIGURED || !id) {
       setView({
         owner: id,
@@ -139,11 +168,19 @@ export default function LearnerDataProvider({
       conflicts: [],
       importAvailable: false,
     })
+    const controller = new AbortController()
+    let flushQueued = false
+    let retryTimer: number | null = null
+    let automaticRetryAllowed = true
     let cancelled = false,
       busy = false,
       ready = false,
       bootstrapped = false,
       membershipUnavailable = false
+    const owns = () =>
+      !cancelled && !controller.signal.aborted &&
+      currentLearnerScope() === id &&
+      (useAuth.getState().user?.id ?? null) === id
     const receiptKey = `rr.learning.sync.v1:${id}`
     let receipts: Record<string, CheckpointReceipt> = {}
     try {
@@ -161,13 +198,14 @@ export default function LearnerDataProvider({
       acknowledged = new Set<string>(),
       dirty = new Set<string>(),
       conflicts = new Map<string, CloudRecord>()
+    const attemptConflicts = new Set<string>()
     const storage = learnerStorage(id)
     const update = (patch: Partial<typeof view>) => {
-      if (!cancelled) setView((v) => ({ ...v, ...patch, owner: id }))
+      if (owns()) setView((v) => ({ ...v, ...patch, owner: id }))
     }
     const keepAccountDeviceProgress = () => {
-      // An admitted reviewer can lack cloud membership. Keep their UUID-owned
-      // records locally without treating this permission boundary as an outage.
+      // Authorization unavailable: retain UUID-owned device work without
+      // granting feedback membership or erasing the durable outbox.
       membershipUnavailable = true
       ready = true
       conflicts.clear()
@@ -180,26 +218,50 @@ export default function LearnerDataProvider({
           'Progress stays with this account in this browser. Cloud saving is not enabled for this account. Return to this browser to resume your work.',
       })
     }
+    const retainAttempt = (attempt: AttemptRecord) => {
+      if (!enqueueAttempt(id, attempt)) throw Error('An activity could not be retained for account saving. Existing device copies are kept; export your progress before clearing browser data.')
+    }
+    const retainCheckpoint = (key: string, raw: string) => {
+      if (!queueCheckpoint(id, key, raw)) throw Error('A checkpoint could not be retained for account saving. Existing device copies are kept; export your progress before clearing browser data.')
+    }
+    const cancelRetry = () => {
+      if (retryTimer !== null) window.clearTimeout(retryTimer)
+      retryTimer = null
+    }
+    const armRetry = () => {
+      cancelRetry()
+      if (!owns() || membershipUnavailable || !automaticRetryAllowed ||
+          document.visibilityState !== 'visible' || navigator.onLine === false) return
+      const entries = [...pendingAttempts(id).filter((entry) => !attemptConflicts.has(entry.attempt.id)), ...pendingCheckpoints(id).filter((entry) => !conflicts.has(entry.key))]
+      if (!entries.length) return
+      const next = Math.min(...entries.map((entry) => entry.nextAttemptAt))
+      retryTimer = window.setTimeout(() => {
+        retryTimer = null
+        if (owns()) void (bootstrapped ? flush() : bootstrap())
+      }, Math.min(60_000, Math.max(1000, next - Date.now())))
+    }
     const notify = () => window.dispatchEvent(new Event('rapidrounds-progress'))
     const list = () =>
       Array.from({ length: storage.length }, (_, i) => storage.key(i)!).filter(
         (k) => k && k !== historyKey && isCloudLearningRecordKey(k)
       )
-    const flush = async () => {
+    const flush = async (force = false) => {
       if (
-        cancelled ||
+        !owns() ||
         busy ||
         !ready ||
         membershipUnavailable ||
         currentLearnerScope() !== id
       )
         return
+      cancelRetry()
       let attempts: AttemptRecord[] = []
+      const sentAttempts = pendingAttempts(id).filter((entry) => !attemptConflicts.has(entry.attempt.id) && (force || isOutboxEntryDue(entry)))
+      const sentCheckpoints = pendingCheckpoints(id).filter((entry) => force || isOutboxEntryDue(entry))
+      const sentByKey = new Map(sentCheckpoints.map((entry) => [entry.key, entry]))
       try {
         attempts = learningAttemptBatch(
-          readAttempts(storage.getItem(historyKey)).filter(
-            (a) => !acknowledged.has(a.id)
-          )
+          sentAttempts.map((entry) => entry.attempt)
         )
       } catch {
         return
@@ -207,15 +269,16 @@ export default function LearnerDataProvider({
       const records: CloudRecord[] = []
       let size = JSON.stringify(attempts).length
       try {
-        for (const key of dirty) {
+        for (const pending of sentCheckpoints) {
+          const key = pending.key
           if (conflicts.has(key)) continue
-          const raw = storage.getItem(key) ?? 'null'
+          const raw = pending.raw
           if (size + raw.length > 650000) break
           const value = JSON.parse(raw)
           const parsed = cloudRecordSchema.safeParse({
             key,
             value,
-            version: versions.get(key) ?? 0,
+            version: versions.get(key) ?? receipts[key]?.version ?? 0,
           })
           if (parsed.success) {
             records.push(parsed.data)
@@ -232,8 +295,16 @@ export default function LearnerDataProvider({
         return
       }
       if (!attempts.length && !records.length) {
-        if (conflicts.size)
-          update({ state: 'conflict', conflicts: [...conflicts.values()] })
+        update({
+          state: conflicts.size || attemptConflicts.size ? 'conflict' : outboxHasUnreadableEntries(id) || pendingAttempts(id).length || pendingCheckpoints(id).length ? 'offline' : 'saved',
+          conflicts: [...conflicts.values()],
+          notice: attemptConflicts.size ? 'An activity has different answers under the same saved identity. The account result is unchanged and the pending device copy is kept. Export progress to retain both for review.'
+            : outboxHasUnreadableEntries(id)
+            ? 'A pending record could not be read. Its exact device copy is kept; export progress before changing browser storage.'
+            : pendingAttempts(id).length || pendingCheckpoints(id).length
+            ? 'Changes are kept on this device and waiting to retry account saving.' : '',
+        })
+        armRetry()
         return
       }
       busy = true
@@ -243,19 +314,32 @@ export default function LearnerDataProvider({
         const response = await fetch('/api/learning-progress', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ attempts, records }),
+          body: JSON.stringify({ expectedOwner: id, attempts, records }),
           cache: 'no-store',
+          signal: controller.signal,
         })
-        if (cancelled) return
+        if (!owns()) return
         if (response.status === 403) {
           keepAccountDeviceProgress()
           return
         }
         const data = await response.json()
-        if (!response.ok)
-          throw Error(data.error ?? 'Account saving is unavailable.')
-        if (cancelled) return
+        if (!owns()) return
+        if (!response.ok || data.owner !== id) {
+          automaticRetryAllowed = !response.ok && (response.status >= 500 || [408, 429].includes(response.status))
+          throw Error(data.error ?? 'The account save could not be verified.')
+        }
         const canonical = readAttempts(JSON.stringify(data.attempts ?? []))
+        const savedRecords: { key: string; version: number }[] = Array.isArray(data.saved)
+          ? data.saved.filter((item: any) => typeof item?.key === 'string' && Number.isSafeInteger(item.version) && item.version > 0)
+          : []
+        const conflictRecords: CloudRecord[] = Array.isArray(data.conflicts)
+          ? data.conflicts.flatMap((item: unknown) => { const parsed = cloudRecordSchema.safeParse(item); return parsed.success ? [parsed.data] : [] })
+          : []
+        if (attempts.some((attempt) => !canonical.some((item) => item.id === attempt.id)) ||
+            records.some((record) => !savedRecords.some((item) => item.key === record.key) && !conflictRecords.some((item) => item.key === record.key)))
+          throw Error('The account did not confirm every submitted record. Pending device copies are kept and will retry.')
+        if (!recordAcknowledgedAttempts(id, canonical, data.owner)) throw Error('Account acknowledgments could not be retained on this device. Your pending copies are kept.')
         if (canonical.length) {
           hydrateLearningRecord(
             id,
@@ -270,10 +354,17 @@ export default function LearnerDataProvider({
           notify()
         }
         attempts.forEach((a) => acknowledged.add(a.id))
-        for (const item of data.saved ?? []) {
+        const exactAttempts = sentAttempts.filter((entry) =>
+          canonical.some((item) => item.id === entry.attempt.id && JSON.stringify(item) === JSON.stringify(entry.attempt)))
+        for (const entry of sentAttempts)
+          if (attempts.some((item) => item.id === entry.attempt.id) && !exactAttempts.includes(entry)) attemptConflicts.add(entry.attempt.id)
+        acknowledgeAttempts(id, exactAttempts, data.owner, exactAttempts.map((entry) => entry.attempt.id))
+        for (const item of savedRecords) {
           versions.set(item.key, item.version)
           const sent = records.find((r) => r.key === item.key)
           if (sent) {
+            const pending = sentByKey.get(item.key)
+            if (pending) acknowledgeCheckpoint(id, pending.operationId, item.key, data.owner)
             receipt(item.key, item.version, JSON.stringify(sent.value))
             if (
               JSON.stringify(sent.value) ===
@@ -282,41 +373,49 @@ export default function LearnerDataProvider({
               dirty.delete(item.key)
           }
         }
-        for (const item of data.conflicts ?? []) {
+        for (const item of conflictRecords) {
           const parsed = cloudRecordSchema.safeParse(item)
           if (!parsed.success) continue
           versions.set(item.key, item.version)
           if (item.key === ROUND_COMPLETIONS_KEY) {
+            if (sentByKey.get(item.key)?.raw === 'null') {
+              conflicts.set(item.key, parsed.data)
+              continue
+            }
             const merged = JSON.stringify([
               ...new Set([
                 ...readCompletedRoundIds(JSON.stringify(item.value)),
                 ...readCompletedRoundIds(storage.getItem(item.key)),
               ]),
             ])
-            hydrateLearningRecord(id, item.key, merged)
+            retainCheckpoint(item.key, merged)
+            if (!hydrateLearningRecord(id, item.key, merged, { source: 'cloud' })) throw Error('The round checkpoint changed during saving. Your pending copy is kept.')
             dirty.add(item.key)
             notify()
           } else if (
             JSON.stringify(item.value) === (storage.getItem(item.key) ?? 'null')
           ) {
             dirty.delete(item.key)
+            const pending = sentByKey.get(item.key)
+            if (pending) acknowledgeCheckpoint(id, pending.operationId, item.key, data.owner)
             receipt(item.key, item.version, JSON.stringify(item.value))
           } else conflicts.set(item.key, parsed.data)
         }
         update({
-          state: conflicts.size
+          state: conflicts.size || attemptConflicts.size
             ? 'conflict'
-            : dirty.size ||
-                readAttempts(storage.getItem(historyKey)).some(
-                  (a) => !acknowledged.has(a.id)
-                )
+            : outboxHasUnreadableEntries(id) ? 'offline'
+            : pendingCheckpoints(id).length || pendingAttempts(id).length
               ? 'saving'
               : 'saved',
           conflicts: [...conflicts.values()],
           ...(data.summary ? { summary: data.summary } : {}),
+          notice: attemptConflicts.size ? 'An activity has different answers under the same saved identity. The account result is unchanged and the pending device copy is kept. Export progress to retain both for review.' : outboxHasUnreadableEntries(id) ? 'A pending record could not be read. Export your progress to keep its exact raw copy.' : '',
         })
         successful = true
       } catch (error) {
+        if (!owns()) return
+        for (const entry of [...sentAttempts.filter((entry) => attempts.some((attempt) => attempt.id === entry.attempt.id)), ...sentCheckpoints.filter((entry) => records.some((record) => record.key === entry.key))]) markOutboxFailure(id, entry.operationId)
         update({
           state: 'offline',
           notice:
@@ -326,31 +425,49 @@ export default function LearnerDataProvider({
         })
       } finally {
         busy = false
+        armRetry()
       }
       if (successful && !bootstrapped) void bootstrap()
+      else if (owns() && (flushQueued || (successful && (pendingAttempts(id).some((entry) => !attemptConflicts.has(entry.attempt.id) && isOutboxEntryDue(entry)) || pendingCheckpoints(id).some((entry) => !conflicts.has(entry.key) && isOutboxEntryDue(entry)))))) {
+        flushQueued = false
+        void flush()
+      }
     }
-    const bootstrap = async () => {
-      if (cancelled || busy || membershipUnavailable) return
+    const bootstrap = async (force = false) => {
+      if (!owns() || busy || membershipUnavailable) return
+      cancelRetry()
       busy = true
       const background = ready
       update({ ready, state: 'loading', notice: '' })
       try {
         const response = await fetch('/api/learning-progress', {
           cache: 'no-store',
+          signal: controller.signal,
         })
-        if (cancelled) return
+        if (!owns()) return
         if (response.status === 403) {
           keepAccountDeviceProgress()
           return
         }
         const data = await response.json()
-        if (!response.ok || data.owner !== id)
-          throw Error(
-            data.error ?? 'Your account history could not be verified.'
-          )
-        if (cancelled) return
+        if (!owns()) return
+        if (!response.ok || data.owner !== id) {
+          automaticRetryAllowed = !response.ok && (response.status >= 500 || [408, 429].includes(response.status))
+          throw Error(data.error ?? 'Your account history could not be verified.')
+        }
+        if (!owns()) return
         const account = readAttempts(JSON.stringify(data.attempts ?? []))
+        if (!recordAcknowledgedAttempts(id, account, data.owner)) throw Error('Account acknowledgments could not be retained on this device. Your pending copies are kept.')
         account.forEach((a) => acknowledged.add(a.id))
+        const exactAccountAttempts = pendingAttempts(id).filter((entry) =>
+          account.some((item) => item.id === entry.attempt.id && JSON.stringify(item) === JSON.stringify(entry.attempt)))
+        for (const entry of pendingAttempts(id))
+          if (account.some((item) => item.id === entry.attempt.id) && !exactAccountAttempts.includes(entry)) attemptConflicts.add(entry.attempt.id)
+        acknowledgeAttempts(id, exactAccountAttempts, data.owner, exactAccountAttempts.map((entry) => entry.attempt.id))
+        // Capture the owned device cache before the combined 200-record view is
+        // trimmed. Older unsynced attempts must survive a newer account history.
+        for (const attempt of readAttempts(storage.getItem(historyKey)))
+          if (!acknowledged.has(attempt.id)) retainAttempt(attempt)
         hydrateLearningRecord(
           id,
           historyKey,
@@ -369,12 +486,13 @@ export default function LearnerDataProvider({
           const { readRoundSessions, rapidRoundAttempt } = await import(
             '@/lib/learning/rapid-round-session'
           )
-          if (cancelled) return
+          if (!owns()) return
           const owned = readRoundSessions(
             storage.getItem('rr.blueprint.rounds.v1')
           )
             .filter((s) => s.complete)
             .map(rapidRoundAttempt)
+          owned.forEach(retainAttempt)
           hydrateLearningRecord(
             id,
             historyKey,
@@ -393,21 +511,38 @@ export default function LearnerDataProvider({
           if (!parsed.success) continue
           const record = parsed.data
           versions.set(record.key, record.version)
-          const local = storage.getItem(record.key),
+          const pending = pendingCheckpoints(id).find((entry) => entry.key === record.key)
+          const local = pending?.raw ?? storage.getItem(record.key),
             remote = JSON.stringify(record.value)
           if (record.key === ROUND_COMPLETIONS_KEY) {
+            if (pending?.raw === 'null') {
+              if (remote === 'null') {
+                if (!acknowledgeCheckpoint(id, pending.operationId, record.key, data.owner)) throw Error('The pending deletion changed. Its copy is kept.')
+                if (!hydrateLearningRecord(id, record.key, null, { source: 'cloud' })) throw Error('The pending deletion changed. Its copy is kept.')
+                receipt(record.key, record.version, remote)
+              } else {
+                dirty.add(record.key)
+                conflicts.set(record.key, record)
+              }
+              continue
+            }
             const merged = JSON.stringify([
               ...new Set([
                 ...readCompletedRoundIds(remote),
                 ...readCompletedRoundIds(local),
               ]),
             ])
-            hydrateLearningRecord(id, record.key, merged)
-            if (merged !== remote) dirty.add(record.key)
+            if (merged !== remote) {
+              dirty.add(record.key)
+              retainCheckpoint(record.key, merged)
+            }
+            if (!hydrateLearningRecord(id, record.key, merged, { source: 'cloud' })) throw Error('The pending round checkpoint changed. Its copy is kept.')
             receipt(record.key, record.version, remote)
             continue
           }
-          const decision = checkpointDecision(
+          const decision = pending && pending.raw !== remote
+            ? receipts[record.key]?.version === record.version ? 'device' : 'conflict'
+            : checkpointDecision(
             local,
             remote,
             record.version,
@@ -417,10 +552,12 @@ export default function LearnerDataProvider({
             decision === 'account' &&
             !(background && local !== null && local !== remote)
           ) {
-            hydrateLearningRecord(id, record.key, remote)
+            if (pending && !acknowledgeCheckpoint(id, pending.operationId, record.key, data.owner)) throw Error('The pending checkpoint changed. Its copy is kept.')
+            if (!hydrateLearningRecord(id, record.key, record.value === null ? null : remote, { source: 'cloud' })) throw Error('The pending checkpoint changed. Its copy is kept.')
             receipt(record.key, record.version, remote)
           } else {
             dirty.add(record.key)
+            retainCheckpoint(record.key, local ?? 'null')
             if (
               decision === 'conflict' ||
               (background && decision === 'account')
@@ -428,7 +565,12 @@ export default function LearnerDataProvider({
               conflicts.set(record.key, record)
           }
         }
-        for (const key of list()) if (!versions.has(key)) dirty.add(key)
+        for (const key of list()) if (!versions.has(key)) {
+          dirty.add(key)
+          retainCheckpoint(key, storage.getItem(key) ?? 'null')
+        }
+        for (const attempt of readAttempts(storage.getItem(historyKey)))
+          if (!acknowledged.has(attempt.id)) retainAttempt(attempt)
         ready = true
         bootstrapped = true
         update({
@@ -447,10 +589,16 @@ export default function LearnerDataProvider({
         })
         notify()
       } catch (error) {
+        if (!owns()) return
         ready = true
         try {
-          list().forEach((k) => dirty.add(k))
-        } catch {}
+          list().forEach((k) => {
+            dirty.add(k)
+            retainCheckpoint(k, storage.getItem(k) ?? 'null')
+          })
+          readAttempts(storage.getItem(historyKey)).forEach((attempt) => retainAttempt(attempt))
+          for (const entry of [...pendingAttempts(id), ...pendingCheckpoints(id)]) markOutboxFailure(id, entry.operationId)
+        } catch { automaticRetryAllowed = false }
         update({
           ready: true,
           state: 'offline',
@@ -461,40 +609,48 @@ export default function LearnerDataProvider({
         })
       } finally {
         busy = false
+        armRetry()
       }
+      if (owns() && bootstrapped) void flush(force)
     }
     const changed = (event: Event) => {
-      const detail = (event as CustomEvent).detail
-      if (detail?.owner !== id) return
+      const detail = learningEventChange(event, id)
+      if (!owns() || !detail || detail.source !== 'local') return
       if (detail.key && !isCloudLearningRecordKey(detail.key)) return
-      if (detail.key && detail.key !== historyKey) dirty.add(detail.key)
-      const conflict = conflicts.get(detail.key)
-      if (
-        conflict &&
-        storage.getItem(detail.key) === JSON.stringify(conflict.value)
-      ) {
-        conflicts.delete(detail.key)
-        dirty.delete(detail.key)
-        receipt(detail.key, conflict.version, JSON.stringify(conflict.value))
-        update({ conflicts: [...conflicts.values()] })
+      try {
+      if (detail.key && detail.key !== historyKey) {
+        dirty.add(detail.key)
+        retainCheckpoint(detail.key, storage.getItem(detail.key) ?? 'null')
       }
-      if (!busy && !membershipUnavailable)
+      if (!membershipUnavailable) {
         update({ state: conflicts.size ? 'conflict' : 'saving' })
+        if (busy) flushQueued = true
+        else queueMicrotask(() => { if (owns()) void flush() })
+      }
+      } catch (error) {
+        update({ state: 'offline', notice: error instanceof Error ? error.message : 'Your device copy is kept.' })
+      }
     }
     actions.current = {
       retry: () => {
+        if (!owns()) return
+        automaticRetryAllowed = true
         if (membershipUnavailable) {
           membershipUnavailable = false
-          void bootstrap()
-        } else if (!bootstrapped) void bootstrap()
-        else void flush()
+          void bootstrap(true)
+        } else if (!bootstrapped) void bootstrap(true)
+        else void flush(true)
       },
       importHistory: async () => {
+        if (!owns()) return
+        try {
         importDeviceLearningRecords(id)
         // Load the legacy adapters only when the learner explicitly claims
         // device history; the Home route need not download every question bank.
         const { readProgress } = await import('@/lib/learning/progress')
+        if (!owns()) return
         const old = readProgress(learnerStorage(null)).attempts
+        old.forEach(retainAttempt)
         hydrateLearningRecord(
           id,
           historyKey,
@@ -502,57 +658,106 @@ export default function LearnerDataProvider({
             mergeAttempts(readAttempts(storage.getItem(historyKey)), old)
           )
         )
-        list().forEach((k) => dirty.add(k))
+        list().forEach((k) => {
+          dirty.add(k)
+          retainCheckpoint(k, storage.getItem(k) ?? 'null')
+        })
         update({
           importAvailable: false,
           state: membershipUnavailable ? 'device' : 'saving',
         })
         notify()
         await flush()
+        } catch (error) {
+          update({ state: 'offline', notice: error instanceof Error ? error.message : 'Import could not be saved. Your original copies are kept.' })
+        }
       },
       resolve: (key, source) => {
+        if (!owns()) return
+        try {
         const record = conflicts.get(key)
         if (!record) return
         versions.set(key, record.version)
         receipt(key, record.version, JSON.stringify(record.value))
         if (source === 'account') {
-          hydrateLearningRecord(id, key, JSON.stringify(record.value))
+          const pending = pendingCheckpoints(id).find((entry) => entry.key === key)
+          if (pending) {
+            const preservedKey = `rr.checkpoint.preserved.v1:${id}:${encodeURIComponent(key)}`
+            const copies = JSON.parse(window.localStorage.getItem(preservedKey) ?? '[]')
+            if (!Array.isArray(copies)) throw Error('The device checkpoint archive could not be read. No copy was replaced.')
+            window.localStorage.setItem(preservedKey, JSON.stringify([...copies, { preservedAt: new Date().toISOString(), raw: pending.raw }]))
+            if (!discardCheckpointWrite(id, pending.operationId, key)) throw Error('The pending checkpoint changed. No copy was replaced.')
+          }
+          if (!hydrateLearningRecord(id, key, record.value === null ? null : JSON.stringify(record.value), { source: 'cloud' })) throw Error('The pending checkpoint changed. No copy was replaced.')
           dirty.delete(key)
-        } else dirty.add(key)
+        } else {
+          dirty.add(key)
+          retainCheckpoint(key, storage.getItem(key) ?? 'null')
+        }
         conflicts.delete(key)
         update({
           conflicts: [...conflicts.values()],
           state: conflicts.size ? 'conflict' : 'saving',
         })
         notify()
-        if (source === 'account') window.location.reload()
-        else void flush()
+        void flush()
+        } catch (error) {
+          update({ state: 'offline', notice: error instanceof Error ? error.message : 'No checkpoint was replaced.' })
+        }
       },
     }
+    const resume = () => {
+      if (document.visibilityState !== 'visible') { cancelRetry(); return }
+      if (owns() && automaticRetryAllowed) void bootstrap()
+    }
+    const stored = (event: StorageEvent) => {
+      const key = learningStorageEventKey(event, id)
+      if (owns() && (isCloudOutboxStorageEvent(event, id) || (key !== null && (key === '' || isCloudLearningRecordKey(key))))) resume()
+    }
+    const unsubscribe = useAuth.subscribe((state) => {
+      if ((state.user?.id ?? null) !== id) { cancelRetry(); controller.abort() }
+    })
     window.addEventListener(learningDataEvent, changed)
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void flush()
-    }, 2500)
-    const online = () => void bootstrap()
-    window.addEventListener('online', online)
+    window.addEventListener('storage', stored)
+    window.addEventListener('online', resume)
+    window.addEventListener('focus', resume)
+    document.addEventListener('visibilitychange', resume)
     void bootstrap()
     return () => {
       cancelled = true
-      window.clearInterval(interval)
+      cancelRetry()
+      controller.abort()
+      unsubscribe()
       window.removeEventListener(learningDataEvent, changed)
-      window.removeEventListener('online', online)
+      window.removeEventListener('storage', stored)
+      window.removeEventListener('online', resume)
+      window.removeEventListener('focus', resume)
+      document.removeEventListener('visibilitychange', resume)
     }
   }, [id])
+  const reviews = useReviewCloudSync(id, DATABASE_CONFIGURED && view.owner === id && view.ready)
+  const ownedView = view.owner === id ? view : { ...view, summary: null, conflicts: [], importAvailable: false, notice: '', state: 'loading' as const }
+  const combinedState = !reviews.enabled ? ownedView.state
+    : ownedView.state === 'device' ? 'device'
+    : ownedView.state === 'conflict' || reviews.state === 'conflict' ? 'conflict'
+    : ownedView.state === 'offline' || reviews.state === 'offline' ? 'offline'
+    : ownedView.state === 'loading' || reviews.state === 'loading' ? 'loading'
+    : ownedView.state === 'saving' || reviews.state === 'saving' ? 'saving' : 'saved'
   const context: Context = {
-    ...view,
-    retry: () => actions.current.retry(),
+    ...ownedView,
+    state: combinedState,
+    reviewState: reviews.state,
+    reviewNotice: reviews.notice,
+    reviewConflicts: reviews.conflicts,
+    continueAccountReview: reviews.continueAccount,
+    retry: () => { actions.current.retry(); reviews.retry() },
     importHistory: () => actions.current.importHistory(),
     resolve: (key, source) => actions.current.resolve(key, source),
   }
   if (
     !publicAuth &&
     DATABASE_CONFIGURED &&
-    (loading || view.owner !== id || !view.ready)
+    (loading || view.owner !== id || !view.ready || (reviews.enabled && !reviews.ready))
   )
     return (
       <div className="rr-experience" role="status">
@@ -574,31 +779,43 @@ export default function LearnerDataProvider({
     </LearnerContext.Provider>
   )
 }
-export function LearningSyncStatus() {
+export function LearningSyncStatus({ reviewOnly = false }: { reviewOnly?: boolean } = {}) {
   const sync = useLearningSync()
+  const state = reviewOnly ? sync.reviewState : sync.state
   return (
     <div className="learning-sync">
       <span aria-live="polite">
         {
           {
-            device: 'Device progress',
+            device: reviewOnly ? 'Review saved on this device' : 'Device progress',
             loading: 'Loading account progress…',
             saving: 'Saving to your account…',
-            saved: 'Saved to your account',
-            offline: 'Account sync unavailable · device mode',
-            conflict: 'The account has a different checkpoint',
-          }[sync.state]
+            saved: 'Progress saved to your account',
+            offline: 'Account sync unavailable · changes kept on this device',
+            conflict: 'Choose which saved work to continue',
+          }[state]
         }
       </span>
-      {(sync.state === 'offline' ||
-        (sync.state === 'device' && !!sync.notice)) && (
+      {(state === 'offline' ||
+        (state === 'device' && !!sync.notice)) && (
         <button className="text-link" onClick={sync.retry}>
-          {sync.state === 'device'
+          {state === 'device'
             ? 'Check account saving'
             : 'Retry account saving'}
         </button>
       )}
       {sync.notice && <p>{sync.notice}</p>}
+      {sync.state === 'conflict' && !sync.conflicts.length && !sync.reviewConflicts.length && <Link className="text-link" href="/progress">Export saved and pending activity copies</Link>}
+      {sync.reviewNotice && <p>{sync.reviewNotice}</p>}
+      {sync.reviewConflicts.map((conflict) => (
+        <div key={conflict.packId} className="learning-conflict">
+          <p>{conflict.title} has different committed answers on this device and in your account. Your device copy is preserved. Continuing the account review also saves this copy in its archive when space is available.</p>
+          <button className="rr-button-secondary" onClick={() => sync.continueAccountReview(conflict.packId)}>
+            Keep device copy and continue account review
+          </button>
+          <Link className="text-link" href="/progress">Export both copies from Progress</Link>
+        </div>
+      ))}
       {sync.conflicts.map((record) => (
         <div key={record.key} className="learning-conflict">
           <p>

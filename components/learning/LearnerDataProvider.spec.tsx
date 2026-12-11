@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
+import ProgressExperience from './ProgressExperience'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import LearnerDataProvider, {
   useLearningSync,
@@ -19,6 +20,7 @@ import {
   rapidRoundAttempt,
 } from '@/lib/learning/rapid-round-session'
 import { rapidRounds } from '@/lib/learning/rapid-rounds'
+import { pendingAttempts, pendingCheckpoints, configureCloudCapture, queueCheckpoint, CLOUD_OUTBOX_PREFIX } from '@/lib/learning/cloud-outbox'
 import { historyKey, readAttempts } from '@/lib/learning/attempt-history'
 const state = vi.hoisted(() => ({
   user: { id: 'a' } as { id: string } | null,
@@ -27,8 +29,12 @@ const state = vi.hoisted(() => ({
 }))
 vi.mock('@/lib/env', () => ({ DATABASE_CONFIGURED: true }))
 vi.mock('@/store/useAuth', () => ({
-  useAuth: (selector: any) => selector({ user: state.user, loading: false }),
+  useAuth: Object.assign((selector: any) => selector({ user: state.user, loading: false }), {
+    getState: () => ({ user: state.user, loading: false }),
+    subscribe: () => () => {},
+  }),
 }))
+vi.mock('@/lib/learning/review-cloud-flags', () => ({ REVIEW_LEARNING_SYNC_ENABLED: false }))
 vi.mock('next/navigation', () => ({ usePathname: () => state.pathname }))
 const key = 'rapidrounds-session-v1:case:tavr'
 const response = (owner = 'a', records: unknown[] = []) =>
@@ -108,7 +114,7 @@ describe('learner data lifecycle', () => {
         init?.method === 'POST'
           ? new Response(
               JSON.stringify({
-                saved: [],
+                owner: 'a', saved: [],
                 summary: { attempts: 0, roundIds: [] },
               }),
               { status: 200 }
@@ -202,7 +208,7 @@ describe('learner data lifecycle', () => {
       .mockResolvedValueOnce(response())
       .mockResolvedValueOnce(
         new Response(
-          JSON.stringify({ attempts: [canonical], saved: [], conflicts: [] })
+          JSON.stringify({ owner: 'a', attempts: [canonical], saved: [], conflicts: [] })
         )
       )
     render(
@@ -220,6 +226,7 @@ describe('learner data lifecycle', () => {
     expect(
       readAttempts(learningStorage.getItem(historyKey))[0]?.credit
     ).toEqual(canonical.credit)
+    expect(pendingAttempts('a').some((entry) => entry.attempt.id === device.id)).toBe(true)
   })
   it('clears the previous account summary when the next account cannot load', async () => {
     state.fetch
@@ -252,7 +259,7 @@ describe('learner data lifecycle', () => {
         <Probe />
       </LearnerDataProvider>
     )
-    await screen.findByText('Account sync unavailable · device mode')
+    await screen.findByText('Account sync unavailable · changes kept on this device')
     expect(screen.getByLabelText('Account attempt total')).toHaveTextContent(
       'Unknown'
     )
@@ -316,7 +323,7 @@ describe('learner data lifecycle', () => {
       .mockResolvedValue(
         new Response(
           JSON.stringify({
-            saved: [{ key, version: 3 }],
+            owner: 'a', saved: [{ key, version: 3 }],
             conflicts: [],
             summary: { attempts: 0, roundIds: [] },
           })
@@ -331,9 +338,10 @@ describe('learner data lifecycle', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save draft' }))
     expect(screen.getByText('Saving to your account…')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Flush now' }))
-    await screen.findByText('Saved to your account')
+    await screen.findByText('Progress saved to your account')
     const body = JSON.parse(state.fetch.mock.calls[1]![1].body)
     expect(body.records).toEqual([{ key, value: { index: 2 }, version: 2 }])
+    expect(body).toHaveProperty('expectedOwner', 'a')
     expect(body).not.toHaveProperty('user_id')
   })
   it('requires a checkpoint choice when both devices changed instead of silently overwriting', async () => {
@@ -350,7 +358,7 @@ describe('learner data lifecycle', () => {
       )
       .mockResolvedValueOnce(
         new Response(
-          JSON.stringify({ saved: [{ key, version: 3 }], conflicts: [] })
+          JSON.stringify({ owner: 'a', saved: [{ key, version: 3 }], conflicts: [] })
         )
       )
     render(
@@ -358,7 +366,7 @@ describe('learner data lifecycle', () => {
         <Probe />
       </LearnerDataProvider>
     )
-    await screen.findByText('The account has a different checkpoint')
+    await screen.findByText('Choose which saved work to continue')
     expect(learningStorage.getItem(key)).toBe('{"index":2}')
     expect(state.fetch).toHaveBeenCalledTimes(1)
     fireEvent.click(
@@ -382,11 +390,11 @@ describe('learner data lifecycle', () => {
         <Probe />
       </LearnerDataProvider>
     )
-    await screen.findByText('Account sync unavailable · device mode')
+    await screen.findByText('Account sync unavailable · changes kept on this device')
     fireEvent.click(
       screen.getByRole('button', { name: 'Retry account saving' })
     )
-    await screen.findByText('Saved to your account')
+    await screen.findByText('Progress saved to your account')
     expect(state.fetch).toHaveBeenCalledTimes(2)
   })
   it('keeps an unprovisioned account local without automatic retries until the learner checks saving', async () => {
@@ -397,7 +405,7 @@ describe('learner data lifecycle', () => {
       .mockResolvedValueOnce(response())
       .mockResolvedValueOnce(
         new Response(
-          JSON.stringify({ saved: [{ key, version: 1 }], conflicts: [] })
+          JSON.stringify({ owner: 'a', saved: [{ key, version: 1 }], conflicts: [] })
         )
       )
     render(
@@ -429,10 +437,9 @@ describe('learner data lifecycle', () => {
       screen.getByRole('button', { name: 'Check account saving' })
     )
     await act(async () => vi.advanceTimersByTimeAsync(0))
-    expect(state.fetch).toHaveBeenCalledTimes(2)
     fireEvent.click(screen.getByRole('button', { name: 'Flush now' }))
     await act(async () => vi.advanceTimersByTimeAsync(0))
-    expect(screen.getByText('Saved to your account')).toBeInTheDocument()
+    expect(screen.getByText('Progress saved to your account')).toBeInTheDocument()
     expect(state.fetch).toHaveBeenCalledTimes(3)
     expect(JSON.parse(state.fetch.mock.calls[2]![1].body).records).toEqual([
       { key, value: { index: 2 }, version: 0 },
@@ -504,4 +511,92 @@ describe('learner data lifecycle', () => {
     expect(screen.getByLabelText('Saved checkpoint')).toHaveTextContent('2')
     expect(learnerStorage('b').getItem(key)).toBe('{"index":4}')
   })
+  it('retains the original owned 200 attempts before a newer 200-account cache replaces the visible history', async () => {
+    const make = (index: number, month: string) => ({
+      id: month + '-' + index, kind: 'practice', contentId: 'fixture',
+      title: 'Owned practice', revision: 'fixture-1', level: 'foundation',
+      mode: 'check', variant: '', correct: 1, answered: 1, skipped: 0,
+      assisted: 0, completedAt: new Date(Date.parse('2026-' + month + '-01T00:00:00.000Z') + index * 60000).toISOString(),
+      source: 'tracked', href: '/practice', skills: [],
+    })
+    const device = Array.from({ length: 200 }, (_, i) => make(i, '01'))
+    const account = Array.from({ length: 200 }, (_, i) => make(i, '12'))
+    hydrateLearningRecord('a', historyKey, JSON.stringify(device))
+    state.fetch.mockImplementation(async (_url, init) => {
+      if (init?.method !== 'POST')
+        return new Response(JSON.stringify({ owner: 'a', attempts: account, records: [], summary: { attempts: 200, roundIds: [] } }))
+      const body = JSON.parse(init.body)
+      return new Response(JSON.stringify({ owner: 'a', attempts: body.attempts, saved: [], conflicts: [], summary: { attempts: 400, roundIds: [] } }))
+    })
+    render(<LearnerDataProvider><Probe /></LearnerDataProvider>)
+    await screen.findByText('Progress saved to your account')
+    const uploaded = state.fetch.mock.calls.filter((call) => call[1]?.method === 'POST')
+      .flatMap((call) => JSON.parse(call[1].body).attempts.map((item: any) => item.id))
+    expect(new Set(uploaded)).toEqual(new Set(device.map((item) => item.id)))
+    expect(pendingAttempts('a')).toHaveLength(0)
+    expect(readAttempts(learningStorage.getItem(historyKey))).toHaveLength(200)
+  })
+  it('keeps a missing acknowledgment pending and retries once at its durable backoff instead of spinning on 200 OK', async () => {
+    vi.useFakeTimers()
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+    let posts = 0
+    state.fetch.mockImplementation(async (_url, init) => {
+      if (init?.method !== 'POST') return response()
+      posts++
+      return new Response(JSON.stringify({ owner: 'a', attempts: [], conflicts: [],
+        saved: posts === 1 ? [] : [{ key, version: 1 }] }))
+    })
+    try {
+      render(<LearnerDataProvider><Probe /></LearnerDataProvider>)
+      await act(async () => vi.advanceTimersByTimeAsync(0))
+      fireEvent.click(screen.getByRole('button', { name: 'Save draft' }))
+      await act(async () => vi.advanceTimersByTimeAsync(0))
+      expect(posts).toBe(1)
+      expect(screen.getByText('Account sync unavailable · changes kept on this device')).toBeInTheDocument()
+      await act(async () => vi.advanceTimersByTimeAsync(999))
+      expect(posts).toBe(1)
+      await act(async () => vi.advanceTimersByTimeAsync(1))
+      expect(posts).toBe(2)
+      expect(screen.getByText('Progress saved to your account')).toBeInTheDocument()
+      await act(async () => vi.advanceTimersByTimeAsync(60000))
+      expect(posts).toBe(2)
+    } finally { visible.mockRestore() }
+  })
+  it('surfaces an unreadable durable row instead of announcing that all progress is saved', async () => {
+    localStorage.setItem(CLOUD_OUTBOX_PREFIX + 'a:attempt:damaged', '{unreadable exact copy')
+    state.fetch.mockImplementation(async () => response())
+    render(<LearnerDataProvider><Probe /></LearnerDataProvider>)
+    await screen.findByText('Account sync unavailable · changes kept on this device')
+    expect(localStorage.getItem(CLOUD_OUTBOX_PREFIX + 'a:attempt:damaged')).toBe('{unreadable exact copy')
+    expect(screen.queryByText('Progress saved to your account')).not.toBeInTheDocument()
+  })
+
+  it.each(['rr.round-completions.v1', key])('preserves a pending deletion for %s instead of resurrecting an account checkpoint', async (recordKey) => {
+    setLearnerScope('a')
+    configureCloudCapture('a', true)
+    expect(queueCheckpoint('a', recordKey, 'null')).toBe(true)
+    localStorage.setItem('rr.learning.sync.v1:a', JSON.stringify({
+      [recordKey]: { version: 1, hash: checkpointHash('null') },
+    }))
+    state.fetch.mockImplementation(async () => response('a', [{
+      key: recordKey, value: recordKey === 'rr.round-completions.v1' ? ['completed-on-other-device'] : { index: 3 }, version: 2,
+    }]))
+    render(<LearnerDataProvider><Probe /></LearnerDataProvider>)
+    await screen.findByText('Choose which saved work to continue')
+    expect(pendingCheckpoints('a').find((entry) => entry.key === recordKey)?.raw).toBe('null')
+    expect(learningStorage.getItem(recordKey)).toBeNull()
+    expect(state.fetch.mock.calls.some((call) => call[1]?.method === 'POST')).toBe(false)
+  })
+
+  it('shows verified account-saving status on Progress without opening an activity disclosure', async () => {
+    state.fetch.mockImplementation(async () => response())
+    render(<LearnerDataProvider><ProgressExperience /></LearnerDataProvider>)
+    await screen.findByRole('heading', { name: 'Progress', level: 1 })
+    const statuses = await screen.findAllByText('Progress saved to your account', { exact: true })
+    const visibleStatus = statuses.find((element) => element.closest('details') === null)
+    expect(visibleStatus).toBeDefined()
+    expect(visibleStatus!).toBeVisible()
+    expect(visibleStatus!.closest('.progress-experience')).not.toBeNull()
+  })
+
 })

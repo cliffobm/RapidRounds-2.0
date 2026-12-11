@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { feedbackIdentity } from '@/lib/feedback/server'
+import { learningIdentity } from '@/lib/learning/server'
 import { cloudWriteSchema } from '@/lib/learning/cloud-contract'
 export const dynamic = 'force-dynamic'
 const headers = {
@@ -10,7 +10,7 @@ const reply = (value: unknown, status = 200) =>
   NextResponse.json(value, { status, headers })
 export async function GET(request: NextRequest) {
   try {
-    const { client, user, status } = await feedbackIdentity()
+    const { client, user, status } = await learningIdentity()
     if (!client || !user)
       return reply({ error: 'Sign in to load your learning history.' }, status)
     const attemptId = request.nextUrl.searchParams.get('attempt')
@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
   )
     return reply({ error: 'Save progress from this app.' }, 403)
   try {
-    const { client, user, status } = await feedbackIdentity()
+    const { client, user, status } = await learningIdentity()
     if (!client || !user)
       return reply({ error: 'Sign in to save your learning history.' }, status)
     const raw = await request.text()
@@ -108,7 +108,11 @@ export async function POST(request: NextRequest) {
     } catch {
       return reply({ error: 'Invalid progress request.' }, 400)
     }
-    const parsed = cloudWriteSchema.safeParse(input)
+    if (!input || typeof input !== 'object' || Array.isArray(input) ||
+      (input as { expectedOwner?: unknown }).expectedOwner !== user.id)
+      return reply({ error: 'Your account changed. Retry from your current account.' }, 409)
+    const { expectedOwner: _expectedOwner, ...payload } = input as Record<string, unknown>
+    const parsed = cloudWriteSchema.safeParse(payload)
     if (!parsed.success)
       return reply(
         { error: 'The learning record could not be validated.' },
@@ -208,6 +212,7 @@ export async function POST(request: NextRequest) {
     }
     const summary = await client.rpc('rr_learning_summary')
     return reply({
+      owner: user.id,
       saved,
       conflicts,
       attempts: canonicalAttempts,

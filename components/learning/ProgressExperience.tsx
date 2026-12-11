@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import type { AttemptRecord } from '@/lib/learning/attempt-history'
 import { formatResponseTime } from '@/lib/learning/rapid-response-session'
@@ -17,6 +17,9 @@ import {
   currentLearnerScope,
   learnerStorage,
   remediationRecordKey,
+  learningDataEvent,
+  learningEventChange,
+  learningStorageEventKey,
 } from '@/lib/learning/storage'
 import { remediationPacks } from '@/lib/learning/remediation-packs'
 import {
@@ -26,6 +29,11 @@ import {
 import { useLearningSync, LearningSyncStatus } from './LearnerDataProvider'
 import { useAuth } from '@/store/useAuth'
 import { readAttempts } from '@/lib/learning/attempt-history'
+import { REVIEW_LEARNING_SYNC_ENABLED } from '@/lib/learning/review-cloud-flags'
+import { readAccountReviews } from '@/lib/learning/review-cloud-transport'
+import { preservedReviewCopies } from './useReviewCloudSync'
+import type { CloudReviewRecord } from '@/lib/learning/review-cloud-contract'
+import { CLOUD_OUTBOX_PREFIX, pendingAttempts, pendingCheckpoints, pendingReviewWrites, outboxHasUnreadableEntries } from '@/lib/learning/cloud-outbox'
 import {
   comparePracticeAttempt,
   missedPracticeSkills,
@@ -238,6 +246,11 @@ function ResultCard({
 }
 
 export default function ProgressExperience() {
+  const owner = useAuth((s) => s.user?.id ?? null)
+  return <ProgressWorkspace key={owner ?? 'offline'} owner={owner} />
+}
+
+function ProgressWorkspace({ owner }: { owner: string | null }) {
   const sync = useLearningSync()
   const userId = useAuth((s) => s.user?.id)
   const [earlier, setEarlier] = useState<AttemptRecord[]>([]),
@@ -252,19 +265,42 @@ export default function ProgressExperience() {
   const [topic, setTopic] = useState('all')
   const [level, setLevel] = useState('all')
   const [exportNotice, setExportNotice] = useState('')
+  const lifetime = useRef<AbortController | null>(null)
+  const mounted = useRef(true)
+  const owns = () => mounted.current && currentLearnerScope() === owner &&
+    (useAuth.getState().user?.id ?? null) === owner
   useEffect(() => {
+    mounted.current = true
+    const controller = new AbortController()
+    lifetime.current = controller
     const refresh = () => {
+      if (controller.signal.aborted || currentLearnerScope() !== owner ||
+          (useAuth.getState().user?.id ?? null) !== owner) return
       setSnapshot(readProgress())
       setLoaded(true)
     }
     refresh()
-    window.addEventListener('storage', refresh)
+    const stored = (event: StorageEvent) => {
+      if (learningStorageEventKey(event, owner) !== null) refresh()
+    }
+    const changed = (event: Event) => {
+      if (learningEventChange(event, owner)) refresh()
+    }
+    const unsubscribe = useAuth.subscribe((state) => {
+      if ((state.user?.id ?? null) !== owner) controller.abort()
+    })
+    window.addEventListener('storage', stored)
+    window.addEventListener(learningDataEvent, changed)
     window.addEventListener('rapidrounds-progress', refresh)
     return () => {
-      window.removeEventListener('storage', refresh)
+      mounted.current = false
+      controller.abort()
+      unsubscribe()
+      window.removeEventListener('storage', stored)
+      window.removeEventListener(learningDataEvent, changed)
       window.removeEventListener('rapidrounds-progress', refresh)
     }
-  }, [])
+  }, [owner])
 
   const allAttempts = [
     ...new Map(
@@ -300,14 +336,17 @@ export default function ProgressExperience() {
   ).length
 
   async function loadEarlier() {
+    if (!owns()) return
     setHistoryBusy(true)
     setHistoryNotice('')
     try {
       const r = await fetch(`/api/learning-progress?page=${historyPage}`, {
-          cache: 'no-store',
-        }),
-        data = await r.json()
-      if (!r.ok || data.owner !== userId)
+        cache: 'no-store', signal: lifetime.current?.signal ?? null,
+      })
+      if (!owns()) return
+      const data = await r.json()
+      if (!owns()) return
+      if (!r.ok || data.owner !== owner)
         throw Error(data.error ?? 'Earlier account history is unavailable.')
       setEarlier((v) => [
         ...new Map(
@@ -320,17 +359,19 @@ export default function ProgressExperience() {
       setHistoryPage((p) => p + 1)
       setHistoryEnd(!data.hasMore)
     } catch (e) {
+      if (!owns()) return
       setHistoryNotice(
         e instanceof Error ? e.message : 'Earlier history could not be loaded.'
       )
     } finally {
-      setHistoryBusy(false)
+      if (owns()) setHistoryBusy(false)
     }
   }
   async function exportProgress() {
     const owner = userId ?? null
     const assertOwner = () => {
       if (
+        !mounted.current || lifetime.current?.signal.aborted ||
         currentLearnerScope() !== owner ||
         (useAuth.getState().user?.id ?? null) !== owner
       )
@@ -340,6 +381,18 @@ export default function ProgressExperience() {
       assertOwner()
       setExportNotice('Preparing your progress export…')
       const exported = new Map(allAttempts.map((a) => [a.id, a]))
+      const pendingActivity = owner ? pendingAttempts(owner) : []
+      for (const entry of pendingActivity) exported.set(entry.attempt.id, entry.attempt)
+      const pendingCheckpointWrites = owner ? pendingCheckpoints(owner) : []
+      const pendingReviewOperations = owner ? pendingReviewWrites(owner) : []
+      // Export exact durable queue text, including unreadable entries, so an
+      // offline backup never silently drops records beyond the 200-item cache.
+      const preservedCheckpointCopies = owner ? Object.keys(window.localStorage)
+        .filter((key) => key.startsWith('rr.checkpoint.preserved.v1:' + owner + ':'))
+        .map((key) => ({ key, raw: window.localStorage.getItem(key) })) : []
+      const rawPendingWrites = owner ? Object.keys(window.localStorage)
+        .filter((key) => key.startsWith(CLOUD_OUTBOX_PREFIX + encodeURIComponent(owner) + ':'))
+        .map((key) => ({ key, raw: window.localStorage.getItem(key) })) : []
       // Pin browser data to the initiating owner before any asynchronous work.
       const storage = learnerStorage(owner)
       const reviewRaw = storage.getItem(REMEDIATION_KEY)
@@ -359,11 +412,15 @@ export default function ProgressExperience() {
           archiveRaw,
         }
       })
+      let accountExportComplete = !userId
+      let accountExportWarning = ''
+      let accountReviews: CloudReviewRecord[] = []
       if (userId && sync.summary) {
+        try {
         let page = 0
         for (;;) {
           const response = await fetch(`/api/learning-progress?page=${page}`, {
-            cache: 'no-store',
+            cache: 'no-store', signal: lifetime.current?.signal ?? null,
           })
           assertOwner()
           const data = await response.json()
@@ -375,8 +432,27 @@ export default function ProgressExperience() {
           if (!data.hasMore) break
           page++
         }
+        accountExportComplete = true
+        } catch {
+          assertOwner()
+          accountExportWarning = 'Account history was unavailable; this export includes the device cache.'
+        }
+      } else if (userId) {
+        accountExportWarning = 'Account history has not been loaded; this export includes the device cache.'
+      }
+      if (userId && REVIEW_LEARNING_SYNC_ENABLED) {
+        try {
+          const data = await readAccountReviews(userId, lifetime.current?.signal)
+          assertOwner()
+          accountReviews = data.reviews
+        } catch {
+          assertOwner()
+          accountExportComplete = false
+          accountExportWarning = 'Account review data was unavailable; exact device copies are included.'
+        }
       }
       assertOwner()
+      const preservedDeviceReviewCopies = preservedReviewCopies(owner)
       const blob = new Blob(
         [
           JSON.stringify(
@@ -389,6 +465,21 @@ export default function ProgressExperience() {
               browserOnlyReviewRaw: reviewRaw,
               browserOnlyReviewArchives: archives,
               browserOnlyReviews: reviews,
+              // Retained legacy export fields above so old review tooling can
+              // still recover the exact raw. These names no longer imply that
+              // review data is excluded from account sync.
+              focusedReviews: reviews,
+              accountReviews,
+              preservedDeviceReviewCopies,
+              accountExportComplete,
+              accountExportWarning,
+              reviewSyncState: sync.reviewState,
+              pendingActivity,
+              pendingCheckpointWrites,
+              pendingReviewOperations,
+              rawPendingWrites,
+              preservedCheckpointCopies,
+              pendingDataUnreadable: owner ? outboxHasUnreadableEntries(owner) : false,
             },
             null,
             2
@@ -408,14 +499,16 @@ export default function ProgressExperience() {
         link.remove()
         window.setTimeout(() => URL.revokeObjectURL(url), 1000)
       }
-      setExportNotice('Your progress export is ready in your downloads.')
+      if (owns()) setExportNotice(accountExportWarning || 'Your progress export is ready in your downloads.')
     } catch {
+      if (!owns()) return
       setExportNotice(
         'The complete export could not be prepared. Your saved progress is unchanged; retry when account history is available.'
       )
     }
   }
 
+  if (!owns()) return <p role="status">Loading your progress…</p>
   return (
     <div className="rr-experience pathway-layout progress-experience page-enter">
       <p className="eyebrow">YOUR LEARNING</p>
@@ -423,6 +516,7 @@ export default function ProgressExperience() {
       <p className="progress-lead">
         Pick up where you left off. See what to practice next.
       </p>
+      <LearningSyncStatus />
       {sync.importAvailable && (
         <section className="learning-history-import">
           <h2>Earlier history on this browser</h2>

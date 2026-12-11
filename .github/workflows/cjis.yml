@@ -19,7 +19,7 @@ jobs:
       - run: npm run cjis:check
       - run: npx vitest run lib/cjis lib/learning lib/review-auth.spec.ts lib/review-middleware.spec.ts app/auth/ReviewSession.spec.tsx components/auth components/qbank/LegacyPractice.spec.tsx components/learning/Experience.spec.tsx components/learning/Readiness.spec.tsx components/learning/ContentExpansion.spec.tsx components/learning/InlineReferences.spec.tsx components/learning/Evolving.spec.tsx components/learning/CaseDebrief.spec.tsx components/learning/UnifiedPractice.spec.tsx components/learning/ProgressExperience.spec.tsx components/learning/StudyResume.spec.tsx components/learning/ClinicalStudy.spec.tsx components/settings/Settings.spec.tsx
       - run: npm run typecheck
-      - run: npx vitest run lib/feedback app/api/item-feedback app/api/learning-progress app/api/content-review components/learning/BlueprintRapidRounds.spec.tsx components/learning/LearnerDataProvider.spec.tsx
+      - run: npx vitest run lib/feedback app/api/item-feedback app/api/learning-progress app/api/review-progress app/api/content-review components/learning/BlueprintRapidRounds.spec.tsx components/learning/LearnerDataProvider.spec.tsx
       - run: npm run build
       # The original H.264 logo video needs a branded browser's media codecs.
       # GitHub's Ubuntu image includes Chrome; avoid unnecessary apt downloads.
@@ -60,3 +60,30 @@ jobs:
       - run: npm ci --ignore-scripts
       # Run the complete regression suite, including repaired inherited tests.
       - run: npm test
+  learning-cloud-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Ensure official Chrome is available
+        run: |
+          if [ -x /opt/google/chrome/chrome ]; then
+            /opt/google/chrome/chrome --version
+          else
+            npx playwright install --with-deps chrome
+          fi
+      # This disposable runner intercepts all browser Auth/progress traffic.
+      # It contains no hosted credentials and cannot create real tester accounts.
+      - run: npx playwright test --config playwright.learning-cloud.config.ts
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: learning-cloud-failure-traces
+          path: learning-cloud-test-results/
+          retention-days: 7

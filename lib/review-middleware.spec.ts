@@ -12,6 +12,7 @@ import { NextRequest } from 'next/server'
 
 const mock = vi.hoisted(() => ({
   configured: true,
+  reviewEnabled: false,
   createClient: vi.fn(),
   getUser: vi.fn(),
   fetch: vi.fn(),
@@ -28,6 +29,7 @@ vi.mock('@/lib/env', () => ({
   },
   supabaseFetch: mock.fetch,
 }))
+vi.mock('@/lib/learning/review-cloud-flags', () => ({reviewLearningSyncEnabled: () => mock.reviewEnabled}))
 vi.mock('@supabase/ssr', () => ({ createServerClient: mock.createClient }))
 
 import { config, middleware } from '../middleware'
@@ -52,6 +54,7 @@ afterEach(() => vi.unstubAllEnvs())
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mock.reviewEnabled = false
   mock.configured = true
   mock.createClient.mockImplementation((_url, _key, options) => {
     writeCookies = options.cookies.setAll
@@ -64,6 +67,19 @@ beforeEach(() => {
 })
 
 describe('review account session middleware', () => {
+  it('keeps review sync behind its exact release route and tester identity', async () => {
+    vi.stubEnv('RR_REQUIRE_TESTER_LOGIN','true')
+    vi.stubEnv('RR_TESTER_USER_IDS','tester')
+    const request=()=>new NextRequest('https://review.example/api/review-progress')
+    expect((await middleware(request())).status).toBe(503)
+    mock.reviewEnabled=true
+    expect((await middleware(request())).status).toBe(200)
+    for (const path of ['/api/review-progress/extra','/api/review-progress-export','/api/challenge-benchmark'])
+      expect((await middleware(new NextRequest('https://review.example'+path))).status).toBe(503)
+    mock.getUser.mockResolvedValue({data:{user:null},error:null})
+    expect((await middleware(request())).status).toBe(401)
+  })
+
   it('admits only the exact challenge route when both flags and verified tester identity permit it', async () => {
     vi.stubEnv('RR_REQUIRE_TESTER_LOGIN', 'true')
     vi.stubEnv('RR_TESTER_USER_IDS', 'tester')

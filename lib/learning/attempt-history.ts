@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { pillars } from './pillars'
-import { learningStorage as localStorage } from './storage'
+import { currentLearnerScope, learningStorage as localStorage } from './storage'
+import { cloudCaptureEnabled, enqueueAttempt } from './cloud-outbox'
 
 export const historyKey = 'rapidrounds-attempt-history-v1'
 export const progressEvent = 'rapidrounds-progress'
@@ -185,12 +186,14 @@ export function recordAttempt(record: AttemptRecord): boolean {
   if (!parsed.success) return false
   try {
     const existing = readAttempts(localStorage.getItem(historyKey))
-    if (existing.some((item) => item.id === parsed.data.id)) return true
+    const owner = currentLearnerScope()
+    const retainedForSync = !cloudCaptureEnabled(owner) || enqueueAttempt(owner, parsed.data)
+    if (existing.some((item) => item.id === parsed.data.id)) return retainedForSync
     localStorage.setItem(
       historyKey,
       JSON.stringify([...existing, parsed.data].slice(-200))
     )
-    return true
+    return retainedForSync
   } catch {
     return false
   }

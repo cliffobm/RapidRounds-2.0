@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import ProgressExperience from './ProgressExperience'
+import { configureCloudCapture, enqueueAttempt, CLOUD_OUTBOX_PREFIX } from '@/lib/learning/cloud-outbox'
+vi.mock('@/lib/learning/review-cloud-flags', () => ({ REVIEW_LEARNING_SYNC_ENABLED: false }))
 import { setLearnerScope } from '@/lib/learning/storage'
 import {
   newRemediationSession,
@@ -11,7 +13,7 @@ const state = vi.hoisted(() => ({ user: { id: 'a' } as { id: string } | null }))
 vi.mock('@/store/useAuth', () => ({
   useAuth: Object.assign(
     (selector: (value: typeof state) => unknown) => selector(state),
-    { getState: () => state }
+    { getState: () => state, subscribe: () => () => {} }
   ),
 }))
 vi.mock('./LearnerDataProvider', () => ({
@@ -48,14 +50,16 @@ beforeEach(() => {
   localStorage.clear()
   state.user = { id: 'a' }
   setLearnerScope('a')
+  configureCloudCapture('a', true)
 })
 afterEach(() => {
   setLearnerScope(null)
+  configureCloudCapture(null, false)
   vi.unstubAllGlobals()
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockRestore()
 })
 describe('owner-bound progress exports', () => {
-  it('includes all three browser-only pathways for the initiating account', async () => {
+  it('includes all three exact pathway copies for the initiating account', async () => {
     for (const packId of [
       'medication-safety',
       'renal-metabolic',
@@ -148,11 +152,7 @@ describe('owner-bound progress exports', () => {
           )
         )
       )
-      await waitFor(() =>
-        expect(
-          screen.getByText(/complete export could not be prepared/)
-        ).toBeInTheDocument()
-      )
+      expect(screen.queryByText(/export is ready/)).not.toBeInTheDocument()
       expect(create).not.toHaveBeenCalled()
       expect(click).not.toHaveBeenCalled()
       expect(document.querySelector('a[download]')).toBeNull()
@@ -185,8 +185,42 @@ describe('owner-bound progress exports', () => {
       )
     )
     expect(click).not.toHaveBeenCalled()
-    expect(
-      screen.getByText(/complete export could not be prepared/)
-    ).toBeInTheDocument()
+    expect(screen.queryByText(/export is ready/)).not.toBeInTheDocument()
   })
+  it('exports retained attempts beyond the 200-item view plus exact unreadable outbox text while offline', async () => {
+    for (let index = 0; index < 240; index++)
+      expect(enqueueAttempt('a', {
+        id: 'pending-' + index, kind: 'practice', contentId: 'fixture',
+        title: 'Pending practice', revision: 'fixture-1', level: 'foundation',
+        mode: 'check', variant: '', correct: 1, answered: 1, skipped: 0,
+        assisted: 0, completedAt: '2026-12-11T12:00:00.000Z',
+        source: 'tracked', href: '/practice', skills: [],
+      })).toBe(true)
+    const damagedKey = CLOUD_OUTBOX_PREFIX + 'a:attempt:damaged'
+    localStorage.setItem(damagedKey, '{exact unreadable pending text')
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 503 })))
+    let blob: Blob | undefined
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true,
+      value: vi.fn((value: Blob) => { blob = value; return 'blob:offline-progress' }) })
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() })
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    render(<ProgressExperience />)
+    fireEvent.click(screen.getByRole('button', { name: 'Export progress' }))
+    await waitFor(() => expect(blob).toBeDefined())
+    const raw = await new Promise<string>((resolve) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result))
+      reader.readAsText(blob!)
+    })
+    const output = JSON.parse(raw)
+    expect(output.pendingActivity).toHaveLength(240)
+    expect(output.attempts).toHaveLength(241)
+    expect(output.attempts.some((attempt: { id: string }) => attempt.id === 'pending-239')).toBe(true)
+    expect(output.rawPendingWrites.find((entry: { key: string }) => entry.key === damagedKey).raw).toBe('{exact unreadable pending text')
+    expect(output.pendingDataUnreadable).toBe(true)
+    expect(output.accountExportComplete).toBe(false)
+    Reflect.deleteProperty(URL, 'createObjectURL')
+    Reflect.deleteProperty(URL, 'revokeObjectURL')
+  })
+
 })
