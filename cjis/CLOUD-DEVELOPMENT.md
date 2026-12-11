@@ -23,3 +23,5 @@ Supabase CLI 3.6.0 generated `supabase/migrations/20261211162753_review_learning
 ## Verification limits
 
 Mocked browser tests establish application behavior, not real email delivery, OAuth enrollment or a human cross-device sign-in. Hosted SQL checks must run transactionally with synthetic records and roll back. Record actual executed checks in the PR before publishing. A qualified clinical review remains separate from storage validation.
+
+The MCP assigned hosted version `20261211170015` when applying the exact tested SQL to the isolated review project. The generated file was renamed to `supabase/migrations/20261211170015_review_learning_sync.sql` to match that actual history entry. No migration-ledger record was manually edited. No unrelated pending benchmark migration was applied.

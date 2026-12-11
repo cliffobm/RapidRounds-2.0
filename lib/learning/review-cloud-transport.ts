@@ -16,7 +16,7 @@ function current(owner: string, signal?: AbortSignal) {
 }
 export async function readAccountReviews(owner: string, signal?: AbortSignal) {
   current(owner, signal)
-  const response = await fetch('/api/review-progress', { cache: 'no-store', credentials: 'same-origin', signal })
+  const response = await fetch('/api/review-progress', { cache: 'no-store', credentials: 'same-origin', signal: signal ?? null })
   current(owner, signal)
   if (!response.ok) throw new ReviewCloudError('Account review saving is unavailable. Your device copies are kept.', response.status)
   const value: unknown = await response.json()
@@ -37,7 +37,7 @@ export async function writeAccountReview(owner: string, pending: PendingReview, 
     credentials: 'same-origin',
     body: JSON.stringify(body.data),
     cache: 'no-store',
-    signal,
+    signal: signal ?? null,
   })
   current(owner, signal)
   if (!response.ok) throw new ReviewCloudError('The account review was not saved. Your pending device copy is kept.', response.status)

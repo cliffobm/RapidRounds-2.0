@@ -341,7 +341,7 @@ function ProgressWorkspace({ owner }: { owner: string | null }) {
     setHistoryNotice('')
     try {
       const r = await fetch(`/api/learning-progress?page=${historyPage}`, {
-        cache: 'no-store', signal: lifetime.current?.signal,
+        cache: 'no-store', signal: lifetime.current?.signal ?? null,
       })
       if (!owns()) return
       const data = await r.json()
@@ -420,7 +420,7 @@ function ProgressWorkspace({ owner }: { owner: string | null }) {
         let page = 0
         for (;;) {
           const response = await fetch(`/api/learning-progress?page=${page}`, {
-            cache: 'no-store', signal: lifetime.current?.signal,
+            cache: 'no-store', signal: lifetime.current?.signal ?? null,
           })
           assertOwner()
           const data = await response.json()

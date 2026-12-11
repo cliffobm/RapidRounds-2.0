@@ -113,7 +113,8 @@ export function useReviewCloudSync(owner: string | null, enabled: boolean) {
     }
     const controller = new AbortController()
     let cancelled = false, busy = false, rerun = false, initialized = false, scheduled = false
-    let retryTimer: ReturnType<typeof window.setTimeout> | null = null
+    let queuedRefresh = false, queuedForce = false
+    let retryTimer: number | null = null
     let automaticRetryAllowed = true
     const records = new Map<RemediationPackId, CloudReviewRecord>()
     const conflicts = new Map<RemediationPackId, CloudReviewRecord>()
@@ -235,7 +236,12 @@ export function useReviewCloudSync(owner: string | null, enabled: boolean) {
     }
     const run = async (refresh = false, force = false) => {
       if (!owns()) return
-      if (busy) { rerun = true; return }
+      if (busy) {
+        rerun = true
+        queuedRefresh ||= refresh
+        queuedForce ||= force
+        return
+      }
       busy = true
       cancelRetry()
       update({ state: initialized ? 'saving' : 'loading', notice: '' })
@@ -302,7 +308,11 @@ export function useReviewCloudSync(owner: string | null, enabled: boolean) {
         })
       } finally {
         busy = false
-        if (owns() && rerun) { rerun = false; void run(false) }
+        if (owns() && rerun) {
+          const refreshAgain = queuedRefresh, forceAgain = queuedForce
+          rerun = false; queuedRefresh = false; queuedForce = false
+          void run(refreshAgain, forceAgain)
+        }
         else armRetry()
       }
     }

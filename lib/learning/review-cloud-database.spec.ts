@@ -64,7 +64,7 @@ beforeEach(async()=>{
 afterAll(async()=>{if(db)await db.close()})
 describe('real isolated PostgreSQL learning/review protocol',()=>{
   it('matches the CLI-generated migration and current content manifests',async()=>{
-    expect(await readFile('supabase/migrations/20261211162753_review_learning_sync.sql','utf8'))
+    expect(await readFile('supabase/migrations/20261211170015_review_learning_sync.sql','utf8'))
       .toBe(await readFile('supabase/review-learning-sync.sql','utf8'))
     await admin()
     const manifest=await db.query<{pack_id:typeof reviewPackIds[number];current_revision:string;steps:unknown[]}>(

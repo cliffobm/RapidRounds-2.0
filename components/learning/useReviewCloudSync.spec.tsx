@@ -104,18 +104,32 @@ describe('account review reconciliation', () => {
     expect(state.write.mock.calls[1]![1].operationId).toBe(operation)
     expect(pendingReviewWrites(state.owner)).toHaveLength(0)
   })
-  it('keeps an offline write durable across a component reload and retries on focus', async () => {
+  it('retains an offline operation across reload and respects its persisted retry deadline', async () => {
+    vi.useFakeTimers()
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
     local(envelope('cardiorespiratory-deterioration', 2))
     state.read.mockRejectedValue(Error('offline'))
-    const first = renderHook(() => useReviewCloudSync(state.owner, true))
-    await waitFor(() => expect(first.result.current.state).toBe('offline'))
-    // Offline bootstrap still captures device activity without sending it.
-    expect(learnerStorage(state.owner).getItem(remediationRecordKey('cardiorespiratory-deterioration'))).not.toBeNull()
-    first.unmount()
-    state.read.mockResolvedValue({ owner: state.owner, reviews: [] })
-    const second = renderHook(() => useReviewCloudSync(state.owner, true))
-    await waitFor(() => expect(second.result.current.state).toBe('saved'))
-    expect(state.write).toHaveBeenCalled()
+    try {
+      const first = renderHook(() => useReviewCloudSync(state.owner, true))
+      await act(async () => vi.advanceTimersByTimeAsync(0))
+      expect(first.result.current.state).toBe('offline')
+      const operation = pendingReviewWrites(state.owner)[0]!
+      expect(operation.nextAttemptAt).toBeGreaterThan(Date.now())
+      first.unmount()
+      state.read.mockResolvedValue({ owner: state.owner, reviews: [] })
+      const second = renderHook(() => useReviewCloudSync(state.owner, true))
+      await act(async () => vi.advanceTimersByTimeAsync(0))
+      expect(second.result.current.state).toBe('saving')
+      expect(pendingReviewWrites(state.owner)[0]!.operationId).toBe(operation.operationId)
+      expect(state.write).not.toHaveBeenCalled()
+      const remaining = operation.nextAttemptAt - Date.now()
+      await act(async () => vi.advanceTimersByTimeAsync(remaining - 1))
+      expect(state.write).not.toHaveBeenCalled()
+      await act(async () => vi.advanceTimersByTimeAsync(1))
+      expect(second.result.current.state).toBe('saved')
+      expect(state.write).toHaveBeenCalledOnce()
+      expect(state.write.mock.calls[0]![1].operationId).toBe(operation.operationId)
+    } finally { visible.mockRestore() }
   })
   it('aborts and ignores a late previous-owner read immediately on Auth change', async () => {
     let finish!: (data: unknown) => void
@@ -160,6 +174,33 @@ describe('account review reconciliation', () => {
       view.unmount()
       await act(async () => vi.advanceTimersByTimeAsync(60000))
       expect(state.write).toHaveBeenCalledTimes(2)
+    } finally { visible.mockRestore() }
+  })
+
+  it('retains an explicit retry requested during a busy background read without automatically bypassing backoff', async () => {
+    vi.useFakeTimers()
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+    local(envelope('medication-safety', 1))
+    let finish!: (value: unknown) => void
+    state.read.mockResolvedValueOnce({ owner: state.owner, reviews: [] })
+      .mockImplementationOnce(() => new Promise((resolve) => { finish = resolve }))
+      .mockResolvedValue({ owner: state.owner, reviews: [] })
+    state.write.mockRejectedValueOnce(Error('temporary outage'))
+      .mockImplementation(async (owner, pending) => ({ owner, saved: true,
+        record: { packId: pending.write.packId, version: 1, envelope: pending.write.envelope } }))
+    try {
+      const view = renderHook(() => useReviewCloudSync(state.owner, true))
+      await act(async () => vi.advanceTimersByTimeAsync(0))
+      const retryAt = pendingReviewWrites(state.owner)[0]!.nextAttemptAt
+      act(() => window.dispatchEvent(new Event('focus')))
+      expect(state.read).toHaveBeenCalledTimes(2)
+      expect(state.write).toHaveBeenCalledTimes(1)
+      act(() => view.result.current.retry())
+      await act(async () => finish({ owner: state.owner, reviews: [] }))
+      expect(Date.now()).toBeLessThan(retryAt)
+      expect(state.read).toHaveBeenCalledTimes(3)
+      expect(state.write).toHaveBeenCalledTimes(2)
+      expect(view.result.current.state).toBe('saved')
     } finally { visible.mockRestore() }
   })
 

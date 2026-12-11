@@ -170,7 +170,7 @@ export default function LearnerDataProvider({
     })
     const controller = new AbortController()
     let flushQueued = false
-    let retryTimer: ReturnType<typeof window.setTimeout> | null = null
+    let retryTimer: number | null = null
     let automaticRetryAllowed = true
     let cancelled = false,
       busy = false,
