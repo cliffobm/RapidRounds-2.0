@@ -8,12 +8,12 @@ import {
 } from '@/lib/learning/rapid-round-session'
 import { rapidRounds } from '@/lib/learning/rapid-rounds'
 const { identity } = vi.hoisted(() => ({ identity: vi.fn() }))
-vi.mock('@/lib/feedback/server', () => ({ feedbackIdentity: identity }))
+vi.mock('@/lib/learning/server', () => ({ learningIdentity: identity }))
 const req = (value: unknown = {}, origin = 'https://review.example') =>
   new NextRequest('https://review.example/api/learning-progress', {
     method: 'POST',
     headers: { origin, 'content-type': 'application/json' },
-    body: JSON.stringify(value),
+    body: JSON.stringify({ expectedOwner: 'owner-a', ...(value as object) }),
   })
 function db({
   conflict = false,
@@ -111,6 +111,18 @@ describe('private account-owned learning API', () => {
     expect(queries[0].eq).toHaveBeenCalledWith('user_id', 'owner-a')
     expect(queries[0].eq).toHaveBeenCalledWith('id', id)
     expect(queries[0].range).not.toHaveBeenCalled()
+  })
+  it('rejects a stale account owner before any database mutation', async () => {
+    const { client } = db()
+    for (const expectedOwner of [undefined, null, 'owner-b']) {
+      const result = await POST(req({ expectedOwner, attempts: [], records: [] }))
+      expect(result.status).toBe(409)
+    }
+    expect(client.from).not.toHaveBeenCalled()
+  })
+  it('echoes the verified owner on acknowledged writes', async () => {
+    db()
+    expect(await (await POST(req())).json()).toMatchObject({ owner: 'owner-a' })
   })
   it('rejects cross-origin saves before reading identity', async () => {
     expect((await POST(req({}, 'https://other.example'))).status).toBe(403)

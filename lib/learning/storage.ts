@@ -1,3 +1,4 @@
+import { cloudCaptureEnabled, pendingCheckpoints, queueCheckpoint, setCloudCaptureScope } from './cloud-outbox'
 import type { RemediationPackId } from './remediation-types'
 
 // Learning data has one owner on a shared browser. Device preferences and
@@ -7,6 +8,7 @@ const prefix = 'rr.learner.v2:'
 let learnerId: string | null = null
 export function setLearnerScope(id: string | null) {
   learnerId = id
+  setCloudCaptureScope(id)
 }
 export function currentLearnerScope() {
   return learnerId
@@ -19,8 +21,9 @@ export function isLearningRecordKey(key: string) {
     )
   )
 }
-// This pilot pathway belongs to one account in this browser. Keep it inside
-// normal account clearing, but outside cloud synchronization and device import.
+// Reviews stay outside generic cloud checkpoints and unassigned-device import.
+// Their dedicated, owner-checked path is enabled separately; device copies remain
+// inside normal account-scoped cache clearing.
 export function isCloudLearningRecordKey(key: string) {
   return (
     isLearningRecordKey(key) &&
@@ -49,13 +52,50 @@ export const REMEDIATION_STORAGE_EVENT_KEY = (
   id: string | null,
   packId: RemediationPackId = 'medication-safety'
 ) => ownerKey(id, remediationRecordKey(packId))
+export type LearningChangeSource = 'local' | 'cloud' | 'cache'
+export type LearningChange = { owner: string | null; key: string; source: LearningChangeSource }
+function notifyLearningChange(owner: string | null, key: string, source: LearningChangeSource) {
+  window.dispatchEvent(new CustomEvent(learningDataEvent, { detail: { key, owner, source } }))
+  window.dispatchEvent(new Event('rapidrounds-progress'))
+}
+export function learningEventChange(event: Event, owner: string | null): LearningChange | null {
+  if (event.type !== learningDataEvent) return null
+  const detail = (event as CustomEvent).detail
+  if (!detail || detail.owner !== owner || typeof detail.key !== 'string' || (detail.key !== '' && !isLearningRecordKey(detail.key))) return null
+  const source = detail.source ?? 'local'
+  if (source !== 'local' && source !== 'cloud' && source !== 'cache') return null
+  return { owner, key: detail.key, source }
+}
+export function isLearningDataEvent(event: Event, owner: string | null, key?: string) {
+  const detail = learningEventChange(event, owner)
+  return !!detail && (key === undefined || detail.key === key)
+}
+export function learningStorageEventKey(event: StorageEvent, owner: string | null): string | null {
+  if (event.storageArea !== null && event.storageArea !== window.localStorage) return null
+  if (event.key === null) return ''
+  const start = owner ? prefix + owner + ':' : ''
+  if (start && !event.key.startsWith(start)) return null
+  const key = start ? event.key.slice(start.length) : event.key
+  return isLearningRecordKey(key) ? key : null
+}
 export function hydrateLearningRecord(
   id: string | null,
   key: string,
-  value: string
-) {
+  value: string | null,
+  options?: { source: 'cloud' | 'cache'; notify?: boolean }
+): boolean {
   if (!isLearningRecordKey(key)) throw new Error('Unsupported learning record')
-  window.localStorage.setItem(ownerKey(id, key), value)
+  // Missing local cache is not permission to resurrect a pending deletion.
+  // Explicit account-conflict resolution discards the pending write first.
+  if (id && options?.source !== 'cache' && isCloudLearningRecordKey(key)) {
+    const pending = pendingCheckpoints(id).find(entry => entry.key === key)
+    if (pending && pending.raw !== (value ?? 'null')) return false
+  }
+  if (window.localStorage.getItem(ownerKey(id, key)) === value) return true
+  if (value === null) window.localStorage.removeItem(ownerKey(id, key))
+  else window.localStorage.setItem(ownerKey(id, key), value)
+  if (options && options.notify !== false) notifyLearningChange(id, key, options.source)
+  return true
 }
 export function learnerStorage(id: string | null) {
   const keys = () => {
@@ -69,12 +109,7 @@ export function learnerStorage(id: string | null) {
     }
     return result
   }
-  const notify = (key: string) => {
-    window.dispatchEvent(
-      new CustomEvent(learningDataEvent, { detail: { key, owner: id } })
-    )
-    window.dispatchEvent(new Event('rapidrounds-progress'))
-  }
+  const notify = (key: string, source: LearningChangeSource = 'local') => notifyLearningChange(id, key, source)
   return {
     get length() {
       return keys().length
@@ -102,19 +137,21 @@ export function learnerStorage(id: string | null) {
       if (!isLearningRecordKey(key))
         throw new Error('Unsupported learning record')
       if (window.localStorage.getItem(ownerKey(id, key)) === value) return
-      hydrateLearningRecord(id, key, value)
+      if (id === learnerId && cloudCaptureEnabled(id) && key !== 'rapidrounds-attempt-history-v1' && isCloudLearningRecordKey(key) && !queueCheckpoint(id, key, value)) throw new Error('Pending account progress could not be retained; the earlier device copy is kept.')
+      window.localStorage.setItem(ownerKey(id, key), value)
       notify(key)
     },
     removeItem(key: string) {
       if (!isLearningRecordKey(key))
         throw new Error('Unsupported learning record')
+      if (id === learnerId && cloudCaptureEnabled(id) && key !== 'rapidrounds-attempt-history-v1' && isCloudLearningRecordKey(key) && !queueCheckpoint(id, key, 'null')) throw new Error('Pending checkpoint deletion could not be retained; the device copy is kept.')
       window.localStorage.removeItem(ownerKey(id, key))
       notify(key)
     },
     clear() {
       for (const key of keys())
         window.localStorage.removeItem(ownerKey(id, key))
-      notify('')
+      notify('', 'cache')
     },
   }
 }

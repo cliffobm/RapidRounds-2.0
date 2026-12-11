@@ -9,10 +9,11 @@ import {
 import { currentLearnerScope, setLearnerScope } from '@/lib/learning/storage'
 
 vi.mock('@/store/useAuth', () => ({
-  useAuth: (selector: (state: { user: { id: string } | null }) => unknown) =>
-    selector({
-      user: currentLearnerScope() ? { id: currentLearnerScope()! } : null,
-    }),
+  useAuth: Object.assign(
+    (selector: (state: { user: { id: string } | null }) => unknown) =>
+      selector({ user: currentLearnerScope() ? { id: currentLearnerScope()! } : null }),
+    { getState: () => ({ user: currentLearnerScope() ? { id: currentLearnerScope()! } : null }) }
+  ),
 }))
 
 beforeEach(() => {

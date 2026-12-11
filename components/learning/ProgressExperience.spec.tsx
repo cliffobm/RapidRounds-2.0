@@ -3,6 +3,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { AttemptRecord } from '@/lib/learning/attempt-history'
 import type { ProgressSnapshot } from '@/lib/learning/progress'
 import ProgressExperience from './ProgressExperience'
+import { useAuth } from '@/store/useAuth'
+import { setLearnerScope } from '@/lib/learning/storage'
+vi.mock('@/lib/learning/review-cloud-flags', () => ({ REVIEW_LEARNING_SYNC_ENABLED: false }))
 
 const { readProgressMock } = vi.hoisted(() => ({ readProgressMock: vi.fn() }))
 vi.mock('@/lib/learning/progress', () => ({ readProgress: readProgressMock }))
@@ -39,6 +42,8 @@ function snapshot(overrides: Partial<ProgressSnapshot> = {}): ProgressSnapshot {
 }
 
 beforeEach(() => {
+  useAuth.setState({ user: null, loading: false })
+  setLearnerScope(null)
   readProgressMock.mockReset()
   readProgressMock.mockReturnValue(snapshot())
 })
@@ -271,7 +276,7 @@ describe('ProgressExperience', () => {
       screen.getByRole('heading', { name: 'Practice history' })
     ).toBeInTheDocument()
     readProgressMock.mockReturnValue(snapshot({ storageUnavailable: true }))
-    fireEvent(window, new Event('storage'))
+    fireEvent(window, new StorageEvent('storage', { key: 'rapidrounds-attempt-history-v1', storageArea: localStorage }))
     expect(screen.getByRole('status')).toHaveTextContent(
       'Saved progress is unavailable in this browser'
     )

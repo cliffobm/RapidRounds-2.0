@@ -5,7 +5,11 @@ import Link from 'next/link'
 import { useAuth } from '@/store/useAuth'
 import {
   currentLearnerScope,
-  REMEDIATION_STORAGE_EVENT_KEY,
+  learnerStorage,
+  remediationRecordKey,
+  learningDataEvent,
+  learningEventChange,
+  learningStorageEventKey,
 } from '@/lib/learning/storage'
 import {
   answerRemediationStep,
@@ -25,6 +29,7 @@ import type {
 } from '@/lib/learning/remediation-types'
 import { pillars } from '@/lib/learning/pillars'
 import InlineReferenceText from './InlineReferenceText'
+import { LearningSyncStatus } from './LearnerDataProvider'
 
 const phaseNames = {
   diagnostic: 'Find the gap',
@@ -64,30 +69,45 @@ function RemediationWorkspace({
   const [notice, setNotice] = useState('')
   const [now, setNow] = useState(() => new Date().toISOString())
   const heading = useRef<HTMLHeadingElement>(null)
+  const savedRaw = useRef<string | null | undefined>(undefined)
+  const owns = () => currentLearnerScope() === owner &&
+    (useAuth.getState().user?.id ?? null) === owner
   useEffect(() => {
     const refresh = () => {
-      setSession(loadRemediationSession(pack.id))
+      if (currentLearnerScope() !== owner ||
+          (useAuth.getState().user?.id ?? null) !== owner) return
+      const raw = learnerStorage(owner).getItem(remediationRecordKey(pack.id))
       setNow(new Date().toISOString())
-      setSelected('')
-      setFeedbackIndex(null)
+      // Account hydration can also update an archive or acknowledge the same
+      // prefix. Neither event should erase an unsubmitted radio selection.
+      if (raw !== savedRaw.current) {
+        savedRaw.current = raw
+        setSession(loadRemediationSession(pack.id))
+        setSelected('')
+        setFeedbackIndex(null)
+      }
+      setLoaded(true)
     }
     refresh()
-    setLoaded(true)
-    const tick = window.setInterval(
-      () => setNow(new Date().toISOString()),
-      30_000
-    )
+    const tick = window.setInterval(() => {
+      if (currentLearnerScope() === owner &&
+          (useAuth.getState().user?.id ?? null) === owner)
+        setNow(new Date().toISOString())
+    }, 30_000)
     const stored = (event: StorageEvent) => {
-      if (
-        event.key === REMEDIATION_STORAGE_EVENT_KEY(owner, pack.id) ||
-        event.key === null
-      )
-        refresh()
+      const key = learningStorageEventKey(event, owner)
+      if (key === '' || key === remediationRecordKey(pack.id)) refresh()
+    }
+    const hydrated = (event: Event) => {
+      const change = learningEventChange(event, owner)
+      if (change?.source === 'cloud' && change.key === remediationRecordKey(pack.id)) refresh()
     }
     window.addEventListener('storage', stored)
+    window.addEventListener(learningDataEvent, hydrated)
     return () => {
       window.clearInterval(tick)
       window.removeEventListener('storage', stored)
+      window.removeEventListener(learningDataEvent, hydrated)
     }
   }, [owner, pack.id])
   const summary = session ? remediationSummary(pack.id, session, now) : null
@@ -108,6 +128,7 @@ function RemediationWorkspace({
   const focus = () =>
     window.requestAnimationFrame(() => heading.current?.focus())
   function start() {
+    if (!owns()) return
     const next = newRemediationSession(pack.id)
     if (!saveRemediationSession(pack.id, next)) {
       setNotice(
@@ -115,12 +136,13 @@ function RemediationWorkspace({
       )
       return
     }
+    savedRaw.current = learnerStorage(owner).getItem(remediationRecordKey(pack.id))
     setSession(next)
     setNotice('')
     focus()
   }
   function submit() {
-    if (!session || !step) return
+    if (!owns() || !session || !step) return
     const next = answerRemediationStep(pack.id, session, selected)
     if (!next || !saveRemediationSession(pack.id, next)) {
       setNotice(
@@ -129,6 +151,7 @@ function RemediationWorkspace({
       return
     }
     setFeedbackIndex(session.answers.length)
+    savedRaw.current = learnerStorage(owner).getItem(remediationRecordKey(pack.id))
     setSession(next)
     setSelected('')
     setNotice('')
@@ -136,6 +159,7 @@ function RemediationWorkspace({
     focus()
   }
   function recover() {
+    if (!owns()) return
     const next = recoverRemediationSession(pack.id)
     if (!next) {
       setNotice(
@@ -143,13 +167,14 @@ function RemediationWorkspace({
       )
       return
     }
+    savedRaw.current = learnerStorage(owner).getItem(remediationRecordKey(pack.id))
     setSession(next)
     setNotice(
-      'Your previous review was kept in this browser. You can export it from Progress.'
+      'Your previous review was preserved. Check the saving status above; you can export all saved copies from Progress.'
     )
     focus()
   }
-  if (currentLearnerScope() !== owner)
+  if (!owns())
     return <p role="status">Loading your saved review…</p>
   return (
     <div
@@ -162,11 +187,7 @@ function RemediationWorkspace({
       <h1>{pack.title}</h1>
       <p className="eyebrow">{pack.subtitle}</p>
       {!session ? <p className="progress-lead">{pack.description}</p> : null}
-      <p className="progress-local-note">
-        {session
-          ? 'Saved in this browser.'
-          : 'This review stays with your account in this browser. Return here to continue.'}
-      </p>
+      <LearningSyncStatus reviewOnly />
       {notice ? (
         <p className="storage-notice" role="alert">
           {notice}
@@ -193,8 +214,8 @@ function RemediationWorkspace({
           {remediationStorageNeedsRecovery(pack.id) ? (
             <>
               <p>
-                This browser has a review from another version or an unreadable
-                saved record. Keep a copy before starting this version.
+                This account’s saved review is from another version or cannot be
+                read. Preserve it before starting the updated review.
               </p>
               <button className="rr-button" onClick={recover}>
                 Keep old copy and start updated review

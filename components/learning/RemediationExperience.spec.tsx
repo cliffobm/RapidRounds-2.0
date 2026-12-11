@@ -4,6 +4,7 @@ import RemediationExperience from './RemediationExperience'
 import { getRemediationPack } from '@/lib/learning/remediation-packs'
 import {
   loadRemediationSession,
+  answerRemediationStep,
   RECHECK_DELAY_MS,
 } from '@/lib/learning/remediation-pathway'
 import {
@@ -15,13 +16,18 @@ import {
   currentLearnerScope,
   setLearnerScope,
   REMEDIATION_STORAGE_EVENT_KEY,
+  hydrateLearningRecord,
+  learnerStorage,
+  remediationRecordKey,
+  learningDataEvent,
 } from '@/lib/learning/storage'
 
 vi.mock('@/store/useAuth', () => ({
-  useAuth: (selector: (state: { user: { id: string } | null }) => unknown) =>
-    selector({
-      user: currentLearnerScope() ? { id: currentLearnerScope()! } : null,
-    }),
+  useAuth: Object.assign(
+    (selector: (state: { user: { id: string } | null }) => unknown) =>
+      selector({ user: currentLearnerScope() ? { id: currentLearnerScope()! } : null }),
+    { getState: () => ({ user: currentLearnerScope() ? { id: currentLearnerScope()! } : null }) }
+  ),
 }))
 beforeEach(() => {
   localStorage.clear()
@@ -34,6 +40,28 @@ afterEach(() => {
   vi.useRealTimers()
 })
 describe('expanded focused review workflow', () => {
+  it('hydrates a changed account review on the same page while preserving unrelated radio work', () => {
+    const pack = getRemediationPack('renal-metabolic')
+    render(<RemediationExperience packId="renal-metabolic" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Start review →' }))
+    const selected = screen.getByRole('radio', { name: pack.steps[0]!.options[0]!.text })
+    fireEvent.click(selected)
+    act(() => {
+      hydrateLearningRecord('a', remediationRecordKey(pack.id, true), '[]', { source: 'cloud' })
+      hydrateLearningRecord('b', remediationRecordKey(pack.id), '{"private":"other-owner"}', { source: 'cloud' })
+      window.dispatchEvent(new CustomEvent(learningDataEvent, { detail: {
+        owner: 'a', key: remediationRecordKey('cardiorespiratory-deterioration'), source: 'cloud',
+      } }))
+      hydrateLearningRecord('a', remediationRecordKey(pack.id), learnerStorage('a').getItem(remediationRecordKey(pack.id)), { source: 'cloud' })
+    })
+    expect(selected).toBeChecked()
+    const session = loadRemediationSession(pack.id)!
+    const advanced = answerRemediationStep(pack.id, session, pack.steps[0]!.correct)!
+    act(() => hydrateLearningRecord('a', remediationRecordKey(pack.id), JSON.stringify(advanced), { source: 'cloud' }))
+    expect(screen.getByRole('heading', { name: pack.steps[1]!.prompt })).toBeInTheDocument()
+    expect(screen.getAllByRole('radio').every((radio) => !(radio as HTMLInputElement).checked)).toBe(true)
+  })
+
   it('keeps three review checkpoints independent across pack changes and ignores another review’s storage event', () => {
     const medication = newMedication()
     expect(saveMedication(medication)).toBe(true)

@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import { createServerClient } from '@supabase/ssr'
 import { DATABASE_CONFIGURED, SUPABASE_CONFIG } from '@/lib/env'
 import { isAdmittedTester } from '@/lib/tester-enrollment'
+import { reviewLearningSyncEnabled } from '@/lib/learning/review-cloud-flags'
 
 // Feedback has a separate, narrow data path. The inherited application data,
 // payment and AI endpoints remain disabled in the review edition.
@@ -32,6 +33,10 @@ export async function feedbackClient() {
           '/rest/v1/rr_learning_records',
           '/rest/v1/rpc/rr_learning_summary',
           '/rest/v1/rr_content_reviews',
+          ...(reviewLearningSyncEnabled()
+            ? ['/rest/v1/rr_learning_members', '/rest/v1/rr_learning_reviews',
+                '/rest/v1/rpc/rr_learning_review_apply']
+            : []),
           ...(process.env.RR_CHALLENGE_BENCHMARK === 'true' &&
           process.env.NEXT_PUBLIC_RR_CHALLENGE_BENCHMARK === 'true'
             ? [

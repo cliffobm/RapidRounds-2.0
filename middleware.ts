@@ -13,6 +13,7 @@ import {
   TESTER_REVIEW_HOST,
 } from '@/lib/tester-access'
 import { enrollmentReady, isAdmittedTester } from '@/lib/tester-enrollment'
+import { reviewLearningSyncEnabled } from '@/lib/learning/review-cloud-flags'
 
 export const runtime = 'nodejs'
 
@@ -69,6 +70,7 @@ export async function middleware(request: NextRequest) {
         '/api/item-feedback',
         '/api/learning-progress',
         '/api/content-review',
+        ...(reviewLearningSyncEnabled() ? ['/api/review-progress'] : []),
         ...(process.env.RR_CHALLENGE_BENCHMARK === 'true' &&
         process.env.NEXT_PUBLIC_RR_CHALLENGE_BENCHMARK === 'true'
           ? ['/api/challenge-benchmark']
