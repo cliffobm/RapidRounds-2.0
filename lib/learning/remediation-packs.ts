@@ -3,7 +3,8 @@ import { renalMetabolicRemediationPack } from './remediation-packs/renal-metabol
 import { cardiorespiratoryRemediationPack } from './remediation-packs/cardiorespiratory'
 import type { RemediationPack, RemediationPackId } from './remediation-types'
 
-// The existing medication definitions, revision and browser record stay intact.
+// Medication keeps its legacy API and browser keys. Content changes receive a
+// new revision and use explicit preservation before starting an updated review.
 export const remediationPacks: RemediationPack[] = [
   {
     ...medicationRemediationPack,

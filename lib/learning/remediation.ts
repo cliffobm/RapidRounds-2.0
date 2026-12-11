@@ -36,32 +36,32 @@ const steps: RemediationStep[] = [
     options: [
       {
         id: 'A',
-        text: 'Pain remains 5/10 when Morgan coughs.',
+        text: 'Pain remains 6/10 when Morgan coughs, although Morgan is comfortable at rest and speaking normally.',
         explanation:
-          'Pain needs a plan, but this report does not carry the same immediate breathing risk.',
+          'Pain with coughing can limit deep breathing and needs an analgesia plan. It does not carry the same immediate risk as a new reduction in arousal together with markedly slow breathing.',
       },
       {
         id: 'B',
-        text: 'Morgan drifts back to sleep during conversation and is breathing 8/min.',
+        text: 'Morgan repeatedly falls asleep mid-sentence, needs repeated stimulation, and is breathing slowly at 8/min.',
         explanation:
-          'New reduced arousal with slow breathing after an opioid raises concern for ventilatory impairment.',
+          'Opioids can suppress brainstem responsiveness to carbon dioxide and reduce ventilation. New difficult arousal plus slow breathing after morphine warrants prompt bedside assessment; do not assume the patient is simply resting after pain relief.',
       },
       {
         id: 'C',
-        text: 'Morgan feels mildly nauseated but has not vomited.',
+        text: 'Morgan becomes briefly lightheaded on standing, then is alert again when lying down with blood pressure near baseline.',
         explanation:
-          'Nausea merits assessment and treatment; the reported breathing change takes priority.',
+          'Postural symptoms merit a perfusion and medication assessment, fall precautions and assistance. The new slow breathing and reduced responsiveness are the more immediate priority among these updates.',
       },
       {
         id: 'D',
-        text: 'Morgan has not yet passed flatus this morning.',
+        text: 'Morgan has new nausea after the dose and has stopped drinking, but remains awake with the usual breathing pattern.',
         explanation:
-          'Bowel recovery matters after abdominal surgery, but it does not explain the immediate change in breathing.',
+          'Nausea and reduced intake may be opioid-related and can affect recovery. They need review, but the currently preserved arousal and breathing make the respiratory change the more urgent finding.',
       },
     ],
     correct: 'B',
     takeaway:
-      'Check arousal and breathing together after an opioid. Reduced responsiveness can accompany a clinically important fall in ventilation.',
+      'Assess arousal and breathing together. Opioid-related suppression of the drive to ventilate can emerge as unusual sleepiness and slower, shallower breathing before a reassuring monitor number changes.',
     sources: ['fda-morphine-2026'],
   },
   {
@@ -71,38 +71,38 @@ const steps: RemediationStep[] = [
     skill: 'analyze_cues',
     level: 'foundation',
     context:
-      'Morgan has received the same prescribed morphine regimen since yesterday. Today, creatinine has risen from 0.9 to 2.2 mg/dL and urine output has fallen. Morgan is more drowsy after each dose. The team asks what has changed even though the prescription has not.',
+      'Morgan has received the same prescribed IV morphine regimen since yesterday. Creatinine has risen from 0.9 to 2.2 mg/dL and urine output has fallen. The nurse now notices greater and more prolonged drowsiness after each dose. The team asks how the same prescription could be producing a different response.',
     prompt: 'Which explanation best connects the new findings?',
     options: [
       {
         id: 'A',
-        text: 'The unchanged prescription makes a new medication effect less likely.',
+        text: 'Postoperative sleep debt is becoming more apparent as pain relief allows Morgan to rest longer after each dose.',
         explanation:
-          'An unchanged dose can produce greater exposure when clearance changes.',
+          'Rest may increase as pain improves, but it does not adequately account for the new prolonged dose-related drowsiness alongside worsening kidney function. Reassess altered drug exposure as well as other causes.',
       },
       {
         id: 'B',
-        text: 'Reduced pain is allowing normal postoperative sleep to become more apparent.',
+        text: 'Morphine is mainly metabolized in the liver, making the kidney change a less likely explanation for its prolonged effects.',
         explanation:
-          'Rest may increase as pain improves, but it does not adequately explain new drowsiness alongside declining renal function.',
+          'Hepatic metabolism is relevant, but it does not make the kidney change unimportant. Morphine produces renally eliminated metabolites, including active morphine-6-glucuronide; their accumulation can prolong opioid effects.',
       },
       {
         id: 'C',
-        text: 'Poor urine output is reducing morphine absorption from the IV dose.',
+        text: 'Reduced renal elimination can prolong exposure to morphine’s active metabolite, increasing effects despite the unchanged morphine regimen.',
         explanation:
-          'IV administration bypasses absorption; reduced renal elimination can increase exposure.',
+          'Renal impairment changes morphine pharmacokinetics and can allow active morphine-6-glucuronide to accumulate. Morphine-3-glucuronide is not equivalent to that active opioid metabolite. An unchanged prescription therefore does not guarantee unchanged effect.',
       },
       {
         id: 'D',
-        text: 'Reduced renal clearance can increase exposure to morphine and its metabolites.',
+        text: 'Renal clearance changes would affect exposure gradually, making the current drowsiness more consistent with the usual peak response to each dose.',
         explanation:
-          'Renal impairment can prolong effects and increase sedation and breathing risk.',
+          'The usual timing of a peak does not establish usual exposure. Kidney function can change during acute illness, and repeated doses may have a longer effect; the new duration and severity should guide reassessment.',
       },
     ],
-    correct: 'D',
+    correct: 'C',
     takeaway:
-      'Reassess medication risk when organ function changes, even when the dose and schedule stay the same.',
-    sources: ['fda-morphine-2026'],
+      'Hepatic metabolism and renal excretion are different processes. Morphine is largely metabolized in the liver, but renal accumulation of its active metabolite can change the response to an unchanged regimen.',
+    sources: ['fda-morphine-2026', 'fda-m6g-pharmacology'],
   },
   {
     id: 'med-review-oxygen-ventilation',
@@ -111,38 +111,39 @@ const steps: RemediationStep[] = [
     skill: 'analyze_cues',
     level: 'challenge',
     context:
-      'Morgan is receiving oxygen at 2 L/min. SpO₂ remains 98%, but breathing is shallow at 7/min and Morgan is difficult to keep awake. The capnography waveform is present and end-tidal CO₂ is rising. A colleague suggests the oxygen saturation shows that breathing is adequate.',
-    prompt: 'How would you respond during rounds?',
+      'Morgan is receiving oxygen at 2 L/min. SpO₂ remains 98%, but breathing is shallow at 7/min and Morgan is difficult to keep awake. Capnography shows a usable waveform with a rising end-tidal CO₂ trend. A colleague suggests that the saturation shows breathing is adequate.',
+    prompt:
+      'Which interpretation best connects the bedside findings with the monitor readings?',
     options: [
       {
         id: 'A',
-        text: 'The saturation reflects oxygenation; the breathing pattern and rising CO₂ still suggest inadequate ventilation.',
+        text: 'Oxygenation is maintained, but the slow shallow breathing, reduced arousal and CO₂ trend raise concern for inadequate ventilation.',
         explanation:
-          'Supplemental oxygen can preserve saturation while reduced alveolar ventilation allows CO₂ to accumulate.',
+          'Supplemental oxygen can preserve saturation while reduced effective alveolar ventilation impairs carbon dioxide removal. The capnography trend supports the bedside concern; it does not directly establish the arterial CO₂ value or replace clinical assessment.',
       },
       {
         id: 'B',
-        text: 'The rising CO₂ is less useful than saturation because oxygen is already being delivered.',
+        text: 'A capnography sampling problem is the leading explanation for the CO₂ rise, with saturation the more dependable guide to the opioid response.',
         explanation:
-          'Oxygen delivery does not establish that the patient is moving enough air to remove CO₂.',
+          'Checking the device and sampling signal is appropriate. Here, the trend agrees with slow shallow breathing and reduced arousal, so a possible technical problem should not displace urgent patient assessment.',
       },
       {
         id: 'C',
-        text: 'The shallow breathing is most consistent with pain because saturation has remained near baseline.',
+        text: 'Pain-related splinting is the leading explanation for shallow breathing, with maintained saturation supporting an analgesia-focused reassessment.',
         explanation:
-          'Pain can affect breathing, but reduced arousal and rising CO₂ after morphine require evaluation for drug-related impairment.',
+          'Pain can limit breath depth, but the combination of slow rate and difficult arousal after morphine makes ventilatory impairment a more immediate concern. Reassess analgesia after addressing the breathing risk.',
       },
       {
         id: 'D',
-        text: 'The capnography trend mainly suggests that the oxygen flow needs to be increased.',
+        text: 'A pulmonary gas-exchange problem is the leading concern, with the oxygen-delivery response more useful initially than the slow breathing pattern.',
         explanation:
-          'Increasing oxygen alone does not correct inadequate ventilation or address reduced arousal.',
+          'Pulmonary complications remain possible, but oxygenation and ventilation provide different information. Increasing oxygen or relying on saturation cannot resolve the concern about inadequate air movement and carbon dioxide clearance.',
       },
     ],
     correct: 'A',
     takeaway:
-      'Oxygenation and ventilation answer different questions. A reassuring SpO₂ on oxygen cannot replace assessment of breathing and arousal.',
-    sources: ['apsf-monitoring'],
+      'SpO₂ describes oxygenation, not carbon dioxide clearance. Interpret capnography with the actual breathing pattern, arousal and signal quality; a good saturation on oxygen cannot establish adequate ventilation.',
+    sources: ['apsf-monitoring', 'aha-opioid-2025'],
   },
   {
     id: 'med-review-regimen-reassessment',
@@ -151,39 +152,39 @@ const steps: RemediationStep[] = [
     skill: 'generate_solutions',
     level: 'challenge',
     context:
-      'The team has responded to Morgan’s breathing change. Morgan is now awake with adequate breathing, but renal function remains below baseline. Another morphine dose is due under the existing order. Pain is returning with movement.',
+      'The team has responded to Morgan’s breathing change. Morgan is now awake with adequate breathing, but kidney function remains below baseline. Another morphine dose is due under the existing order. Pain is returning with movement, and the nurse is discussing the next dose with the prescriber and pharmacist.',
     prompt:
-      'What should the nurse bring to the prescriber and pharmacist before the next opioid dose?',
+      'Which request best addresses the new risk while maintaining a plan for pain relief?',
     options: [
       {
         id: 'A',
-        text: 'A request to continue the same regimen because Morgan is awake again.',
+        text: 'Request a longer morphine interval with the same dose, using pain recurrence and the current awake assessment to guide the next administration.',
         explanation:
-          'Recovery at this moment does not remove the change in clearance or the preceding adverse response.',
+          'Changing an interval may be part of a revised prescription, but a brief awake assessment and recurring pain do not establish safe exposure. The preceding breathing event and changing elimination require a broader medication and monitoring review.',
       },
       {
         id: 'B',
-        text: 'A request to replace clinical reassessment with a lower pain-score target.',
+        text: 'Request a smaller morphine dose while preserving the interval, using the pain score and routine respiratory observations to balance ongoing analgesia and risk.',
         explanation:
-          'A pain-score target does not address drug exposure or recurrent sedation risk.',
+          'A lower dose may ultimately be appropriate, but selecting one change in isolation does not address accumulating effects, other sedatives or the intensity of monitoring after a ventilatory event. Agree on the full plan with the prescribing team.',
       },
       {
         id: 'C',
-        text: 'The renal trend and sedation history, with a request to reassess the analgesic regimen and monitoring plan.',
+        text: 'Request oral analgesia to reduce rapid peaks, using improved pain and a spot respiratory rate to decide when routine monitoring can resume.',
         explanation:
-          'The medication plan needs to reflect changed elimination, prior response, and the continuing need for pain relief.',
+          'Route and peak concentration matter, but changing route does not by itself resolve metabolite accumulation or prove respiratory recovery. Pain relief and a single rate are insufficient criteria for returning to routine observation.',
       },
       {
         id: 'D',
-        text: 'The latest pain score, with a request to change the administration route while keeping the regimen otherwise unchanged.',
+        text: 'Request an individualized analgesic and monitoring plan using cumulative exposure, kidney function, prior breathing response and other sedatives before the next opioid.',
         explanation:
-          'Changing route alone does not resolve impaired elimination or explain how recurrent breathing risk will be managed.',
+          'The team should review recent exposure and current clearance, then agree an analgesic strategy that treats pain with explicit arousal and ventilation checks. This may include adjusted opioid use and other appropriate pain measures; it is not a nurse-selected dose change.',
       },
     ],
-    correct: 'C',
+    correct: 'D',
     takeaway:
-      'Treat pain and medication risk together. New organ dysfunction calls for an individualized regimen review, not a nurse-selected dose change.',
-    sources: ['fda-morphine-2026'],
+      'Treat the pain and the changed medication risk together. A dose, interval or route change needs an agreed rationale and monitoring plan; current wakefulness alone does not erase a preceding breathing event.',
+    sources: ['fda-morphine-2026', 'apsf-monitoring'],
   },
   {
     id: 'med-review-rescue-priority',
@@ -197,33 +198,33 @@ const steps: RemediationStep[] = [
     options: [
       {
         id: 'A',
-        text: 'Give naloxone under protocol, then wait for its effect before supporting breathing.',
+        text: 'Prioritize obtaining and giving naloxone while the second nurse provides oxygen and watches for a respiratory response before assisted ventilation.',
         explanation:
-          'An antidote must not delay ventilation support when breathing is inadequate.',
+          'Naloxone is important, but inadequate breathing already requires support. Oxygen delivery and waiting for reversal cannot substitute for ventilation; the available team can support breathing while obtaining and administering the antagonist.',
       },
       {
         id: 'B',
-        text: 'Activate emergency help, support airway and ventilation, and give naloxone under the emergency protocol.',
+        text: 'Activate emergency help and support airway and ventilation now, while the second nurse prepares and gives naloxone under the emergency protocol.',
         explanation:
-          'With a pulse and inadequate breathing, prompt ventilation support and opioid reversal address the immediate threat.',
+          'With a definite pulse and ineffective breathing, trained ventilation support and emergency activation should proceed immediately. Naloxone can address the opioid component in parallel; do not interrupt or postpone support to obtain it.',
       },
       {
         id: 'C',
-        text: 'Apply more oxygen and obtain a blood gas before deciding whether assisted ventilation is needed.',
+        text: 'Position the airway, provide oxygen and obtain an urgent blood gas, using the measured gas impairment to decide whether assisted ventilation is required.',
         explanation:
-          'Testing must not delay support of breathing in this presentation.',
+          'A blood gas can guide subsequent care, but clinical evidence of ineffective breathing and unresponsiveness is sufficient to act now. Testing must not become a prerequisite for airway and breathing support.',
       },
       {
         id: 'D',
-        text: 'Arrange urgent monitored transport and defer airway support to the receiving team.',
+        text: 'Begin chest compressions with ventilations for suspected arrest while the second nurse activates emergency help and prepares naloxone under the protocol.',
         explanation:
-          'The bedside team must address inadequate breathing immediately while arranging further care.',
+          'The case explicitly establishes a definite pulse, so the immediate problem is ineffective breathing rather than confirmed cardiac arrest. Support ventilation and reassess circulation; if the pulse is lost, follow the cardiac-arrest pathway.',
       },
     ],
     correct: 'B',
     takeaway:
-      'Respond to the patient’s breathing now. Emergency activation, ventilation support, and reversal can proceed together within training and protocol.',
-    sources: ['aha-opioid-2025'],
+      'A pulse-present respiratory emergency needs immediate breathing support. Coordinate trained airway/ventilation care, emergency activation and naloxone without waiting for a test or antidote response.',
+    sources: ['aha-opioid-2025', 'aha-adult-bls-2025'],
   },
   {
     id: 'med-review-recurrent-sedation',
@@ -232,38 +233,39 @@ const steps: RemediationStep[] = [
     skill: 'evaluate_outcomes',
     level: 'challenge',
     context:
-      'Morgan became alert and breathed 14/min after naloxone and supportive care. Forty minutes later, Morgan again drifts off and is breathing 7/min. No additional opioid has been administered. The nurse confirms the respiratory change at the bedside.',
-    prompt: 'Which interpretation should guide the next response?',
+      'Morgan became alert and breathed 14/min after naloxone and supportive care. Forty minutes later, Morgan again drifts off and is breathing shallowly at 7/min. No additional opioid has been administered, and SpO₂ is 97% on oxygen. The team is reassessing and supporting breathing at the bedside.',
+    prompt:
+      'Which working explanation best fits the recurrence and should remain central to the reassessment?',
     options: [
       {
         id: 'A',
-        text: 'The recurrent sedation is most consistent with naloxone-related withdrawal and needs symptom relief first.',
+        text: 'A new pulmonary complication such as aspiration is now the leading explanation, since the earlier naloxone response addressed the opioid contribution.',
         explanation:
-          'Withdrawal can occur, but recurrent depressed breathing calls for renewed respiratory support and assessment.',
+          'Aspiration or another pulmonary problem may need assessment, but initial reversal does not establish that the opioid effect has ended. Recurrence of a similar low-arousal, slow-breathing pattern remains consistent with ongoing opioid exposure.',
       },
       {
         id: 'B',
-        text: 'The earlier improvement makes an opioid contribution less likely, so the team should focus on another cause first.',
+        text: 'The kidney-related acute illness is now the main cause of reduced arousal, with the slow breathing more likely secondary to a metabolic change.',
         explanation:
-          'An initial reversal does not exclude recurrence; other causes can be evaluated alongside urgent support.',
+          'Metabolic contributors should be considered, especially with kidney dysfunction. They do not explain away the response-and-recurrence pattern or establish that opioid effects are no longer contributing; continue a differential assessment alongside respiratory support.',
       },
       {
         id: 'C',
-        text: 'The lack of another opioid dose makes postoperative sleep the leading explanation for the slower breathing.',
+        text: 'Postoperative upper-airway obstruction is now the main explanation, because normal breathing after reversal and no further opioid dose favor a separate airway problem.',
         explanation:
-          'Drug effects can outlast reversal, so another administered dose is not required for recurrence.',
+          'Airway obstruction can coexist and must be assessed. However, another administered dose is not required for opioid-related depression to recur, and the initial improvement does not prove complete or sustained reversal.',
       },
       {
         id: 'D',
-        text: 'Opioid effects may have outlasted naloxone; support breathing and reassess urgently under the emergency protocol.',
+        text: 'The opioid effect may be lasting longer than the antagonist effect, allowing ventilatory impairment to recur even without another opioid dose.',
         explanation:
-          'Naloxone may wear off before the opioid effect does, requiring continued observation and further treatment.',
+          'Naloxone can wear off while clinically important opioid effects remain. Continue breathing support and urgent reassessment; the emergency team should base further treatment and observation on sustained breathing recovery, exposure history and ongoing risk.',
       },
     ],
     correct: 'D',
     takeaway:
-      'A brief response is not sustained recovery. Follow arousal and ventilation over time after reversal.',
-    sources: ['naloxone-label', 'aha-opioid-2025'],
+      'An initial reversal is evidence of response, not proof of sustained recovery. Reassess recurrent sedation and ventilation, consider coexisting causes, and individualize further treatment and observation.',
+    sources: ['naloxone-injection-label', 'aha-opioid-2025'],
   },
   {
     id: 'med-review-transfer-sedatives',
@@ -272,38 +274,39 @@ const steps: RemediationStep[] = [
     skill: 'prioritize_hypotheses',
     level: 'advanced',
     context:
-      'A different patient, Avery, is recovering from a fracture repair and has obstructive sleep apnea. Avery received an opioid and later lorazepam for anxiety. The counted respiratory rate is 12/min, but the nurse observes repeated pauses and shallow breaths during sleep. SpO₂ is 96% on supplemental oxygen, and Avery is much harder to awaken than at handoff. Blood pressure is near baseline and no new focal neurologic deficit is found.',
-    prompt: 'Which explanation should lead the team’s immediate assessment?',
+      'Avery, a different patient recovering from fracture repair, has obstructive sleep apnea and received an opioid followed by lorazepam for anxiety. New drowsiness and shallow breathing developed while SpO₂ remained 96% on oxygen. The team provided airway/breathing support and naloxone under protocol. Arousal and breath depth improved partly, but Avery still breathes shallowly when awake and has recurrent snoring pauses when asleep. Repositioning the airway briefly improves airflow, and blood pressure is near baseline. The team continues respiratory support and diagnostic assessment.',
+    prompt:
+      'Which working explanation best accounts for the partial response and the remaining findings?',
     options: [
       {
         id: 'A',
-        text: 'Combined sedative effects with sleep-disordered breathing are impairing ventilation despite the spot-check rate.',
+        text: 'A mixed opioid, nonopioid-sedation and upper-airway problem remains likely; partial reversal supports an opioid contribution without establishing a complete or single-cause explanation.',
         explanation:
-          'The medication combination, reduced arousal, pauses, and sleep apnea create a coherent high-risk pattern.',
+          'The naloxone response supports an opioid component, while lorazepam exposure and position-responsive sleep pauses support continuing nonopioid and obstructive concerns. Persistent opioid effects may also remain; naloxone does not ordinarily reverse benzodiazepine sedation or replace assessment and support for sleep-related obstruction.',
       },
       {
         id: 'B',
-        text: 'Postoperative pulmonary embolism best explains the oxygen requirement and reduced responsiveness.',
+        text: 'Persistent opioid-driven central depression is the leading process, with the remaining pauses best explained by incomplete reversal rather than a separate airway contribution.',
         explanation:
-          'Pulmonary embolism remains possible, but the observed pauses and medication-linked sedation more directly support ventilatory impairment.',
+          'Incomplete opioid reversal is possible, but treating it as the sole explanation discounts the position-responsive snoring pauses, sleep apnea and nonopioid sedative exposure. Keep those mechanisms in the working assessment while supporting breathing.',
       },
       {
         id: 'C',
-        text: 'Expected recovery from sleep loss best explains the difficult arousal while the respiratory rate remains near normal.',
+        text: 'Sleep-apnea-related obstruction is now the main process, since the improved arousal after naloxone suggests that the medication-related component has been adequately addressed.',
         explanation:
-          'A single counted rate can miss pauses and shallow breathing; new difficult arousal requires assessment.',
+          'Obstruction is supported by the sleep-related, position-responsive pauses. Partial improvement does not establish that opioid depression has ended, and benzodiazepine sedation may remain; airway improvement alone cannot demonstrate adequate sustained ventilation.',
       },
       {
         id: 'D',
-        text: 'Pain-related splinting best explains the shallow breathing, so another analgesic dose should lead the response.',
+        text: 'Postoperative pulmonary gas-exchange impairment is now the main process, with supplemental oxygen concealing its severity and the reduced arousal accounting for the pauses.',
         explanation:
-          'Pain may contribute, but adding opioid before evaluating the sedation and pauses could worsen the immediate breathing problem.',
+          'A pulmonary complication remains possible, but it does not as directly explain the medication timing, partial naloxone response and position-responsive sleep pauses. Oxygen saturation alone cannot separate these mechanisms or establish adequate ventilation.',
       },
     ],
     correct: 'A',
     takeaway:
-      'Transfer the reasoning to a new patient: medication combinations and breathing quality can matter more than one reassuring number.',
-    sources: ['fda-benzodiazepines', 'apsf-monitoring'],
+      'Use response to treatment as one piece of evidence. Partial opioid reversal can coexist with persistent opioid effects, nonopioid sedation and upper-airway obstruction; continue support while testing the working explanation.',
+    sources: ['fda-benzodiazepines', 'apsf-monitoring', 'aha-opioid-2025'],
   },
   {
     id: 'med-review-transfer-plan',
@@ -312,38 +315,39 @@ const steps: RemediationStep[] = [
     skill: 'generate_solutions',
     level: 'advanced',
     context:
-      'Following urgent assessment and care, Avery is awake and breathing adequately. Pain with movement is 7/10. The next handoff must address ongoing pain, the earlier breathing pauses, the opioid–lorazepam exposure, and the patient’s sleep apnea. The team is deciding what needs to be settled before routine care resumes.',
-    prompt: 'Which handoff plan best addresses both continuing needs?',
+      'Following further team assessment and care, Avery is awake and breathing adequately. Pain is 2/10 at rest but 7/10 with movement and is limiting mobilization. The earlier episode involved opioid–lorazepam exposure and sleep-related breathing pauses. Avery’s usual prescribed sleep-apnea support is available, but the next analgesia, sleep and observation plans have not been agreed. The prescriber and bedside team are preparing the handoff.',
+    prompt:
+      'Which proposed handoff plan best balances functional pain relief with the unresolved respiratory risks?',
     options: [
       {
         id: 'A',
-        text: 'Resume the previous PRN regimen and ask the next nurse to report another fall in oxygen saturation.',
+        text: 'Hold lorazepam, request a lower opioid dose, and use continuous oxygen saturation with pain scores to guide subsequent doses and readiness for mobilization.',
         explanation:
-          'The prior regimen and saturation-only trigger do not adequately address the earlier sedation and pauses.',
+          'Reducing sedative exposure and reviewing opioid use are relevant. However, saturation on oxygen and pain scores do not adequately assess ventilation or arousal; the previous episode requires explicit respiratory reassessment and escalation criteria.',
       },
       {
         id: 'B',
-        text: 'Withhold further analgesia until morning and prioritize uninterrupted sleep with the existing anxiolytic order.',
+        text: 'Use nonopioid analgesia with the usual sleep-apnea support, reserving additional breathing reassessment for new drowsiness or a fall in oxygen saturation.',
         explanation:
-          'This leaves pain untreated and does not reassess the sedative combination that may have contributed.',
+          'Nonopioid measures and the prescribed sleep plan can help, but waiting for a new warning sign does not provide a proactive monitoring plan. Pain-limited movement also needs reassessment rather than an assumption that one approach will be sufficient.',
       },
       {
         id: 'C',
-        text: 'Agree on a revised analgesia and sedative plan with the prescriber, plus explicit breathing, arousal, and escalation checks.',
+        text: 'Agree a multimodal pain and sedative plan, a sleep-related airway strategy, and explicit arousal/ventilation monitoring and escalation criteria before further opioid use.',
         explanation:
-          'The handoff needs an agreed risk-aware medication plan and observable reassessment criteria while pain is still treated.',
+          'The plan must address functional pain relief, medication interaction and sleep-related obstruction together. An agreed team strategy should specify reassessment and escalation rather than relying on oxygen saturation, a lower dose or sleep-apnea support alone.',
       },
       {
         id: 'D',
-        text: 'Change to oral medication at the same planned intervals and return to routine observations once pain improves.',
+        text: 'Use the usual sleep-apnea support with a lower opioid dose, returning to routine observations when the pain score and spot respiratory rate improve.',
         explanation:
-          'A route change and pain improvement do not establish that the previous breathing risk has been addressed.',
+          'Sleep-apnea support may address obstruction, but it does not establish that central drug-related ventilatory depression has resolved. A pain score and single respiratory rate are insufficient criteria for ending enhanced assessment after this episode.',
       },
     ],
     correct: 'C',
     takeaway:
-      'A safe plan carries the explanation forward: what changed, what the team revised, and what findings trigger reassessment.',
-    sources: ['fda-benzodiazepines', 'aha-opioid-2025'],
+      'A complete handoff connects the risks to the plan: pain during activity, interacting sedatives, breathing during sleep, how ventilation and arousal will be assessed, and which changes trigger escalation.',
+    sources: ['fda-benzodiazepines', 'apsf-monitoring', 'aha-opioid-2025'],
   },
   {
     id: 'med-review-delayed-new-patient',
@@ -352,39 +356,39 @@ const steps: RemediationStep[] = [
     skill: 'analyze_cues',
     level: 'challenge',
     context:
-      'At a later practice session, consider a new patient, Ellis, who is receiving morphine for severe pain. Creatinine has doubled over two days. Ellis was conversational at 08:00, but at 10:00 repeatedly falls asleep mid-sentence and breathes shallowly at 8/min. SpO₂ is 97% on oxygen. The latest morphine dose was given under an unchanged order.',
+      'At a later practice session, consider Ellis, a new patient receiving morphine for severe pain. Creatinine has doubled over two days. Ellis was conversational at 08:00, but at 10:00 repeatedly falls asleep mid-sentence and breathes shallowly at 8/min. SpO₂ is 97% on oxygen, and the latest morphine dose was given under an unchanged order. The nurse has requested urgent bedside assessment.',
     prompt:
-      'Which statement best supports the nurse’s escalation during rounds?',
+      'Which interpretation best connects the changes during that assessment?',
     options: [
       {
         id: 'A',
-        text: 'The unchanged order and maintained saturation favor routine postoperative fatigue; the kidney trend can be reviewed separately.',
+        text: 'The timing favors a usual peak-dose effect alongside reduced intake, with the stable saturation making a major change in opioid effect less likely.',
         explanation:
-          'The medication, kidney, and breathing findings need to be interpreted together rather than separating the renal change.',
+          'Timing after a dose can fit an opioid effect, but the new severity and kidney trend make it unsafe to assume usual exposure. Supplemental oxygen may maintain saturation while ventilation deteriorates.',
       },
       {
         id: 'B',
-        text: 'Declining renal function may be increasing morphine exposure; the new arousal and breathing changes need urgent assessment despite the saturation.',
+        text: 'Changed morphine and active-metabolite exposure may be contributing to ventilatory impairment; the kidney, arousal and breathing trends matter despite the maintained saturation.',
         explanation:
-          'The linked trends support concern for medication-associated ventilatory impairment and justify timely bedside escalation.',
+          'Kidney dysfunction can alter morphine pharmacokinetics and allow active metabolite accumulation. The linked changes support concern for opioid-associated ventilatory impairment, not a proven sole cause; assess airway, ventilation and other contributors promptly.',
       },
       {
         id: 'C',
-        text: 'The oxygen requirement is the main evidence of impaired gas exchange; increasing oxygen should precede review of the morphine response.',
+        text: 'An acute pulmonary gas-exchange problem is the leading explanation, with the oxygen response more informative initially than the medication and arousal pattern.',
         explanation:
-          'Oxygen alone does not address slow shallow breathing or reduced arousal.',
+          'Pulmonary complications remain possible, but slow shallow breathing and difficult arousal after morphine more directly raise a ventilation concern. Oxygen response alone cannot assess carbon dioxide clearance or medication effect.',
       },
       {
         id: 'D',
-        text: 'The renal change most directly explains reduced alertness; reviewing fluid balance should take priority over the respiratory findings.',
+        text: 'The kidney change favors a metabolic explanation for reduced alertness, with the respiratory pattern best interpreted after current fluid and laboratory findings are clarified.',
         explanation:
-          'Renal dysfunction is important, but the immediate breathing change must not be deferred while its cause is investigated.',
+          'Kidney-related metabolic abnormalities belong in the differential, but they do not justify separating or postponing assessment of the current breathing problem. Interpret medication exposure, airway and metabolic findings together while supporting the patient.',
       },
     ],
     correct: 'B',
     takeaway:
-      'Use an unfamiliar patient to recheck the reasoning: changed clearance, changed arousal, and changed breathing can outweigh a stable saturation.',
-    sources: ['fda-morphine-2026', 'apsf-monitoring'],
+      'Connect clearance, arousal and ventilation in the unfamiliar patient. The pattern supports an urgent working concern; it does not prove that medication is the only cause or that a good SpO₂ means adequate breathing.',
+    sources: ['fda-morphine-2026', 'fda-m6g-pharmacology', 'apsf-monitoring'],
   },
 ]
 

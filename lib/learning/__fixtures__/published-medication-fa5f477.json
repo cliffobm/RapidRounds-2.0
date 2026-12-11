@@ -1,0 +1,128 @@
+{
+  "format": "rapidrounds-published-medication-fixtures-v1",
+  "sourceCommit": "fa5f477e3303675a4ed246fe5ec75515448e1f96",
+  "synthetic": true,
+  "packId": "medication-safety",
+  "sourcePath": "lib/learning/remediation.ts",
+  "publishedRevision": "med-review-1:d840cb87",
+  "publishedDecisionCount": 9,
+  "sessions": [
+    {
+      "state": "waiting",
+      "expectedPriorCorrect": 8,
+      "session": {
+        "formatVersion": 1,
+        "id": "med-review:synthetic-published-fa5f477-waiting",
+        "ownerId": null,
+        "packId": "medication-safety",
+        "revision": "med-review-1:d840cb87",
+        "startedAt": "2026-12-11T16:00:00.000Z",
+        "updatedAt": "2026-12-11T16:08:00.000Z",
+        "answers": [
+          {
+            "itemId": "med-review-breathing-change",
+            "selected": "B",
+            "answeredAt": "2026-12-11T16:01:00.000Z"
+          },
+          {
+            "itemId": "med-review-kidney-change",
+            "selected": "D",
+            "answeredAt": "2026-12-11T16:02:00.000Z"
+          },
+          {
+            "itemId": "med-review-oxygen-ventilation",
+            "selected": "A",
+            "answeredAt": "2026-12-11T16:03:00.000Z"
+          },
+          {
+            "itemId": "med-review-regimen-reassessment",
+            "selected": "C",
+            "answeredAt": "2026-12-11T16:04:00.000Z"
+          },
+          {
+            "itemId": "med-review-rescue-priority",
+            "selected": "B",
+            "answeredAt": "2026-12-11T16:05:00.000Z"
+          },
+          {
+            "itemId": "med-review-recurrent-sedation",
+            "selected": "D",
+            "answeredAt": "2026-12-11T16:06:00.000Z"
+          },
+          {
+            "itemId": "med-review-transfer-sedatives",
+            "selected": "A",
+            "answeredAt": "2026-12-11T16:07:00.000Z"
+          },
+          {
+            "itemId": "med-review-transfer-plan",
+            "selected": "C",
+            "answeredAt": "2026-12-11T16:08:00.000Z"
+          }
+        ],
+        "dueAt": "2026-12-12T16:08:00.000Z"
+      }
+    },
+    {
+      "state": "completed",
+      "expectedPriorCorrect": 9,
+      "session": {
+        "formatVersion": 1,
+        "id": "med-review:synthetic-published-fa5f477-completed",
+        "ownerId": null,
+        "packId": "medication-safety",
+        "revision": "med-review-1:d840cb87",
+        "startedAt": "2026-12-11T16:00:00.000Z",
+        "updatedAt": "2026-12-12T16:08:00.000Z",
+        "answers": [
+          {
+            "itemId": "med-review-breathing-change",
+            "selected": "B",
+            "answeredAt": "2026-12-11T16:01:00.000Z"
+          },
+          {
+            "itemId": "med-review-kidney-change",
+            "selected": "D",
+            "answeredAt": "2026-12-11T16:02:00.000Z"
+          },
+          {
+            "itemId": "med-review-oxygen-ventilation",
+            "selected": "A",
+            "answeredAt": "2026-12-11T16:03:00.000Z"
+          },
+          {
+            "itemId": "med-review-regimen-reassessment",
+            "selected": "C",
+            "answeredAt": "2026-12-11T16:04:00.000Z"
+          },
+          {
+            "itemId": "med-review-rescue-priority",
+            "selected": "B",
+            "answeredAt": "2026-12-11T16:05:00.000Z"
+          },
+          {
+            "itemId": "med-review-recurrent-sedation",
+            "selected": "D",
+            "answeredAt": "2026-12-11T16:06:00.000Z"
+          },
+          {
+            "itemId": "med-review-transfer-sedatives",
+            "selected": "A",
+            "answeredAt": "2026-12-11T16:07:00.000Z"
+          },
+          {
+            "itemId": "med-review-transfer-plan",
+            "selected": "C",
+            "answeredAt": "2026-12-11T16:08:00.000Z"
+          },
+          {
+            "itemId": "med-review-delayed-new-patient",
+            "selected": "B",
+            "answeredAt": "2026-12-12T16:08:00.000Z"
+          }
+        ],
+        "dueAt": "2026-12-12T16:08:00.000Z"
+      }
+    }
+  ]
+}
