@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import publishedReviews from '../lib/learning/__fixtures__/published-remediation-db1d48f.json'
 import { getRemediationPack } from '../lib/learning/remediation-packs'
 import { remediationRecordKey } from '../lib/learning/storage'
 import { RECHECK_DELAY_MS } from '../lib/learning/remediation-pathway'
@@ -14,6 +16,88 @@ for (const packId of [
   'cardiorespiratory-deterioration',
 ] as const) {
   const pack = getRemediationPack(packId)
+  test(`${packId}: published answers are preserved before the updated questions start`, async ({
+    page,
+  }) => {
+    const previous = publishedReviews.sessions.find(
+      (entry) => entry.packId === packId
+    )!
+    const raw = JSON.stringify(previous.session)
+    const key = remediationRecordKey(packId)
+    const archiveKey = remediationRecordKey(packId, true)
+    await page.addInitScript(
+      ({ key, raw }) => {
+        if (localStorage.getItem(key) === null) localStorage.setItem(key, raw)
+      },
+      { key, raw }
+    )
+    await page.goto('/progress')
+    const card = page.getByRole('region', { name: pack.title, exact: true })
+    await expect(card.getByText('Saved version needs updating')).toBeVisible()
+    await card
+      .getByRole('link', {
+        name: 'Keep previous work and update →',
+        exact: true,
+      })
+      .click()
+    await expect(page).toHaveURL(new RegExp(`/review/${packId}$`))
+    await expect(page.getByRole('radio')).toHaveCount(0)
+    expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(
+      raw
+    )
+    await page
+      .getByRole('button', {
+        name: 'Keep old copy and start updated review',
+        exact: true,
+      })
+      .click()
+    await expect(
+      page.getByRole('heading', { name: pack.steps[0]!.prompt, exact: true })
+    ).toBeVisible()
+    const saved = await page.evaluate(
+      ({ key, archiveKey }) => ({
+        current: JSON.parse(localStorage.getItem(key)!),
+        archive: JSON.parse(localStorage.getItem(archiveKey)!),
+      }),
+      { key, archiveKey }
+    )
+    expect(saved.current.revision).toBe(pack.revision)
+    expect(saved.current.revision).not.toBe(previous.publishedRevision)
+    expect(saved.current.answers).toEqual([])
+    expect(saved.current.dueAt).toBeNull()
+    expect(saved.archive).toHaveLength(1)
+    expect(saved.archive[0].raw).toBe(raw)
+    const first = pack.steps[0]!
+    await page
+      .getByRole('radio', {
+        name: first.options.find((option) => option.id === first.correct)!.text,
+        exact: true,
+      })
+      .check()
+    await page
+      .getByRole('button', { name: 'Submit answer', exact: true })
+      .click()
+    await page.getByRole('link', { name: '← Progress', exact: true }).click()
+    await expect(
+      page
+        .getByRole('region', { name: pack.title, exact: true })
+        .getByText('1 of 9 decisions completed.', { exact: true })
+    ).toBeVisible()
+    const downloaded = page.waitForEvent('download')
+    await page
+      .getByRole('button', { name: 'Export progress', exact: true })
+      .click()
+    const download = await downloaded
+    const file = await download.path()
+    expect(file).not.toBeNull()
+    const exported = JSON.parse(await readFile(file!, 'utf8'))
+    const review = exported.browserOnlyReviews.find(
+      (entry: { packId: string }) => entry.packId === packId
+    )
+    expect(review.session.revision).toBe(pack.revision)
+    expect(review.session.answers).toHaveLength(1)
+    expect(review.archives[0].raw).toBe(raw)
+  })
   test(`${packId}: phone entry, explanation, resume and matching case link`, async ({
     page,
   }) => {

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as legacy from './remediation'
 import { getRemediationPack } from './remediation-packs'
+import published from './__fixtures__/published-remediation-db1d48f.json'
 import type { RemediationPackId } from './remediation-types'
 import {
   answerRemediationStep,
@@ -14,6 +15,7 @@ import {
   remediationSummary,
   RECHECK_DELAY_MS,
   saveRemediationSession,
+  type RemediationSession,
 } from './remediation-pathway'
 import {
   currentLearnerScope,
@@ -56,6 +58,98 @@ afterEach(() => {
 })
 
 describe('independent browser-only remediation pathways', () => {
+  it.each(
+    published.sessions.flatMap((fixture) => [
+      { ...fixture, completedRecheck: false },
+      { ...fixture, completedRecheck: true },
+    ])
+  )(
+    'preserves published db1d48f answers and version-bound timing for $packId (completed recheck: $completedRecheck)',
+    (fixture) => {
+      expect(published.sourceCommit).toBe(
+        'db1d48fd898d99e8cb253ddda810a89fcae22af8'
+      )
+      expect(published.synthetic).toBe(true)
+      expect(fixture.session.ownerId).toBeNull()
+      expect(fixture.session.answers).toHaveLength(8)
+      expect(fixture.expectedPriorCorrect).toBe(8)
+      expect(
+        Date.parse(fixture.session.dueAt) -
+          Date.parse(fixture.session.updatedAt)
+      ).toBe(RECHECK_DELAY_MS)
+      const packId = fixture.packId as RemediationPackId
+      const pack = getRemediationPack(packId)
+      expect(pack.revision).not.toBe(fixture.publishedRevision)
+      const retained = {
+        ...fixture.session,
+        ownerId: 'tester-A',
+        ...(fixture.completedRecheck
+          ? {
+              updatedAt: fixture.session.dueAt,
+              answers: [
+                ...fixture.session.answers,
+                {
+                  itemId: fixture.publishedRecheck.itemId,
+                  selected: fixture.publishedRecheck.correct,
+                  answeredAt: fixture.session.dueAt,
+                },
+              ],
+            }
+          : {}),
+      } as RemediationSession
+      expect(retained.answers).toHaveLength(fixture.completedRecheck ? 9 : 8)
+      const raw = JSON.stringify(retained)
+      const key = remediationRecordKey(packId)
+      learnerStorage('tester-A').setItem(key, raw)
+      expect(readRemediationSession(packId, raw)).toBeNull()
+      expect(loadRemediationSession(packId)).toBeNull()
+      expect(remediationStorageNeedsRecovery(packId)).toBe(true)
+      expect(nextRemediationStep(packId, retained, retained.dueAt!)).toBeNull()
+      expect(() =>
+        remediationSummary(packId, retained, retained.dueAt!)
+      ).toThrow('current pack')
+      expect(saveRemediationSession(packId, retained)).toBe(false)
+      expect(learnerStorage('tester-A').getItem(key)).toBe(raw)
+
+      const restartedAt = '2026-12-13T12:00:00.000Z'
+      const fresh = recoverRemediationSession(packId, restartedAt)!
+      expect(fresh).not.toBeNull()
+      expect(fresh.id).not.toBe(retained.id)
+      expect(fresh.revision).toBe(pack.revision)
+      expect(fresh.answers).toEqual([])
+      expect(fresh.dueAt).toBeNull()
+      expect(loadRemediationArchive(packId)).toEqual([
+        { archivedAt: restartedAt, raw },
+      ])
+      expect(remediationSummary(packId, fresh, restartedAt)).toMatchObject({
+        earned: 0,
+        possible: 0,
+        recheck: 'pending',
+        complete: false,
+        dueAt: null,
+      })
+      expect(nextRemediationStep(packId, fresh, restartedAt)?.id).toBe(
+        pack.steps[0]!.id
+      )
+      const answeredAt = '2026-12-13T12:01:00.000Z'
+      const first = answerRemediationStep(
+        packId,
+        fresh,
+        pack.steps[0]!.correct,
+        answeredAt
+      )!
+      expect(saveRemediationSession(packId, first)).toBe(true)
+      expect(remediationSummary(packId, first, answeredAt)).toMatchObject({
+        earned: 1,
+        possible: 1,
+        recheck: 'pending',
+        dueAt: null,
+      })
+      expect(loadRemediationArchive(packId)).toEqual([
+        { archivedAt: restartedAt, raw },
+      ])
+    }
+  )
   it('delegates medication without changing its record, revision, keys or retained answers', () => {
     const saved = legacy.newRemediationSession(start)
     const first = legacy.answerRemediationStep(

@@ -17,27 +17,27 @@ const steps: RemediationStep[] = [
     options: [
       {
         id: 'A',
-        text: 'The unchanged saturation suggests the earlier respiratory treatment remains adequate.',
+        text: 'The maintained saturation favors stable gas exchange, with the faster breathing reflecting the stress of infection.',
         explanation:
-          'The same saturation now requires more oxygen. It cannot establish a stable response when breathing effort and respiratory rate are increasing.',
+          'Infection can increase respiratory demand, but the same saturation now requires more oxygen and greater effort. These changes do not establish stable gas exchange or a satisfactory response.',
       },
       {
         id: 'B',
-        text: 'The stable blood pressure makes a perfusion check more useful than another breathing assessment.',
+        text: 'The increased oxygen requirement favors a delivery-device problem, with the stable pressure supporting equipment checks first.',
         explanation:
-          'Perfusion should also be assessed, but a stable pressure does not explain or reduce the urgency of a worsening breathing pattern.',
+          'Check the delivery system during assessment, but do not attribute new tachypnea and accessory-muscle use to equipment before assessing Rowan. Stable pressure does not reduce the urgency of a breathing change.',
       },
       {
         id: 'C',
-        text: 'Maintaining the same saturation now requires more oxygen and greater breathing effort.',
+        text: 'The same saturation now requires more oxygen and greater breathing effort, indicating a worsening respiratory trend.',
         explanation:
           'Increasing support together with tachypnea and accessory-muscle use indicates a concerning respiratory trend. Reassess the patient and escalate according to the findings and local pathway.',
       },
       {
         id: 'D',
-        text: 'The oxygen increase should be judged by the next saturation before reassessing the patient.',
+        text: 'The maintained saturation favors an adequate response to the oxygen increase, with respiratory rate as the later response check.',
         explanation:
-          'The new work of breathing already warrants bedside assessment. Waiting only for another saturation reading misses information about respiratory effort and fatigue.',
+          'Oxygen may improve the displayed saturation while the underlying respiratory problem worsens. The increased work of breathing is current evidence requiring reassessment, not just a later endpoint.',
       },
     ],
     correct: 'C',
@@ -57,32 +57,32 @@ const steps: RemediationStep[] = [
     options: [
       {
         id: 'A',
-        text: 'Pressure has improved, but the mental-state, skin and urine findings suggest continuing perfusion concerns.',
+        text: 'Pressure has improved, but the combined mental-state, skin and urine changes suggest continuing perfusion concerns.',
         explanation:
-          'Blood pressure is only one part of circulatory assessment. The combined end-organ and peripheral findings warrant urgent review despite the improved pressure; they do not by themselves establish the cause.',
+          'Increased vascular resistance can preserve measured pressure despite inadequate cardiac output and organ flow. The combined mental-state, skin and urine findings warrant urgent review, although they do not establish the cause.',
       },
       {
         id: 'B',
-        text: 'Circulation has recovered; the urine output can be reviewed after the next routine laboratory collection.',
+        text: 'The pressure response favors restored perfusion, with the low urine output representing a delayed kidney response.',
         explanation:
           'Kidney response can lag, but new disorientation and cool clammy skin make routine deferral unsafe. Report the whole pattern rather than attributing everything to a delayed urine response.',
       },
       {
         id: 'C',
-        text: 'The low urine output indicates dehydration, so the next round should focus on increasing fluid intake.',
+        text: 'The low urine output and cool skin favor fluid depletion as the main problem to address next.',
         explanation:
-          'Low output has several causes. In a patient with cardiac dysfunction, fluid tolerance and congestion must be assessed before assuming that more fluid is the solution.',
+          'Reduced circulating volume is a possibility, but these findings do not identify it as the cause. Cardiac output and congestion also need assessment before selecting more fluid.',
       },
       {
         id: 'D',
-        text: 'The mental-state change should be investigated separately because the pressure now excludes circulatory compromise.',
+        text: 'The improved pressure favors hospital-associated delirium, with the urine trend reviewed as a separate kidney problem.',
         explanation:
-          'A neurologic differential remains important, but normal-range pressure cannot exclude impaired organ perfusion. Assess the changes together while considering competing causes.',
+          'An acute cognitive change needs a differential assessment. Separating it from simultaneous skin and urine changes prematurely loses a possible common perfusion problem; preserved pressure does not exclude impaired flow.',
       },
     ],
     correct: 'A',
     takeaway:
-      'Pressure does not directly measure blood flow through every organ. Judge circulatory recovery using the patient’s mental state, skin, urine trend and other clinical evidence together.',
+      'Increased vascular resistance can help maintain pressure even when cardiac output and organ blood flow are inadequate. Judge circulatory recovery using the mental state, skin and urine trend together, not the pressure response in isolation.',
     sources: ['acc-shock-2025', 'nice-cg187'],
   },
   {
@@ -98,74 +98,73 @@ const steps: RemediationStep[] = [
     options: [
       {
         id: 'A',
-        text: 'It indicates recovery because the rate is within the usual adult range and saturation has increased.',
+        text: 'The lower rate suggests recovery, with the carbon dioxide rise reflecting a delay in gas recovery after treatment.',
         explanation:
-          'A rate in the usual range is not reassuring when depth, alertness and gas results worsen. Oxygen saturation does not measure carbon dioxide clearance.',
+          'A delayed gas response is not a sufficient explanation for shallower breaths and declining arousal. Rising PaCO₂ with falling pH shows that carbon dioxide clearance is not keeping up with demand.',
       },
       {
         id: 'B',
-        text: 'It is a compensatory improvement because carbon dioxide retention reduces the need to breathe rapidly.',
+        text: 'The gas results favor previously unrecognized chronic carbon dioxide retention, with the lower rate reflecting rest.',
         explanation:
-          'Rising carbon dioxide with falling pH indicates inadequate clearance relative to demand, not a reduced physiologic need for ventilation.',
+          'The earlier PaCO₂ was 39 mmHg and pH was 7.40. The documented acute rise and new acidemia argue against dismissing the change as a stable, compensated chronic baseline.',
       },
       {
         id: 'C',
-        text: 'It shows that oxygen delivery is the remaining problem, so the respiratory pattern is less informative.',
+        text: 'The gas change favors greater carbon dioxide production from infection rather than reduced clearance from shallow breathing.',
         explanation:
-          'The gas trend and shallow breathing raise a ventilatory concern. Oxygen therapy alone cannot establish adequate air movement or remove retained carbon dioxide.',
+          'Infection can increase carbon dioxide production and ventilatory demand. However, shallower breaths, reduced arousal and a falling rate do not support attributing this acute trend mainly to production; effective ventilation is failing to meet demand.',
       },
       {
         id: 'D',
-        text: 'It may reflect tiring with less effective ventilation, rather than improvement in the underlying illness.',
+        text: 'The lower rate accompanies less effective ventilation, with the gas and arousal changes arguing against respiratory recovery.',
         explanation:
-          'Shallower breathing, reduced arousal and new hypercapnic acidemia indicate worsening ventilation. Respiratory fatigue is a concern requiring urgent assessment; a lower rate alone is not evidence of recovery.',
+          'The acute hypercapnic acidemia, shallow breathing and reduced arousal indicate worsening ventilation. Respiratory fatigue is a concern, not a proven sole cause, and urgent assessment is needed despite the improved saturation.',
       },
     ],
     correct: 'D',
     takeaway:
-      'Ventilation depends on effective breath volume as well as rate. Falling respiratory rate with shallow breaths, drowsiness and rising PaCO₂ can signal deterioration even while oxygen maintains SpO₂.',
+      'Shallower breaths can reduce effective alveolar ventilation, allowing PaCO₂ to rise and pH to fall. Supplemental oxygen may maintain SpO₂ while CO₂ clearance worsens; interpret the rate with depth, arousal and the gas trend.',
     sources: ['ats-respiratory-support', 'rcuk-abcde'],
   },
   {
     id: 'cardiorespiratory-review-congestion-perfusion',
     phase: 'focused',
     topicId: 'cardiorespiratory-deterioration',
-    skill: 'analyze_cues',
+    skill: 'prioritize_hypotheses',
     level: 'challenge',
     context:
       'Amara remains breathless when lying flat. Assessment now finds bilateral crackles and increased ankle swelling, alongside cool hands and low urine output. Blood pressure is 108/70 mmHg. The team is considering whether the apparently conflicting findings can share a cardiac explanation.',
-    prompt:
-      'Which explanation best connects congestion with reduced organ perfusion?',
+    prompt: 'Which working pattern should lead the team’s next assessment?',
     options: [
       {
         id: 'A',
-        text: 'The congestion favors adequate circulating flow, making a separate kidney problem the first explanation to investigate.',
+        text: 'Predominantly pulmonary congestion with recovered systemic perfusion, with oliguria reflecting delayed kidney recovery.',
         explanation:
           'Congestion does not establish effective forward blood flow. Cardiac dysfunction can contribute to both findings, although other causes of oliguria still require assessment.',
       },
       {
         id: 'B',
-        text: 'Elevated cardiac filling pressures can coexist with inadequate forward flow to the organs.',
+        text: 'Coexisting congestion and inadequate forward flow, requiring assessment of elevated filling pressures and organ perfusion.',
         explanation:
-          'Cardiac dysfunction can produce congestion while organ perfusion remains inadequate. This working pattern supports urgent reassessment; the bedside findings alone do not prove one diagnosis or treatment.',
+          'Cardiac dysfunction can raise upstream filling pressures while limiting effective forward flow. This pattern connects congestion with impaired perfusion, but the cause and treatment still need clinical assessment.',
       },
       {
         id: 'C',
-        text: 'The reduced urine output favors fluid depletion, making further volume replacement the leading strategy to discuss.',
+        text: 'Predominantly fluid depletion with dependent edema, with reduced preload driving the low kidney perfusion.',
         explanation:
-          'Oliguria cannot establish fluid responsiveness. New respiratory and congestion findings are important when deciding whether additional fluid could help or harm.',
+          'Fluid depletion can coexist with edema, but there is no new loss history here, and worsening orthopnea, crackles and swelling point toward congestion. Low output does not establish that additional fluid will help.',
       },
       {
         id: 'D',
-        text: 'The maintained pressure favors adequate organ flow, making the congestion the main unresolved problem to address.',
+        text: 'An intrinsic kidney process causing fluid retention, with maintained pressure favoring recovery of cardiac perfusion.',
         explanation:
-          'Compensatory mechanisms can preserve measured pressure despite impaired perfusion. Do not downgrade concern when mental-state, skin and urine findings remain abnormal.',
+          'A primary kidney problem remains possible, but the observations do not establish it. Known cardiac dysfunction and the combined congestion/perfusion pattern deserve a connected assessment; pressure alone cannot establish recovered cardiac flow.',
       },
     ],
     correct: 'B',
     takeaway:
-      'A patient can be congested and poorly perfused at the same time. Low output does not predict fluid responsiveness. A trained team may assess stroke-volume change during a reversible preload change, then weigh the response against lung tolerance before deciding about fluid.',
-    sources: ['acc-shock-2025', 'ssc-2026-dynamic'],
+      'Elevated filling pressures can drive pulmonary or peripheral congestion while effective forward flow remains inadequate. Assess both processes rather than treating fluid accumulation as evidence of adequate organ perfusion.',
+    sources: ['acc-shock-2025'],
   },
   {
     id: 'cardiorespiratory-review-urgent-breathing-response',
@@ -179,7 +178,7 @@ const steps: RemediationStep[] = [
     options: [
       {
         id: 'A',
-        text: 'Obtain a repeat arterial gas and wait for the result before deciding whether breathing support is necessary.',
+        text: 'Call the reviewing clinician, obtain a repeat gas and use its result to decide the required level of breathing support.',
         explanation:
           'Further testing may guide treatment, but it must not delay a response to clinically inadequate breathing and reduced responsiveness.',
       },
@@ -191,15 +190,15 @@ const steps: RemediationStep[] = [
       },
       {
         id: 'C',
-        text: 'Increase oxygen until saturation reaches 100%, then reassess whether the shallower breathing has improved.',
+        text: 'Reposition Rowan, check oxygen delivery and use the saturation response to determine whether airway assistance is needed.',
         explanation:
-          'A saturation target is individualized, and increasing oxygen alone does not correct inadequate ventilation. It cannot replace immediate airway and breathing assessment and support.',
+          'Positioning and oxygen checks may help during the response. However, saturation on oxygen cannot establish adequate ventilation; poor expansion and reduced arousal already require immediate airway and breathing assessment and support.',
       },
       {
         id: 'D',
-        text: 'Arrange monitored transport to a higher level of care and leave breathing support to the receiving team.',
+        text: 'Arrange urgent monitored transfer and use serial saturation and respiratory-rate readings to detect a need for airway assistance.',
         explanation:
-          'Higher-level care may be needed, but transfer arrangements do not remove the bedside team’s responsibility to respond to the current airway and breathing threat.',
+          'Transfer may be needed, but clinically inadequate breathing is already present. Monitoring and transport preparation must occur alongside immediate bedside support, not act as a gate to it.',
       },
     ],
     correct: 'B',
@@ -211,77 +210,77 @@ const steps: RemediationStep[] = [
     id: 'cardiorespiratory-review-reconsider-fluid-plan',
     phase: 'priority',
     topicId: 'cardiorespiratory-deterioration',
-    skill: 'prioritize_hypotheses',
+    skill: 'generate_solutions',
     level: 'advanced',
     context:
-      'A further prescribed fluid bag for Amara was planned before the new lung findings. Before starting it, the nurse finds increasing breathlessness, a new oxygen requirement and persistent low urine output. Blood pressure is 110/68 mmHg. The clinician has not yet been told about the respiratory change.',
+      'Amara’s pressure briefly rose after initial clinician-directed treatment but is now 96/60 mmHg. Cool clammy hands and low urine output persist. Crackles have increased and more oxygen is needed. The clinician is at the bedside reviewing a further fluid prescription. A repeated, technically adequate dynamic assessment shows little stroke-volume increase with a reversible preload change. The team must address persistent hypoperfusion while limiting further respiratory harm.',
     prompt:
-      'Which response takes priority before carrying out the earlier fluid plan?',
+      'Which proposal should the nurse bring to the team’s next resuscitation decision?',
     options: [
       {
         id: 'A',
-        text: 'Start the planned bag and judge its effect from the next urine total before notifying the clinician.',
+        text: 'Request a smaller repeat fluid challenge, using the earlier pressure rise and persistent oliguria to justify further volume.',
         explanation:
-          'The plan predates a material change in respiratory status. Automatically administering more fluid could add harm and delay an individualized reassessment.',
+          'A small challenge may be appropriate in selected patients, but the present assessment suggests little flow benefit and worsening lung tolerance. An earlier transient pressure rise and low urine output do not outweigh those new findings.',
       },
       {
         id: 'B',
-        text: 'Request a smaller fluid bag without communicating the new oxygen requirement or lung findings.',
+        text: 'Request decongestion as the next treatment, using the increased crackles and oxygen need to prioritize fluid removal over circulatory support.',
         explanation:
-          'A smaller unexamined version of the old plan does not resolve the competing concerns. The clinician needs the new breathing, congestion and perfusion evidence.',
+          'Congestion may need treatment, but choosing fluid removal as the next dominant strategy does not address the persistent hypoperfusion. The mechanism and support needs require integrated clinical review before that balance is decided.',
       },
       {
         id: 'C',
-        text: 'Seek urgent clinical reassessment of breathing, perfusion and fluid tolerance before starting the bag.',
+        text: 'Request a revised hemodynamic plan for persistent hypoperfusion, considering limited flow response to preload alongside worsening respiratory tolerance.',
         explanation:
-          'Escalate the changed findings and clarify the prescription before administration, while assessing and supporting the patient under local protocol. The next plan must weigh possible hypoperfusion against respiratory harm.',
+          'Further preload may add congestion with little stroke-volume gain when the measured flow response is limited. Persistent hypoperfusion still needs urgent treatment: request assessment of its mechanism and circulatory support options, with further fluid individualized by the treating team.',
       },
       {
         id: 'D',
-        text: 'Replace the fluid prescription with a diuretic request based only on the new oxygen requirement.',
+        text: 'Request chest imaging and a repeat blood gas before revising the resuscitation plan, to distinguish edema from other pulmonary causes.',
         explanation:
-          'Congestion is a concern, but a treatment decision needs a wider assessment of the mechanism and current perfusion. One finding does not justify substituting a new treatment plan.',
+          'These investigations can help distinguish causes and should proceed as indicated. They need not be completed before the team responds to current hypoperfusion and poor fluid tolerance or revisits the proposed fluid strategy.',
       },
     ],
     correct: 'C',
     takeaway:
-      'Recheck whether an earlier order still fits the current patient. Respiratory deterioration during a perfusion problem calls for urgent individualized review, not an automatic fluid increase or a nurse-selected replacement.',
-    sources: ['nice-cg174', 'nice-ng253'],
+      'Separate fluid responsiveness, fluid tolerance and the need to improve perfusion. A reversible preload change with measured flow response can inform the first question; it does not settle the other two. Limited response plus worsening breathing calls for a revised team plan, not automatic fluid or fluid removal.',
+    sources: ['nice-cg174', 'acc-shock-2025'],
   },
   {
     id: 'cardiorespiratory-review-transfer-copd',
     phase: 'transfer',
     topicId: 'cardiorespiratory-deterioration',
     skill: 'generate_solutions',
-    level: 'advanced',
+    level: 'challenge',
     context:
-      'Nadia, a different patient, is admitted with a COPD exacerbation and previous hypercapnic respiratory failure. SpO₂ is within the documented individual target on controlled oxygen. Nadia is now newly drowsy and breathing more shallowly. An earlier arterial gas was acceptable for Nadia, but no gas has been checked since this change.',
+      'Nadia, a different patient with a COPD exacerbation and previous hypercapnic respiratory failure, is newly drowsy with shallower breathing. SpO₂ remains within the individual prescribed target on controlled oxygen. Blood glucose is 112 mg/dL. No sedating medicine has been given. An admission arterial gas showed compensated hypercapnia consistent with the previous baseline; no gas has been checked since the new drowsiness.',
     prompt:
-      'Which plan best addresses the change despite the in-target saturation?',
+      'Which plan best determines whether the compensated baseline has changed to acute ventilatory failure?',
     options: [
       {
         id: 'A',
-        text: 'Reassess breathing and arousal, obtain urgent review and repeat blood-gas assessment under the pathway.',
+        text: 'Request urgent bedside review and repeat blood-gas assessment, interpreting current pH and PaCO₂ against Nadia’s baseline.',
         explanation:
-          'A target SpO₂ does not assess carbon dioxide or pH. New drowsiness and shallow breathing require urgent assessment, including blood gases as indicated, to guide oxygen and ventilatory management.',
+          'The earlier compensated gas cannot describe this new change. A current pH and PaCO₂, interpreted with breathing, arousal and baseline, help identify acute deterioration and guide oxygen and ventilatory support; assess alternative causes in parallel.',
       },
       {
         id: 'B',
-        text: 'Treat the drowsiness as expected chronic carbon dioxide retention and repeat observations at the routine interval.',
+        text: 'Request review of previous PaCO₂ and serum bicarbonate trends, using chronic compensation to judge the need for a new gas.',
         explanation:
-          'Previous hypercapnia does not make a new mental-state change expected or harmless. Compare with baseline and assess for acute deterioration and alternative causes.',
+          'Prior results are useful comparators but cannot establish the present pH or ventilation. Chronic hypercapnia does not explain away new drowsiness and shallow breathing or remove the need for a current gas and urgent assessment.',
       },
       {
         id: 'C',
-        text: 'Increase oxygen above the prescribed target and use the higher saturation to judge whether ventilation has recovered.',
+        text: 'Request chest imaging and infection investigations, using pulmonary findings to decide whether the respiratory-support plan needs revision.',
         explanation:
-          'More oxygen is not a measure or treatment of adequate ventilation. Oxygen and support decisions must reflect the patient’s condition, prescribed target, blood gases and clinical review.',
+          'These tests may identify a trigger for the exacerbation, but they do not measure current carbon dioxide clearance or acidemia. Cause-finding must not become a prerequisite for assessing the immediate ventilatory problem.',
       },
       {
         id: 'D',
-        text: 'Remove oxygen while waiting for review, because previous hypercapnic failure makes oxygen the presumed cause.',
+        text: 'Request reassessment after prescribed bronchodilator therapy, using improved wheeze and an in-target saturation to judge gas-sampling needs.',
         explanation:
-          'Do not presume the cause or abruptly remove needed oxygen. Maintain appropriate oxygenation under the individualized pathway while urgently evaluating the new deterioration.',
+          'Bronchodilator response may inform treatment, but less wheeze and an in-target saturation cannot establish adequate ventilation. New drowsiness and shallow breathing need assessment now, including a current gas as indicated.',
       },
     ],
     correct: 'A',
@@ -298,31 +297,31 @@ const steps: RemediationStep[] = [
     context:
       'Evan, a new patient with pneumonia, poor intake and severe left-ventricular dysfunction, has had initial clinician-directed treatment for suspected sepsis. Blood pressure has improved, but verified urine output remains low and hands are cool. New basal crackles and an increased oxygen requirement raise concern about fluid tolerance. The senior team is at the bedside, considering whether more fluid would help. A trained clinician and equipment for real-time stroke-volume assessment are available.',
     prompt:
-      'Which assessment plan would best inform the team’s decision about additional fluid?',
+      'Which assessment would best test whether increasing preload is likely to increase Evan’s stroke volume?',
     options: [
       {
         id: 'A',
-        text: 'Use the recovered blood pressure as the main indication that another fluid challenge is likely to be tolerated.',
+        text: 'Measure the blood-pressure response during passive leg raising and use the pressure change to estimate the likely flow response.',
         explanation:
-          'An improved pressure does not show whether cardiac output will increase with more preload, or whether more fluid will worsen congestion. It cannot establish fluid responsiveness or tolerance.',
+          'Pressure depends on vascular resistance as well as flow. When direct stroke-volume assessment is available, a pressure change during the maneuver is a less reliable substitute for the flow response itself.',
       },
       {
         id: 'B',
-        text: 'Use a single central venous pressure measurement to decide whether filling is adequate before reviewing the lung findings.',
+        text: 'Assess inferior vena cava size and respiratory variation on ultrasound and use the estimated filling pressure to predict fluid responsiveness.',
         explanation:
-          'A static filling-pressure measurement alone is a poor predictor of whether stroke volume will increase with fluid. The current breathing and congestion findings must remain part of the decision.',
+          'IVC findings can inform a broader assessment but do not reliably replace a measured preload-to-flow response. Respiratory effort and cardiac conditions can affect these measurements, particularly in a spontaneously breathing patient.',
       },
       {
         id: 'C',
-        text: 'Use the low urine output as the principal test of fluid responsiveness while tracking pressure during an additional bolus.',
+        text: 'Trend capillary refill, lactate and urine output and use persistent abnormalities to predict the response to an additional fluid bolus.',
         explanation:
-          'Oliguria identifies a problem but does not predict the response to additional fluid. In a patient with new respiratory concerns, it should not be the sole reason to give another bolus.',
+          'These measures help assess the need to improve perfusion and the overall response to care. Persistent abnormalities do not establish that more preload will increase stroke volume or that additional fluid will be tolerated.',
       },
       {
         id: 'D',
         text: 'Request a reversible passive leg raise with measured stroke-volume response, interpreted alongside breathing and congestion.',
         explanation:
-          'When appropriate and performed by a trained team, a dynamic, flow-measured response helps assess fluid responsiveness without first giving fluid. A positive response is not an automatic fluid indication: current perfusion, congestion, tolerability and contraindications still matter.',
+          'Passive leg raising temporarily shifts venous blood toward the heart; measuring the stroke-volume change tests the flow response to added preload. A positive response does not mandate fluid: perfusion needs, congestion, tolerability and contraindications still matter, with a trained team guiding the decision.',
       },
     ],
     correct: 'D',
@@ -337,38 +336,39 @@ const steps: RemediationStep[] = [
     skill: 'evaluate_outcomes',
     level: 'advanced',
     context:
-      'Hugo, 74, is admitted with pneumonia and a history of heart failure. After treatment, respiratory rate falls from 32 to 22/min and blood pressure rises from 92/58 to 118/72 mmHg. SpO₂ rises from 92% to 95%, but oxygen has increased from 4 to 6 L/min by nasal cannula. Hugo is newly confused, has cool hands and has passed 15 mL of urine in each of two measured hours. The collection has been verified.',
-    prompt: 'Which summary best guides the next nursing response?',
+      'Hugo, 74, is recovering from pneumonia with a history of heart failure. Following treatment, oxygen has fallen from 4 to 2 L/min while SpO₂ remains 95%, respiratory rate falls from 32 to 20/min, attention returns to baseline and capillary refill improves from four to two seconds. Urine output rises from 15 to 40 mL/hour over three measured hours. Creatinine has nevertheless risen from 1.0 to 1.5 mg/dL over 36 hours. An additional fluid bolus is suggested to reverse the creatinine rise.',
+    prompt:
+      'Which evaluation best informs the team’s decision about the proposed bolus?',
     options: [
       {
         id: 'A',
-        text: 'Some observations improved, but greater oxygen support and new perfusion concerns require urgent reassessment.',
+        text: 'The kidney change needs review, but improving perfusion and breathing do not establish that another fluid bolus will help.',
         explanation:
-          'The apparent gains do not establish recovery: support has increased and new end-organ and peripheral concerns remain. Escalate the mixed response for individualized respiratory and circulatory assessment.',
+          'The creatinine rise is clinically important and needs assessment and monitoring. It does not identify a current fluid deficit or prove fluid responsiveness. Review kidney causes and exposures alongside the improving clinical response before selecting further volume.',
       },
       {
         id: 'B',
-        text: 'The improved pressure and respiratory rate support continuing unchanged while the urine output catches up.',
+        text: 'The creatinine rise favors persistent fluid-responsive hypoperfusion, so a small bolus with respiratory monitoring is the next useful test.',
         explanation:
-          'Urine response can lag, but that does not safely account for new confusion, cool hands and an increased oxygen requirement. The full pattern needs timely review.',
+          'A fluid challenge can answer a focused question in selected patients, but creatinine alone does not establish that need. Reassess present volume status, responsiveness and tolerance, especially with a history of heart failure.',
       },
       {
         id: 'C',
-        text: 'The higher saturation establishes respiratory recovery; the remaining findings should be managed as a kidney problem.',
+        text: 'The falling oxygen requirement and improved urine output favor kidney recovery, so the creatinine result can be followed at routine discharge review.',
         explanation:
-          'A higher saturation achieved with more oxygen does not establish improved respiratory function. The changes span more than one system and should be assessed together.',
+          'Clinical improvement is encouraging but does not negate the acute creatinine rise. The kidney change still requires timely investigation and monitoring rather than being deferred to discharge review.',
       },
       {
         id: 'D',
-        text: 'The low urine output establishes a fluid deficit; restoring urine output should take priority over the oxygen change.',
+        text: 'The heart-failure history and creatinine rise favor venous congestion, so a decongestion plan should be requested as the next treatment.',
         explanation:
-          'Oliguria does not establish fluid depletion or justify discounting respiratory status. The next fluid and treatment decisions need assessment of both perfusion and fluid tolerance.',
+          'Venous congestion can affect kidney function, but the history and creatinine rise do not establish current congestion. Examine the patient and review the trajectory before choosing either fluid administration or fluid removal.',
       },
     ],
     correct: 'A',
     takeaway:
-      'Evaluate recovery across breathing, required support and organ perfusion. Discordant improvement is a reason to reassess the plan, not to average reassuring and concerning findings into a verdict of stability.',
-    sources: ['nice-ng253', 'nice-cg187', 'nice-cg50'],
+      'A new kidney abnormality deserves attention even when other signs improve, but an abnormal creatinine is not a fluid prescription. Assess the present volume/perfusion pattern, potential kidney causes and fluid tolerance before choosing the next intervention.',
+    sources: ['nice-cg174', 'nice-ng148', 'ukka-aki-fluids'],
   },
 ]
 
