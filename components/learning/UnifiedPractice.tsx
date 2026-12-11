@@ -30,6 +30,11 @@ import InlineReferenceText from './InlineReferenceText'
 import { PracticeScore, QuestionExplanation } from './PracticeFeedback'
 import { clinicalNarrative } from '@/lib/learning/clinical-narrative'
 import ItemFeedback from './ItemFeedback'
+import {
+  remediationPacks,
+  remediationHref,
+} from '@/lib/learning/remediation-packs'
+import { getRemediationRecommendation } from '@/lib/learning/remediation-recommendations'
 
 export type UnifiedPracticeProps = {
   initialCollection?: string
@@ -503,17 +508,22 @@ export default function UnifiedPractice({
               }))
             )}
           />
-          {session.ids.some(
-            (id) =>
-              getPracticeQuestion(id, session.revision)?.collectionId ===
-              'medications-safety'
-          ) ? (
-            <p className="learning-optional-review">
-              <Link href="/review/medication-safety" className="text-link">
-                Review medication safety →
-              </Link>
-            </p>
-          ) : null}
+          <div className="learning-optional-review">
+            {remediationPacks
+              .filter(
+                (pack) =>
+                  getRemediationRecommendation(pack.id, [
+                    practiceAttemptRecord(session),
+                  ]) !== null
+              )
+              .map((pack) => (
+                <p key={pack.id}>
+                  <a href={remediationHref(pack.id)} className="text-link">
+                    Review {pack.title.toLowerCase()} →
+                  </a>
+                </p>
+              ))}
+          </div>
           <section
             aria-labelledby="practice-review-title"
             className="practice-review"

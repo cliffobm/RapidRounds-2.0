@@ -23,6 +23,8 @@ describe('tester destination validation', () => {
       '/reference/lab-values',
       '/review-guide',
       '/review/medication-safety',
+      '/review/renal-metabolic',
+      '/review/cardiorespiratory-deterioration',
       '/content-review',
     ]) {
       expect(safeTesterDestination(value)).toBe(value)
@@ -66,6 +68,8 @@ describe('tester destination validation', () => {
       '/brand/rapidrounds-metallic.png',
       '/future-feature',
       '/review/medication-safety/extra',
+      '/review/unknown-pack',
+      '/review/renal-metabolic/extra',
       '/practice.json',
       '/%2f%2fattacker.example',
       '/%5c%5cattacker.example',

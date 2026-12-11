@@ -1,16 +1,10 @@
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import FocusedReviewOverview from './FocusedReviewOverview'
 import type { AttemptRecord } from '@/lib/learning/attempt-history'
 import {
   learningEvidence,
   learningEvidenceRules,
 } from '@/lib/learning/learning-evidence'
-import { medicationReviewEvidence } from '@/lib/learning/medication-review-evidence'
-import {
-  loadRemediationSession,
-  remediationSummary,
-  type RemediationSession,
-} from '@/lib/learning/remediation'
 
 const labels = {
   insufficient: 'Not enough evidence',
@@ -20,76 +14,13 @@ const labels = {
 } as const
 const credit = (value: number) => Number(value.toFixed(1))
 
-function ReviewStatus() {
-  const [session, setSession] = useState<RemediationSession | null>(null)
-  const [now, setNow] = useState(() => new Date().toISOString())
-  useEffect(() => {
-    let timer: number | undefined
-    const refresh = () => {
-      const saved = loadRemediationSession()
-      setSession(saved)
-      setNow(new Date().toISOString())
-      window.clearTimeout(timer)
-      if (saved?.dueAt && Date.parse(saved.dueAt) > Date.now())
-        timer = window.setTimeout(
-          refresh,
-          Math.min(Date.parse(saved.dueAt) - Date.now(), 2_147_483_647)
-        )
-    }
-    refresh()
-    window.addEventListener('rapidrounds-progress', refresh)
-    window.addEventListener('storage', refresh)
-    window.addEventListener('focus', refresh)
-    return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener('rapidrounds-progress', refresh)
-      window.removeEventListener('storage', refresh)
-      window.removeEventListener('focus', refresh)
-    }
-  }, [])
-  if (!session) return null
-  const summary = remediationSummary(session, now)
-  return (
-    <div className="learning-next-step">
-      <p className="eyebrow">YOUR FOCUSED REVIEW</p>
-      <h3>Opioids, sedation and breathing</h3>
-      <p>
-        {summary.complete
-          ? `Review finished: ${summary.earned} of ${summary.possible} answers correct. Later recheck: ${summary.recheck === 'correct' ? 'correct' : 'needs review'}.`
-          : summary.waiting && summary.dueAt
-            ? `8 decisions completed. Recheck opens ${new Date(summary.dueAt).toLocaleString()}.`
-            : summary.recheck === 'due'
-              ? 'Your different-patient recheck is ready.'
-              : `${summary.answered} of ${summary.total} decisions completed.`}
-      </p>
-      {/* Read saved browser checkpoints on a fresh route load. A prefetched
-          transition must not strand a learner on the due-recheck card. */}
-      <a className="rr-button-secondary" href="/review/medication-safety">
-        {summary.complete
-          ? 'Review your answers →'
-          : summary.recheck === 'due'
-            ? 'Take the recheck →'
-            : summary.waiting
-              ? 'View saved review →'
-              : 'Continue review →'}
-      </a>
-      <p className="progress-local-note">
-        Browser-only review. Guided results and the later recheck stay separate
-        from practice trends.
-      </p>
-    </div>
-  )
-}
-
 export default function LearningEvidenceOverview({
   attempts,
 }: {
   attempts: AttemptRecord[]
 }) {
   const topics = learningEvidence(attempts)
-  const hasSavedReview = loadRemediationSession() !== null
-  const medicationReview =
-    medicationReviewEvidence(attempts)?.recommendationEligible
+
   return (
     <section
       className="learning-evidence"
@@ -103,21 +34,8 @@ export default function LearningEvidenceOverview({
           </p>
         </div>
       </div>
-      <ReviewStatus />
-      {medicationReview && !hasSavedReview ? (
-        <div className="learning-next-step">
-          <p className="eyebrow">RECOMMENDED REVIEW</p>
-          <h3>Medication safety</h3>
-          <p>
-            In the last 30 days, independent work shows missed credit on
-            different opioid or sedative-safety decisions in more than one
-            session. Review breathing, sedation and changing kidney function.
-          </p>
-          <a href="/review/medication-safety" className="rr-button">
-            Review medication safety →
-          </a>
-        </div>
-      ) : null}
+      <FocusedReviewOverview attempts={attempts} />
+
       {topics.length ? (
         <div className="learning-evidence-grid">
           {topics.map((topic) => (
@@ -138,6 +56,14 @@ export default function LearningEvidenceOverview({
                 </p>
               ) : null}
               <p>{topic.explanation}</p>
+              {topic.status === 'insufficient' &&
+              topic.independentCount === 0 &&
+              topic.guidedCount > 0 ? (
+                <p>
+                  Next step: try a short topic check. Guided practice stays
+                  visible here, with no points deducted.
+                </p>
+              ) : null}
               <dl className="learning-evidence-counts">
                 <div>
                   <dt>New independent decisions</dt>
@@ -222,14 +148,7 @@ export default function LearningEvidenceOverview({
           question-level trends.
         </p>
       )}
-      {!medicationReview && !hasSavedReview ? (
-        <p className="learning-optional-review">
-          Want a focused refresher?{' '}
-          <a href="/review/medication-safety">
-            Review opioids, sedation and breathing →
-          </a>
-        </p>
-      ) : null}
+
       <details className="progress-history-method">
         <summary>How practice patterns work</summary>
         <p>

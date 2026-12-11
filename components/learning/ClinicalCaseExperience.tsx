@@ -1,5 +1,10 @@
 'use client'
 import Link from 'next/link'
+import { applicableReviewPacks } from '@/lib/learning/remediation-recommendations'
+import {
+  getRemediationPack,
+  remediationHref,
+} from '@/lib/learning/remediation-packs'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { pillars } from '@/lib/learning/pillars'
 import {
@@ -338,16 +343,17 @@ export default function ClinicalCaseExperience({
             </div>
           )}
           <div className="completion-actions">
-            {['medications-safety', 'medication-toxicity'].includes(
-              story.practiceCollectionId
-            ) ? (
-              <Link
-                className="rr-button-secondary"
-                href="/review/medication-safety"
-              >
-                Review medication safety →
-              </Link>
-            ) : null}
+            {applicableReviewPacks(story.practiceCollectionId, story.id).map(
+              (id) => (
+                <a
+                  key={id}
+                  className="rr-button-secondary"
+                  href={remediationHref(id)}
+                >
+                  Review {getRemediationPack(id).title.toLowerCase()} →
+                </a>
+              )
+            )}
             {/* Completed sessions are already saved. Direct navigation keeps
                 remediation reliable if a client route transition stalls. */}
             <a
