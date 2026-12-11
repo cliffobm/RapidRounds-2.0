@@ -192,7 +192,7 @@ describe('focused review recommendation scope and recency', () => {
     }
   })
 
-  it('does not infer cardiorespiratory remediation from arithmetic, aspiration or infection-source-control errors', () => {
+  it('does not infer cardiorespiratory remediation from arithmetic, sensor verification, aspiration or infection-source-control errors', () => {
     for (const ids of [
       [
         'v2-ac-pulm-template-foundation-tidal-volume-and-minute-ventilation',
@@ -200,6 +200,10 @@ describe('focused review recommendation scope and recency', () => {
       ],
       [
         'v2-ac-pulm-template-foundation-coughing-during-oral-intake',
+        'v2-ac-pulm-template-challenge-vomiting-during-noninvasive-ventilation',
+      ],
+      [
+        'v2-ac-pulm-template-advanced-low-saturation-with-uncertain-signal-quality',
         'v2-ac-pulm-template-challenge-vomiting-during-noninvasive-ventilation',
       ],
       ['v2-cv-sepsis-f5', 'v2-ncjmm-sepsis-challenge-source-control'],

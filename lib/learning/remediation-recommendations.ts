@@ -23,7 +23,6 @@ const cardiorespiratoryItems = new Set([
   'v2-ac-pulm-template-challenge-improved-saturation-at-greater-oxygen-support',
   'v2-ac-pulm-template-advanced-worsening-acidosis-during-a-technically-improved-niv-trial',
   'v2-ac-pulm-template-advanced-a-normalizing-carbon-dioxide-in-exhausted-asthma',
-  'v2-ac-pulm-template-advanced-low-saturation-with-uncertain-signal-quality',
   'v2-cv-shock-f2',
   'v2-cv-shock-f5',
   'v2-cv-shock-c2',
