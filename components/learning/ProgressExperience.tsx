@@ -516,6 +516,7 @@ function ProgressWorkspace({ owner }: { owner: string | null }) {
       <p className="progress-lead">
         Pick up where you left off. See what to practice next.
       </p>
+      <LearningSyncStatus />
       {sync.importAvailable && (
         <section className="learning-history-import">
           <h2>Earlier history on this browser</h2>

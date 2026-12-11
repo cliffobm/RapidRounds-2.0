@@ -153,7 +153,7 @@ async function device(browser: Browser, server: FakeAccount, owner = ownerA, see
   return { context, state, page: await context.newPage() }
 }
 async function saved(page: Page) {
-  await expect(page.getByText('Progress saved to your account', { exact: true }).first()).toBeVisible()
+  await expect(page.locator('.learning-sync:visible').getByText('Progress saved to your account', { exact: true }).first()).toBeVisible()
 }
 async function downloadExport(page: Page) {
   const downloaded = page.waitForEvent('download')

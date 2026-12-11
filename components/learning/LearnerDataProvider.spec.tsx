@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
+import ProgressExperience from './ProgressExperience'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import LearnerDataProvider, {
   useLearningSync,
@@ -585,6 +586,17 @@ describe('learner data lifecycle', () => {
     expect(pendingCheckpoints('a').find((entry) => entry.key === recordKey)?.raw).toBe('null')
     expect(learningStorage.getItem(recordKey)).toBeNull()
     expect(state.fetch.mock.calls.some((call) => call[1]?.method === 'POST')).toBe(false)
+  })
+
+  it('shows verified account-saving status on Progress without opening an activity disclosure', async () => {
+    state.fetch.mockImplementation(async () => response())
+    render(<LearnerDataProvider><ProgressExperience /></LearnerDataProvider>)
+    await screen.findByRole('heading', { name: 'Progress', level: 1 })
+    const statuses = await screen.findAllByText('Progress saved to your account', { exact: true })
+    const visibleStatus = statuses.find((element) => element.closest('details') === null)
+    expect(visibleStatus).toBeDefined()
+    expect(visibleStatus!).toBeVisible()
+    expect(visibleStatus!.closest('.progress-experience')).not.toBeNull()
   })
 
 })

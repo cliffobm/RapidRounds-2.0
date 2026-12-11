@@ -36,8 +36,6 @@ jobs:
       # Feature-on registration UI uses only intercepted Auth requests and fake
       # local credentials. It never provisions a hosted account or entitlement.
       - run: npx playwright test --config playwright.registration.config.ts
-      # Cloud review fixtures mock Auth and both progress APIs; no hosted writes.
-      - run: npx playwright test --config playwright.learning-cloud.config.ts
       # This local feature-on dev server runs last: it uses the same Next build
       # directory as the preceding default-off production/browser checks.
       - run: npx playwright test --config playwright.benchmark.config.ts
@@ -50,7 +48,6 @@ jobs:
             tester-test-results/
             benchmark-test-results/
             registration-test-results/
-            learning-cloud-test-results/
           retention-days: 7
   legacy-regressions:
     runs-on: ubuntu-latest
@@ -63,3 +60,30 @@ jobs:
       - run: npm ci --ignore-scripts
       # Run the complete regression suite, including repaired inherited tests.
       - run: npm test
+  learning-cloud-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Ensure official Chrome is available
+        run: |
+          if [ -x /opt/google/chrome/chrome ]; then
+            /opt/google/chrome/chrome --version
+          else
+            npx playwright install --with-deps chrome
+          fi
+      # This disposable runner intercepts all browser Auth/progress traffic.
+      # It contains no hosted credentials and cannot create real tester accounts.
+      - run: npx playwright test --config playwright.learning-cloud.config.ts
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: learning-cloud-failure-traces
+          path: learning-cloud-test-results/
+          retention-days: 7
