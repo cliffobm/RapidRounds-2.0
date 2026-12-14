@@ -261,7 +261,10 @@ for (const packId of [
     await expect(
       page
         .getByRole('region', { name: pack.title, exact: true })
-        .getByText(/Review finished: 8 of 9 answers correct/)
+        .getByText(
+          'Guided review: 7 of 8 answers correct. Delayed recheck: correct.',
+          { exact: true }
+        )
     ).toBeVisible()
   })
 }

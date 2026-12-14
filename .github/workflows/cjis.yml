@@ -21,6 +21,7 @@ jobs:
       - run: npm run typecheck
       - run: npx vitest run lib/feedback lib/tester-enrollment-server.spec.ts lib/tester-enrollment-database.spec.ts lib/tester-live-membership.spec.ts app/api/tester-register app/api/tester-enroll app/api/item-feedback app/api/learning-progress app/api/review-progress app/api/content-review components/learning/BlueprintRapidRounds.spec.tsx components/learning/LearnerDataProvider.spec.tsx
       - run: npm run build
+        id: review_build
       # The original H.264 logo video needs a branded browser's media codecs.
       # GitHub's Ubuntu image includes Chrome; avoid unnecessary apt downloads.
       # Keep the installer fallback when that executable is not available.
@@ -33,12 +34,15 @@ jobs:
           fi
       - run: npx playwright test --config playwright.cjis.config.ts
       - run: npx playwright test --config playwright.tester.config.ts
+        if: ${{ !cancelled() && steps.review_build.outcome == 'success' }}
       # Feature-on registration UI uses only intercepted Auth requests and fake
       # local credentials. It never provisions a hosted account or entitlement.
       - run: npx playwright test --config playwright.registration.config.ts
+        if: ${{ !cancelled() && steps.review_build.outcome == 'success' }}
       # This local feature-on dev server runs last: it uses the same Next build
       # directory as the preceding default-off production/browser checks.
       - run: npx playwright test --config playwright.benchmark.config.ts
+        if: ${{ !cancelled() && steps.review_build.outcome == 'success' }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

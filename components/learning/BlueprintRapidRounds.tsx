@@ -1,4 +1,5 @@
 'use client'
+import { focusLearningHeading } from '@/lib/learning/focus-heading'
 import Link from 'next/link'
 import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
@@ -256,8 +257,7 @@ function RoundExperience({
   }, [])
   useEffect(() => {
     if (focusNext.current) {
-      heading.current?.focus({ preventScroll: true })
-      heading.current?.scrollIntoView?.({ block: 'start' })
+      focusLearningHeading(heading.current)
       focusNext.current = false
     }
   }, [session?.id, session?.index, session?.complete])
