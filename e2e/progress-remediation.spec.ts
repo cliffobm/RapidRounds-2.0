@@ -241,7 +241,7 @@ test('saved waiting state becomes a different-item recheck and remains separate 
   await page.goto('/progress')
   await expect(
     page.getByText(
-      /Review finished: 9 of 9 answers correct. Later recheck: correct./
+      /Guided review: 8 of 8 answers correct. Delayed recheck: correct./
     )
   ).toBeVisible()
   await expect(

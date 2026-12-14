@@ -253,8 +253,8 @@ for (const packId of [
     ).toHaveAttribute(
       'href',
       packId === 'renal-metabolic'
-        ? '/evolving/case-room-kidney-trend'
-        : '/evolving/case-room-respiratory-change'
+        ? '/evolving/case-room-kidney-trend?afterReview=renal-metabolic'
+        : '/evolving/case-room-respiratory-change?afterReview=cardiorespiratory-deterioration'
     )
     await expect(page.getByText(/does not establish mastery/)).toBeVisible()
     await page.goto('/progress')
