@@ -199,4 +199,3 @@ $acceptance$;
 select count(*) as checks_run,count(*) filter(where not passed) as failed_checks,
   bool_and(passed) as all_checks_passed,bool_and(hook_role_assumed) as hook_role_assumed from rr_invitation_acceptance_results;
 rollback;
-
