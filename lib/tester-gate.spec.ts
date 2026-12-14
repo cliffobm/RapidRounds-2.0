@@ -16,6 +16,11 @@ const mock = vi.hoisted(() => ({
   createClient: vi.fn(),
   getUser: vi.fn(),
   fetch: vi.fn(),
+  from: vi.fn(),
+  select: vi.fn(),
+  eq: vi.fn(),
+  abortSignal: vi.fn(),
+  maybeSingle: vi.fn(),
 }))
 
 vi.mock('@/lib/env', () => ({
@@ -34,6 +39,7 @@ vi.mock('@/lib/env', () => ({
 vi.mock('@supabase/ssr', () => ({ createServerClient: mock.createClient }))
 
 import { config, middleware } from '../middleware'
+import { middlewareSupabaseFetch } from './tester-live-membership'
 
 type CookieWrite = {
   name: string
@@ -59,10 +65,21 @@ beforeEach(() => {
   vi.stubEnv('RR_TESTER_USER_IDS', 'tester')
   mock.configured = true
   mock.reviewOnly = true
+  const membership = {
+    select: mock.select,
+    eq: mock.eq,
+    abortSignal: mock.abortSignal,
+    maybeSingle: mock.maybeSingle,
+  }
+  mock.from.mockReturnValue(membership)
+  mock.select.mockReturnValue(membership)
+  mock.eq.mockReturnValue(membership)
+  mock.abortSignal.mockReturnValue(membership)
+  mock.maybeSingle.mockResolvedValue({ data: null, error: null })
   mock.createClient.mockImplementation((_url, _key, options) => {
     writeCookies = options.cookies.setAll
     readCookies = options.cookies.getAll
-    return { auth: { getUser: mock.getUser } }
+    return { auth: { getUser: mock.getUser }, from: mock.from }
   })
   mock.getUser.mockResolvedValue({
     data: {
@@ -321,9 +338,10 @@ describe('tester identity and session safety', () => {
     expect(mock.createClient).toHaveBeenCalledWith(
       'https://review-auth.example',
       'sb_publishable_review_test',
-      expect.objectContaining({ global: { fetch: mock.fetch } })
+      expect.objectContaining({ global: { fetch: middlewareSupabaseFetch } })
     )
     expect(mock.getUser).toHaveBeenCalledOnce()
+    expect(mock.from).not.toHaveBeenCalled()
     expect(nextRequest.cookies.get('sb-session')?.value).toBe('refreshed')
     expect(response.headers.get('x-middleware-request-cookie')).toContain(
       'sb-session=refreshed'
@@ -431,7 +449,7 @@ describe('tester identity and session safety', () => {
 })
 
 describe('review cloud API isolation', () => {
-  it('admits a server-verified cohort tester without adding its UUID manually, while ignoring editable role metadata', async () => {
+  it('requires live same-owner membership for a verified cohort tester and ignores editable role metadata', async () => {
     vi.stubEnv('RR_TESTER_USER_IDS', '')
     vi.stubEnv('RR_TESTER_ENROLLMENT_ENABLED', 'true')
     vi.stubEnv('RR_TESTER_COHORT', 'student-pilot')
@@ -455,9 +473,26 @@ describe('review cloud API isolation', () => {
       },
       error: null,
     })
+    mock.maybeSingle.mockResolvedValue({
+      data: { user_id: student.id, expires_at: claim.expires_at },
+      error: null,
+    })
     const admitted = await middleware(request('/practice'))
     expect(admitted.headers.get('x-middleware-next')).toBe('1')
     expectPrivate(admitted)
+    expect(mock.from).toHaveBeenCalledWith('rr_learning_members')
+    expect(mock.select).toHaveBeenCalledWith('user_id,expires_at')
+    expect(mock.eq).toHaveBeenCalledWith('user_id', student.id)
+    // Fresh app metadata alone must not preserve access after the authoritative
+    // RLS membership disappears, for example after revocation or gate closure.
+    mock.maybeSingle.mockResolvedValue({ data: null, error: null })
+    const missingMembership = await middleware(request('/practice'))
+    expect(
+      new URL(missingMembership.headers.get('location')!).searchParams.get(
+        'status'
+      )
+    ).toBe('tester-not-invited')
+    expectPrivate(missingMembership)
     mock.getUser.mockResolvedValue({
       data: {
         user: {

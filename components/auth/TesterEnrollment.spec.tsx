@@ -1,12 +1,32 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+const getUser = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/supabase-client', () => ({
+  supabaseClient: { auth: { getUser } },
+}))
 import TesterEnrollment from './TesterEnrollment'
+
+const owner = '105d93d5-542a-4194-8a22-bc197a87513e'
+const identity = (id = owner) => ({
+  data: {
+    user: {
+      id,
+      email: 'student@example.edu',
+      email_confirmed_at: '2026-12-08T14:00:00.000Z',
+      is_anonymous: false,
+    },
+  },
+  error: null,
+})
 
 const fetchMock = vi.fn(),
   navigate = vi.fn()
 afterEach(() => vi.unstubAllGlobals())
 beforeEach(() => {
   vi.clearAllMocks()
+  getUser.mockReset()
+  fetchMock.mockReset()
+  getUser.mockResolvedValue(identity())
   vi.stubGlobal('fetch', fetchMock)
 })
 describe('confirmed invitation enrollment', () => {
@@ -25,6 +45,7 @@ describe('confirmed invitation enrollment', () => {
       ok: true,
       json: async () => ({
         status: 'enrolled',
+        owner,
         redirectTo: '/practice?collection=medications-safety',
       }),
     })
@@ -47,6 +68,7 @@ describe('confirmed invitation enrollment', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         redirectTo: '/practice?collection=medications-safety',
+        expectedOwner: owner,
       }),
     })
   })
@@ -176,15 +198,46 @@ describe('confirmed invitation enrollment', () => {
     const button = screen.getByRole('button', { name: 'Join review' })
     fireEvent.click(button)
     fireEvent.click(button)
-    expect(fetchMock).toHaveBeenCalledOnce()
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce())
     expect(screen.getByRole('button', { name: 'Joining…' })).toBeDisabled()
     resolve({
       ok: true,
       json: async () => ({
         status: 'already-admitted',
+        owner,
         redirectTo: 'https://outside.example',
       }),
     })
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/home'))
   })
+  it('does not enroll an unverified account', async () => {
+    getUser.mockResolvedValue({ data: { user: null }, error: null })
+    render(<TesterEnrollment available navigate={navigate} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Join review' }))
+    await screen.findByRole('alert')
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(navigate).not.toHaveBeenCalled()
+  })
+  it.each(['response', 'identity'])(
+    'rejects an account switch in the %s after submission',
+    async (stage) => {
+      const other = '205d93d5-542a-4194-8a22-bc197a87513e'
+      fetchMock.mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          status: 'enrolled',
+          owner: stage === 'response' ? other : owner,
+          redirectTo: '/home',
+        }),
+      })
+      if (stage === 'identity')
+        getUser
+          .mockResolvedValueOnce(identity())
+          .mockResolvedValueOnce(identity(other))
+      render(<TesterEnrollment available navigate={navigate} />)
+      fireEvent.click(screen.getByRole('button', { name: 'Join review' }))
+      await screen.findByRole('alert')
+      expect(navigate).not.toHaveBeenCalled()
+    }
+  )
 })

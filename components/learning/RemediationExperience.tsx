@@ -30,6 +30,16 @@ import type {
 import { pillars } from '@/lib/learning/pillars'
 import InlineReferenceText from './InlineReferenceText'
 import { LearningSyncStatus } from './LearnerDataProvider'
+import {
+  historyKey,
+  readAttempts,
+  type AttemptRecord,
+} from '@/lib/learning/attempt-history'
+import {
+  reviewCaseHref,
+  reviewResponseOutcomes,
+} from '@/lib/learning/case-review-journey'
+import CaseReviewRecords from './CaseReviewRecords'
 
 const phaseNames = {
   diagnostic: 'Find the gap',
@@ -63,6 +73,7 @@ function RemediationWorkspace({
   pack: RemediationPack
 }) {
   const [session, setSession] = useState<RemediationSession | null>(null)
+  const [attempts, setAttempts] = useState<AttemptRecord[]>([])
   const [loaded, setLoaded] = useState(false)
   const [selected, setSelected] = useState('')
   const [feedbackIndex, setFeedbackIndex] = useState<number | null>(null)
@@ -70,13 +81,18 @@ function RemediationWorkspace({
   const [now, setNow] = useState(() => new Date().toISOString())
   const heading = useRef<HTMLHeadingElement>(null)
   const savedRaw = useRef<string | null | undefined>(undefined)
-  const owns = () => currentLearnerScope() === owner &&
+  const owns = () =>
+    currentLearnerScope() === owner &&
     (useAuth.getState().user?.id ?? null) === owner
   useEffect(() => {
     const refresh = () => {
-      if (currentLearnerScope() !== owner ||
-          (useAuth.getState().user?.id ?? null) !== owner) return
+      if (
+        currentLearnerScope() !== owner ||
+        (useAuth.getState().user?.id ?? null) !== owner
+      )
+        return
       const raw = learnerStorage(owner).getItem(remediationRecordKey(pack.id))
+      setAttempts(readAttempts(learnerStorage(owner).getItem(historyKey)))
       setNow(new Date().toISOString())
       // Account hydration can also update an archive or acknowledge the same
       // prefix. Neither event should erase an unsubmitted radio selection.
@@ -90,27 +106,42 @@ function RemediationWorkspace({
     }
     refresh()
     const tick = window.setInterval(() => {
-      if (currentLearnerScope() === owner &&
-          (useAuth.getState().user?.id ?? null) === owner)
+      if (
+        currentLearnerScope() === owner &&
+        (useAuth.getState().user?.id ?? null) === owner
+      )
         setNow(new Date().toISOString())
     }, 30_000)
     const stored = (event: StorageEvent) => {
       const key = learningStorageEventKey(event, owner)
-      if (key === '' || key === remediationRecordKey(pack.id)) refresh()
+      if (
+        key === '' ||
+        key === remediationRecordKey(pack.id) ||
+        key === historyKey
+      )
+        refresh()
     }
     const hydrated = (event: Event) => {
       const change = learningEventChange(event, owner)
-      if (change?.source === 'cloud' && change.key === remediationRecordKey(pack.id)) refresh()
+      if (
+        change?.source === 'cloud' &&
+        (change.key === remediationRecordKey(pack.id) ||
+          change.key === historyKey)
+      )
+        refresh()
     }
     window.addEventListener('storage', stored)
     window.addEventListener(learningDataEvent, hydrated)
+    window.addEventListener('rapidrounds-progress', refresh)
     return () => {
       window.clearInterval(tick)
       window.removeEventListener('storage', stored)
       window.removeEventListener(learningDataEvent, hydrated)
+      window.removeEventListener('rapidrounds-progress', refresh)
     }
   }, [owner, pack.id])
   const summary = session ? remediationSummary(pack.id, session, now) : null
+  const outcomes = session ? reviewResponseOutcomes(pack, session) : null
   const step = session ? nextRemediationStep(pack.id, session, now) : null
   const feedback = feedbackIndex === null ? null : pack.steps[feedbackIndex]
   const missedSkill = pillars
@@ -136,7 +167,9 @@ function RemediationWorkspace({
       )
       return
     }
-    savedRaw.current = learnerStorage(owner).getItem(remediationRecordKey(pack.id))
+    savedRaw.current = learnerStorage(owner).getItem(
+      remediationRecordKey(pack.id)
+    )
     setSession(next)
     setNotice('')
     focus()
@@ -151,7 +184,9 @@ function RemediationWorkspace({
       return
     }
     setFeedbackIndex(session.answers.length)
-    savedRaw.current = learnerStorage(owner).getItem(remediationRecordKey(pack.id))
+    savedRaw.current = learnerStorage(owner).getItem(
+      remediationRecordKey(pack.id)
+    )
     setSession(next)
     setSelected('')
     setNotice('')
@@ -167,15 +202,16 @@ function RemediationWorkspace({
       )
       return
     }
-    savedRaw.current = learnerStorage(owner).getItem(remediationRecordKey(pack.id))
+    savedRaw.current = learnerStorage(owner).getItem(
+      remediationRecordKey(pack.id)
+    )
     setSession(next)
     setNotice(
       'Your previous review was preserved. Check the saving status above; you can export all saved copies from Progress.'
     )
     focus()
   }
-  if (!owns())
-    return <p role="status">Loading your saved review…</p>
+  if (!owns()) return <p role="status">Loading your saved review…</p>
   return (
     <div
       className={`rr-experience pathway-layout remediation-experience page-enter${session ? 'remediation-active' : ''}`}
@@ -188,6 +224,21 @@ function RemediationWorkspace({
       <p className="eyebrow">{pack.subtitle}</p>
       {!session ? <p className="progress-lead">{pack.description}</p> : null}
       <LearningSyncStatus reviewOnly />
+      {session ? (
+        <p className="quiet-label">
+          Saved review started{' '}
+          <time dateTime={session.startedAt}>
+            {new Date(session.startedAt).toLocaleString()}
+          </time>
+          . This saved review may predate your latest case; its committed
+          answers are kept.
+        </p>
+      ) : null}
+      <CaseReviewRecords
+        packId={pack.id}
+        attempts={attempts}
+        session={session}
+      />
       {notice ? (
         <p className="storage-notice" role="alert">
           {notice}
@@ -307,6 +358,13 @@ function RemediationWorkspace({
               aria-labelledby="review-question-heading"
             >
               <p className="eyebrow">{phaseNames[step.phase]}</p>
+              {step.phase === 'recheck' ? (
+                <p>
+                  A different-patient recheck. Commit your response before
+                  seeing the explanation. This outcome is kept separate from the
+                  guided review.
+                </p>
+              ) : null}
               <p className="remediation-context">
                 <InlineReferenceText text={step.context} />
               </p>
@@ -349,9 +407,27 @@ function RemediationWorkspace({
                   ? 'Your review results'
                   : 'Come back for a fresh check'}
               </h2>
-              <p className="remediation-score">
-                {summary?.earned} / {summary?.possible}{' '}
-                <span>answered decisions correct</span>
+              <dl className="learning-evidence-counts">
+                <div>
+                  <dt>Guided review</dt>
+                  <dd>
+                    {outcomes?.guidedCorrect} of {outcomes?.guidedAnswered} correct
+                  </dd>
+                </div>
+                <div>
+                  <dt>Delayed recheck</dt>
+                  <dd>
+                    {outcomes?.recheck === 'correct'
+                      ? 'Correct'
+                      : outcomes?.recheck === 'incorrect'
+                        ? 'Needs review'
+                        : 'Not answered yet'}
+                  </dd>
+                </div>
+              </dl>
+              <p>
+                The guided review and delayed recheck describe separate
+                responses. Neither replaces your original case result.
               </p>
               {summary?.waiting && summary.dueAt ? (
                 <p>
@@ -412,16 +488,7 @@ function RemediationWorkspace({
               </div>
               {summary?.complete ? (
                 <p>
-                  <Link
-                    href={
-                      pack.id === 'renal-metabolic'
-                        ? '/evolving/case-room-kidney-trend'
-                        : pack.id === 'cardiorespiratory-deterioration'
-                          ? '/evolving/case-room-respiratory-change'
-                          : '/evolving/case-room-medication-shift'
-                    }
-                    className="text-link"
-                  >
+                  <Link href={reviewCaseHref(pack.id)} className="text-link">
                     Apply this reasoning in a case →
                   </Link>
                 </p>

@@ -6,6 +6,12 @@ import type { RemediationPackId } from '../lib/learning/remediation-types'
 import type { RemediationSession } from '../lib/learning/remediation-pathway'
 import type { ReviewEnvelope, CloudReviewRecord, ReviewWrite } from '../lib/learning/review-cloud-contract'
 import type { AttemptRecord } from '../lib/learning/attempt-history'
+import { resolveClinicalCase } from '../lib/learning/case-room'
+import type { CaseItem, ClinicalCase } from '../lib/learning/clinical-case-types'
+import { learningEvidence } from '../lib/learning/learning-evidence'
+import { pillars } from '../lib/learning/pillars'
+import { clinicalCaseSessionId } from '../lib/learning/clinical-case-session'
+import { learningStoragePrefix } from '../lib/learning/sessions'
 
 const origin = 'http://localhost:3123'
 const authOrigin = 'https://ztjudfbsvwqnmqqgkknn.supabase.co'
@@ -164,6 +170,186 @@ async function downloadExport(page: Page) {
   for await (const chunk of stream) chunks.push(Buffer.from(chunk))
   return JSON.parse(Buffer.concat(chunks).toString('utf8'))
 }
+
+async function chooseCaseResponse(page: Page, item: CaseItem, miss = false) {
+  if (item.format === 'plan') {
+    const example = item.examples[0]!
+    for (const [index, slot] of item.slots.entries()) {
+      await page.getByRole('button', { name: `${index + 1} ${slot.label}`, exact: true }).click()
+      const selected = example.find((id) => id.startsWith(slot.id + ':'))!
+      const option = slot.options.find((option) => selected === `${slot.id}:${option.id}`)!
+      await page.getByRole('radio', { name: option.text, exact: true }).check()
+    }
+  } else if (item.format === 'matrix') {
+    for (const row of item.rows) {
+      const column = item.columns.find((column) => column.id === row.correct)!
+      await page.getByRole('group', { name: row.text, exact: true })
+        .getByRole('radio', { name: column.text, exact: true }).check()
+    }
+  } else if (item.format === 'single') {
+    const option = item.options.find((option) => miss ? option.id !== item.correct : option.id === item.correct)!
+    await page.getByRole('radio', { name: option.text, exact: true }).check()
+  } else {
+    for (const id of item.correct) {
+      const option = item.options.find((option) => option.id === id)!
+      await page.getByRole('checkbox', { name: option.text, exact: true }).check()
+    }
+  }
+}
+async function finishIndependentCase(page: Page, variant: ClinicalCase['variants'][number], start = 0) {
+  for (const [index, item] of variant.items.entries()) {
+    if (index < start) continue
+    await expect(page.getByRole('heading', { name: item.prompt, exact: true })).toBeVisible()
+    await chooseCaseResponse(page, item)
+    await expect(page.getByRole('heading', { name: 'Decision feedback', exact: true })).toHaveCount(0)
+    await page.getByRole('button', { name: index === variant.items.length - 1 ? 'Finish case' : 'Confirm decision', exact: true }).click()
+  }
+}
+async function phoneFits(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+}
+
+test('phone learner follows case feedback through saved focused review, delayed recheck and independent case practice', async ({ browser }, testInfo) => {
+  test.setTimeout(180_000)
+  const server = new FakeAccount()
+  const story = resolveClinicalCase('case-room-kidney-trend')!
+  const firstVariant = story.variants.find((variant) => variant.id === 'v01')!
+  const nextVariant = story.variants.find((variant) => variant.id === 'v02')!
+  const pack = remediationPacks.find((pack) => pack.id === 'renal-metabolic')!
+  const first = await device(browser, server)
+  let second: Awaited<ReturnType<typeof device>> | undefined
+  let firstClosed = false
+  try {
+    await first.page.clock.install({ time: new Date('2026-12-14T12:00:00.000Z') })
+    await first.page.goto(origin + '/evolving/' + story.id)
+    await expect(first.page.getByRole('radio', { name: 'Independent · Review after the case', exact: true })).toBeChecked()
+    await first.page.getByRole('button', { name: 'Start case', exact: true }).click()
+    const missed = firstVariant.items[0]!
+    expect(missed.format).toBe('single')
+    await chooseCaseResponse(first.page, missed, true)
+    await first.page.getByRole('button', { name: 'Confirm decision', exact: true }).click()
+    await first.page.reload()
+    await finishIndependentCase(first.page, firstVariant, 1)
+    await expect(first.page.getByRole('heading', { name: 'Your next learning step', exact: true })).toBeVisible()
+    await expect(first.page.getByRole('link', { name: `Decision 1: ${pillars.find((pillar) => pillar.id === missed.skill)!.title}`, exact: true })).toBeVisible()
+    await phoneFits(first.page)
+    await expect.poll(() => server.attempts.size).toBe(1)
+    const original = JSON.parse(JSON.stringify([...server.attempts.values()][0]!)) as AttemptRecord
+    expect(original.mode).toBe('check')
+    expect(original.correct).toBe(firstVariant.items.length - 1)
+    expect(original.responses?.[0]?.selected).not.toEqual(
+      missed.format === 'single' ? [missed.correct] : []
+    )
+    const originalRaw = JSON.stringify(original)
+    await first.page.clock.fastForward(1000)
+    await first.page.locator(`a[href="/review/${pack.id}"]`).first().click()
+    await first.page.getByRole('button', { name: 'Start review →', exact: true }).click()
+    for (const [index, step] of pack.steps.slice(0, 8).entries()) {
+      const choice = step.options.find((option) => index === 2 ? option.id !== step.correct : option.id === step.correct)!
+      await first.page.getByRole('radio', { name: choice.text, exact: true }).check()
+      await first.page.getByRole('button', { name: 'Submit answer', exact: true }).click()
+      await expect(first.page.getByRole('heading', { name: index === 2 ? 'Review this decision' : 'Correct', exact: true })).toBeVisible()
+      await first.page.getByRole('button', { name: index === 7 ? 'View next step' : 'Next decision →', exact: true }).click()
+      await first.page.clock.fastForward(1000)
+    }
+    await expect(first.page.getByRole('heading', { name: 'Come back for a fresh check', exact: true })).toBeVisible()
+    await expect(first.page.getByRole('radio')).toHaveCount(0)
+    await phoneFits(first.page)
+    await saved(first.page)
+    await expect.poll(() => {
+      const raw = server.reviews.get(server.key(ownerA, pack.id))?.envelope.activeRaw
+      return raw ? JSON.parse(raw).answers.length : 0
+    }).toBe(8)
+    const beforeRecheck = JSON.parse(server.reviews.get(server.key(ownerA, pack.id))!.envelope.activeRaw!) as RemediationSession
+    const committedEight = JSON.stringify(beforeRecheck.answers)
+    expect(Date.parse(beforeRecheck.dueAt!) - Date.parse(beforeRecheck.answers[7]!.answeredAt)).toBe(86_400_000)
+    await first.context.close()
+    firstClosed = true
+
+    // A new device has no learning storage. Its account restores both the case
+    // evidence and the review without inventing a new baseline or resetting work.
+    second = await device(browser, server)
+    // Freeze Date while real timers keep hydration and account saving active.
+    await second.page.clock.setFixedTime(new Date(Date.parse(beforeRecheck.dueAt!) - 1))
+    await second.page.goto(origin + '/progress')
+    await saved(second.page)
+    const reviewCard = second.page.getByRole('region', { name: pack.title, exact: true })
+    await reviewCard.getByRole('link', { name: 'View saved review →', exact: true }).click()
+    await expect(second.page.getByRole('heading', { name: 'Come back for a fresh check', exact: true })).toBeVisible()
+    await expect(second.page.getByRole('radio')).toHaveCount(0)
+    const restored = await second.page.evaluate((key) => localStorage.getItem(key), scoped(ownerA, activeKey(pack.id)))
+    expect(JSON.parse(restored!).answers).toEqual(beforeRecheck.answers)
+    expect(JSON.parse(restored!).dueAt).toBe(beforeRecheck.dueAt)
+    await second.page.clock.setFixedTime(new Date(beforeRecheck.dueAt!))
+    await second.page.reload()
+    const recheck = pack.steps[8]!
+    await expect(second.page.getByRole('heading', { name: recheck.prompt, exact: true })).toBeVisible()
+    await expect(second.page.getByText(recheck.takeaway, { exact: true })).toHaveCount(0)
+    await second.page.getByRole('radio', { name: recheck.options.find((option) => option.id === recheck.correct)!.text, exact: true }).check()
+    await second.page.getByRole('button', { name: 'Submit answer', exact: true }).click()
+    await second.page.getByRole('button', { name: 'View review results', exact: true }).click()
+    await expect(second.page.getByText('Guided review', { exact: true })).toBeVisible()
+    await expect(second.page.getByText('Delayed recheck', { exact: true })).toBeVisible()
+    await expect(second.page.getByText(/does not establish mastery/)).toBeVisible()
+    await saved(second.page)
+    const afterRecheck = JSON.parse(server.reviews.get(server.key(ownerA, pack.id))!.envelope.activeRaw!) as RemediationSession
+    expect(afterRecheck.answers).toHaveLength(9)
+    expect(JSON.stringify(afterRecheck.answers.slice(0, 8))).toBe(committedEight)
+    expect(afterRecheck.dueAt).toBe(beforeRecheck.dueAt)
+    await phoneFits(second.page)
+    await second.page.screenshot({ path: testInfo.outputPath('review-results-390.png'), fullPage: true, animations: 'disabled' })
+
+    const apply = second.page.getByRole('link', { name: 'Apply this reasoning in a case →', exact: true })
+    await expect(apply).toHaveAttribute('href', `/evolving/${story.id}?afterReview=${pack.id}`)
+    await apply.click()
+    await expect(second.page.getByText('Apply your focused review', { exact: true })).toBeVisible()
+    await second.page.screenshot({ path: testInfo.outputPath('case-after-review-390.png'), fullPage: true, animations: 'disabled' })
+    await second.page.getByRole('button', { name: 'Try the other case version', exact: true }).click()
+    await expect(second.page.getByRole('radio', { name: nextVariant.label, exact: true })).toBeChecked()
+    await expect(second.page.getByRole('radio', { name: 'Independent · Review after the case', exact: true })).toBeChecked()
+    await second.page.clock.setFixedTime(new Date(Date.parse(beforeRecheck.dueAt!) + 1000))
+    await second.page.getByRole('button', { name: 'Start case', exact: true }).click()
+    await chooseCaseResponse(second.page, nextVariant.items[0]!)
+    await second.page.getByRole('button', { name: 'Confirm decision', exact: true }).click()
+    // Re-entering from a completed review must resume an active case rather
+    // than use the navigation intent as permission to erase its checkpoint.
+    await second.page.goto(origin + '/review/' + pack.id)
+    await second.page.getByRole('link', { name: 'Apply this reasoning in a case →', exact: true }).click()
+    await expect(second.page.getByText('Continue your saved case', { exact: true })).toBeVisible()
+    await finishIndependentCase(second.page, nextVariant, 1)
+    await expect.poll(() => server.attempts.size).toBe(2)
+    const all = [...server.attempts.values()]
+    expect(JSON.stringify(server.attempts.get(server.key(ownerA, original.id)))).toBe(originalRaw)
+    const later = all.find((attempt) => attempt.id !== original.id)!
+    expect(later.mode).toBe('check')
+    expect(later.variantId).toBe('v02')
+    expect(later.correct).toBe(nextVariant.items.length)
+    const baseline = learningEvidence([original])[0]!
+    const retained = learningEvidence(all)[0]!
+    expect(retained.independentCount).toBe(baseline.independentCount)
+    expect(retained.familiarCount).toBeGreaterThan(0)
+    await second.page.goto(origin + '/progress')
+    await saved(second.page)
+    await phoneFits(second.page)
+    const checkpointKey = scoped(ownerA, learningStoragePrefix + clinicalCaseSessionId(story))
+    const checkpointRaw = await second.page.evaluate((key) => localStorage.getItem(key), checkpointKey)
+    await second.page.goto(origin + '/review/' + pack.id)
+    await second.page.getByText('Case and review records', { exact: true }).click()
+    await second.page.getByRole('link', { name: 'View recorded case feedback →', exact: true }).click()
+    await expect(second.page.getByRole('note', { name: 'Recorded case result', exact: true })).toContainText(firstVariant.label)
+    await expect(second.page.getByRole('button', { name: 'Try the other case version', exact: true })).toHaveCount(0)
+    expect(await second.page.evaluate((key) => localStorage.getItem(key), checkpointKey)).toBe(checkpointRaw)
+    expect(JSON.stringify(server.attempts.get(server.key(ownerA, original.id)))).toBe(originalRaw)
+    await second.page.getByRole('link', { name: 'Open current case →', exact: true }).click()
+    await expect(second.page.getByRole('heading', { name: '100% · Case score', exact: true })).toBeVisible()
+    expect(await second.page.evaluate((key) => localStorage.getItem(key), checkpointKey)).toBe(checkpointRaw)
+    expect(server.violations).toEqual([])
+  } finally {
+    if (!firstClosed) await first.context.close()
+    await second?.context.close()
+  }
+})
+
 test('separate devices restore activity results and all review packs, including exact delayed-recheck times', async ({ browser }) => {
   const server = new FakeAccount()
   const envelopes = remediationPacks.map((pack) => currentEnvelope(pack.id, 8))

@@ -14,6 +14,8 @@ function authMessage(error: unknown, google = false) {
     typeof error === 'object' && error !== null && 'code' in error
       ? String(error.code)
       : ''
+  if (code === 'invitation_required')
+    return 'Your invitation is no longer valid. Open a current invitation link and try again.'
   if (code === 'invalid_credentials')
     return 'Email or password was not recognized. Check your details and try again.'
   if (code === 'email_not_confirmed')
@@ -78,18 +80,41 @@ export default function TesterRegistration({
     setConfirmation(false)
     try {
       if (mode === 'signup') {
-        const { data, error: authError } = await supabaseClient.auth.signUp({
-          email: email.trim(),
-          password,
-          options: {
-            ...(name.trim() ? { data: { display_name: name.trim() } } : {}),
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(enrollPath)}`,
-          },
+        const response = await fetch('/api/tester-register', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: email.trim(),
+            password,
+            ...(name.trim() ? { name: name.trim() } : {}),
+            redirectTo: destination,
+          }),
         })
-        if (authError) throw authError
+        const result: unknown = await response.json()
+        if (!response.ok) {
+          const code =
+            typeof result === 'object' && result !== null && 'code' in result
+              ? String(result.code)
+              : ''
+          throw {
+            code:
+              response.status === 403
+                ? 'invitation_required'
+                : response.status === 503
+                  ? 'signup_disabled'
+                  : code,
+          }
+        }
+        if (
+          typeof result !== 'object' ||
+          result === null ||
+          !('status' in result) ||
+          result.status !== 'confirmation-required'
+        )
+          throw new Error('Invalid registration response')
         setPassword('')
-        if (data.session) navigate(enrollPath)
-        else setConfirmation(true)
+        setConfirmation(true)
       } else {
         const { data, error: authError } =
           await supabaseClient.auth.signInWithPassword({

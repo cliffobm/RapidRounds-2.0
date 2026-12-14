@@ -60,87 +60,46 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function adminResponses() {
-  fetchMock.mockResolvedValueOnce(
-    new Response(JSON.stringify(user()), { status: 200 })
-  )
-  fetchMock.mockImplementationOnce(
-    async (_url: string, init: RequestInit) =>
-      new Response(
-        JSON.stringify({
-          ...user(),
-          app_metadata: {
-            ...user().app_metadata,
-            ...JSON.parse(init.body as string).app_metadata,
-          },
-        }),
-        { status: 200 }
-      )
-  )
-}
-describe('narrow trusted Auth enrollment', () => {
+describe('atomic trusted enrollment', () => {
+  function success(status = 'enrolled', owner = id) {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ owner, status }), { status: 200 })
+    )
+  }
   it.each([
-    {
-      kind: 'modern secret',
-      key: 'sb_secret_private_fixture_key_with_at_least_32_characters',
-      bearer: false,
-    },
-    {
-      kind: 'legacy service-role JWT',
-      key: 'eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIn0.fixture_signature_not_a_real_credential',
-      bearer: true,
-    },
+    { key: 'sb_secret_fixture_with_at_least_32_characters', bearer: false },
+    { key: 'eyJhbGciOiJIUzI1NiJ9.fixture_service_role_token', bearer: true },
   ])(
-    'uses the correct headers for a $kind credential',
+    'uses isolated service RPC headers without exposing credentials: $bearer',
     async ({ key, bearer }) => {
       vi.stubEnv('RR_REVIEW_AUTH_ADMIN_KEY', key)
-      adminResponses()
-      await expect(enrollTrustedTester(user(), token, now)).resolves.toEqual({
+      success()
+      expect(await enrollTrustedTester(user(), token, now)).toEqual({
         status: 'enrolled',
       })
-      expect(fetchMock).toHaveBeenCalledTimes(2)
-      for (const [url, init] of fetchMock.mock.calls) {
-        expect(url).toBe(
-          `${isolatedTesterAuthOrigin}/auth/v1/admin/users/${id}`
-        )
-        const headers = new Headers(init.headers)
-        expect(headers.get('apikey')).toBe(key)
-        expect(headers.get('authorization')).toBe(
-          bearer ? `Bearer ${key}` : null
-        )
-      }
+      expect(fetchMock).toHaveBeenCalledOnce()
+      const [url, init] = fetchMock.mock.calls[0]!
+      expect(url).toBe(
+        isolatedTesterAuthOrigin + '/rest/v1/rpc/rr_tester_enroll'
+      )
+      expect(init).toMatchObject({
+        method: 'POST',
+        redirect: 'error',
+        cache: 'no-store',
+      })
+      expect(new Headers(init.headers).get('authorization')).toBe(
+        bearer ? 'Bearer ' + key : null
+      )
+      expect(JSON.parse(init.body)).toEqual({
+        subject_id: id,
+        expected_email: 'student@example.edu',
+        invited_cohort: 'spring-pilot',
+      })
+      expect(init.body).not.toMatch(/role|password|subscription|user_metadata/)
     }
   )
-  it('writes only one isolated Auth entitlement, preserving metadata and never writing profiles, roles or database tables', async () => {
-    adminResponses()
-    await expect(enrollTrustedTester(user(), token, now)).resolves.toEqual({
-      status: 'enrolled',
-    })
-    expect(fetchMock).toHaveBeenCalledTimes(2)
-    for (const [url, init] of fetchMock.mock.calls) {
-      expect(url).toBe(`${isolatedTesterAuthOrigin}/auth/v1/admin/users/${id}`)
-      expect(init).toMatchObject({ redirect: 'error', cache: 'no-store' })
-      expect(new Headers(init.headers).get('apikey')).toBe(
-        'private-test-admin-key-with-at-least-32-characters'
-      )
-      expect(url).not.toMatch(/rest\/v1|profiles|learning|challenge/)
-    }
-    const body = JSON.parse(fetchMock.mock.calls[1]![1].body)
-    expect(Object.keys(body)).toEqual(['app_metadata'])
-    expect(body.app_metadata).toEqual({
-      rapidrounds_tester: {
-        cohort: 'spring-pilot',
-        expires_at: new Date(now + testerEnrollmentDurationMs).toISOString(),
-      },
-    })
-    expect(Object.keys(body.app_metadata)).toEqual(['rapidrounds_tester'])
-    expect(body.app_metadata).not.toHaveProperty('role')
-    expect(body).not.toHaveProperty('user_metadata')
-    expect(body.app_metadata.rapidrounds_tester.expires_at).not.toBe(
-      new Date(now + 60_000).toISOString()
-    )
-  })
-  it('is idempotent for verified existing admissions without extending their access or calling Admin', async () => {
+  it('repairs learning membership for an admitted identity without selecting or extending its expiry in the application', async () => {
+    success('already-admitted')
     const admitted = {
       ...user(),
       app_metadata: {
@@ -150,115 +109,74 @@ describe('narrow trusted Auth enrollment', () => {
         },
       },
     }
-    await expect(enrollTrustedTester(admitted, token, now)).resolves.toEqual({
+    expect(await enrollTrustedTester(admitted, token, now)).toEqual({
+      status: 'already-admitted',
+    })
+    expect(fetchMock).toHaveBeenCalledOnce()
+    expect(fetchMock.mock.calls[0]![1].body).not.toContain('expires_at')
+  })
+  it('preserves the explicit manual admission path without provisioning writes', async () => {
+    vi.stubEnv('RR_TESTER_USER_IDS', id)
+    expect(await enrollTrustedTester(user(), token, now)).toEqual({
       status: 'already-admitted',
     })
     expect(fetchMock).not.toHaveBeenCalled()
   })
-  it('handles a stale caller by honoring current existing admission without rewriting it', async () => {
-    fetchMock.mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          ...user(),
-          app_metadata: {
-            rapidrounds_tester: {
-              cohort: 'spring-pilot',
-              expires_at: new Date(now + 1000).toISOString(),
-            },
-          },
-        }),
-        { status: 200 }
-      )
-    )
-    await expect(enrollTrustedTester(user(), token, now)).resolves.toEqual({
-      status: 'already-admitted',
-    })
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-  })
-  it('rejects unknown or unverified identities before any write', async () => {
+  it('rejects invalid identities before the service credential is used', async () => {
     for (const value of [
       null,
       { ...user(), email_confirmed_at: null },
       { ...user(), is_anonymous: true },
-      { ...user(), id: '../other-user' },
+      { ...user(), id: '../other' },
     ]) {
       await expect(
         enrollTrustedTester(value, token, now)
       ).rejects.toMatchObject({ status: 401 })
-      expect(fetchMock).not.toHaveBeenCalled()
     }
-    fetchMock.mockResolvedValueOnce(new Response('{}', { status: 404 }))
-    await expect(enrollTrustedTester(user(), token, now)).rejects.toMatchObject(
-      { status: 401 }
-    )
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).not.toHaveBeenCalled()
   })
-  it('rejects malformed, expired and rotated invitations before contacting Admin', async () => {
+  it('rejects malformed, expired and rotated invitations before any write', async () => {
     await expect(
       enrollTrustedTester(user(), token + 'x', now)
     ).rejects.toMatchObject({ status: 403 })
     await expect(
       enrollTrustedTester(user(), token, now + 60_000)
     ).rejects.toMatchObject({ status: 403 })
-    vi.stubEnv('RR_TESTER_COHORT', 'other')
+    vi.stubEnv('RR_TESTER_COHORT', 'rotated')
     await expect(enrollTrustedTester(user(), token, now)).rejects.toMatchObject(
       { status: 403 }
     )
     expect(fetchMock).not.toHaveBeenCalled()
   })
-  it('fails closed for disabled or wrong-host configuration without any network request', async () => {
+  it('fails closed for disabled or wrong-project configuration', async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://production.supabase.co')
-    await expect(enrollTrustedTester(user(), token, now)).rejects.toMatchObject(
-      { status: 503 }
-    )
-    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', isolatedTesterAuthOrigin)
-    vi.stubEnv('RR_TESTER_ENROLLMENT_ENABLED', 'false')
     await expect(enrollTrustedTester(user(), token, now)).rejects.toMatchObject(
       { status: 503 }
     )
     expect(fetchMock).not.toHaveBeenCalled()
   })
-  it('requires matching authoritative identity and verified email from Admin, not just the caller object', async () => {
-    for (const value of [
-      { ...user(), id: 'f3f65d5c-d37d-4da1-9bad-7efcad0ca358' },
-      { ...user(), email: 'another@example.edu' },
-      { ...user(), email_confirmed_at: null },
-    ]) {
-      fetchMock.mockResolvedValueOnce(
-        new Response(JSON.stringify(value), { status: 200 })
-      )
-      await expect(
-        enrollTrustedTester(user(), token, now)
-      ).rejects.toMatchObject({ status: 401 })
-    }
-    expect(fetchMock.mock.calls.every((call) => call[1].method === 'GET')).toBe(
-      true
+  it('rejects a mismatched RPC owner or unknown result', async () => {
+    success('enrolled', 'other-owner')
+    await expect(enrollTrustedTester(user(), token, now)).rejects.toMatchObject(
+      { status: 503 }
     )
   })
-  it('does not overwrite malformed existing application metadata', async () => {
-    for (const app_metadata of [null, [], 'unexpected']) {
-      fetchMock.mockResolvedValueOnce(
-        new Response(JSON.stringify({ ...user(), app_metadata }), {
-          status: 200,
-        })
-      )
-      await expect(
-        enrollTrustedTester(user(), token, now)
-      ).rejects.toMatchObject({ status: 503 })
-    }
-    expect(fetchMock.mock.calls.every((call) => call[1].method === 'GET')).toBe(
-      true
-    )
-  })
-  it('does not expose upstream responses or network details in user-facing failures', async () => {
-    fetchMock.mockRejectedValueOnce(
-      new Error(
-        'private-test-admin-key-with-at-least-32-characters upstream-details'
+  it('does not expose database or network failure details', async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ code: '42501', message: 'private-detail' }),
+        { status: 403 }
       )
     )
     const error = await enrollTrustedTester(user(), token, now).catch((e) => e)
     expect(error).toBeInstanceOf(TesterEnrollmentError)
-    expect(error.status).toBe(503)
-    expect(error.message).not.toMatch(/private-test|upstream/)
+    expect(error.status).toBe(403)
+    expect(error.message).not.toContain('private-detail')
+    fetchMock.mockRejectedValueOnce(
+      new Error('private-test-admin-key upstream')
+    )
+    await expect(enrollTrustedTester(user(), token, now)).rejects.toMatchObject(
+      { status: 503 }
+    )
   })
 })

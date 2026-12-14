@@ -9,7 +9,8 @@ export function useLearningSession<T>(
   id: string,
   revision: string,
   initial: T,
-  schema: z.ZodType<T>
+  schema: z.ZodType<T>,
+  persist = true
 ) {
   const key = learningStoragePrefix + id
   const [initialRead] = useState(() => {
@@ -30,6 +31,7 @@ export function useLearningSession<T>(
       : ''
   )
   useEffect(() => {
+    if (!persist) return
     try {
       localStorage.setItem(key, JSON.stringify({ revision, state }))
     } catch {
@@ -37,6 +39,6 @@ export function useLearningSession<T>(
         'Progress could not be saved on this device. Keep this page open to continue.'
       )
     }
-  }, [key, revision, state])
+  }, [key, revision, state, persist])
   return [state, setState, notice] as const
 }

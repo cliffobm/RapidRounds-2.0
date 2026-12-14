@@ -23,7 +23,14 @@ import {
   newClinicalCaseSession,
   type ClinicalCaseSession,
 } from '@/lib/learning/clinical-case-session'
-import { recordAttempt } from '@/lib/learning/attempt-history'
+import {
+  historyKey,
+  readAttempts,
+  recordAttempt,
+} from '@/lib/learning/attempt-history'
+import { learningStorage } from '@/lib/learning/storage'
+import { caseResultSession } from '@/lib/learning/case-review-journey'
+import type { RemediationPackId } from '@/lib/learning/remediation-types'
 import { useLearningSession } from './useLearningSession'
 import ItemFeedback from './ItemFeedback'
 import { bloomStages, bloomStage } from '@/lib/learning/blooms-taxonomy'
@@ -94,18 +101,42 @@ function Explanation({ item, answer }: { item: CaseItem; answer: string[] }) {
 export default function ClinicalCaseExperience({
   story,
   latestRevision,
+  afterReview,
+  attemptId,
 }: {
   story: ClinicalCase
   latestRevision?: string | undefined
+  afterReview?: RemediationPackId | undefined
+  attemptId?: string | undefined
 }) {
   const [initial] = useState(() => newClinicalCaseSession())
   const schema = useMemo(() => clinicalCaseSessionSchema(story), [story])
-  const [session, updateSession, notice] = useLearningSession(
+  const [checkpoint, updateSession, notice] = useLearningSession(
     clinicalCaseSessionId(story),
     story.revision,
     initial,
-    schema
+    schema,
+    !attemptId
   )
+  const [recorded] = useState(() => {
+    if (!attemptId) return undefined
+    try {
+      return readAttempts(learningStorage.getItem(historyKey)).find(
+        (attempt) => attempt.id === attemptId
+      )
+    } catch {
+      return undefined
+    }
+  })
+  const historical = attemptId ? caseResultSession(story, recorded) : null
+  const session = historical ?? checkpoint
+  const reviewPack =
+    afterReview &&
+    applicableReviewPacks(story.practiceCollectionId, story.id).includes(
+      afterReview
+    )
+      ? getRemediationPack(afterReview)
+      : null
   const setSession = (next: ClinicalCaseSession) =>
     updateSession({ ...next, updatedAt: new Date().toISOString() })
   const [historyNotice, setHistoryNotice] = useState('')
@@ -124,7 +155,7 @@ export default function ClinicalCaseExperience({
       ).current?.focus()
   }, [session.started, session.index, session.complete, committed])
   useEffect(() => {
-    if (!session.complete) return
+    if (!session.complete || attemptId) return
     const saved = recordAttempt(
       clinicalCaseAttempt(story, session, session.updatedAt)
     )
@@ -132,13 +163,25 @@ export default function ClinicalCaseExperience({
       setHistoryNotice(
         'Your case is complete, but this result could not be added to Progress. Keep this page open to review it.'
       )
-  }, [story, session])
-  const { earned, possible } = caseCredit(story, variant.items, session.answers)
+  }, [story, session, attemptId])
+  const { earned, possible } =
+    historical && recorded
+      ? (recorded.credit ?? {
+          earned: recorded.correct,
+          possible: recorded.answered,
+        })
+      : caseCredit(story, variant.items, session.answers)
   const equalDecisions = story.scoringModel === 'equal-decisions-v1'
   const revisionsNeeded = variant.items.flatMap((step, i) =>
     step.format === 'plan' &&
     scoreCaseItem(step, session.answers[i] ?? []) < availablePoints(step)
       ? [i]
+      : []
+  )
+  const missed = variant.items.flatMap((step, index) =>
+    session.complete &&
+    scoreCaseItem(step, session.answers[index]!) < availablePoints(step)
+      ? [{ index, skill: pillars.find((pillar) => pillar.id === step.skill)! }]
       : []
   )
   function confirm() {
@@ -158,6 +201,23 @@ export default function ClinicalCaseExperience({
         selected: [],
       })
   }
+  if (attemptId && !historical)
+    return (
+      <div className="rr-experience clinical-case">
+        <h1>Recorded case result unavailable</h1>
+        <p>
+          This exact result is not in the history loaded here, or its original
+          responses cannot be read. Open Progress to review or export retained
+          account history.
+        </p>
+        <a className="rr-button" href="/progress">
+          Open Progress
+        </a>
+        <a className="rr-button-secondary" href={`/evolving/${story.id}`}>
+          Open current case
+        </a>
+      </div>
+    )
   return (
     <div
       className="rr-experience clinical-case page-enter"
@@ -166,6 +226,39 @@ export default function ClinicalCaseExperience({
       <Link href="/rr" className="back-link">
         ← Rounds
       </Link>
+      {historical ? (
+        <aside
+          className="case-plan-verdict"
+          role="note"
+          aria-label="Recorded case result"
+        >
+          <strong>Recorded case feedback · {recorded?.variant}</strong>
+          <p>
+            This completed result is read-only. Your current case checkpoint is
+            kept.
+          </p>
+          <a href={`/evolving/${story.id}`}>Open current case →</a>
+        </aside>
+      ) : reviewPack ? (
+        <aside
+          className="case-plan-verdict"
+          role="note"
+          aria-label="After focused review"
+        >
+          <strong>
+            {session.started && !session.complete
+              ? 'Continue your saved case'
+              : 'Apply your focused review'}
+          </strong>
+          <p>
+            After {reviewPack.title.toLowerCase()}, use independent feedback to
+            make your decisions before seeing explanations.{' '}
+            {session.started && !session.complete
+              ? 'Your in-progress version and feedback setting have been kept.'
+              : 'Choose your case version and independent feedback below. A version you have seen before remains familiar practice.'}
+          </p>
+        </aside>
+      ) : null}
       {latestRevision && latestRevision !== story.revision && (
         <aside
           className="case-plan-verdict"
@@ -342,18 +435,50 @@ export default function ClinicalCaseExperience({
                 ))}
             </div>
           )}
-          <div className="completion-actions">
+          <section
+            className="debrief-next"
+            aria-labelledby="case-next-learning-step"
+          >
+            <h2 id="case-next-learning-step">Your next learning step</h2>
+            <p>
+              {missed.length
+                ? `${missed.length} decisions have credit to revisit. Start with their feedback, then work through the relevant review.`
+                : 'Keep applying the reasoning in another situation. A correct case result does not establish clinical competence.'}
+            </p>
+            {missed.length ? (
+              <ul>
+                {missed.map(({ index, skill }) => (
+                  <li key={index}>
+                    <a href={`#case-decision-${index + 1}`}>
+                      Decision {index + 1}: {skill.title}
+                    </a>{' '}
+                    <a href={`/study?pillar=${skill.id}`}>Study this skill →</a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {session.mode === 'guided' ? (
+              <p>
+                Explanations supported this case. Use an independent check to
+                record decisions before feedback.
+              </p>
+            ) : null}
             {applicableReviewPacks(story.practiceCollectionId, story.id).map(
               (id) => (
-                <a
-                  key={id}
-                  className="rr-button-secondary"
-                  href={remediationHref(id)}
-                >
-                  Review {getRemediationPack(id).title.toLowerCase()} →
-                </a>
+                <p key={id}>
+                  <a className="rr-button" href={remediationHref(id)}>
+                    Review {getRemediationPack(id).title.toLowerCase()} →
+                  </a>
+                </p>
               )
             )}
+            <p>
+              Focused reviews keep the guided decisions and the
+              different-patient recheck after 24 hours separate from your case
+              result.
+            </p>
+          </section>
+          <div className="completion-actions">
             {/* Completed sessions are already saved. Direct navigation keeps
                 remediation reliable if a client route transition stalls. */}
             <a
@@ -368,18 +493,20 @@ export default function ClinicalCaseExperience({
             >
               Study the reasoning
             </a>
-            <button
-              className="rr-button-secondary"
-              onClick={() =>
-                setSession(
-                  newClinicalCaseSession(
-                    session.variantId === 'v01' ? 'v02' : 'v01'
+            {!historical && (
+              <button
+                className="rr-button-secondary"
+                onClick={() =>
+                  setSession(
+                    newClinicalCaseSession(
+                      session.variantId === 'v01' ? 'v02' : 'v01'
+                    )
                   )
-                )
-              }
-            >
-              Try the other case version
-            </button>
+                }
+              >
+                Try the other case version
+              </button>
+            )}
           </div>
           <h2>Decision review</h2>
           {variant.items.map((step, i) => (

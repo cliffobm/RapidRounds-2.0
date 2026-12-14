@@ -59,7 +59,7 @@ describe('server-gated tester registration page', () => {
       screen.queryByRole('button', { name: 'Continue with Google' })
     ).not.toBeInTheDocument()
   })
-  it('renders an invited tester form without exposing the invitation value and only shows configured Google', async () => {
+  it('renders an invited tester form without exposing the invitation value and keeps new Google accounts disabled', async () => {
     vi.stubEnv('RR_TESTER_GOOGLE_ENABLED', 'true')
     const view = render(
       await Page({
@@ -68,8 +68,8 @@ describe('server-gated tester registration page', () => {
     )
     expect(screen.getByLabelText('Email')).toBeEnabled()
     expect(
-      screen.getByRole('button', { name: 'Continue with Google' })
-    ).toBeEnabled()
+      screen.queryByRole('button', { name: 'Continue with Google' })
+    ).not.toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent(
       'Sign-in did not finish'
     )

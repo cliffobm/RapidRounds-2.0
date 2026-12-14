@@ -33,11 +33,16 @@ describe('recorded practice patterns', () => {
     render(<LearningEvidenceOverview attempts={[]} />)
     expect(
       screen.getByRole('link', { name: 'Continue review →' })
-    ).toBeInTheDocument()
+    ).toHaveAttribute('href', '/review/medication-safety')
     expect(screen.queryByText('RECOMMENDED REVIEW')).not.toBeInTheDocument()
     expect(
       screen.queryByText('Want a focused refresher?')
     ).not.toBeInTheDocument()
-    expect(screen.getByText(/Browser-only review/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/Check the saving status above before leaving/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/Guided results and later rechecks stay separate from first-recorded independent practice patterns/)
+    ).toBeInTheDocument()
   })
 })
