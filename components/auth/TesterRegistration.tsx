@@ -174,8 +174,9 @@ export default function TesterRegistration({
         {!available ? (
           <>
             <p className="rr-auth-notice" role="status">
-              Open your invitation link to join the private review. If it has
-              expired, ask your review organizer for a new link.
+              {configured
+                ? 'Open your invitation link to join the private review. If it has expired, ask your review organizer for a new link.'
+                : 'Registration is not open yet. Existing testers can sign in below.'}
             </p>
             <Link className="rr-auth-text-link" href="/tester-login">
               Already enrolled? Sign in →

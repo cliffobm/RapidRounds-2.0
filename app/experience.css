@@ -2999,6 +2999,13 @@ html[data-rr-motion='true'] *::after {
   }
   .rr-topbar-inner {
     gap: 10px;
+    /* Restoring every header action after a case can exceed a phone row when
+       system fonts are wider. Keep the full-size controls reachable. */
+    flex-wrap: wrap;
+  }
+  .rr-header-actions {
+    flex-shrink: 0;
+    margin-left: auto;
   }
   .rr-header-actions {
     gap: 8px;

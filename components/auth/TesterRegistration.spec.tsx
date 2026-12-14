@@ -66,21 +66,39 @@ describe('private invitation registration', () => {
     ).not.toBeInTheDocument()
   })
   it.each([
-    { configured: false, validInvitation: false },
-    { configured: true, validInvitation: false },
+    {
+      configured: false,
+      validInvitation: false,
+      notice:
+        'Registration is not open yet. Existing testers can sign in below.',
+    },
+    {
+      configured: false,
+      validInvitation: true,
+      notice:
+        'Registration is not open yet. Existing testers can sign in below.',
+    },
+    {
+      configured: true,
+      validInvitation: false,
+      notice:
+        'Open your invitation link to join the private review. If it has expired, ask your review organizer for a new link.',
+    },
   ])(
-    'keeps registration closed without active setup and invitation: %o',
-    (props) => {
+    'keeps registration closed with the correct next step: %o',
+    ({ notice, ...props }) => {
       render(
         <TesterRegistration {...props} googleEnabled navigate={auth.navigate} />
       )
-      expect(screen.getByRole('status')).toHaveTextContent(
-        'Open your invitation link'
-      )
+      expect(screen.getByRole('status')).toHaveTextContent(notice)
+      expect(
+        screen.getByRole('link', { name: 'Already enrolled? Sign in →' })
+      ).toHaveAttribute('href', '/tester-login')
       expect(screen.queryByLabelText('Email')).not.toBeInTheDocument()
       expect(
         screen.queryByRole('button', { name: 'Continue with Google' })
       ).not.toBeInTheDocument()
+      expect(auth.fetch).not.toHaveBeenCalled()
       expect(auth.signUp).not.toHaveBeenCalled()
       expect(auth.signInWithOAuth).not.toHaveBeenCalled()
     }

@@ -42,7 +42,7 @@ describe('server-gated tester registration page', () => {
     gate.ready.mockReturnValue(false)
     render(await Page({ searchParams: Promise.resolve({}) }))
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Open your invitation link'
+      'Registration is not open yet.'
     )
     expect(screen.queryByLabelText('Email')).not.toBeInTheDocument()
     expect(gate.cookies).not.toHaveBeenCalled()

@@ -10,7 +10,7 @@ import { resolveClinicalCase } from '../lib/learning/case-room'
 import type { CaseItem, ClinicalCase } from '../lib/learning/clinical-case-types'
 import { learningEvidence } from '../lib/learning/learning-evidence'
 import { pillars } from '../lib/learning/pillars'
-import { clinicalCaseSessionId } from '../lib/learning/clinical-case-session'
+import { clinicalCaseSessionId, newClinicalCaseSession } from '../lib/learning/clinical-case-session'
 import { learningStoragePrefix } from '../lib/learning/sessions'
 
 const origin = 'http://localhost:3123'
@@ -206,8 +206,53 @@ async function finishIndependentCase(page: Page, variant: ClinicalCase['variants
   }
 }
 async function phoneFits(page: Page) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  const layout = await page.evaluate(() => ({
+    viewport: innerWidth,
+    width: document.documentElement.scrollWidth,
+    offenders: [...document.querySelectorAll('body *')].flatMap((element) => {
+      const rect = element.getBoundingClientRect()
+      if (!rect.width || rect.right <= innerWidth + 1) return []
+      const style = getComputedStyle(element)
+      return [{
+        element: element.tagName.toLowerCase(),
+        className: element.className,
+        text: element.textContent?.trim().slice(0, 120),
+        left: rect.left, right: rect.right, width: rect.width,
+        display: style.display, minWidth: style.minWidth,
+        whiteSpace: style.whiteSpace,
+      }]
+    }).slice(-12),
+  }))
+  expect(layout.width, JSON.stringify(layout, null, 2)).toBeLessThanOrEqual(layout.viewport)
 }
+
+test('completed case feedback and review actions fit narrow phone layouts', async ({ browser }) => {
+  const server = new FakeAccount()
+  const story = resolveClinicalCase('case-room-kidney-trend')!
+  const variant = story.variants[0]!
+  const answers = variant.items.map((item) => item.format === 'plan'
+    ? item.examples[0]!
+    : item.format === 'matrix'
+      ? item.rows.map((row) => `${row.id}:${row.correct}`)
+      : item.format === 'single' ? [item.correct] : item.correct)
+  const first = variant.items[0]!
+  if (first.format === 'single')
+    answers[0] = [first.options.find((option) => option.id !== first.correct)!.id]
+  const session = { ...newClinicalCaseSession(), started: true, complete: true,
+    index: variant.items.length - 1, answers, selected: answers.at(-1)! }
+  const seed = { [scoped(ownerA, learningStoragePrefix + clinicalCaseSessionId(story))]:
+    JSON.stringify({ revision: story.revision, state: session }) }
+  const client = await device(browser, server, ownerA, seed)
+  try {
+    await client.page.goto(origin + '/evolving/' + story.id)
+    await expect(client.page.getByRole('heading', { name: 'Your next learning step', exact: true })).toBeVisible()
+    for (const width of [390, 380, 320]) {
+      await client.page.setViewportSize({ width, height: 844 })
+      await phoneFits(client.page)
+    }
+    expect(server.violations).toEqual([])
+  } finally { await client.context.close() }
+})
 
 test('phone learner follows case feedback through saved focused review, delayed recheck and independent case practice', async ({ browser }, testInfo) => {
   test.setTimeout(180_000)

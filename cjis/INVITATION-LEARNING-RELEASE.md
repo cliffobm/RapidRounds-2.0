@@ -1,6 +1,6 @@
 # Invitation and learning journey release
 
-Hosted activation evidence is **pending**. Local mocked acceptance passed; real confirmation-email delivery, fresh-user enrollment and hosted return visits have not been established by those tests. Custom SMTP is still under investigation. Keep invitation enrollment closed until the activation checks below are recorded.
+Invitation activation is **pending custom SMTP**. The owner enabled the Auth hook, and a real uninvited signup was rejected with HTTP 403 without creating an account. The owner confirmed that custom SMTP is empty or disabled. Real confirmation-email delivery, fresh invited enrollment and hosted return visits remain unverified. Keep invitation enrollment closed until these checks are complete; existing testers retain their cloud learning access.
 
 ## Release boundary
 
@@ -63,12 +63,13 @@ To close the pilot, disable both the application invitation enrollment flag and 
 
 - Applied initial migration `20261214142532_invitation_enrollment` and corrective migration `20261214142828_invitation_expiry_anchor` to the isolated project. The initial history retains its original expiry expression; the correction installs the stable transaction-time anchor. Enrollment remains disabled.
 - Rollback-only synthetic SQL/RLS acceptance passed **43 of 43 checks**, with no failed checks or retained fixtures. The six manual memberships were preserved, and challenge storage remained absent and disabled.
-- The hosted operator cannot assume `supabase_auth_admin`; acceptance recorded `hook_role_assumed=false`. Hook behavior was exercised as the operator after explicit schema, function and table privilege assertions. Actual invocation by the Auth service, confirmation-email delivery and a fresh learner's hosted journey remain pending hook and SMTP activation.
+- The hosted operator cannot assume `supabase_auth_admin`; acceptance recorded `hook_role_assumed=false`. Rollback hook behavior was exercised as the operator after explicit schema, function and table privilege assertions. Separately, an actual Auth-service signup with an invalid ticket returned HTTP 403 and the expected invitation denial; no synthetic account was created. Positive email delivery and fresh invited enrollment remain pending SMTP configuration.
+- The isolated Auth site URL and callback allowlist now use the canonical shared review origin. Google is disabled and public Auth settings confirm that email autoconfirm is false. The application enrollment flag and database enrollment gate remain disabled.
 
 ## Executed local checks
 
 - Focused learning unit/component regressions: 62 passed; no-emit TypeScript check passed.
-- Registration UI contract tests: 16 passed, including same-origin signup, confirmation-required handling, expired-invitation/setup errors, duplicates and existing-account sign-in.
+- Registration UI contract tests: 17 passed, including distinct closed-registration and expired-invitation notices, same-origin signup, confirmation-required handling, setup errors, duplicates and existing-account sign-in. Four registration page tests passed.
 - Live invited-user admission: 17 middleware tests, three membership boundary tests (including real-SDK integration) and two unchanged global request-guard tests passed. Private requests require current same-owner RLS membership, including revocation and cohort state; explicit manual IDs keep their existing admission path. The only middleware data exception is an isolated-origin membership GET with the user's JWT; other origins, tables and membership methods remain blocked.
 - Full 390px mocked phone journey: passed through an actual case, eight review responses, fresh-device restore, the exact 24-hour boundary, separate recheck, explicit independent next version, resume and read-only original result. Original attempt and active checkpoint preservation were asserted; screenshots were inspected without horizontal overflow.
 - Invitation/registration/enrollment browser suite: 10 passed. Same-origin signup and synthetic owner verification were mocked; direct browser Supabase signup was blocked. No real Auth users, mail delivery or hosted membership were created by these tests.
