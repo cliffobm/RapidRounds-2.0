@@ -259,18 +259,22 @@ test('guided feedback survives reload and the next case version starts a separat
   ).toBe(6)
 })
 
-test('Rounds exposes unfolding cases and a malformed saved case recovers safely', async ({
+test('Case Room exposes unfolding cases and a malformed saved case recovers safely', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/rr')
-  await page.getByText('Focused six-decision cases', { exact: true }).click()
+  await page.goto('/case-room')
+  await page
+    .getByText('Earlier cases and other formats', { exact: true })
+    .click()
   for (const story of clinicalCases)
     await expect(
       page
         .locator('details')
         .filter({
-          has: page.getByText('Focused six-decision cases', { exact: true }),
+          has: page.getByText('Earlier cases and other formats', {
+            exact: true,
+          }),
         })
         .getByRole('link')
         .filter({
