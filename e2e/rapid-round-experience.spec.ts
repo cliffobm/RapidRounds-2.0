@@ -12,7 +12,7 @@ for (const story of rapidRounds) {
   }) => {
     await page.setViewportSize({ width: 393, height: 800 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto(`/rapid-rounds?case=${story.id}&variant=v01`)
+    await page.goto(`/case-room/encounters?case=${story.id}&variant=v01`)
     await page.getByRole('radio', { name: /Independent round/ }).check()
     await page
       .getByRole('button', { name: 'Start independent round', exact: true })
@@ -85,7 +85,7 @@ for (const story of rapidRounds) {
     )
     expect(after.answers).toEqual(before.answers)
     expect(after.completedAt).toEqual(before.completedAt)
-    await page.goto(`/rapid-rounds?resume=${after.id}`)
+    await page.goto(`/case-room/encounters?resume=${after.id}`)
     await page
       .getByRole('button', { name: 'Try the clue challenge', exact: true })
       .click()
@@ -95,7 +95,7 @@ for (const story of rapidRounds) {
       await page.evaluate(() =>
         localStorage.removeItem('rr.blueprint.rounds.v1')
       )
-      await page.goto(`/rapid-rounds?resume=${after.id}`)
+      await page.goto(`/case-room/encounters?resume=${after.id}`)
       await expect(
         page.getByRole('heading', {
           name: 'Take the next connection with you.',
@@ -132,11 +132,13 @@ for (const story of rapidRounds) {
 test('refresh preserves a selected draft through the saved round URL', async ({
   page,
 }) => {
-  await page.goto('/rapid-rounds?case=a-change-in-breathing&variant=v01')
+  await page.goto(
+    '/case-room/encounters?case=a-change-in-breathing&variant=v01'
+  )
   await page
     .getByRole('button', { name: 'Start guided round', exact: true })
     .click()
-  await expect(page).toHaveURL(/\/rapid-rounds\?resume=[0-9a-f-]{36}$/)
+  await expect(page).toHaveURL(/\/case-room\/encounters\?resume=[0-9a-f-]{36}$/)
   const row = rapidRounds[0]!.steps[0]!
   if (row.format !== 'matrix') throw Error('Matrix fixture expected')
   await page
@@ -153,7 +155,7 @@ test('refresh preserves a selected draft through the saved round URL', async ({
   await page
     .getByRole('button', { name: 'Save and leave', exact: true })
     .click()
-  await expect(page).toHaveURL(/\/rapid-rounds$/)
+  await expect(page).toHaveURL(/\/case-room\/encounters$/)
 })
 
 test('an earlier pilot resumes with its original matrix key and can be reviewed without rescoring', async ({
@@ -177,7 +179,7 @@ test('an earlier pilot resumes with its original matrix key and can be reviewed 
       ),
     session
   )
-  await page.goto(`/rapid-rounds?resume=${session.id}`)
+  await page.goto(`/case-room/encounters?resume=${session.id}`)
   await page.getByRole('button', { name: 'Resume round', exact: true }).click()
   for (const prompt of old.steps) {
     if (prompt.format === 'choice')
@@ -227,7 +229,7 @@ test('a missed ventilation concept recommends a contrasting patient and specific
   page,
 }) => {
   const story = getRapidRound('the-target-is-not-the-whole-story')!
-  await page.goto(`/rapid-rounds?case=${story.id}&variant=v01`)
+  await page.goto(`/case-room/encounters?case=${story.id}&variant=v01`)
   await page.getByRole('radio', { name: /Independent round/ }).check()
   await page.getByRole('button', { name: 'Start independent round' }).click()
   for (const prompt of story.steps) {

@@ -9,9 +9,17 @@ import type { ClinicalCase } from './clinical-case-types'
 import { infectionPerfusionCases } from './clinical-cases/case-room-infection-perfusion-pack'
 import { assessmentSafetyCases } from './clinical-cases/case-room-assessment-safety-pack'
 import { cardiopulmonaryCases } from './clinical-cases/case-room-cardiopulmonary-pack'
+import { flagshipKidneyTrend } from './clinical-cases/flagship-kidney-trend'
+import { flagshipBreathingChange } from './clinical-cases/flagship-breathing-change'
+
+export const flagshipCaseChallenges = [
+  flagshipKidneyTrend,
+  flagshipBreathingChange,
+]
 
 /** New series have distinct IDs. Published six-decision cases are never repointed. */
 export const caseRoomCases = [
+  ...flagshipCaseChallenges,
   bloomNeuroCase,
   bloomSepsisCase,
   bloomLithiumCase,

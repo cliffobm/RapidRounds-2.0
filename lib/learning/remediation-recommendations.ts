@@ -38,8 +38,14 @@ const cardiorespiratoryItems = new Set([
 ])
 const caseFamilies: Record<RemediationPackId, ReadonlySet<string>> = {
   'medication-safety': new Set(['case-room-medication-shift']),
-  'renal-metabolic': new Set(['case-room-kidney-trend']),
-  'cardiorespiratory-deterioration': new Set(['case-room-respiratory-change']),
+  'renal-metabolic': new Set([
+    'case-room-kidney-trend',
+    'case-challenge-kidney-trend',
+  ]),
+  'cardiorespiratory-deterioration': new Set([
+    'case-room-respiratory-change',
+    'case-challenge-breathing-change',
+  ]),
 }
 
 // This is an editorial scope map, not a keyword classifier. A DKA, withdrawal,
@@ -137,8 +143,9 @@ export function applicableReviewPacks(
     const normalized = caseId.startsWith('case-room-')
       ? caseId
       : `case-room-${caseId}`
-    return (Object.keys(caseFamilies) as RemediationPackId[]).filter((packId) =>
-      caseFamilies[packId].has(normalized)
+    return (Object.keys(caseFamilies) as RemediationPackId[]).filter(
+      (packId) =>
+        caseFamilies[packId].has(caseId) || caseFamilies[packId].has(normalized)
     )
   }
   if (

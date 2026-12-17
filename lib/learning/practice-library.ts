@@ -220,11 +220,13 @@ export function findPracticeCollection(value: string) {
 
 export function practicePool(
   collectionId = 'all',
-  level: PracticeLevel | 'all' = 'all'
+  level: PracticeLevel | 'all' = 'all',
+  skill?: PillarId
 ) {
   return practiceLibrary.filter(
     (question) =>
       (collectionId === 'all' || question.collectionId === collectionId) &&
-      (level === 'all' || question.level === level)
+      (level === 'all' || question.level === level) &&
+      (!skill || question.skill === skill)
   )
 }

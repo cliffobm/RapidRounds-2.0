@@ -68,6 +68,8 @@ test('unauthenticated learning pages redirect before returning SSR content and p
     '/quiz?bank=pulm_template',
     '/rapid-response?case=irregular-pulse',
     '/rapid-rounds',
+    '/case-room',
+    '/case-room/encounters',
     '/feedback',
     '/blueprint',
     '/ecg',

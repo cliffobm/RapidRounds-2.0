@@ -21,6 +21,7 @@ import {
   caseResultHref,
   caseResultSession,
   reviewCaseRecords,
+  reviewCaseHref,
   reviewResponseOutcomes,
 } from './case-review-journey'
 
@@ -207,4 +208,93 @@ describe('case review records', () => {
       ).before
     ).toBeUndefined()
   })
+
+  it.each([
+    [
+      'renal-metabolic',
+      'case-room-kidney-trend',
+      'case-challenge-kidney-trend',
+    ],
+    [
+      'cardiorespiratory-deterioration',
+      'case-room-respiratory-change',
+      'case-challenge-breathing-change',
+    ],
+  ] as const)(
+    'retains old and flagship %s case records around the same review without resetting its recheck',
+    (packId, oldId, flagshipId) => {
+      const earlierCase = caseRoomCases.find(
+        (candidate) => candidate.id === oldId
+      )!
+      const flagship = caseRoomCases.find(
+        (candidate) => candidate.id === flagshipId
+      )!
+      expect(earlierCase).toBeDefined()
+      expect(flagship).toBeDefined()
+      const selectedPack = getRemediationPack(packId)
+      const recorded = (
+        target: typeof story,
+        id: string,
+        completedAt: string
+      ) => {
+        const items = target.variants[0]!.items
+        const answers = items.map(perfect)
+        return clinicalCaseAttempt(
+          target,
+          {
+            ...newClinicalCaseSession('v01'),
+            attemptId: id,
+            started: true,
+            complete: true,
+            index: items.length - 1,
+            answers,
+            selected: answers.at(-1)!,
+            updatedAt: completedAt,
+          },
+          completedAt
+        )
+      }
+      let review = newRemediationSession(packId, time)
+      for (const step of selectedPack.steps.slice(0, 8))
+        review = answerRemediationStep(packId, review, step.correct, time)!
+      const originalReview = JSON.stringify(review)
+      const oldBefore = recorded(
+        earlierCase,
+        'old-before-review',
+        '2026-12-12T11:00:00.000Z'
+      )
+      const newAfter = recorded(
+        flagship,
+        'flagship-after-review',
+        '2026-12-12T13:00:00.000Z'
+      )
+      const originalHistory = JSON.stringify([newAfter, oldBefore])
+      expect(reviewCaseRecords(packId, [newAfter, oldBefore], review)).toEqual({
+        before: oldBefore,
+        after: newAfter,
+      })
+      const newBefore = recorded(
+        flagship,
+        'flagship-before-review',
+        '2026-12-12T11:00:00.000Z'
+      )
+      const oldAfter = recorded(
+        earlierCase,
+        'old-after-review',
+        '2026-12-12T13:00:00.000Z'
+      )
+      expect(reviewCaseRecords(packId, [oldAfter, newBefore], review)).toEqual({
+        before: newBefore,
+        after: oldAfter,
+      })
+      expect(caseResultSession(flagship, newAfter)?.answers).toEqual(
+        flagship.variants[0]!.items.map(perfect)
+      )
+      expect(reviewCaseHref(packId)).toBe(
+        `/evolving/${oldId}?afterReview=${packId}`
+      )
+      expect(JSON.stringify(review)).toBe(originalReview)
+      expect(JSON.stringify([newAfter, oldBefore])).toBe(originalHistory)
+    }
+  )
 })

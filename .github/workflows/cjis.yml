@@ -33,6 +33,14 @@ jobs:
             npx playwright install --with-deps chrome
           fi
       - run: npx playwright test --config playwright.cjis.config.ts
+      - name: Save review UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapid-rounds-ui-review
+          path: test-results/review-ui/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - run: npx playwright test --config playwright.tester.config.ts
         if: ${{ !cancelled() && steps.review_build.outcome == 'success' }}
       # Feature-on registration UI uses only intercepted Auth requests and fake

@@ -223,8 +223,8 @@ export default function ClinicalCaseExperience({
       className="rr-experience clinical-case page-enter"
       data-learning-active={session.started && !session.complete}
     >
-      <Link href="/rr" className="back-link">
-        ← Rounds
+      <Link href="/case-room" className="back-link">
+        ← Case Room
       </Link>
       {historical ? (
         <aside
@@ -483,7 +483,7 @@ export default function ClinicalCaseExperience({
                 remediation reliable if a client route transition stalls. */}
             <a
               className="rr-button"
-              href={`/practice?collection=${story.practiceCollectionId}&level=challenge`}
+              href={`/practice?collection=${encodeURIComponent(variant.practiceCollectionId ?? story.practiceCollectionId)}&level=challenge`}
             >
               Practice this topic →
             </a>
@@ -560,11 +560,8 @@ export default function ClinicalCaseExperience({
       ) : (
         <section>
           <p className="eyebrow">
-            {progressive ? 'QUESTION' : 'DECISION'} {session.index + 1} OF{' '}
-            {variant.items.length} ·{' '}
-            {item.bloomLevel
-              ? bloomStage(item.bloomLevel).title
-              : pillars.find((p) => p.id === item.skill)!.title}
+            DECISION {session.index + 1} OF {variant.items.length}
+            {item.challenge ? ' · CHALLENGE' : ''}
           </p>
           <h1 ref={heading} tabIndex={-1}>
             {story.title}
@@ -572,43 +569,40 @@ export default function ClinicalCaseExperience({
           {item.bloomLevel && (
             <>
               <details className="bloom-overview">
-                <summary>
-                  Stage{' '}
-                  {bloomStages.findIndex(
-                    (stage) => stage.id === item.bloomLevel
-                  ) + 1}{' '}
-                  of {bloomStages.length} · View progression
-                </summary>
+                <summary>View progression</summary>
                 <BloomProgress
                   items={variant.items}
                   index={session.index}
                   answered={session.answers.length}
                 />
                 <p>{bloomStage(item.bloomLevel).purpose}</p>
+                <div
+                  className="bloom-current"
+                  data-bloom-level={item.bloomLevel}
+                >
+                  <p>
+                    <strong>
+                      {bloomStage(item.bloomLevel).title} · Question{' '}
+                      {
+                        variant.items
+                          .slice(0, session.index + 1)
+                          .filter((step) => step.bloomLevel === item.bloomLevel)
+                          .length
+                      }{' '}
+                      of{' '}
+                      {
+                        variant.items.filter(
+                          (step) => step.bloomLevel === item.bloomLevel
+                        ).length
+                      }
+                    </strong>
+                  </p>
+                  <span>
+                    Clinical judgment focus:{' '}
+                    {pillars.find((p) => p.id === item.skill)!.title}
+                  </span>
+                </div>
               </details>
-              <div className="bloom-current" data-bloom-level={item.bloomLevel}>
-                <p>
-                  <strong>
-                    {bloomStage(item.bloomLevel).title} · Question{' '}
-                    {
-                      variant.items
-                        .slice(0, session.index + 1)
-                        .filter((step) => step.bloomLevel === item.bloomLevel)
-                        .length
-                    }{' '}
-                    of{' '}
-                    {
-                      variant.items.filter(
-                        (step) => step.bloomLevel === item.bloomLevel
-                      ).length
-                    }
-                  </strong>
-                </p>
-                <span>
-                  Clinical judgment focus:{' '}
-                  {pillars.find((p) => p.id === item.skill)!.title}
-                </span>
-              </div>
             </>
           )}
           <p className="clinical-case-patient">

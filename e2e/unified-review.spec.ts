@@ -25,13 +25,13 @@ test('shared review keeps optional practice available without enabling durable c
           ? [step.correct]
           : step.rows.map((r) => `${r.id}:${r.urgent ? 'urgent' : 'monitor'}`),
     })
-  await page.goto('/rapid-rounds')
+  await page.goto('/case-room/encounters')
   await page.evaluate(
     (saved) =>
       localStorage.setItem('rr.blueprint.rounds.v1', JSON.stringify([saved])),
     session
   )
-  await page.goto(`/rapid-rounds?resume=${session.id}`)
+  await page.goto(`/case-room/encounters?resume=${session.id}`)
   await page
     .getByRole('button', { name: 'Try a challenge question', exact: true })
     .click()

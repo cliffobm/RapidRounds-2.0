@@ -12,6 +12,18 @@ const reviewCases: Record<RemediationPackId, string> = {
   'renal-metabolic': 'case-room-kidney-trend',
   'cardiorespiratory-deterioration': 'case-room-respiratory-change',
 }
+// Retain earlier case chronology while including the new independent challenges.
+const reviewCaseFamilies: Record<RemediationPackId, ReadonlySet<string>> = {
+  'medication-safety': new Set([reviewCases['medication-safety']]),
+  'renal-metabolic': new Set([
+    reviewCases['renal-metabolic'],
+    'case-challenge-kidney-trend',
+  ]),
+  'cardiorespiratory-deterioration': new Set([
+    reviewCases['cardiorespiratory-deterioration'],
+    'case-challenge-breathing-change',
+  ]),
+}
 
 export function reviewCaseHref(packId: RemediationPackId) {
   return `/evolving/${reviewCases[packId]}?afterReview=${packId}`
@@ -116,7 +128,7 @@ export function reviewCaseRecords(
         attempt.source === 'tracked' &&
         !!attempt.completedAt &&
         Number.isFinite(Date.parse(attempt.completedAt)) &&
-        attempt.contentId === reviewCases[packId]
+        reviewCaseFamilies[packId].has(attempt.contentId)
     )
     .sort(
       (a, b) =>
