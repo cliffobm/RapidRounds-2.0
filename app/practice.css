@@ -285,6 +285,10 @@
 .rapid-round-setup {
   max-width: 42rem;
 }
+.rapid-round-setup .filter-row {
+  flex-wrap: wrap;
+  overflow: visible;
+}
 .practice-skill-focus {
   display: flex;
   flex-wrap: wrap;

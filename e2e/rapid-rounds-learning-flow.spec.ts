@@ -88,6 +88,31 @@ for (const [count, level] of [
         exact: true,
       })
       .click()
+    // Every difficulty must remain readable without horizontally scrolling
+    // the chip row, including after selecting the rightmost option.
+    await page.evaluate(() => document.fonts.ready)
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 })
+      await expect
+        .poll(() =>
+          page.locator('.rapid-round-setup .filter-row').evaluateAll((rows) =>
+            rows.every((row) => {
+              const bounds = row.getBoundingClientRect()
+              return (
+                row.scrollWidth <= row.clientWidth + 1 &&
+                [...row.querySelectorAll('button')].every((button) => {
+                  const rect = button.getBoundingClientRect()
+                  return (
+                    rect.left >= bounds.left - 1 &&
+                    rect.right <= bounds.right + 1
+                  )
+                })
+              )
+            })
+          )
+        )
+        .toBe(true)
+    }
     await fitsPhone(page)
     await accessibility(page)
     await captureReview(page, 'rapid-setup-' + count + '-390.png')
