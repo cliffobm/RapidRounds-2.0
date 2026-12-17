@@ -559,10 +559,11 @@ export default function UnifiedPractice({
                 onClick={() => {
                   setCollectionId('all')
                   setLevel('all')
-                  setSkill(undefined)
                 }}
               >
-                Use all topics and levels
+                {skill
+                  ? 'Practice this skill across topics and levels'
+                  : 'Use all topics and levels'}
               </button>
             ) : null}
             <button

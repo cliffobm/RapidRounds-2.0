@@ -1,4 +1,4 @@
-import { getPracticeQuestion } from './practice-library'
+import { getPracticeQuestion, practicePool } from './practice-library'
 import { matchesAnswer } from './evolving-types'
 import { pillars, type PillarId } from './pillars'
 import type { UnifiedPracticeSession } from './practice-session'
@@ -10,6 +10,7 @@ type Focus = {
   answered: number
   level: string
   href: string
+  mixedLevels: boolean
 }
 
 /** Suggestions from this set's responses, not estimates of topic competence. */
@@ -29,13 +30,19 @@ export function practiceFocusRecommendations(session: UnifiedPracticeSession) {
       title: string,
       parameter: 'collection' | 'skill'
     ) => {
+      const focusedLevel =
+        parameter === 'skill' &&
+        practicePool('all', level, id as PillarId).length < 5
+          ? 'all'
+          : level
       const group = map.get(id) ?? {
         id,
         title,
         correct: 0,
         answered: 0,
-        level,
-        href: `/practice?${parameter}=${encodeURIComponent(id)}&level=${level}&mode=guided`,
+        level: focusedLevel,
+        mixedLevels: focusedLevel !== level,
+        href: `/practice?${parameter}=${encodeURIComponent(id)}&level=${focusedLevel}&mode=guided`,
       }
       group.correct += correct
       group.answered++

@@ -46,6 +46,46 @@ function finished(
 }
 
 describe('actionable practice recommendations after a round', () => {
+  it('makes sparse skill suggestions usable and explicitly identifies the mixed-level pool', () => {
+    const rare = practicePool('all', 'foundation').find(
+      (q) => q.skill === 'generate_solutions'
+    )!
+    expect(practicePool('all', rare.level, rare.skill).length).toBeLessThan(5)
+    const ids = [
+      rare.id,
+      ...practicePool(rare.collectionId, rare.level)
+        .filter((q) => q.id !== rare.id)
+        .slice(0, 4)
+        .map((q) => q.id),
+    ]
+    const session = {
+      ...finished(),
+      level: rare.level,
+      ids,
+      answers: ids.map((id, index) => {
+        const q = getPracticeQuestion(id)!
+        return {
+          selected:
+            index === 0
+              ? q.options.find((o) => !q.correct.includes(o.id))!.id
+              : q.correct[0]!,
+          assisted: false,
+        }
+      }),
+    }
+    const suggestion = practiceFocusRecommendations(session).skills.find(
+      (group) => group.id === rare.skill
+    )!
+    expect(suggestion).toMatchObject({ mixedLevels: true, level: 'all' })
+    expect(
+      new URL(suggestion.href, 'https://rapidrounds.example').searchParams.get(
+        'level'
+      )
+    ).toBe('all')
+    expect(
+      practicePool('all', 'all', rare.skill).length
+    ).toBeGreaterThanOrEqual(5)
+  })
   it('links a missed topic to a viable topic pool without accidentally intersecting one skill', () => {
     const session = finished([0])
     const question = getPracticeQuestion(session.ids[0]!)!

@@ -34,12 +34,17 @@ export default function PracticeNextFocus({
           <article key={`skill-${skill.id}`} className="practice-focus-card">
             <span className="quiet-label">Decision skill</span>
             <h3>{skill.title}</h3>
+            {skill.mixedLevels && <p className="quiet-label">Mixed levels</p>}
             <p>
               {skill.correct} of {skill.answered} correct in this set
             </p>
             <Link className="text-link" href={skill.href}>
               Practice this skill{' '}
-              <span className="sr-only">— {skill.title}</span> →
+              <span className="sr-only">
+                — {skill.title}
+                {skill.mixedLevels ? ', mixed levels' : ''}
+              </span>{' '}
+              →
             </Link>
           </article>
         ))}

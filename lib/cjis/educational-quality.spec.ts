@@ -61,9 +61,11 @@ describe('educational clarity review and attempt preservation', () => {
   })
   it('audits plan criteria and compatibility examples without treating them as a single best-answer key', () => {
     const item = educationalQualityInventory().find(
-      (entry) => entry.format === 'plan'
+      (entry) =>
+        entry.format === 'plan' && (entry.planRubric?.links.length ?? 0) > 0
     )!
     expect(item).toBeDefined()
+    expect(item.planRubric!.links.length).toBeGreaterThan(0)
     expect(scanEducationalItem(item).map((flag) => flag.code)).not.toContain(
       'invalid-plan-rubric'
     )
