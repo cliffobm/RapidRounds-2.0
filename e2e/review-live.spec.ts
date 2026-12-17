@@ -37,6 +37,8 @@ test('anonymous access remains gated and durable challenge requests are disabled
     '/home',
     '/practice',
     '/rapid-rounds',
+    '/case-room',
+    '/case-room/encounters',
     '/feedback',
     '/progress',
   ]) {

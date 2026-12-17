@@ -9,14 +9,16 @@ import InlineReferenceText from './InlineReferenceText'
 export function PracticeScore({
   result,
   noun = 'decisions',
+  label = 'PRACTICE SCORE',
 }: {
   result: ReturnType<typeof summarizePractice>
   noun?: 'decisions' | 'questions'
+  label?: string
 }) {
   return (
     <section className="practice-score" aria-label="Practice result">
       <div className="practice-score-main">
-        <p className="eyebrow">PRACTICE SCORE</p>
+        <p className="eyebrow">{label}</p>
         <strong className="practice-score-value">
           {result.percentage === null
             ? 'No scored decisions'

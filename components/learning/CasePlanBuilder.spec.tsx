@@ -2,14 +2,16 @@ import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { CasePlanBuilder, CasePlanReview } from './CasePlanBuilder'
-import { caseRoomCases } from '@/lib/learning/case-room'
+import { resolveClinicalCase } from '@/lib/learning/case-room'
 import {
   availablePoints,
   scoreCaseItem,
   type PlanCaseItem,
 } from '@/lib/learning/clinical-case-types'
 
-const plan = caseRoomCases[0]!.variants[0]!.items.find(
+const plan = resolveClinicalCase(
+  'case-room-neuro-deterioration'
+)!.variants[0]!.items.find(
   (item): item is PlanCaseItem => item.format === 'plan'
 )!
 function Harness({ initial = [] }: { initial?: string[] }) {

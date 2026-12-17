@@ -3,6 +3,7 @@ import {
   caseRoomCases,
   archivedClinicalCases,
   clinicalCaseHref,
+  resolveClinicalCase,
 } from '../lib/learning/case-room'
 import { clinicalCases } from '../lib/learning/clinical-cases'
 import { bloomStages } from '../lib/learning/blooms-taxonomy'
@@ -247,6 +248,12 @@ for (const [storyIndex, story] of caseRoomCases.entries())
           page.getByText(last.reasoning, { exact: true })
         ).toBeVisible()
       }
+      await expect(
+        page.getByRole('link', { name: /^Practice this topic/ })
+      ).toHaveAttribute(
+        'href',
+        `/practice?collection=${encodeURIComponent(variant.practiceCollectionId ?? story.practiceCollectionId)}&level=challenge`
+      )
       await page
         .getByRole('link', { name: 'Study the reasoning', exact: true })
         .click()
@@ -303,16 +310,19 @@ test('Bloom guided mode keeps feedback and the assembled plan through reload wit
   expect(attempts[0]).toMatchObject({ assisted: 12, answered: 12 })
 })
 
-test('Clinical Case Room presents all learning series and preserves focused versions', async ({
+test('Case Room presents all learning series and preserves focused versions', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/rr')
+  await page.goto('/case-room')
   await expect(
-    page.getByRole('heading', { name: 'Clinical Case Room', exact: true })
+    page.getByRole('heading', { name: 'Case Room', exact: true })
   ).toBeVisible()
+  await page.getByText('More cases', { exact: true }).click()
   for (const story of caseRoomCases)
-    await expect(page.locator(`a[href="/evolving/${story.id}"]`)).toBeVisible()
+    await expect(
+      page.locator(`a[href="${clinicalCaseHref(story)}"]`)
+    ).toBeVisible()
   await axe(page)
   expect(
     await page.evaluate(
@@ -323,7 +333,9 @@ test('Clinical Case Room presents all learning series and preserves focused vers
     path: 'test-results/bloom-room-390.png',
     fullPage: true,
   })
-  await page.getByText('Focused six-decision cases', { exact: true }).click()
+  await page
+    .getByText('Earlier cases and other formats', { exact: true })
+    .click()
   for (const story of clinicalCases)
     await expect(page.locator(`a[href="/evolving/${story.id}"]`)).toBeVisible()
   await page.setViewportSize({ width: 1440, height: 1000 })
@@ -405,7 +417,7 @@ test('Saved published work opens its original questions and scoring, while the u
 test('Case search narrows the expanded library without hiding saved activity access', async ({
   page,
 }) => {
-  await page.goto('/rr')
+  await page.goto('/case-room')
   const search = page.getByRole('searchbox', { name: 'Search cases' })
   await search.fill('lithium')
   await expect(page.locator('.case-room-card')).toHaveCount(1)
@@ -461,7 +473,7 @@ test('A malformed twelve-question case cannot create a completed result', async 
 test('A high overall score still calls out an incompatible constructed plan', async ({
   page,
 }) => {
-  const story = caseRoomCases[0]!,
+  const story = resolveClinicalCase('case-room-neuro-deterioration')!,
     variant = story.variants[0]!
   const answers = variant.items.map(fullAnswer)
   const planIndex = variant.items.findIndex((item) => item.format === 'plan')

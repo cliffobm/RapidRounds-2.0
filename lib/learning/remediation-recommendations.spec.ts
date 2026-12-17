@@ -227,7 +227,9 @@ describe('focused review recommendation scope and recency', () => {
 
   it.each([
     ['renal-metabolic', 'case-room-kidney-trend'],
+    ['renal-metabolic', 'case-challenge-kidney-trend'],
     ['cardiorespiratory-deterioration', 'case-room-respiratory-change'],
+    ['cardiorespiratory-deterioration', 'case-challenge-breathing-change'],
   ] as const)(
     'matches the relevant Case Room family for %s without accepting unrelated cases',
     (packId, family) => {
@@ -343,6 +345,18 @@ describe('focused review recommendation scope and recency', () => {
     expect(applicableReviewPacks(undefined, 'respiratory-change')).toEqual([
       'cardiorespiratory-deterioration',
     ])
+    expect(
+      applicableReviewPacks('pulm_template', 'case-challenge-kidney-trend')
+    ).toEqual(['renal-metabolic'])
+    expect(
+      applicableReviewPacks(
+        'renal-metabolic',
+        'case-challenge-breathing-change'
+      )
+    ).toEqual(['cardiorespiratory-deterioration'])
+    expect(
+      applicableReviewPacks('renal-metabolic', 'case-challenge-unknown')
+    ).toEqual([])
     expect(applicableReviewPacks('sepsis_septic_shock')).toEqual([])
     expect(applicableReviewPacks('all')).toEqual([])
   })

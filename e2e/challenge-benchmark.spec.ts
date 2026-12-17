@@ -24,7 +24,7 @@ function completed() {
 }
 async function seed(page: Page) {
   const session = completed()
-  await page.goto('/rapid-rounds')
+  await page.goto('/case-room/encounters')
   await page.evaluate(
     ({ session, attempt }) => {
       localStorage.setItem('rr.blueprint.rounds.v1', JSON.stringify([session]))
@@ -35,7 +35,7 @@ async function seed(page: Page) {
     },
     { session, attempt: rapidRoundAttempt(session) }
   )
-  await page.goto(`/rapid-rounds?resume=${session.id}`)
+  await page.goto(`/case-room/encounters?resume=${session.id}`)
   await expect(
     page.getByRole('button', { name: 'Try a challenge question', exact: true })
   ).toBeEnabled()
@@ -259,7 +259,7 @@ test('device binding and response survive 35 checkpoints and 205 cached core com
       ),
     rapidRoundAttempt(session)
   )
-  await page.goto(`/rapid-rounds?resume=${session.id}`)
+  await page.goto(`/case-room/encounters?resume=${session.id}`)
   await expect(
     page.getByRole('button', { name: 'Revisit this challenge', exact: true })
   ).toBeVisible()

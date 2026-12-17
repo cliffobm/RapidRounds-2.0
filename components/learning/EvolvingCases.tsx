@@ -305,7 +305,7 @@ export default function EvolvingCaseExperience({
       className="rr-experience pathway-layout scenario-layout page-enter"
       data-learning-active={Boolean(session && !session.complete)}
     >
-      <Link className="back-link" href="/rr">
+      <Link className="back-link" href="/case-room">
         ← Case room
       </Link>
       <p className="eyebrow">EVOLVING CASE / {story.topic}</p>

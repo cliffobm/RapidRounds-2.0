@@ -197,15 +197,17 @@ test('focus interface streamlines entry and a ten-question check saves progress 
   ).toBeVisible()
   await expect(
     page
-      .locator('.home-hero')
+      .locator('.home-brand-strip')
       .getByRole('img', { name: 'Rapid Rounds metallic RR logo' })
   ).toBeVisible()
   await expect(
-    page.getByText(
-      'Build the clinical judgment to recognize patterns, connect clues, and choose what to do next.'
-    )
+    page.getByText('Clinical judgment. One decision at a time.')
   ).toBeVisible()
-  await expect(page.locator('.home-modes .intro-copy').first()).toBeHidden()
+  await expect(page.locator('.home-modes .intro-copy')).toHaveCount(0)
+  await expect(page.locator('.home-round-details')).not.toHaveAttribute(
+    'open',
+    ''
+  )
   await page.getByRole('link', { name: 'Practice', exact: true }).click()
   await page
     .getByRole('button', {
@@ -257,7 +259,7 @@ test('focus interface streamlines entry and a ten-question check saves progress 
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'Clinical Case Room',
+      name: 'Case Room',
       exact: true,
     })
   ).toBeVisible()

@@ -24,6 +24,7 @@ export default defineConfig({
     'quality-questions.spec.ts',
     'question-clarity.spec.ts',
     'unified-review.spec.ts',
+    'rapid-rounds-learning-flow.spec.ts',
   ],
   workers: 1,
   reporter: 'list',

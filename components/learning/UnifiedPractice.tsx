@@ -18,6 +18,7 @@ import {
   PRACTICE_SESSIONS_KEY,
   practiceAttemptRecord,
   practiceOptionSeed,
+  practiceSessionHref,
   readPracticeSessions,
   savePracticeSession,
   type UnifiedPracticeSession,
@@ -35,8 +36,13 @@ import {
   remediationHref,
 } from '@/lib/learning/remediation-packs'
 import { getRemediationRecommendation } from '@/lib/learning/remediation-recommendations'
+import { pillars, type PillarId } from '@/lib/learning/pillars'
+import RapidRoundSetup from './RapidRoundSetup'
+import PracticeNextFocus from './PracticeNextFocus'
 
 export type UnifiedPracticeProps = {
+  surface?: 'practice' | 'rapid-rounds'
+  initialSkill?: PillarId | undefined
   initialCollection?: string
   initialMode?: 'guided' | 'check'
   initialCount?: 5 | 10
@@ -71,13 +77,16 @@ function QuestionContext({
 }
 
 export default function UnifiedPractice({
+  surface = 'practice',
+  initialSkill,
   initialCollection = 'all',
-  initialMode = 'guided',
+  initialMode = surface === 'rapid-rounds' ? 'check' : 'guided',
   initialCount = 5,
-  initialLevel = 'all',
+  initialLevel = surface === 'rapid-rounds' ? 'challenge' : 'all',
   initialSessionId = '',
 }: UnifiedPracticeProps) {
   const router = useRouter()
+  const [skill, setSkill] = useState<PillarId | undefined>(initialSkill)
   const [collectionId, setCollectionId] = useState(
     findPracticeCollection(initialCollection)?.id ?? 'all'
   )
@@ -108,7 +117,12 @@ export default function UnifiedPractice({
       const stored = readPracticeSessions(
         localStorage.getItem(PRACTICE_SESSIONS_KEY)
       )
-      setSaved(stored.filter((entry) => !entry.complete))
+      setSaved(
+        stored.filter(
+          (entry) =>
+            !entry.complete && (entry.surface ?? 'practice') === surface
+        )
+      )
       if (initialSessionId) {
         const current = stored.find((entry) => entry.id === initialSessionId)
         if (current) setSession(current)
@@ -123,7 +137,7 @@ export default function UnifiedPractice({
       )
     }
     setLoaded(true)
-  }, [initialSessionId])
+  }, [initialSessionId, surface])
 
   useEffect(() => {
     if (!loaded || !session) return
@@ -144,7 +158,14 @@ export default function UnifiedPractice({
     }
   }, [session?.id, session?.index, session?.complete])
 
-  const pool = practicePool(collectionId, level)
+  const rapid = session
+    ? session.surface === 'rapid-rounds'
+    : surface === 'rapid-rounds'
+  const pool = practicePool(
+    rapid ? 'all' : collectionId,
+    level,
+    rapid ? undefined : skill
+  )
   const collection = findPracticeCollection(collectionId)
   const categories = [
     ...new Set(practiceCollections.map((entry) => entry.category)),
@@ -175,8 +196,8 @@ export default function UnifiedPractice({
   const chooseCollection = (id: string) => {
     setCollectionId(id)
     if (
-      practicePool(id, level).length < 10 &&
-      practicePool(id, level).length >= 5
+      practicePool(id, level, skill).length < 10 &&
+      practicePool(id, level, skill).length >= 5
     )
       setCount(5)
     setShowTopics(false)
@@ -185,7 +206,14 @@ export default function UnifiedPractice({
     topicButton.current?.focus()
   }
   const start = () => {
-    const next = createPracticeSession({ mode, collectionId, level, count })
+    const next = createPracticeSession({
+      mode,
+      collectionId,
+      level,
+      count,
+      surface,
+      ...(skill ? { skill } : {}),
+    })
     if (!next) return
     const persisted = savePracticeSession(next)
     focusHeading.current = true
@@ -195,8 +223,7 @@ export default function UnifiedPractice({
         ? ''
         : 'Progress could not be saved. Keep this page open to continue.'
     )
-    if (persisted)
-      router.replace(`/practice?session=${next.id}`, { scroll: false })
+    if (persisted) router.replace(practiceSessionHref(next), { scroll: false })
   }
   const submit = () => {
     if (!session || !session.selected || answer) return
@@ -232,6 +259,7 @@ export default function UnifiedPractice({
     if (!session) return
     setCollectionId(session.collectionId)
     setMode(session.mode)
+    setSkill(session.skill)
     setCount(session.ids.length === 10 ? 10 : 5)
     const nextLevel = session.level === 'unclassified' ? 'all' : session.level
     setLevel(nextLevel)
@@ -240,7 +268,9 @@ export default function UnifiedPractice({
     setNotice('')
     focusHeading.current = true
     router.replace(
-      `/practice?collection=${encodeURIComponent(session.collectionId)}&mode=${session.mode}&count=${session.ids.length}&level=${nextLevel}`,
+      session.surface === 'rapid-rounds'
+        ? `/rapid-rounds?count=${session.ids.length}&level=${nextLevel}`
+        : `/practice?collection=${encodeURIComponent(session.collectionId)}&mode=${session.mode}&count=${session.ids.length}&level=${nextLevel}${session.skill ? `&skill=${session.skill}` : ''}`,
       { scroll: false }
     )
   }
@@ -250,13 +280,19 @@ export default function UnifiedPractice({
       className="rr-experience unified-practice page-enter"
       data-learning-active={Boolean(session && !session.complete)}
     >
-      <p className="eyebrow">PRACTICE</p>
+      <p className="eyebrow">
+        {rapid ? 'QUICK CLINICAL QUESTIONS' : 'PRACTICE'}
+      </p>
       <h1 tabIndex={-1} ref={heading}>
         {session?.complete
           ? 'Your results'
           : session
-            ? session.title
-            : 'Practice your next decision'}
+            ? rapid
+              ? 'Rapid Rounds'
+              : session.title
+            : rapid
+              ? 'Rapid Rounds'
+              : 'Practice your next decision'}
       </h1>
       {notice ? (
         <p className="practice-notice" role="status">
@@ -265,6 +301,16 @@ export default function UnifiedPractice({
       ) : null}
       {!loaded ? (
         <p>Loading saved practice…</p>
+      ) : !session && rapid ? (
+        <RapidRoundSetup
+          count={count}
+          level={level}
+          available={pool.length}
+          saved={saved}
+          onCount={setCount}
+          onLevel={setLevel}
+          onStart={start}
+        />
       ) : !session ? (
         <>
           <p className="intro-copy">
@@ -281,7 +327,7 @@ export default function UnifiedPractice({
                 <Link
                   key={entry.id}
                   className="rr-button-secondary"
-                  href={`/practice?session=${entry.id}`}
+                  href={practiceSessionHref(entry)}
                 >
                   {entry.title} · {entry.mode === 'guided' ? 'Guided' : 'Check'}{' '}
                   · Question {entry.index + 1} of {entry.ids.length}
@@ -290,6 +336,20 @@ export default function UnifiedPractice({
             </section>
           ) : null}
           <section className="practice-setup" aria-label="Set up practice">
+            {skill && (
+              <div className="practice-skill-focus">
+                <p>
+                  Focus:{' '}
+                  <strong>{pillars.find((p) => p.id === skill)!.title}</strong>
+                </p>
+                <button
+                  className="text-link"
+                  onClick={() => setSkill(undefined)}
+                >
+                  Clear skill focus
+                </button>
+              </div>
+            )}
             <fieldset>
               <legend>Topic</legend>
               <div className="practice-topic-selection">
@@ -434,8 +494,9 @@ export default function UnifiedPractice({
                       onClick={() => {
                         setLevel(value)
                         if (
-                          practicePool(collectionId, value).length < 10 &&
-                          practicePool(collectionId, value).length >= 5
+                          practicePool(collectionId, value, skill).length <
+                            10 &&
+                          practicePool(collectionId, value, skill).length >= 5
                         )
                           setCount(5)
                       }}
@@ -443,6 +504,38 @@ export default function UnifiedPractice({
                       {value === 'all'
                         ? 'All levels'
                         : value[0]!.toUpperCase() + value.slice(1)}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Decision skill</legend>
+                <div className="filter-row">
+                  <button
+                    type="button"
+                    className={`filter-chip ${!skill ? 'is-active' : ''}`}
+                    aria-pressed={!skill}
+                    onClick={() => setSkill(undefined)}
+                  >
+                    All skills
+                  </button>
+                  {pillars.map((pillar) => (
+                    <button
+                      key={pillar.id}
+                      type="button"
+                      className={`filter-chip ${skill === pillar.id ? 'is-active' : ''}`}
+                      aria-pressed={skill === pillar.id}
+                      onClick={() => {
+                        setSkill(pillar.id)
+                        const available = practicePool(
+                          collectionId,
+                          level,
+                          pillar.id
+                        ).length
+                        if (available >= 5 && available < 10) setCount(5)
+                      }}
+                    >
+                      {pillar.title}
                     </button>
                   ))}
                 </div>
@@ -468,7 +561,9 @@ export default function UnifiedPractice({
                   setLevel('all')
                 }}
               >
-                Use all topics and levels
+                {skill
+                  ? 'Practice this skill across topics and levels'
+                  : 'Use all topics and levels'}
               </button>
             ) : null}
             <button
@@ -482,8 +577,7 @@ export default function UnifiedPractice({
             </button>
           </section>
           <p className="review-note">
-            Draft educational questions · Clinical review pending · Progress
-            saves on this device
+            Draft educational questions · Clinical review pending
           </p>
         </>
       ) : session.complete ? (
@@ -495,6 +589,7 @@ export default function UnifiedPractice({
           </p>
           <PracticeScore
             noun="questions"
+            label={rapid ? 'ROUND SCORE' : 'PRACTICE SCORE'}
             result={summarizePractice(
               session.answers.map((entry, index) => ({
                 correct:
@@ -508,6 +603,7 @@ export default function UnifiedPractice({
               }))
             )}
           />
+          <PracticeNextFocus session={session} />
           <div className="learning-optional-review">
             {remediationPacks
               .filter(
@@ -629,10 +725,10 @@ export default function UnifiedPractice({
           </section>
           <div className="practice-actions">
             <button className="rr-button" onClick={setupAgain}>
-              Start another practice
+              {rapid ? 'Start another round' : 'Start another practice'}
             </button>
-            <Link href="/rr" className="rr-button-secondary">
-              Choose a case
+            <Link href="/case-room" className="rr-button-secondary">
+              {rapid ? 'Try a Case Challenge' : 'Choose a case'}
             </Link>
           </div>
         </>
@@ -643,9 +739,11 @@ export default function UnifiedPractice({
         >
           <div className="question-meta">
             <span>
-              {session.mode === 'guided'
-                ? 'Guided practice'
-                : 'Knowledge check'}
+              {rapid
+                ? 'Rapid Round'
+                : session.mode === 'guided'
+                  ? 'Guided practice'
+                  : 'Knowledge check'}
             </span>
             <span>
               Question {session.index + 1} of {session.ids.length}
@@ -750,7 +848,9 @@ export default function UnifiedPractice({
             >
               {session.mode === 'check' &&
               session.index === session.ids.length - 1
-                ? 'Submit check'
+                ? rapid
+                  ? 'Submit round'
+                  : 'Submit check'
                 : session.mode === 'check'
                   ? 'Save and continue'
                   : 'Submit answer'}
@@ -802,10 +902,7 @@ export default function UnifiedPractice({
               ))}
             </details>
           ) : null}
-          <p className="review-note">
-            Your answers and place save on this device. Time away does not
-            affect your score.
-          </p>
+          <p className="review-note">Time away does not affect your score.</p>
         </section>
       ) : null}
     </div>

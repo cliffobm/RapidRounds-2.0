@@ -41,8 +41,8 @@ export function CasePlanBuilder({ item, answer, disabled, onChange }: Props) {
     >
       <p className="case-plan-instruction">
         {artifact === 'handoff'
-          ? 'Build a time-linked handoff whose timeline, interpretation and next steps agree.'
-          : 'Build a plan whose action, reassessment and contingency work together.'}
+          ? 'Choose the best response for each part of your handoff.'
+          : 'Choose the best response for each part of your plan.'}
       </p>
       <ol
         className="case-plan-tabs"
@@ -58,10 +58,7 @@ export function CasePlanBuilder({ item, answer, disabled, onChange }: Props) {
               aria-label={`${index + 1} ${part.label}`}
               onClick={() => setActive(index)}
             >
-              <span>{index + 1}</span>{' '}
-              {artifact === 'handoff'
-                ? ['Timeline', 'Findings', 'Next steps'][index]
-                : ['Action', 'Recheck', 'Respond'][index]}
+              <span>{index + 1}</span> {part.label}
               {answer.some((id) => id.startsWith(`${part.id}:`)) && (
                 <span className="sr-only"> · Selected</span>
               )}

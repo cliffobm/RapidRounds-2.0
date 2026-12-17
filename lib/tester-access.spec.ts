@@ -10,6 +10,9 @@ describe('tester destination validation', () => {
     for (const value of [
       '/',
       '/home',
+      '/case-room',
+      '/case-room/encounters',
+      '/case-room/encounters?case=a-change-in-breathing&variant=v01',
       '/account',
       '/settings',
       '/practice?topic=cardiac&count=10',

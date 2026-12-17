@@ -1,7 +1,8 @@
 import { learningStorage as localStorage } from '@/lib/learning/storage'
 import { z } from 'zod'
-import type { AttemptRecord } from './attempt-history'
-import type { PillarId } from './pillars'
+import { historyKey, readAttempts, type AttemptRecord } from './attempt-history'
+import { pillars, type PillarId } from './pillars'
+import { selectPracticeQuestions } from './practice-selection'
 import { matchesAnswer } from './evolving-types'
 import { summarizePractice } from './practice-result'
 import { topicForCollection } from './learning-evidence'
@@ -30,6 +31,12 @@ const schema = z.object({
     NCJMM_PRACTICE_LIBRARY_REVISION,
   ]),
   mode: z.enum(['guided', 'check']),
+  surface: z.enum(['practice', 'rapid-rounds']).optional(),
+  skill: z
+    .string()
+    .refine((value) => pillars.some((pillar) => pillar.id === value))
+    .transform((value) => value as PillarId)
+    .optional(),
   collectionId: z.string().max(100),
   title: z.string().min(1).max(150),
   level: z.enum(['all', 'foundation', 'challenge', 'advanced', 'unclassified']),
@@ -57,6 +64,10 @@ function validSession(value: unknown): UnifiedPracticeSession | null {
     new Set(session.ids).size !== session.ids.length ||
     (session.collectionId !== 'all' &&
       !findPracticeCollection(session.collectionId)) ||
+    (session.surface === 'rapid-rounds' &&
+      (session.mode !== 'check' ||
+        session.collectionId !== 'all' ||
+        Boolean(session.skill))) ||
     Date.parse(session.updatedAt) < Date.parse(session.startedAt) ||
     (session.complete &&
       (session.index !== session.ids.length - 1 ||
@@ -78,7 +89,8 @@ function validSession(value: unknown): UnifiedPracticeSession | null {
         question &&
         (session.collectionId === 'all' ||
           question.collectionId === session.collectionId) &&
-        (session.level === 'all' || question.level === session.level)
+        (session.level === 'all' || question.level === session.level) &&
+        (!session.skill || question.skill === session.skill)
       )
     })
   )
@@ -171,6 +183,10 @@ export function practiceOptionSeed(sessionId: string, index: number) {
   return seed >>> 0
 }
 
+export function practiceSessionHref(session: UnifiedPracticeSession) {
+  return `/${session.surface === 'rapid-rounds' ? 'rapid-rounds' : 'practice'}?session=${encodeURIComponent(session.id)}`
+}
+
 export function practiceAttemptRecord(
   session: UnifiedPracticeSession,
   source: 'tracked' | 'saved' = 'tracked'
@@ -221,7 +237,7 @@ export function practiceAttemptRecord(
     assisted: result.assisted,
     completedAt: source === 'tracked' ? session.updatedAt : null,
     source,
-    href: `/practice?session=${session.id}`,
+    href: practiceSessionHref(session),
     responses: session.answers.map((answer, index) => ({
       itemId: session.ids[index]!,
       selected: answer.selected === null ? [] : [answer.selected],
@@ -254,7 +270,11 @@ export function practiceAttemptRecord(
 export function createPracticeSession({
   mode,
   collectionId = 'all',
-  level = 'all',
+  level,
+  surface = 'practice',
+  skill,
+  previousSessions,
+  previousAttempts,
   count,
   id = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
     ? crypto.randomUUID()
@@ -264,30 +284,61 @@ export function createPracticeSession({
   mode: 'guided' | 'check'
   collectionId?: string
   level?: PracticeLevel | 'all'
+  surface?: 'practice' | 'rapid-rounds'
+  skill?: PillarId
+  previousSessions?: readonly UnifiedPracticeSession[]
+  previousAttempts?: readonly AttemptRecord[]
   count: 5 | 10
   id?: string
   now?: string
 }): UnifiedPracticeSession | null {
-  const pool = practicePool(collectionId, level)
-  if (pool.length < count) return null
-  let seed = practiceOptionSeed(id, count)
-  const shuffled = [...pool]
-  for (let index = shuffled.length - 1; index > 0; index--) {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-    const target = seed % (index + 1)
-    ;[shuffled[index], shuffled[target]] = [shuffled[target]!, shuffled[index]!]
+  const selectedLevel =
+    level ?? (surface === 'rapid-rounds' ? 'challenge' : 'all')
+  if (surface === 'rapid-rounds') {
+    mode = 'check'
+    collectionId = 'all'
+    skill = undefined
   }
+  const pool = practicePool(collectionId, selectedLevel, skill)
+  if (pool.length < count) return null
+  let saved = previousSessions
+  let attempts = previousAttempts
+  try {
+    saved ??= readPracticeSessions(localStorage.getItem(PRACTICE_SESSIONS_KEY))
+    attempts ??= readAttempts(localStorage.getItem(historyKey))
+  } catch {
+    /* Storage failure permits an untracked round, never a reset. */
+  }
+  const exposure = new Map<string, { ids: string[]; at: string }>()
+  for (const attempt of attempts ?? [])
+    if (attempt.responses?.length)
+      exposure.set(attempt.id, {
+        ids: attempt.responses.map((entry) => entry.itemId),
+        at: attempt.completedAt ?? '',
+      })
+  for (const session of saved ?? [])
+    exposure.set(session.id, { ids: session.ids, at: session.updatedAt })
+  const ids = selectPracticeQuestions(
+    pool,
+    count,
+    practiceOptionSeed(id, count),
+    [...exposure.values()]
+  )
   return validSession({
     id,
     revision: PRACTICE_LIBRARY_REVISION,
     mode,
+    surface,
+    ...(skill ? { skill } : {}),
     collectionId,
     title:
-      collectionId === 'all'
-        ? 'All topics'
-        : (findPracticeCollection(collectionId)?.title ?? ''),
-    level,
-    ids: shuffled.slice(0, count).map((question) => question.id),
+      surface === 'rapid-rounds'
+        ? 'Rapid Rounds'
+        : collectionId === 'all'
+          ? 'All topics'
+          : (findPracticeCollection(collectionId)?.title ?? ''),
+    level: selectedLevel,
+    ids,
     index: 0,
     answers: [],
     selected: '',

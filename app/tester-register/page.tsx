@@ -31,9 +31,7 @@ export default async function TesterRegisterPage({
     <TesterRegistration
       configured={configured}
       validInvitation={Boolean(invitation)}
-      googleEnabled={
-        configured && process.env.RR_TESTER_GOOGLE_ENABLED === 'true'
-      }
+      googleEnabled={false}
       redirectTo={safeTesterDestination(query.redirectTo)}
       initialMode={query.mode === 'signin' ? 'signin' : 'signup'}
       initialNotice={

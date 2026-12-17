@@ -4,7 +4,6 @@ import {
   DATABASE_CONFIGURED,
   REVIEW_AUTH_ONLY,
   SUPABASE_CONFIG,
-  supabaseFetch,
 } from '@/lib/env'
 import {
   isPublicTesterResource,
@@ -14,6 +13,10 @@ import {
 } from '@/lib/tester-access'
 import { enrollmentReady, isAdmittedTester } from '@/lib/tester-enrollment'
 import { reviewLearningSyncEnabled } from '@/lib/learning/review-cloud-flags'
+import {
+  hasLiveTesterMembership,
+  middlewareSupabaseFetch,
+} from '@/lib/tester-live-membership'
 
 export const runtime = 'nodejs'
 
@@ -50,7 +53,10 @@ export async function middleware(request: NextRequest) {
       )
     // Enrollment verifies the session, invitation and request origin itself.
     // A new student cannot pass the ordinary admission gate until it completes.
-    if (pathname === '/api/tester-enroll' && enrollmentReady()) {
+    if (
+      ['/api/tester-enroll', '/api/tester-register'].includes(pathname) &&
+      enrollmentReady()
+    ) {
       if (request.method !== 'POST')
         return privateResponse(
           NextResponse.json(
@@ -168,7 +174,7 @@ export async function middleware(request: NextRequest) {
       SUPABASE_CONFIG.url,
       SUPABASE_CONFIG.anonKey,
       {
-        global: { fetch: supabaseFetch },
+        global: { fetch: middlewareSupabaseFetch },
         cookies: {
           getAll: () => request.cookies.getAll(),
           setAll: (entries) => {
@@ -196,6 +202,19 @@ export async function middleware(request: NextRequest) {
       const denied = deny(true)
       response.cookies.getAll().forEach((cookie) => denied.cookies.set(cookie))
       return denied
+    }
+    if (gated) {
+      const manual = (process.env.RR_TESTER_USER_IDS ?? '')
+        .split(',')
+        .map((id) => id.trim())
+        .includes(user.id)
+      if (!manual && !(await hasLiveTesterMembership(supabase, user.id))) {
+        const denied = deny(true)
+        response.cookies
+          .getAll()
+          .forEach((cookie) => denied.cookies.set(cookie))
+        return denied
+      }
     }
     return privateResponse(response, gated)
   } catch {

@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation'
 import {
   Home,
   Layers3,
+  Stethoscope,
   Zap,
-  BookOpen,
   ChartNoAxesCombined,
   Moon,
   Sun,
@@ -23,7 +23,7 @@ const navigation = [
   { href: '/home', title: 'Home', icon: Home },
   { href: '/rapid-rounds', title: 'Rounds', icon: Layers3 },
   { href: '/practice', title: 'Practice', icon: Zap },
-  { href: '/study', title: 'Study', icon: BookOpen },
+  { href: '/case-room', title: 'Cases', icon: Stethoscope },
   { href: '/progress', title: 'Progress', icon: ChartNoAxesCombined },
 ]
 function NavigationLinks() {
@@ -43,13 +43,12 @@ function NavigationLinks() {
             (href === '/practice' &&
               (pathname?.startsWith('/quiz') ||
                 pathname?.startsWith('/quick-check'))) ||
-            (href === '/rapid-rounds' &&
+            (href === '/case-room' &&
               (pathname?.startsWith('/evolving') ||
                 pathname?.startsWith('/rapid-response') ||
-                pathname?.startsWith('/rr'))) ||
-            (href === '/study' &&
-              (pathname?.startsWith('/pathway') ||
-                pathname?.startsWith('/ecg'))))
+                pathname === '/rr' ||
+                pathname?.startsWith('/rr/') ||
+                pathname?.startsWith('/scenario'))))
         return (
           <Link
             key={href}
@@ -58,7 +57,16 @@ function NavigationLinks() {
             className={`rr-nav-item ${active ? 'is-active' : ''}`}
           >
             <Icon size={20} />
-            <span>{title}</span>
+            <span>
+              {title === 'Rounds' ? (
+                <>
+                  <span className="rr-nav-label-long">Rapid Rounds</span>
+                  <span className="rr-nav-label-short">Rounds</span>
+                </>
+              ) : (
+                title
+              )}
+            </span>
           </Link>
         )
       })}
@@ -137,7 +145,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
       <header className="rr-topbar">
         <div className="rr-topbar-inner">
-          <Link href="/" aria-label="Rapid Rounds home">
+          <Link href="/home" aria-label="Rapid Rounds home">
             <Logo size="sm" />
           </Link>
           <nav className="rr-desktop-nav" aria-label="Main navigation">

@@ -253,15 +253,18 @@ for (const packId of [
     ).toHaveAttribute(
       'href',
       packId === 'renal-metabolic'
-        ? '/evolving/case-room-kidney-trend'
-        : '/evolving/case-room-respiratory-change'
+        ? '/evolving/case-room-kidney-trend?afterReview=renal-metabolic'
+        : '/evolving/case-room-respiratory-change?afterReview=cardiorespiratory-deterioration'
     )
     await expect(page.getByText(/does not establish mastery/)).toBeVisible()
     await page.goto('/progress')
     await expect(
       page
         .getByRole('region', { name: pack.title, exact: true })
-        .getByText(/Review finished: 8 of 9 answers correct/)
+        .getByText(
+          'Guided review: 7 of 8 answers correct. Delayed recheck: correct.',
+          { exact: true }
+        )
     ).toBeVisible()
   })
 }

@@ -21,6 +21,7 @@ import {
   PRACTICE_SESSIONS_KEY,
   readPracticeSessions,
   practiceAttemptRecord,
+  practiceSessionHref,
 } from './practice-session'
 import { studyUnits } from './study'
 import { readStudySession, studySessionKey } from './study-session'
@@ -132,9 +133,9 @@ export function readProgress(storage?: ProgressStorage): ProgressSnapshot {
         result.unfinished.push({
           id: session.id,
           title: session.title,
-          href: `/practice?session=${encodeURIComponent(session.id)}`,
+          href: practiceSessionHref(session),
           kind: 'practice',
-          detail: `${session.mode === 'check' ? 'Knowledge check' : 'Guided practice'} · Question ${session.index + 1} of ${session.ids.length}`,
+          detail: `${session.surface === 'rapid-rounds' ? 'Rapid Round' : session.mode === 'check' ? 'Knowledge check' : 'Guided practice'} · Question ${session.index + 1} of ${session.ids.length}`,
           updatedAt: session.updatedAt,
         })
     }

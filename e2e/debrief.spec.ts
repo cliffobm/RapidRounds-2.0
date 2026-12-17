@@ -115,9 +115,9 @@ test('case results distinguish correct, incorrect and unanswered decisions and s
     fullPage: true,
     animations: 'disabled',
   })
-  await page.goto('/rr')
+  await page.goto('/case-room')
   await page
-    .getByText('More practice formats', { exact: true })
+    .getByText('Earlier cases and other formats', { exact: true })
     .click()
   await expect(
     page.getByRole('heading', { name: 'The Unusual Headache', exact: true })

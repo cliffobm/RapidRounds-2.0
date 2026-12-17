@@ -161,9 +161,11 @@ describe('published revisions and transparent case scores', () => {
     }
   })
   it('uses the requested analytical cue roles with the clinically limited meaning of a normal glucose and earlier CT', () => {
-    const item = caseRoomCases[0]!.variants[0]!.items.find(
-      (i) => i.id === 'bloom-neuro-v01-analyze-evidence'
-    )!
+    const item = caseRoomCases
+      .find((story) => story.id === 'case-room-neuro-deterioration')!
+      .variants[0]!.items.find(
+        (i) => i.id === 'bloom-neuro-v01-analyze-evidence'
+      )!
     expect(item.prompt).toBe(
       'Determine how each finding contributes to clinical judgment regarding an acute neurologic change.'
     )
