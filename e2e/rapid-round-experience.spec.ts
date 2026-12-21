@@ -115,11 +115,11 @@ for (const story of rapidRounds) {
     // Earlier patient encounters retain their own history panel, separate
     // from the current mixed-question Rapid Rounds.
     await expect(
-      page.getByText('1 of 10 scenario families explored')
+      page.getByText('1 of 10 encounter groups explored')
     ).not.toBeVisible()
     await page.getByText('Patient encounters', { exact: true }).click()
     await expect(
-      page.getByText('1 of 10 scenario families explored')
+      page.getByText('1 of 10 encounter groups explored')
     ).toBeVisible()
     expect(
       await page.evaluate(
