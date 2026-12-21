@@ -84,7 +84,7 @@ test('unauthenticated learning pages redirect before returning SSR content and p
     const destination = expectLoginRedirect(response)
     expect(destination.searchParams.get('redirectTo')).toBe(path)
     expect(await response.text()).not.toMatch(
-      /Current patient information|The Irregular Pulse|Six pillars|Start case/
+      /Current (?:patient|client) information|The Irregular Pulse|Six pillars|Start case/
     )
   }
 })
@@ -105,7 +105,9 @@ test('RSC, prefetch, HEAD, Next data and forged session cookies cannot bypass th
       },
     })
     expectLoginRedirect(response)
-    expect(await response.text()).not.toContain('Current patient information')
+    expect(await response.text()).not.toMatch(
+      /Current (?:patient|client) information/
+    )
   }
   const data = await request.get('/_next/data/not-a-real-build/home.json', {
     maxRedirects: 0,

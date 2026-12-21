@@ -163,9 +163,9 @@ for (const [storyIndex, story] of caseRoomCases.entries())
             .slice(0, index + 1)
             .some((previous) => previous.update === nextUpdate)
         )
-          await expect(page.getByText(nextUpdate, { exact: true })).toHaveCount(
-            0
-          )
+          await expect(
+            page.getByText(clinicalText(nextUpdate), { exact: true })
+          ).toHaveCount(0)
         if (index === 4) {
           await page.reload()
           await expect(

@@ -113,7 +113,7 @@ for (const width of [320, 393, 430]) {
           await submit.click()
           if (mode === 'guided') {
             const next = page.getByRole('button', {
-              name: i === 3 ? 'Take your takeaway' : 'Next patient update',
+              name: i === 3 ? 'Take your takeaway' : 'Next client update',
               exact: true,
             })
             await expectReachable(next, page)
