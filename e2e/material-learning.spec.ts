@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect, type Page } from '@playwright/test'
 import fs from 'node:fs/promises'
 import { materialStudyTopics } from '../lib/learning/material-study'
@@ -108,7 +109,7 @@ test('all clinical lessons preserve drafts, score actual checks and appear in Pr
         .getByRole('button', { name: 'Check answer', exact: true })
         .click()
       await expect(page.getByRole('status')).toContainText(
-        section.check.rationale
+        clinicalText(section.check.rationale ?? '')
       )
       if (topicIndex === 0 && index === 0) {
         await accessible(page)
@@ -171,12 +172,17 @@ test('new topic and advanced filters create complete five-question checks withou
       expect(question.collectionId).toBe(collection.id)
       expect(question.level).toBe('advanced')
       await expect(
-        page.getByText(question.context, { exact: true })
+        page.getByText(clinicalText(question.context ?? ''), { exact: true })
       ).toBeVisible()
       const answer = question.options.find((o) => o.id === question.correct[0])!
-      await page.getByRole('radio', { name: answer.text, exact: true }).check()
+      await page
+        .getByRole('radio', {
+          name: clinicalText(answer.text ?? ''),
+          exact: true,
+        })
+        .check()
       await expect(
-        page.getByText(answer.explanation, { exact: true })
+        page.getByText(clinicalText(answer.explanation ?? ''), { exact: true })
       ).toHaveCount(0)
       await page
         .getByRole('button', {
@@ -271,11 +277,19 @@ test('phone topic choices lead to focused practice, brief guided feedback and a 
     const option = question.options.find(
       (entry) => entry.id === question.correct[0]
     )!
-    await page.getByRole('radio', { name: option.text, exact: true }).check()
+    await page
+      .getByRole('radio', {
+        name: clinicalText(option.text ?? ''),
+        exact: true,
+      })
+      .check()
     if (index === 0) {
       await page.reload()
       await expect(
-        page.getByRole('radio', { name: option.text, exact: true })
+        page.getByRole('radio', {
+          name: clinicalText(option.text ?? ''),
+          exact: true,
+        })
       ).toBeChecked()
       expect((await currentPractice(page)).ids).toEqual(initial.ids)
     }
@@ -395,7 +409,12 @@ test('trauma knowledge check conceals explanations until completion and then exp
     const option = question.options.find(
       (entry) => entry.id === question.correct[0]
     )!
-    await page.getByRole('radio', { name: option.text, exact: true }).check()
+    await page
+      .getByRole('radio', {
+        name: clinicalText(option.text ?? ''),
+        exact: true,
+      })
+      .check()
     await expect(
       page.getByRole('heading', { name: 'Correct', exact: true })
     ).toHaveCount(0)
@@ -406,7 +425,7 @@ test('trauma knowledge check conceals explanations until completion and then exp
       0
     )
     await expect(
-      page.getByText(option.explanation, { exact: true })
+      page.getByText(clinicalText(option.explanation ?? ''), { exact: true })
     ).toHaveCount(0)
     await page
       .getByRole('button', {

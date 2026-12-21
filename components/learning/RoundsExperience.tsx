@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import Link from 'next/link'
 import { useState } from 'react'
 import {
@@ -61,8 +62,12 @@ function CaseRoomCard({
           </span>
           <Layers3 size={22} aria-hidden="true" />
         </div>
-        <h3>{story.title}</h3>
-        {featured && <span className="case-room-topic">{story.topic}</span>}
+        <h3>{clinicalText(story.title ?? '')}</h3>
+        {featured && (
+          <span className="case-room-topic">
+            {clinicalText(story.topic ?? '')}
+          </span>
+        )}
         <span className="case-room-card-footer">
           {story.variants[0]!.items.length} decisions
           <ArrowRight size={18} aria-hidden="true" />
@@ -70,7 +75,7 @@ function CaseRoomCard({
       </Link>
       <details className="case-room-details">
         <summary>Details</summary>
-        <p>{story.summary}</p>
+        <p>{clinicalText(story.summary ?? '')}</p>
       </details>
     </article>
   )
@@ -91,7 +96,7 @@ export function RoundsLobby() {
       <header className="case-room-intro">
         <p className="eyebrow">PUT IT TOGETHER</p>
         <h1>Case Room</h1>
-        <p>Follow a patient. Respond to the changes.</p>
+        <p>Follow a client. Respond to the changes.</p>
         <details className="case-room-method">
           <summary>About the cases</summary>
           <p>
@@ -163,8 +168,8 @@ export function RoundsLobby() {
 
       <Link className="case-room-short-link" href="/case-room/encounters">
         <span>
-          <strong>Short patient encounters</strong>
-          <small>One patient. Four decisions.</small>
+          <strong>Short client encounters</strong>
+          <small>One client. Four decisions.</small>
         </span>
         <ArrowRight size={20} aria-hidden="true" />
       </Link>
@@ -174,13 +179,13 @@ export function RoundsLobby() {
         <div className="round-catalog-grid">
           {clinicalCases.map((story) => (
             <Link key={story.id} href={`/evolving/${story.id}`}>
-              <h3>{story.title}</h3>
+              <h3>{clinicalText(story.title ?? '')}</h3>
               <span>6 decisions →</span>
             </Link>
           ))}
           {guidedCases.map((story) => (
             <Link key={story.id} href={`/rr/${story.id}`}>
-              <h3>{story.title}</h3>
+              <h3>{clinicalText(story.title ?? '')}</h3>
               <span>Six guided decisions →</span>
             </Link>
           ))}
@@ -241,7 +246,9 @@ export function GuidedRound({ story }: { story: GuidedCase }) {
         <p role="status">{historyNotice || notice}</p>
       )}
       {story.objective && (
-        <p className="lesson-objective">Learning aim: {story.objective}</p>
+        <p className="lesson-objective">
+          Learning aim: {clinicalText(story.objective ?? '')}
+        </p>
       )}
       {complete ? (
         <section className="completion-card">
@@ -268,7 +275,7 @@ export function GuidedRound({ story }: { story: GuidedCase }) {
                   {responses[position] ? '✓' : '↗'}
                 </span>
                 <Link href={`/study?pillar=${entry.id}`}>
-                  <strong>{entry.title}</strong>
+                  <strong>{clinicalText(entry.title ?? '')}</strong>
                 </Link>
                 <span>{responses[position] ? 'Correct' : 'Incorrect'}</span>
               </div>
@@ -342,7 +349,7 @@ export function GuidedRound({ story }: { story: GuidedCase }) {
               {story.initials}
             </div>
             <div>
-              <h2>{story.patient}</h2>
+              <h2>{clinicalText(story.patient ?? '')}</h2>
               <p>{story.setting}</p>
             </div>
             <div className="patient-vitals">
@@ -371,7 +378,7 @@ export function GuidedRound({ story }: { story: GuidedCase }) {
           </div>
           <div className="question-meta">
             <span className={`skill-tag tone-${pillar.color}`}>
-              {pillar.title}
+              {clinicalText(pillar.title ?? '')}
             </span>
             <span>Decision {index + 1} of 6</span>
           </div>

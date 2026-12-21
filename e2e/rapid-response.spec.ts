@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect, type Page } from '@playwright/test'
 import {
   rapidResponseCases,
@@ -35,13 +36,16 @@ async function chooseCorrect(
 ) {
   const question = story.stages[index]!.question
   await expect(
-    page.getByRole('group', { name: question.prompt, exact: true })
+    page.getByRole('group', {
+      name: clinicalText(question.prompt ?? ''),
+      exact: true,
+    })
   ).toBeVisible()
   for (const id of question.correct) {
     const option = question.options.find((value) => value.id === id)!
     await page
       .getByRole(question.correct.length === 1 ? 'radio' : 'checkbox', {
-        name: option.text,
+        name: clinicalText(option.text ?? ''),
         exact: true,
       })
       .check()
@@ -70,7 +74,10 @@ async function startCase(
 ) {
   await page.goto(`/rapid-response?case=${story.id}`)
   await expect(
-    page.getByRole('heading', { name: story.title, exact: true })
+    page.getByRole('heading', {
+      name: clinicalText(story.title ?? ''),
+      exact: true,
+    })
   ).toBeVisible()
   if (challenge)
     await page
@@ -82,7 +89,7 @@ async function startCase(
     ).toBeChecked()
   await page.getByRole('button', { name: 'Start case', exact: true }).click()
   await expect(
-    page.getByRole('region', { name: 'Current patient information' })
+    page.getByRole('region', { name: 'Current client information' })
   ).toBeVisible()
 }
 async function accessible(page: Page) {
@@ -232,7 +239,10 @@ test('all six Rapid Response cases withhold feedback, score canonical decisions 
   await page.goto('/progress/history')
   for (const story of rapidResponseCases) {
     const card = page.locator('.progress-result').filter({
-      has: page.getByRole('heading', { name: story.title, exact: true }),
+      has: page.getByRole('heading', {
+        name: clinicalText(story.title ?? ''),
+        exact: true,
+      }),
     })
     await expect(card).toContainText('100%')
     await expect(card).toContainText('Active time')
@@ -273,7 +283,7 @@ test('active timing excludes explicit pauses and leaving, with draft resume from
     await expect(
       page.getByRole(
         story.stages[0]!.question.correct.length === 1 ? 'radio' : 'checkbox',
-        { name: option.text, exact: true }
+        { name: clinicalText(option.text ?? ''), exact: true }
       )
     ).toBeChecked()
   }
@@ -324,7 +334,7 @@ test('a countdown expiry preserves the current draft and allows a full score aft
     await expect(
       page.getByRole(
         story.stages[0]!.question.correct.length === 1 ? 'radio' : 'checkbox',
-        { name: option.text, exact: true }
+        { name: clinicalText(option.text ?? ''), exact: true }
       )
     ).toBeChecked()
   }

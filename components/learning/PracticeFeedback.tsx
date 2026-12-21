@@ -1,3 +1,4 @@
+import { clinicalText } from '@/lib/learning/clinical-language'
 import {
   matchesAnswer,
   type EvolvingQuestion,
@@ -18,7 +19,7 @@ export function PracticeScore({
   return (
     <section className="practice-score" aria-label="Practice result">
       <div className="practice-score-main">
-        <p className="eyebrow">{label}</p>
+        <p className="eyebrow">{clinicalText(label ?? '')}</p>
         <strong className="practice-score-value">
           {result.percentage === null
             ? 'No scored decisions'
@@ -109,7 +110,9 @@ export function QuestionExplanation({
               : 'Incorrect'}
         </h3>
         <p>
-          <strong>{correct.map((option) => option.text).join(' · ')}</strong>
+          <strong>
+            {clinicalText(correct.map((option) => option.text).join(' · '))}
+          </strong>
         </p>
         <p>
           <InlineReferenceText
@@ -141,7 +144,7 @@ export function QuestionExplanation({
         ) : (
           <ul>
             {chosen.map((option) => (
-              <li key={option.id}>{option.text}</li>
+              <li key={option.id}>{clinicalText(option.text ?? '')}</li>
             ))}
           </ul>
         )}
@@ -155,7 +158,7 @@ export function QuestionExplanation({
         {correct.map((option) => (
           <div key={option.id}>
             <p>
-              <strong>{option.text}</strong>
+              <strong>{clinicalText(option.text ?? '')}</strong>
             </p>
             <p>
               <InlineReferenceText text={explainOption(option)} />
@@ -180,7 +183,7 @@ export function QuestionExplanation({
                 {explanation.terms.map((entry) => (
                   <div key={entry.term}>
                     <dt>{entry.term}</dt>
-                    <dd>{entry.definition}</dd>
+                    <dd>{clinicalText(entry.definition ?? '')}</dd>
                   </div>
                 ))}
               </dl>
@@ -189,13 +192,13 @@ export function QuestionExplanation({
           {explanation.workedExample ? (
             <section className="rationale-example" aria-label="Worked example">
               <h4>Worked example</h4>
-              <p>{explanation.workedExample}</p>
+              <p>{clinicalText(explanation.workedExample)}</p>
             </section>
           ) : null}
           {explanation.caveat ? (
             <section aria-label="Context matters">
               <h4>Context matters</h4>
-              <p>{explanation.caveat}</p>
+              <p>{clinicalText(explanation.caveat)}</p>
             </section>
           ) : null}
         </>
@@ -261,7 +264,7 @@ export function QuestionExplanation({
           {other.map((option) => (
             <div key={option.id}>
               <p>
-                <strong>{option.text}</strong>
+                <strong>{clinicalText(option.text ?? '')}</strong>
               </p>
               <p>
                 <InlineReferenceText text={explainOption(option)} />
@@ -323,7 +326,7 @@ export function QuestionExplanation({
         </>
       ) : (
         <p className="feedback-reflection">
-          <strong>Reflection:</strong> {question.reflection}
+          <strong>Reflection:</strong> {clinicalText(question.reflection ?? '')}
         </p>
       )}
     </div>

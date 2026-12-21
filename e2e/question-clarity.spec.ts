@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import {
   practiceLibrary,
@@ -43,25 +44,37 @@ for (const historical of [false, true])
       { key: PRACTICE_SESSIONS_KEY, value: session }
     )
     await page.goto(`/practice?session=${session.id}`)
-    await expect(page.getByText(question.prompt, { exact: true })).toBeVisible()
+    await expect(
+      page.getByText(clinicalText(question.prompt ?? ''), { exact: true })
+    ).toBeVisible()
     await expect(page.getByRole('radio')).toHaveCount(4)
     const correct = question.options.find((o) =>
       question.correct.includes(o.id)
     )!
-    await page.getByRole('radio', { name: correct.text, exact: true }).check()
+    await page
+      .getByRole('radio', {
+        name: clinicalText(correct.text ?? ''),
+        exact: true,
+      })
+      .check()
     await page
       .getByRole('button', { name: 'Submit answer', exact: true })
       .click()
     await expect(
-      page.getByText(correct.explanation, { exact: true })
+      page.getByText(clinicalText(correct.explanation ?? ''), { exact: true })
     ).toBeVisible()
     await page.reload()
-    await expect(page.getByText(question.prompt, { exact: true })).toBeVisible()
     await expect(
-      page.getByRole('radio', { name: correct.text, exact: true })
+      page.getByText(clinicalText(question.prompt ?? ''), { exact: true })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('radio', {
+        name: clinicalText(correct.text ?? ''),
+        exact: true,
+      })
     ).toBeChecked()
     await expect(
-      page.getByText(correct.explanation, { exact: true })
+      page.getByText(clinicalText(correct.explanation ?? ''), { exact: true })
     ).toBeVisible()
     expect(
       await page.evaluate(

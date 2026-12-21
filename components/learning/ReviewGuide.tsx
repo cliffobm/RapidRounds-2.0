@@ -55,7 +55,7 @@ export default function ReviewGuide() {
         <div className="study-grid">
           <article className="study-card">
             <p className="eyebrow">01 · CASE REASONING</p>
-            <h3>Follow a changing patient</h3>
+            <h3>Follow a changing client</h3>
             <p>
               Try Challenge or Advanced. Assess realism, the priorities,
               competing choices and the debrief. Replay to review the other
@@ -126,7 +126,7 @@ export default function ReviewGuide() {
         <h2>Capture your feedback</h2>
         <p>
           Notes stay on this page until downloaded. Nothing is submitted
-          automatically. Include fictional case references only, with no patient
+          automatically. Include fictional case references only, with no client
           identifiers or passwords.
         </p>
         <form

@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import { evolvingCases } from '../lib/learning/evolving-content'
 import { newCaseSession } from '../lib/learning/evolving-session'
@@ -70,19 +71,26 @@ test('case results distinguish correct, incorrect and unanswered decisions and s
   await expect(rows).toHaveCount(1)
   const question = questionFor(story.paths[0]!.frames[5]!, 'challenge')
   await expect(
-    rows.getByRole('heading', { name: question.prompt, exact: true })
+    rows.getByRole('heading', {
+      name: clinicalText(question.prompt ?? ''),
+      exact: true,
+    })
   ).toBeVisible()
   await expect(
     rows.getByRole('region', { name: 'Your answer', exact: true })
   ).toContainText(
-    question.options.find((option) => !question.correct.includes(option.id))!
-      .text
+    clinicalText(
+      question.options.find((option) => !question.correct.includes(option.id))!
+        .text ?? ''
+    )
   )
   await expect(
     rows.getByRole('region', { name: 'Correct answer', exact: true })
   ).toContainText(
-    question.options.find((option) => question.correct.includes(option.id))!
-      .text
+    clinicalText(
+      question.options.find((option) => question.correct.includes(option.id))!
+        .text ?? ''
+    )
   )
   await page.getByRole('button', { name: 'All decisions (6)' }).click()
   await page.reload()

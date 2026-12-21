@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { learningStorage as localStorage } from '@/lib/learning/storage'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -257,10 +258,10 @@ export default function QuickCheck({
                   {matchesAnswer(question, [session.answers[i]!])
                     ? 'Correct'
                     : 'Incorrect'}{' '}
-                  · {question.topic}
+                  · {clinicalText(question.topic ?? '')}
                 </summary>
-                <p>{question.context}</p>
-                <h3>{question.prompt}</h3>
+                <p>{clinicalText(question.context ?? '')}</p>
+                <h3>{clinicalText(question.prompt ?? '')}</h3>
                 <QuestionExplanation
                   question={question}
                   selected={[session.answers[i]!]}
@@ -300,10 +301,10 @@ export default function QuickCheck({
           <section className="pathway-section">
             <p>
               Question {session.index + 1} of {session.ids.length} ·{' '}
-              {item.topic}
+              {clinicalText(item.topic ?? '')}
             </p>
             <div className="patient-context">
-              <p>{item.context}</p>
+              <p>{clinicalText(item.context ?? '')}</p>
             </div>
             <ScenarioQuestion
               question={item}

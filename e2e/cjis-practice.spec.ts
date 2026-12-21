@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import { guidedCases } from '../lib/learning/cases'
 import { studyUnits } from '../lib/learning/study'
@@ -76,7 +77,9 @@ for (const width of [390, 1440]) {
       await expect(page.getByText(`Decision ${index + 1} of 6`)).toBeVisible()
       await page.getByRole('radio').nth(step.correct).check()
       await page.getByRole('button', { name: 'Check answer' }).click()
-      await expect(page.getByRole('status')).toContainText(step.rationale)
+      await expect(page.getByRole('status')).toContainText(
+        clinicalText(step.rationale ?? '')
+      )
       await page
         .getByRole('button', {
           name: index === 5 ? 'See your debrief' : 'Continue the story',

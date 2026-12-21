@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { getPracticeQuestion } from '../lib/learning/practice-library'
@@ -78,7 +79,12 @@ for (const [width, dark] of [
           ? !question.correct.includes(entry.id)
           : question.correct.includes(entry.id)
       )!
-      await page.getByRole('radio', { name: option.text, exact: true }).check()
+      await page
+        .getByRole('radio', {
+          name: clinicalText(option.text ?? ''),
+          exact: true,
+        })
+        .check()
       await page
         .getByRole('button', {
           name: index === 4 ? 'Submit round' : 'Save and continue',

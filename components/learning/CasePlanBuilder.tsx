@@ -4,6 +4,7 @@ import {
   planCriteria,
   type PlanCaseItem,
 } from '@/lib/learning/clinical-case-types'
+import { clinicalText } from '@/lib/learning/clinical-language'
 
 type Props = {
   item: PlanCaseItem
@@ -55,10 +56,10 @@ export function CasePlanBuilder({ item, answer, disabled, onChange }: Props) {
             <button
               type="button"
               aria-pressed={active === index}
-              aria-label={`${index + 1} ${part.label}`}
+              aria-label={`${index + 1} ${clinicalText(part.label)}`}
               onClick={() => setActive(index)}
             >
-              <span>{index + 1}</span> {part.label}
+              <span>{index + 1}</span> {clinicalText(part.label)}
               {answer.some((id) => id.startsWith(`${part.id}:`)) && (
                 <span className="sr-only"> · Selected</span>
               )}
@@ -68,7 +69,7 @@ export function CasePlanBuilder({ item, answer, disabled, onChange }: Props) {
       </ol>
       <fieldset disabled={disabled}>
         <legend ref={legend} tabIndex={-1}>
-          {slot.label}
+          {clinicalText(slot.label)}
         </legend>
         {slot.options.map((option) => (
           <label className="clinical-case-choice" key={option.id}>
@@ -83,7 +84,7 @@ export function CasePlanBuilder({ item, answer, disabled, onChange }: Props) {
                 ])
               }
             />
-            {option.text}
+            {clinicalText(option.text)}
           </label>
         ))}
       </fieldset>
@@ -108,11 +109,13 @@ export function CasePlanBuilder({ item, answer, disabled, onChange }: Props) {
         <dl>
           {item.slots.map((part) => (
             <div key={part.id}>
-              <dt>{part.label}</dt>
+              <dt>{clinicalText(part.label)}</dt>
               <dd>
-                {part.options.find((option) =>
-                  answer.includes(`${part.id}:${option.id}`)
-                )?.text ?? 'Choose a component.'}
+                {clinicalText(
+                  part.options.find((option) =>
+                    answer.includes(`${part.id}:${option.id}`)
+                  )?.text ?? 'Choose a component.'
+                )}
               </dd>
             </div>
           ))}
@@ -137,7 +140,7 @@ export function CasePlanReview({
       <h3>
         {artifact === 'Handoff'
           ? 'How your handoff supports the next team'
-          : 'How your plan fits this patient'}
+          : 'How your plan fits this client'}
       </h3>
       <p className="case-plan-verdict">
         <strong>
@@ -156,24 +159,28 @@ export function CasePlanReview({
         <div className="case-plan-criterion" key={criterion.id}>
           <p>
             <strong>
-              {criterion.label} · {criterion.earned ? 'Met' : 'Review needed'}
+              {clinicalText(criterion.label)} ·{' '}
+              {criterion.earned ? 'Met' : 'Review needed'}
             </strong>
           </p>
-          <p>{criterion.feedback}</p>
+          <p>{clinicalText(criterion.feedback)}</p>
         </div>
       ))}
       <details>
         <summary>Your components and the alternatives</summary>
         {item.slots.map((slot) => (
-          <section key={slot.id} aria-label={`${slot.label} component review`}>
-            <h4>{slot.label}</h4>
+          <section
+            key={slot.id}
+            aria-label={`${clinicalText(slot.label)} component review`}
+          >
+            <h4>{clinicalText(slot.label)}</h4>
             {slot.options.map((option) => (
               <div key={option.id}>
                 <p>
-                  <strong>{option.text}</strong>
+                  <strong>{clinicalText(option.text)}</strong>
                   {answer.includes(`${slot.id}:${option.id}`) && ' · Selected'}
                 </p>
-                <p>{option.rationale}</p>
+                <p>{clinicalText(option.rationale)}</p>
               </div>
             ))}
           </section>
@@ -195,12 +202,12 @@ export function CasePlanReview({
             <ul>
               {item.slots.map((slot) => (
                 <li key={slot.id}>
-                  <strong>{slot.label}:</strong>{' '}
-                  {
+                  <strong>{clinicalText(slot.label)}:</strong>{' '}
+                  {clinicalText(
                     slot.options.find((option) =>
                       example.includes(`${slot.id}:${option.id}`)
-                    )?.text
-                  }
+                    )?.text ?? ''
+                  )}
                 </li>
               ))}
             </ul>

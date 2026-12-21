@@ -17,6 +17,7 @@ import { historyKey, readAttempts } from '@/lib/learning/attempt-history'
 import PracticePage from '@/app/practice/page'
 import { materialQuestions } from '@/lib/learning/material-questions'
 import { loadPractice } from '@/lib/cjis/practice'
+import { clinicalText } from '@/lib/learning/clinical-language'
 
 const { routerReplace } = vi.hoisted(() => ({ routerReplace: vi.fn() }))
 vi.mock('next/navigation', () => ({
@@ -57,10 +58,13 @@ describe('UnifiedPractice', () => {
         (o) => o.id === question.correct[0]
       )!
       expect(
-        await screen.findByText(question.context, { exact: true })
+        await screen.findByText(clinicalText(question.context), { exact: true })
       ).toBeVisible()
       fireEvent.click(
-        screen.getByRole('radio', { name: correct.text, exact: true })
+        screen.getByRole('radio', {
+          name: clinicalText(correct.text),
+          exact: true,
+        })
       )
       fireEvent.click(
         screen.getByRole('button', {
@@ -134,7 +138,10 @@ describe('UnifiedPractice', () => {
     ).toBe(true)
     const option = getPracticeQuestion(session.ids[0]!)!.options[1]!
     fireEvent.click(
-      screen.getByRole('radio', { name: option.text, exact: true })
+      screen.getByRole('radio', {
+        name: clinicalText(option.text),
+        exact: true,
+      })
     )
     expect(
       screen.queryByRole('button', { name: 'Change topic' })
@@ -142,7 +149,10 @@ describe('UnifiedPractice', () => {
     first.unmount()
     render(<UnifiedPractice initialSessionId={session.id} />)
     expect(
-      await screen.findByRole('radio', { name: option.text, exact: true })
+      await screen.findByRole('radio', {
+        name: clinicalText(option.text),
+        exact: true,
+      })
     ).toBeChecked()
     expect(savedSession().ids).toEqual(session.ids)
     expect(savedSession().collectionId).toBe('pulm_template')
@@ -219,7 +229,10 @@ describe('UnifiedPractice', () => {
         question.correct.includes(option.id)
       )!
       fireEvent.click(
-        screen.getByRole('radio', { name: correct.text, exact: true })
+        screen.getByRole('radio', {
+          name: clinicalText(correct.text),
+          exact: true,
+        })
       )
       fireEvent.click(
         screen.getByRole('button', {
@@ -244,13 +257,19 @@ describe('UnifiedPractice', () => {
       .getAllByRole('radio')
       .map((input) => input.getAttribute('value'))
     fireEvent.click(
-      screen.getByRole('radio', { name: selected.text, exact: true })
+      screen.getByRole('radio', {
+        name: clinicalText(selected.text),
+        exact: true,
+      })
     )
     const session = savedSession()
     first.unmount()
     render(<UnifiedPractice initialSessionId={session.id} />)
     expect(
-      await screen.findByRole('radio', { name: selected.text, exact: true })
+      await screen.findByRole('radio', {
+        name: clinicalText(selected.text),
+        exact: true,
+      })
     ).toBeChecked()
     expect(
       screen.getAllByRole('radio').map((input) => input.getAttribute('value'))
@@ -292,7 +311,10 @@ describe('UnifiedPractice', () => {
       referenceQuestion.correct.includes(option.id)
     )!
     fireEvent.click(
-      screen.getByRole('radio', { name: correct.text, exact: true })
+      screen.getByRole('radio', {
+        name: clinicalText(correct.text),
+        exact: true,
+      })
     )
     fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
     expect(

@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { readRoundDashboard } from '@/lib/learning/round-dashboard'
@@ -42,25 +43,29 @@ export default function RapidRoundProgress({
   return (
     <section
       className="continue-learning round-path-card"
-      aria-label="Your patient encounters"
+      aria-label="Your client encounters"
     >
       <div>
-        <p className="eyebrow">PATIENT ENCOUNTERS</p>
+        <p className="eyebrow">CLIENT ENCOUNTERS</p>
         <h2>
           {unfinished
             ? `Continue ${roundPath.find((r) => r.id === unfinished.roundId)?.title}`
-            : (target?.round.title ?? 'Your next patient starts here.')}
+            : clinicalText(
+                target?.round.title ?? 'Your next client starts here.'
+              )}
         </h2>
         <p>
           {unfinished
-            ? `Decision ${unfinished.index + 1} of 4 · Your patient and responses are kept.`
-            : (target?.reason ??
-              'Start with one patient and build from what you know.')}
+            ? `Decision ${unfinished.index + 1} of 4 · Your client and responses are kept.`
+            : clinicalText(
+                target?.reason ??
+                  'Start with one client and build from what you know.'
+              )}
         </p>
         <p className="quiet-label">
           {complete.size
             ? `${complete.size} of ${roundPath.length} encounter groups explored`
-            : 'One patient · Four decisions · Your pace'}
+            : 'One client · Four decisions · Your pace'}
         </p>
         {unavailable && (
           <p>Saved encounter progress is unavailable in this browser.</p>
@@ -75,7 +80,7 @@ export default function RapidRoundProgress({
               : `/case-room/encounters?case=${target?.round.id ?? roundPath[0].id}`
           }
         >
-          {unfinished ? 'Continue your encounter' : 'Meet your next patient'} →
+          {unfinished ? 'Continue your encounter' : 'Meet your next client'} →
         </Link>
         <Link className="text-link" href="/case-room/encounters">
           Explore all encounters →

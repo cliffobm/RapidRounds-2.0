@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { expect, test, type Browser, type Page, type Route } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -182,28 +183,28 @@ async function chooseCaseResponse(page: Page, item: CaseItem, miss = false) {
       await page.getByRole('button', { name: `${index + 1} ${slot.label}`, exact: true }).click()
       const selected = example.find((id) => id.startsWith(slot.id + ':'))!
       const option = slot.options.find((option) => selected === `${slot.id}:${option.id}`)!
-      await page.getByRole('radio', { name: option.text, exact: true }).check()
+      await page.getByRole('radio', { name: clinicalText(option.text ?? ''), exact: true }).check()
     }
   } else if (item.format === 'matrix') {
     for (const row of item.rows) {
       const column = item.columns.find((column) => column.id === row.correct)!
-      await page.getByRole('group', { name: row.text, exact: true })
-        .getByRole('radio', { name: column.text, exact: true }).check()
+      await page.getByRole('group', { name: clinicalText(row.text ?? ''), exact: true })
+        .getByRole('radio', { name: clinicalText(column.text ?? ''), exact: true }).check()
     }
   } else if (item.format === 'single') {
     const option = item.options.find((option) => miss ? option.id !== item.correct : option.id === item.correct)!
-    await page.getByRole('radio', { name: option.text, exact: true }).check()
+    await page.getByRole('radio', { name: clinicalText(option.text ?? ''), exact: true }).check()
   } else {
     for (const id of item.correct) {
       const option = item.options.find((option) => option.id === id)!
-      await page.getByRole('checkbox', { name: option.text, exact: true }).check()
+      await page.getByRole('checkbox', { name: clinicalText(option.text ?? ''), exact: true }).check()
     }
   }
 }
 async function finishIndependentCase(page: Page, variant: ClinicalCase['variants'][number], start = 0) {
   for (const [index, item] of variant.items.entries()) {
     if (index < start) continue
-    await expect(page.getByRole('heading', { name: item.prompt, exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: clinicalText(item.prompt ?? ''), exact: true })).toBeVisible()
     await chooseCaseResponse(page, item)
     await expect(page.getByRole('heading', { name: 'Decision feedback', exact: true })).toHaveCount(0)
     await page.getByRole('button', { name: index === variant.items.length - 1 ? 'Finish case' : 'Confirm decision', exact: true }).click()
@@ -295,7 +296,7 @@ test('phone learner follows case feedback through saved focused review, delayed 
     await first.page.getByRole('button', { name: 'Start review →', exact: true }).click()
     for (const [index, step] of pack.steps.slice(0, 8).entries()) {
       const choice = step.options.find((option) => index === 2 ? option.id !== step.correct : option.id === step.correct)!
-      await first.page.getByRole('radio', { name: choice.text, exact: true }).check()
+      await first.page.getByRole('radio', { name: clinicalText(choice.text ?? ''), exact: true }).check()
       await first.page.getByRole('button', { name: 'Submit answer', exact: true }).click()
       await expect(first.page.getByRole('heading', { name: index === 2 ? 'Review this decision' : 'Correct', exact: true })).toBeVisible()
       await first.page.getByRole('button', { name: index === 7 ? 'View next step' : 'Next decision →', exact: true }).click()
@@ -322,7 +323,7 @@ test('phone learner follows case feedback through saved focused review, delayed 
     await second.page.clock.setFixedTime(new Date(Date.parse(beforeRecheck.dueAt!) - 1))
     await second.page.goto(origin + '/practice/review')
     await saved(second.page)
-    const reviewCard = second.page.getByRole('region', { name: pack.title, exact: true })
+    const reviewCard = second.page.getByRole('region', { name: clinicalText(pack.title ?? ''), exact: true })
     await reviewCard.getByRole('link', { name: 'View saved review →', exact: true }).click()
     await expect(second.page.getByRole('heading', { name: 'Come back for a fresh check', exact: true })).toBeVisible()
     await expect(second.page.getByRole('radio')).toHaveCount(0)
@@ -332,9 +333,9 @@ test('phone learner follows case feedback through saved focused review, delayed 
     await second.page.clock.setFixedTime(new Date(beforeRecheck.dueAt!))
     await second.page.reload()
     const recheck = pack.steps[8]!
-    await expect(second.page.getByRole('heading', { name: recheck.prompt, exact: true })).toBeVisible()
+    await expect(second.page.getByRole('heading', { name: clinicalText(recheck.prompt ?? ''), exact: true })).toBeVisible()
     await expect(second.page.getByText(recheck.takeaway, { exact: true })).toHaveCount(0)
-    await second.page.getByRole('radio', { name: recheck.options.find((option) => option.id === recheck.correct)!.text, exact: true }).check()
+    await second.page.getByRole('radio', { name: clinicalText(recheck.options.find((option) => option.id === recheck.correct)!.text ?? ''), exact: true }).check()
     await second.page.getByRole('button', { name: 'Submit answer', exact: true }).click()
     await second.page.getByRole('button', { name: 'View review results', exact: true }).click()
     await expect(second.page.getByText('Guided review', { exact: true })).toBeVisible()
@@ -414,7 +415,7 @@ test('separate devices restore activity results and all review packs, including 
     await second.page.clock.install({ time: new Date('2026-12-11T13:00:00.000Z') })
     await second.page.goto(origin + '/progress/history')
     await saved(second.page)
-    await expect(second.page.getByRole('heading', { name: fixtureAttempt.title })).toBeVisible()
+    await expect(second.page.getByRole('heading', { name: clinicalText(fixtureAttempt.title ?? '') })).toBeVisible()
     for (const envelope of envelopes) {
       const raw = await second.page.evaluate((key) => localStorage.getItem(key), scoped(ownerA, activeKey(envelope.packId)))
       expect(raw).toBe(envelope.activeRaw)

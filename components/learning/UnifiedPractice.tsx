@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { learningStorage as localStorage } from '@/lib/learning/storage'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -334,8 +335,9 @@ export default function UnifiedPractice({
                   className="rr-button-secondary"
                   href={practiceSessionHref(entry)}
                 >
-                  {entry.title} · {entry.mode === 'guided' ? 'Guided' : 'Check'}{' '}
-                  · Question {entry.index + 1} of {entry.ids.length}
+                  {clinicalText(entry.title ?? '')} ·{' '}
+                  {entry.mode === 'guided' ? 'Guided' : 'Check'} · Question{' '}
+                  {entry.index + 1} of {entry.ids.length}
                 </Link>
               ))}
             </section>
@@ -345,7 +347,11 @@ export default function UnifiedPractice({
               <div className="practice-skill-focus">
                 <p>
                   Focus:{' '}
-                  <strong>{pillars.find((p) => p.id === skill)!.title}</strong>
+                  <strong>
+                    {clinicalText(
+                      pillars.find((p) => p.id === skill)!.title ?? ''
+                    )}
+                  </strong>
                 </p>
                 <button
                   className="text-link"
@@ -424,7 +430,7 @@ export default function UnifiedPractice({
                         onClick={() => chooseCollection(entry.id)}
                       >
                         <small>{entry.category}</small>
-                        <strong>{entry.title}</strong>
+                        <strong>{clinicalText(entry.title ?? '')}</strong>
                         <span>{entry.count} questions</span>
                       </button>
                     ))}
@@ -540,7 +546,7 @@ export default function UnifiedPractice({
                         if (available >= 5 && available < 10) setCount(5)
                       }}
                     >
-                      {pillar.title}
+                      {clinicalText(pillar.title ?? '')}
                     </button>
                   ))}
                 </div>
@@ -588,7 +594,7 @@ export default function UnifiedPractice({
       ) : session.complete ? (
         <>
           <p>
-            {session.title} ·{' '}
+            {clinicalText(session.title ?? '')} ·{' '}
             {session.mode === 'guided' ? 'Guided practice' : 'Knowledge check'}{' '}
             · {session.ids.length} questions
           </p>
@@ -662,7 +668,7 @@ export default function UnifiedPractice({
                   <summary>
                     <span className="decision-review-title">
                       <span className="decision-number">{index + 1}</span>
-                      <span>{item.collectionTitle}</span>
+                      <span>{clinicalText(item.collectionTitle ?? '')}</span>
                     </span>
                     <span
                       className="decision-outcome"
@@ -683,7 +689,9 @@ export default function UnifiedPractice({
                   </summary>
                   <div className="decision-review-body">
                     <QuestionContext question={item} references={false} />
-                    <h3 className="review-question">{item.prompt}</h3>
+                    <h3 className="review-question">
+                      {clinicalText(item.prompt ?? '')}
+                    </h3>
                     {response.selected === null ? (
                       <p>
                         No answer was submitted. This question is excluded from
@@ -770,7 +778,9 @@ export default function UnifiedPractice({
               }}
             />
           </div>
-          <p className="quiet-label">{question.collectionTitle}</p>
+          <p className="quiet-label">
+            {clinicalText(question.collectionTitle ?? '')}
+          </p>
           <QuestionContext
             question={question}
             references={session.mode === 'guided'}
@@ -786,7 +796,7 @@ export default function UnifiedPractice({
                   }
                 />
               ) : (
-                question.prompt
+                clinicalText(question.prompt)
               )}
             </legend>
             <p>Choose one response.</p>
@@ -812,7 +822,7 @@ export default function UnifiedPractice({
                       ? '✓'
                       : String.fromCharCode(65 + index)}
                   </span>
-                  <span>{option.text}</span>
+                  <span>{clinicalText(option.text ?? '')}</span>
                 </label>
               ))}
             </div>

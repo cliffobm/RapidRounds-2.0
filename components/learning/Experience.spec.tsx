@@ -7,6 +7,7 @@ import { guidedCases } from '@/lib/learning/cases'
 import { studyUnits, readStudyRecords } from '@/lib/learning/study'
 import { historyKey, readAttempts } from '@/lib/learning/attempt-history'
 import { competencyRegistry } from '@/lib/cjis/competencies'
+import { clinicalText } from '@/lib/learning/clinical-language'
 
 beforeEach(() => localStorage.clear())
 describe('clinical judgment learning experience', () => {
@@ -33,7 +34,9 @@ describe('clinical judgment learning experience', () => {
       ).toBeDisabled()
       fireEvent.click(screen.getAllByRole('radio')[step.correct]!)
       fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
-      expect(screen.getByRole('status')).toHaveTextContent(step.rationale)
+      expect(screen.getByRole('status')).toHaveTextContent(
+        clinicalText(step.rationale)
+      )
       fireEvent.click(
         screen.getByRole('button', {
           name: index === 5 ? 'See your debrief' : 'Continue the story',
@@ -72,13 +75,13 @@ describe('clinical judgment learning experience', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Explore the lesson' }))
     unit.sections.forEach((section) =>
       expect(
-        screen.getByRole('heading', { name: section.heading })
+        screen.getByRole('heading', { name: clinicalText(section.heading) })
       ).toBeInTheDocument()
     )
     fireEvent.click(
       screen.getByRole('button', { name: 'Apply what you explored' })
     )
-    expect(screen.getByText(unit.post.prompt)).toBeInTheDocument()
+    expect(screen.getByText(clinicalText(unit.post.prompt))).toBeInTheDocument()
     expect(unit.pre.prompt).not.toBe(unit.post.prompt)
     fireEvent.click(screen.getAllByRole('radio')[unit.post.correct]!)
     fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))

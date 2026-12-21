@@ -3,8 +3,8 @@ import BlueprintRapidRounds from '@/components/learning/BlueprintRapidRounds'
 import { rapidRoundRevision } from '@/lib/learning/rapid-rounds-model'
 
 export const metadata: Metadata = {
-  title: 'Patient encounters | RapidRounds',
-  description: 'Short patient encounters in the RapidRounds Case Room.',
+  title: 'Client encounters | RapidRounds',
+  description: 'Short client encounters in the RapidRounds Case Room.',
 }
 
 export default async function EncountersPage({

@@ -2,9 +2,12 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import RemediationExperience from './RemediationExperience'
 import { getRemediationPack } from '@/lib/learning/remediation-packs'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import {
   loadRemediationSession,
   answerRemediationStep,
+  newRemediationSession,
+  saveRemediationSession,
   RECHECK_DELAY_MS,
 } from '@/lib/learning/remediation-pathway'
 import {
@@ -51,7 +54,7 @@ describe('expanded focused review workflow', () => {
     render(<RemediationExperience packId="renal-metabolic" />)
     fireEvent.click(screen.getByRole('button', { name: 'Start review →' }))
     const selected = screen.getByRole('radio', {
-      name: pack.steps[0]!.options[0]!.text,
+      name: clinicalText(pack.steps[0]!.options[0]!.text),
     })
     fireEvent.click(selected)
     act(() => {
@@ -96,7 +99,7 @@ describe('expanded focused review workflow', () => {
       )
     )
     expect(
-      screen.getByRole('heading', { name: pack.steps[1]!.prompt })
+      screen.getByRole('heading', { name: clinicalText(pack.steps[1]!.prompt) })
     ).toBeInTheDocument()
     expect(
       screen
@@ -112,7 +115,9 @@ describe('expanded focused review workflow', () => {
     const view = render(<RemediationExperience packId="renal-metabolic" />)
     fireEvent.click(screen.getByRole('button', { name: 'Start review →' }))
     fireEvent.click(
-      screen.getByRole('radio', { name: renal.steps[0]!.options[0]!.text })
+      screen.getByRole('radio', {
+        name: clinicalText(renal.steps[0]!.options[0]!.text),
+      })
     )
     fireEvent(
       window,
@@ -124,7 +129,9 @@ describe('expanded focused review workflow', () => {
       })
     )
     expect(
-      screen.getByRole('radio', { name: renal.steps[0]!.options[0]!.text })
+      screen.getByRole('radio', {
+        name: clinicalText(renal.steps[0]!.options[0]!.text),
+      })
     ).toBeChecked()
     fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
     view.rerender(
@@ -139,7 +146,9 @@ describe('expanded focused review workflow', () => {
     ).toHaveLength(0)
     view.rerender(<RemediationExperience packId="renal-metabolic" />)
     expect(
-      screen.getByRole('heading', { name: renal.steps[1]!.prompt })
+      screen.getByRole('heading', {
+        name: clinicalText(renal.steps[1]!.prompt),
+      })
     ).toBeInTheDocument()
     expect(loadRemediationSession('renal-metabolic')!.answers).toHaveLength(1)
     expect(loadMedication()).toEqual(medication)
@@ -155,7 +164,9 @@ describe('expanded focused review workflow', () => {
         const option = step.options.find((option) =>
           index === 0 ? option.id !== step.correct : option.id === step.correct
         )!
-        fireEvent.click(screen.getByRole('radio', { name: option.text }))
+        fireEvent.click(
+          screen.getByRole('radio', { name: clinicalText(option.text) })
+        )
         fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
         fireEvent.click(
           screen.getByRole('button', {
@@ -170,12 +181,14 @@ describe('expanded focused review workflow', () => {
       act(() => vi.advanceTimersByTime(RECHECK_DELAY_MS))
       const recheck = pack.steps[8]!
       expect(
-        screen.getByRole('heading', { name: recheck.prompt })
+        screen.getByRole('heading', { name: clinicalText(recheck.prompt) })
       ).toBeInTheDocument()
       fireEvent.click(
         screen.getByRole('radio', {
-          name: recheck.options.find((option) => option.id === recheck.correct)!
-            .text,
+          name: clinicalText(
+            recheck.options.find((option) => option.id === recheck.correct)!
+              .text
+          ),
         })
       )
       fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
@@ -202,14 +215,63 @@ describe('expanded focused review workflow', () => {
     const view = render(<RemediationExperience packId="renal-metabolic" />)
     fireEvent.click(screen.getByRole('button', { name: 'Start review →' }))
     fireEvent.click(
-      screen.getByRole('radio', { name: pack.steps[0]!.options[0]!.text })
+      screen.getByRole('radio', {
+        name: clinicalText(pack.steps[0]!.options[0]!.text),
+      })
     )
     fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
     setLearnerScope('b')
     view.rerender(<RemediationExperience packId="renal-metabolic" />)
-    expect(screen.queryByText(pack.steps[0]!.takeaway)).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(clinicalText(pack.steps[0]!.takeaway))
+    ).not.toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Start review →' })
     ).toBeInTheDocument()
+  })
+
+  it('uses current emergency-response wording without changing saved review identities or grading', () => {
+    const pack = getRemediationPack('cardiorespiratory-deterioration')
+    const publishedDefinition = JSON.stringify(pack)
+    const originalText =
+      'Activate the emergency response and assess and support airway and breathing within training and protocol.'
+    const displayText =
+      'Activate the rapid response team and assess and support the client’s airway and breathing within your scope of practice.'
+    const index = pack.steps.findIndex(
+      (item) => item.id === 'cardiorespiratory-review-urgent-breathing-response'
+    )
+    expect(index).toBeGreaterThan(0)
+    const step = pack.steps[index]!
+    expect(step.options.find((option) => option.id === 'B')?.text).toBe(
+      originalText
+    )
+    let saved = newRemediationSession(pack.id)
+    for (const previous of pack.steps.slice(0, index))
+      saved = answerRemediationStep(pack.id, saved, previous.correct)!
+    expect(saveRemediationSession(pack.id, saved)).toBe(true)
+    const rawBefore = learnerStorage('a').getItem(remediationRecordKey(pack.id))
+
+    render(<RemediationExperience packId={pack.id} />)
+    const response = screen.getByRole('radio', { name: displayText })
+    expect(response).toHaveAttribute('value', 'B')
+    expect(screen.queryByText(originalText)).not.toBeInTheDocument()
+    expect(learnerStorage('a').getItem(remediationRecordKey(pack.id))).toBe(
+      rawBefore
+    )
+    fireEvent.click(response)
+    fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
+
+    expect(screen.getByRole('heading', { name: 'Correct' })).toBeVisible()
+    expect(screen.getAllByText(displayText).length).toBeGreaterThan(0)
+    expect(loadRemediationSession(pack.id)).toMatchObject({
+      id: saved.id,
+      revision: pack.revision,
+      startedAt: saved.startedAt,
+      answers: [
+        ...saved.answers,
+        expect.objectContaining({ itemId: step.id, selected: 'B' }),
+      ],
+    })
+    expect(JSON.stringify(pack)).toBe(publishedDefinition)
   })
 })

@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { learningStorage as localStorage } from '@/lib/learning/storage'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
@@ -48,7 +49,7 @@ export function PathwayExperience() {
       </h1>
       <p>
         For nurses building adult acute-care reasoning. Learn in short sessions,
-        apply the six skills in a guided case, then try a new patient without
+        apply the six skills in a guided case, then try a new client without
         immediate hints.
       </p>
       <p className="review-note">
@@ -66,7 +67,7 @@ export function PathwayExperience() {
           {studyUnits.map((unit) => (
             <li key={unit.id}>
               <Link href={`/study?pillar=${unit.id}`}>
-                <span>{unit.title}</span>
+                <span>{clinicalText(unit.title ?? '')}</span>
                 <small>
                   {snapshot.studied.includes(unit.id)
                     ? 'Explored on this device'
@@ -96,13 +97,13 @@ export function PathwayExperience() {
         )}
       </section>
       <section className="pathway-section">
-        <h2>3. Apply it to a different patient</h2>
+        <h2>3. Apply it to a different client</h2>
         <p>
           Three decisions with explanations held until you submit all three.
           This small exercise explores application; it is not a validated test.
         </p>
         <Link className="rr-button" href="/pathway/transfer">
-          Try the new patient <ArrowRight size={18} />
+          Try the new client <ArrowRight size={18} />
         </Link>
         <p>
           For a later check, return at least 48 hours after the guided case. The
@@ -251,11 +252,11 @@ export function TransferExperience() {
           {transferQuestions.map((item, index) => (
             <article className="transfer-debrief" key={item.pillar}>
               <h3>
-                {index + 1}. {item.prompt}
+                {index + 1}. {clinicalText(item.prompt ?? '')}
               </h3>
               <p>Your choice: {item.options[session.answers[index]!]}</p>
               <p>Teaching answer: {item.options[item.correct]}</p>
-              <p>{item.rationale}</p>
+              <p>{clinicalText(item.rationale ?? '')}</p>
               <Link className="text-link" href={`/study?pillar=${item.pillar}`}>
                 Review{' '}
                 {pillars

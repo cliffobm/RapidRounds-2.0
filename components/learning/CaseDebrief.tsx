@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
@@ -64,7 +65,7 @@ export default function CaseDebrief({
               {missed.map((decision) => (
                 <li key={decision.index}>
                   <Link href={`/study?pillar=${decision.skill.id}`}>
-                    {decision.skill.title}
+                    {clinicalText(decision.skill.title ?? '')}
                   </Link>
                   <span>Decision {decision.index + 1}</span>
                 </li>
@@ -125,7 +126,7 @@ export default function CaseDebrief({
             <summary>
               <span className="decision-review-title">
                 <span className="decision-number">{index + 1}</span>
-                <span>{skill.title}</span>
+                <span>{clinicalText(skill.title ?? '')}</span>
               </span>
               <span
                 className="decision-outcome"
@@ -151,8 +152,10 @@ export default function CaseDebrief({
                   ? 'Reference support used'
                   : 'No in-app references used'}
               </p>
-              <p>{frame.update}</p>
-              <h4 className="review-question">{question.prompt}</h4>
+              <p>{clinicalText(frame.update ?? '')}</p>
+              <h4 className="review-question">
+                {clinicalText(question.prompt ?? '')}
+              </h4>
               <QuestionExplanation
                 question={question}
                 selected={answer.selected}
@@ -172,7 +175,7 @@ export default function CaseDebrief({
               {answer.rationale && (
                 <div className="reasoning-note">
                   <h4>Your saved reasoning note · not graded</h4>
-                  <p>{answer.rationale}</p>
+                  <p>{clinicalText(answer.rationale ?? '')}</p>
                 </div>
               )}
             </div>

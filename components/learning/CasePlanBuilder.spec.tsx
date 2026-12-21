@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { CasePlanBuilder, CasePlanReview } from './CasePlanBuilder'
 import { resolveClinicalCase } from '@/lib/learning/case-room'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import {
   availablePoints,
   scoreCaseItem,
@@ -65,7 +66,7 @@ describe('supported plan construction', () => {
           screen.getByRole('button', { name: 'Next component →', exact: true })
         )
         expect(
-          screen.getByText(slot.label, { selector: 'legend' })
+          screen.getByText(clinicalText(slot.label), { selector: 'legend' })
         ).toHaveFocus()
       }
       const option = slot.options.find((o) =>
@@ -73,14 +74,17 @@ describe('supported plan construction', () => {
       )!
       fireEvent.click(
         within(
-          screen.getByRole('group', { name: slot.label, exact: true })
-        ).getByRole('radio', { name: option.text, exact: true })
+          screen.getByRole('group', {
+            name: clinicalText(slot.label),
+            exact: true,
+          })
+        ).getByRole('radio', { name: clinicalText(option.text), exact: true })
       )
       expect(
         screen.getByRole('region', { name: 'Your assembled plan', exact: true })
-      ).toHaveTextContent(option.text)
+      ).toHaveTextContent(clinicalText(option.text))
       expect(
-        screen.queryByText(option.rationale, { exact: true })
+        screen.queryByText(clinicalText(option.rationale), { exact: true })
       ).not.toBeInTheDocument()
     }
     expect(screen.getByText('3 of 3 components selected')).toBeInTheDocument()
@@ -89,14 +93,17 @@ describe('supported plan construction', () => {
   it('opens the first unfinished component of a saved plan and retains the selected action in its preview', () => {
     render(<Harness initial={plan.examples[0]!.slice(0, 1)} />)
     expect(
-      screen.getByRole('group', { name: plan.slots[1]!.label, exact: true })
+      screen.getByRole('group', {
+        name: clinicalText(plan.slots[1]!.label),
+        exact: true,
+      })
     ).toBeInTheDocument()
     const first = plan.slots[0]!.options.find((o) =>
       plan.examples[0]!.includes(`${plan.slots[0]!.id}:${o.id}`)
     )!
     expect(
       screen.getByRole('region', { name: 'Your assembled plan', exact: true })
-    ).toHaveTextContent(first.text)
+    ).toHaveTextContent(clinicalText(first.text))
   })
 
   it('calls out an incoherent plan even when its individually useful components earn points', () => {
@@ -121,7 +128,7 @@ describe('supported plan construction', () => {
     ).not.toBeInTheDocument()
     for (const link of plan.links)
       expect(
-        screen.getByText(link.rationale, { exact: true })
+        screen.getByText(clinicalText(link.rationale), { exact: true })
       ).toBeInTheDocument()
   })
 
@@ -136,7 +143,7 @@ describe('supported plan construction', () => {
     for (const slot of plan.slots)
       for (const option of slot.options)
         expect(
-          screen.getByText(option.rationale, { exact: true })
+          screen.getByText(clinicalText(option.rationale), { exact: true })
         ).toBeInTheDocument()
     expect(
       screen.getByText('Examples of coherent plans', { exact: true })

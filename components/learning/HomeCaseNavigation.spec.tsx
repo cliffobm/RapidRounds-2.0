@@ -138,7 +138,7 @@ describe('Home and Case Room navigation', () => {
       screen.getByRole('heading', { name: 'Case Room', level: 1 })
     ).toBeVisible()
     expect(
-      screen.getByRole('link', { name: /Short patient encounters/ })
+      screen.getByRole('link', { name: /Short client encounters/ })
     ).toHaveAttribute('href', '/case-room/encounters')
     expect(
       screen.getByText('About the cases').closest('details')

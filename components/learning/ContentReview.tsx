@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useEffect, useState } from 'react'
 import {
   clinicalReviewChecks,
@@ -137,7 +138,7 @@ export function ClinicalReviewPanel() {
           >
             {rapidRounds.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.title}
+                {clinicalText(r.title ?? '')}
               </option>
             ))}
           </select>
@@ -160,7 +161,7 @@ export function ClinicalReviewPanel() {
         </label>
         {revision === rapidRoundRevision && (
           <label>
-            Patient presentation
+            Client presentation
             <select
               value={variantId}
               onChange={(e) => {
@@ -185,7 +186,7 @@ export function ClinicalReviewPanel() {
       />
       <details>
         <summary>Inspect the encounter and answer keys</summary>
-        <p>{round.handoff}</p>
+        <p>{clinicalText(round.handoff ?? '')}</p>
         <p className="quiet-label">
           This record applies to this exact presentation and revision, including
           the optional challenges displayed below. It does not approve the other
@@ -196,8 +197,8 @@ export function ClinicalReviewPanel() {
             <p>
               {i + 1}. {item.id} · {item.bloom} · {item.skill ?? 'Prerequisite'}
             </p>
-            <h3>{item.prompt}</h3>
-            <p>{item.update}</p>
+            <h3>{clinicalText(item.prompt ?? '')}</h3>
+            <p>{clinicalText(item.update ?? '')}</p>
             <p>Learning outcome: {item.outcome}</p>
             <ul>
               {item.format === 'choice'
@@ -205,18 +206,18 @@ export function ClinicalReviewPanel() {
                     <li key={o.id}>
                       <strong>
                         {o.id === item.correct ? 'KEY: ' : ''}
-                        {o.text}
+                        {clinicalText(o.text ?? '')}
                       </strong>
-                      <p>{o.explanation}</p>
+                      <p>{clinicalText(o.explanation ?? '')}</p>
                     </li>
                   ))
                 : item.rows.map((r) => (
                     <li key={r.id}>
                       <strong>
-                        {r.text} —{' '}
+                        {clinicalText(r.text ?? '')} —{' '}
                         {r.urgent ? 'Prompt follow-up' : 'No acute change'}
                       </strong>
-                      <p>{r.explanation}</p>
+                      <p>{clinicalText(r.explanation ?? '')}</p>
                     </li>
                   ))}
             </ul>
@@ -230,7 +231,7 @@ export function ClinicalReviewPanel() {
             <p>{round.workshop.hypothesis}</p>
             {round.workshop.alternatives.map((a) => (
               <div key={a.id}>
-                <p>{a.update}</p>
+                <p>{clinicalText(a.update ?? '')}</p>
                 <p>
                   {a.effect}: {a.connection}
                 </p>
@@ -242,17 +243,17 @@ export function ClinicalReviewPanel() {
         {round.challenges?.map((item) => (
           <article key={item.id} className="feedback-report">
             <p className="eyebrow">OPTIONAL CHALLENGE · {item.id}</p>
-            <h3>{item.title}</h3>
-            <p>{item.update}</p>
-            <strong>{item.prompt}</strong>
+            <h3>{clinicalText(item.title ?? '')}</h3>
+            <p>{clinicalText(item.update ?? '')}</p>
+            <strong>{clinicalText(item.prompt ?? '')}</strong>
             <ul>
               {item.options.map((o) => (
                 <li key={o.id}>
                   <strong>
                     {o.id === item.correct ? 'KEY: ' : ''}
-                    {o.text}
+                    {clinicalText(o.text ?? '')}
                   </strong>
-                  <p>{o.explanation}</p>
+                  <p>{clinicalText(o.explanation ?? '')}</p>
                 </li>
               ))}
             </ul>
@@ -281,7 +282,7 @@ export function ClinicalReviewPanel() {
                 setChecks((v) => ({ ...v, [key]: e.target.checked }))
               }
             />
-            {label}
+            {clinicalText(label ?? '')}
           </label>
         ))}
       </fieldset>

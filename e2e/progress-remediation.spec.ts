@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import published from '../lib/learning/__fixtures__/published-medication-fa5f477.json'
@@ -43,7 +44,10 @@ for (const previous of published.sessions) {
       })
       .click()
     await expect(
-      page.getByRole('heading', { name: pack.steps[0]!.prompt, exact: true })
+      page.getByRole('heading', {
+        name: clinicalText(pack.steps[0]!.prompt ?? ''),
+        exact: true,
+      })
     ).toBeVisible()
     const saved = await page.evaluate(
       ({ key, archiveKey }) => ({
@@ -61,7 +65,10 @@ for (const previous of published.sessions) {
     const first = pack.steps[0]!
     await page
       .getByRole('radio', {
-        name: first.options.find((option) => option.id === first.correct)!.text,
+        name: clinicalText(
+          first.options.find((option) => option.id === first.correct)!.text ??
+            ''
+        ),
         exact: true,
       })
       .check()
@@ -111,8 +118,10 @@ test('phone review saves the first response and is discoverable from the review 
   const question = pack.steps[0]!
   await page
     .getByRole('radio', {
-      name: question.options.find((option) => option.id === question.correct)!
-        .text,
+      name: clinicalText(
+        question.options.find((option) => option.id === question.correct)!
+          .text ?? ''
+      ),
       exact: true,
     })
     .check()
@@ -126,12 +135,17 @@ test('phone review saves the first response and is discoverable from the review 
     .click()
   for (const option of question.options) {
     await expect(
-      feedback.getByText(option.explanation, { exact: true })
+      feedback.getByText(clinicalText(option.explanation ?? ''), {
+        exact: true,
+      })
     ).toBeVisible()
   }
   await page.reload()
   await expect(
-    page.getByRole('heading', { name: pack.steps[1]!.prompt, exact: true })
+    page.getByRole('heading', {
+      name: clinicalText(pack.steps[1]!.prompt ?? ''),
+      exact: true,
+    })
   ).toBeVisible()
   expect(
     await page.evaluate(
@@ -185,8 +199,10 @@ test('saved waiting state becomes a different-item recheck and remains separate 
     const question = pack.steps[i]!
     await page
       .getByRole('radio', {
-        name: question.options.find((option) => option.id === question.correct)!
-          .text,
+        name: clinicalText(
+          question.options.find((option) => option.id === question.correct)!
+            .text ?? ''
+        ),
         exact: true,
       })
       .check()
@@ -231,12 +247,17 @@ test('saved waiting state becomes a different-item recheck and remains separate 
   await expect(page).toHaveURL(/\/review\/medication-safety$/)
   const question = pack.steps[8]!
   await expect(
-    page.getByRole('heading', { name: question.prompt, exact: true })
+    page.getByRole('heading', {
+      name: clinicalText(question.prompt ?? ''),
+      exact: true,
+    })
   ).toBeVisible()
   await page
     .getByRole('radio', {
-      name: question.options.find((option) => option.id === question.correct)!
-        .text,
+      name: clinicalText(
+        question.options.find((option) => option.id === question.correct)!
+          .text ?? ''
+      ),
       exact: true,
     })
     .check()

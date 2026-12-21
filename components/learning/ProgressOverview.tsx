@@ -1,5 +1,6 @@
 'use client'
 
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import type { AttemptRecord } from '@/lib/learning/attempt-history'
@@ -152,15 +153,15 @@ export default function ProgressOverview({
         aria-labelledby="progress-next-heading"
       >
         <p className="eyebrow">YOUR NEXT STEP</p>
-        <h2 id="progress-next-heading">{next.title}</h2>
-        <p>{next.detail}</p>
+        <h2 id="progress-next-heading">{clinicalText(next.title ?? '')}</h2>
+        <p>{clinicalText(next.detail ?? '')}</p>
         <Link
           prefetch={false}
           className="rr-button"
           href={next.href}
           aria-label={`${next.label}: ${next.title}`}
         >
-          {next.label} →
+          {clinicalText(next.label ?? '')} →
         </Link>
         <div className="progress-overview-secondary">
           <Link prefetch={false} className="text-link" href="/practice/review">
@@ -198,7 +199,7 @@ export default function ProgressOverview({
                   href={`/progress/topics#${encodeURIComponent(`progress-topic-${topic.topicId}`)}`}
                 >
                   <span>
-                    <strong>{topic.title}</strong>
+                    <strong>{clinicalText(topic.title ?? '')}</strong>
                     <small>
                       Last practice {dateLabel(topic.lastPracticedAt)}
                     </small>
@@ -246,7 +247,7 @@ export default function ProgressOverview({
                     href={attempt.href}
                   >
                     <span>
-                      <strong>{attempt.title}</strong>
+                      <strong>{clinicalText(attempt.title ?? '')}</strong>
                       <small>
                         {levelLabels[attempt.level]} ·{' '}
                         <time dateTime={attempt.completedAt!}>

@@ -9,6 +9,7 @@ import {
 } from '@/lib/learning/practice-session'
 import { setLearnerScope } from '@/lib/learning/storage'
 import { historyKey, readAttempts } from '@/lib/learning/attempt-history'
+import { clinicalText } from '@/lib/learning/clinical-language'
 
 const { replace } = vi.hoisted(() => ({ replace: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace }) }))
@@ -102,7 +103,10 @@ describe('Rapid Rounds mixed-question surface', () => {
               question.correct.includes(option.id)
             )!
       fireEvent.click(
-        screen.getByRole('radio', { name: chosen.text, exact: true })
+        screen.getByRole('radio', {
+          name: clinicalText(chosen.text),
+          exact: true,
+        })
       )
       fireEvent.click(
         screen.getByRole('button', {
@@ -158,7 +162,7 @@ describe('Rapid Rounds mixed-question surface', () => {
     const question = getPracticeQuestion(initial.ids[0]!, initial.revision)!
     fireEvent.click(
       screen.getByRole('radio', {
-        name: question.options[0]!.text,
+        name: clinicalText(question.options[0]!.text),
         exact: true,
       })
     )
@@ -168,7 +172,10 @@ describe('Rapid Rounds mixed-question surface', () => {
     const second = getPracticeQuestion(initial.ids[1]!, initial.revision)!
     const selected = second.options[1]!
     fireEvent.click(
-      screen.getByRole('radio', { name: selected.text, exact: true })
+      screen.getByRole('radio', {
+        name: clinicalText(selected.text),
+        exact: true,
+      })
     )
     const saved = current()
     view.unmount()
@@ -176,7 +183,10 @@ describe('Rapid Rounds mixed-question surface', () => {
       <UnifiedPractice surface="rapid-rounds" initialSessionId={saved.id} />
     )
     expect(
-      await screen.findByRole('radio', { name: selected.text, exact: true })
+      await screen.findByRole('radio', {
+        name: clinicalText(selected.text),
+        exact: true,
+      })
     ).toBeChecked()
     expect(current().ids).toEqual(saved.ids)
     expect(current().revision).toBe(saved.revision)

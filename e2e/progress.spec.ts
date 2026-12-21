@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect, type Page } from '@playwright/test'
 import {
   getPracticeQuestion,
@@ -82,7 +83,9 @@ async function selectCanonicalAnswer(page: Page, wrong = false) {
       ? !question.correct.includes(entry.id)
       : question.correct.includes(entry.id)
   )!
-  await page.getByRole('radio', { name: option.text, exact: true }).check()
+  await page
+    .getByRole('radio', { name: clinicalText(option.text ?? ''), exact: true })
+    .check()
   return { question, option }
 }
 
@@ -133,8 +136,10 @@ async function completeGuided(page: Page, firstWrong = false) {
       })
     ).toBeVisible()
     await expect(page.locator('.brief-answer')).toContainText(
-      question.options.find((option) => question.correct.includes(option.id))!
-        .explanation
+      clinicalText(
+        question.options.find((option) => question.correct.includes(option.id))!
+          .explanation ?? ''
+      )
     )
     await expect(
       page.getByRole('region', { name: 'Clinical reasoning', exact: true })
@@ -238,7 +243,10 @@ for (const count of [5, 10] as const) {
       .toBe(option.id)
     await page.reload()
     await expect(
-      page.getByRole('radio', { name: option.text, exact: true })
+      page.getByRole('radio', {
+        name: clinicalText(option.text ?? ''),
+        exact: true,
+      })
     ).toBeChecked()
     await page.goto('/home')
     await page
@@ -249,7 +257,10 @@ for (const count of [5, 10] as const) {
       })
       .click()
     await expect(
-      page.getByRole('radio', { name: option.text, exact: true })
+      page.getByRole('radio', {
+        name: clinicalText(option.text ?? ''),
+        exact: true,
+      })
     ).toBeChecked()
     await expect(
       page.getByRole('heading', { name: 'Correct answer', exact: true })
@@ -274,7 +285,9 @@ for (const count of [5, 10] as const) {
       await expect(page.locator('.answer-review')).toHaveCount(0)
       for (const option of question.options) {
         await expect(
-          page.getByText(option.explanation, { exact: true })
+          page.getByText(clinicalText(option.explanation ?? ''), {
+            exact: true,
+          })
         ).toHaveCount(0)
       }
       await expect(
@@ -359,7 +372,9 @@ test('unfinished study restores lessons and submitted feedback through Home and 
   await page
     .getByRole('link', { name: `Resume ${unit.title} →`, exact: true })
     .click()
-  await expect(page.getByRole('status')).toContainText(unit.post.rationale)
+  await expect(page.getByRole('status')).toContainText(
+    clinicalText(unit.post.rationale ?? '')
+  )
   await expect(page.getByRole('radio', { checked: true })).toHaveValue(
     String(unit.post.correct)
   )
@@ -383,6 +398,9 @@ test('unfinished study restores lessons and submitted feedback through Home and 
     .getByRole('button', { name: 'Restart checks', exact: true })
     .click()
   await expect(
-    page.getByRole('group', { name: unit.pre.prompt, exact: true })
+    page.getByRole('group', {
+      name: clinicalText(unit.pre.prompt ?? ''),
+      exact: true,
+    })
   ).toBeVisible()
 })

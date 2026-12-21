@@ -11,6 +11,7 @@ import GlossaryExperience from './GlossaryExperience'
 import LegacyPractice from '@/components/qbank/LegacyPractice'
 import { GuidedRound } from './RoundsExperience'
 import { readActivities, activityKey } from '@/lib/learning/sessions'
+import { clinicalText } from '@/lib/learning/clinical-language'
 
 beforeEach(() => localStorage.clear())
 describe('original educational content expansion', () => {
@@ -68,7 +69,7 @@ describe('original educational content expansion', () => {
     })
     expect(screen.getByRole('heading', { name: 'Aphasia' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Values & units' }))
-    expect(screen.getByText(/not patient-specific targets/)).toBeInTheDocument()
+    expect(screen.getByText(/not client-specific targets/)).toBeInTheDocument()
     expect(screen.getByText('135–145 mEq/L')).toBeInTheDocument()
   })
   it('keeps a selected answer while using the glossary and persists pre-answer assistance through reload', async () => {
@@ -113,7 +114,9 @@ describe('original educational content expansion', () => {
     for (const [index, step] of story.stages.entries()) {
       fireEvent.click(screen.getAllByRole('radio')[step.correct]!)
       fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
-      expect(screen.getByRole('status')).toHaveTextContent(step.rationale)
+      expect(screen.getByRole('status')).toHaveTextContent(
+        clinicalText(step.rationale)
+      )
       fireEvent.click(
         screen.getByRole('button', {
           name: index === 5 ? 'See your debrief' : 'Continue the story',

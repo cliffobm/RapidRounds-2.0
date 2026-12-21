@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import { additionalCases } from '../lib/learning/additional-cases'
 import { authoredQuestions } from '../lib/learning/authored-questions'
@@ -57,7 +58,7 @@ test('case value cards retain source limits and theme, while independent applica
     name: 'Resting adult respiratory rate',
   })
   await expect(card).toContainText('12–18 breaths/min')
-  await expect(card).toContainText('not a patient-specific target')
+  await expect(card).toContainText('not a client-specific target')
   expect(
     await card.evaluate((element) => Boolean(element.closest('.rr-app')))
   ).toBe(true)
@@ -102,7 +103,9 @@ for (const story of additionalCases) {
       ).toBeVisible()
       await page.getByRole('radio').nth(step.correct).check()
       await page.getByRole('button', { name: 'Check answer' }).click()
-      await expect(page.getByRole('status')).toContainText(step.rationale)
+      await expect(page.getByRole('status')).toContainText(
+        clinicalText(step.rationale ?? '')
+      )
       if (index === 1) {
         await page.reload()
         await expect(page.getByRole('radio').nth(step.correct)).toBeChecked()
@@ -159,7 +162,7 @@ test('glossary preserves the selected answer and labels authored, reference-assi
   await expect(page.getByText(/Reference-assisted practice/)).toBeVisible()
   await page.getByText('Why each option matters', { exact: true }).click()
   await expect(
-    page.getByText(item.explanations[position]!, { exact: true }).first()
+    page.getByText(clinicalText(item.explanations[position]! ?? ''), { exact: true }).first()
   ).toBeVisible()
   await page.reload()
   await expect(page.getByRole('radio').nth(position)).toBeChecked()

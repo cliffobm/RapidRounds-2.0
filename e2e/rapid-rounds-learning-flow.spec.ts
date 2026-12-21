@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { expect, test, type Page } from '@playwright/test'
 import { getPracticeQuestion } from '../lib/learning/practice-library'
 import {
@@ -151,12 +152,20 @@ for (const [count, level] of [
       await expect(
         page.getByRole('heading', { name: 'Correct answer', exact: true })
       ).toHaveCount(0)
-      await page.getByRole('radio', { name: option.text, exact: true }).check()
+      await page
+        .getByRole('radio', {
+          name: clinicalText(option.text ?? ''),
+          exact: true,
+        })
+        .check()
       if (index === 1) {
         const previous = await current(page)
         await page.reload()
         await expect(
-          page.getByRole('radio', { name: option.text, exact: true })
+          page.getByRole('radio', {
+            name: clinicalText(option.text ?? ''),
+            exact: true,
+          })
         ).toBeChecked()
         expect((await current(page)).ids).toEqual(previous.ids)
         expect((await current(page)).revision).toBe(previous.revision)
@@ -239,10 +248,10 @@ test('Case Room promotes the two flagship challenges and retains historical enco
   await fitsPhone(page)
   await accessibility(page)
   await captureReview(page, 'case-room-390.png')
-  await page.getByRole('link', { name: /^Short patient encounters/ }).click()
+  await page.getByRole('link', { name: /^Short client encounters/ }).click()
   await expect(page).toHaveURL(/\/case-room\/encounters$/)
   await expect(
-    page.getByRole('heading', { name: 'Patient encounters', exact: true })
+    page.getByRole('heading', { name: 'Client encounters', exact: true })
   ).toBeVisible()
   // This old shared URL must still reach the same patient; it must not become a
   // fresh mixed-question round or silently lose the requested presentation.
@@ -253,7 +262,7 @@ test('Case Room promotes the two flagship challenges and retains historical enco
     .getByRole('button', { name: 'Start guided round', exact: true })
     .click()
   await expect(page.locator('.round-handoff summary')).toHaveText(
-    'Patient history'
+    'Client history'
   )
   await expect(page.locator('.round-handoff')).not.toHaveAttribute('open', '')
   const saved = await page.evaluate(() =>

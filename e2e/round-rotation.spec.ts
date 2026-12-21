@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { expect, test, type Page } from '@playwright/test'
 import {
   getRapidRound,
@@ -19,14 +20,16 @@ async function choose(page: Page, prompt: RoundPrompt) {
   if (prompt.format === 'choice')
     await page
       .getByRole('radio', {
-        name: prompt.options.find((o) => o.id === prompt.correct)!.text,
+        name: clinicalText(
+          prompt.options.find((o) => o.id === prompt.correct)!.text ?? ''
+        ),
         exact: true,
       })
       .check()
   else
     for (const row of prompt.rows)
       await page
-        .getByRole('group', { name: row.text, exact: true })
+        .getByRole('group', { name: clinicalText(row.text ?? ''), exact: true })
         .getByRole('radio', {
           name: row.urgent ? 'Prompt follow-up' : 'No acute change',
           exact: true,
@@ -68,7 +71,10 @@ test('automatic encounter survives Home, refresh and backgrounding; completion a
   if (first.format === 'choice') await choose(page, first)
   else
     await page
-      .getByRole('group', { name: first.rows[0]!.text, exact: true })
+      .getByRole('group', {
+        name: clinicalText(first.rows[0]!.text ?? ''),
+        exact: true,
+      })
       .getByRole('radio', { name: 'Prompt follow-up', exact: true })
       .check()
   const draft = (await current(page)).selected
@@ -158,10 +164,15 @@ test('optional challenge stays reachable on a phone and preserves its first answ
   await expect(
     page.getByRole('navigation', { name: 'Mobile navigation' })
   ).toBeHidden()
-  await page.getByRole('radio', { name: wrong.text, exact: true }).check()
+  await page
+    .getByRole('radio', { name: clinicalText(wrong.text ?? ''), exact: true })
+    .check()
   await page.reload()
   await expect(
-    page.getByRole('radio', { name: wrong.text, exact: true })
+    page.getByRole('radio', {
+      name: clinicalText(wrong.text ?? ''),
+      exact: true,
+    })
   ).toBeChecked()
   const submit = page.getByRole('button', {
     name: 'Explore the challenge',
@@ -182,7 +193,9 @@ test('optional challenge stays reachable on a phone and preserves its first answ
     .click()
   await page
     .getByRole('radio', {
-      name: challenge.options.find((o) => o.id === challenge.correct)!.text,
+      name: clinicalText(
+        challenge.options.find((o) => o.id === challenge.correct)!.text ?? ''
+      ),
       exact: true,
     })
     .check()

@@ -36,25 +36,26 @@ import ItemFeedback from './ItemFeedback'
 import { bloomStages, bloomStage } from '@/lib/learning/blooms-taxonomy'
 import BloomProgress from './BloomProgress'
 import { CasePlanBuilder, CasePlanReview } from './CasePlanBuilder'
+import { clinicalText } from '@/lib/learning/clinical-language'
 
 function Explanation({ item, answer }: { item: CaseItem; answer: string[] }) {
   return (
     <section
       className="clinical-case-review"
-      aria-label={`Review: ${item.prompt}`}
+      aria-label={`Review: ${clinicalText(item.prompt)}`}
     >
       <p>
         <strong>{caseOutcome(item, answer)}</strong>
       </p>
       <h3>Why it matters</h3>
-      <p>{item.reasoning}</p>
+      <p>{clinicalText(item.reasoning)}</p>
       {item.format === 'plan' && <CasePlanReview item={item} answer={answer} />}
       <details>
         <summary>Review findings and answer choices</summary>
         <h3>Key findings</h3>
         <ul>
           {item.keyCues.map((cue) => (
-            <li key={cue}>{cue}</li>
+            <li key={cue}>{clinicalText(cue)}</li>
           ))}
         </ul>
         <h3>Answer review</h3>
@@ -68,19 +69,23 @@ function Explanation({ item, answer }: { item: CaseItem; answer: string[] }) {
                 return (
                   <div key={row.id}>
                     <p>
-                      <strong>{row.text}</strong>
+                      <strong>{clinicalText(row.text)}</strong>
                       <br />
-                      Your answer: {chosen?.text}. Correct:{' '}
-                      {item.columns.find((c) => c.id === row.correct)?.text}.
+                      Your answer: {clinicalText(chosen?.text ?? '')}. Correct:{' '}
+                      {clinicalText(
+                        item.columns.find((c) => c.id === row.correct)?.text ??
+                          ''
+                      )}
+                      .
                     </p>
-                    <p>{row.rationale}</p>
+                    <p>{clinicalText(row.rationale)}</p>
                   </div>
                 )
               })
             : item.options.map((option) => (
                 <div key={option.id}>
                   <p>
-                    <strong>{option.text}</strong>{' '}
+                    <strong>{clinicalText(option.text)}</strong>{' '}
                     {answer.includes(option.id) && <span> · Selected</span>}{' '}
                     {(item.format === 'single'
                       ? item.correct === option.id
@@ -88,12 +93,12 @@ function Explanation({ item, answer }: { item: CaseItem; answer: string[] }) {
                       <span> · Correct</span>
                     )}
                   </p>
-                  <p>{option.rationale}</p>
+                  <p>{clinicalText(option.rationale)}</p>
                 </div>
               ))}
       </details>
       <h3>Takeaway</h3>
-      <p>{item.debrief}</p>
+      <p>{clinicalText(item.debrief)}</p>
     </section>
   )
 }
@@ -232,7 +237,9 @@ export default function ClinicalCaseExperience({
           role="note"
           aria-label="Recorded case result"
         >
-          <strong>Recorded case feedback · {recorded?.variant}</strong>
+          <strong>
+            Recorded case feedback · {clinicalText(recorded?.variant ?? '')}
+          </strong>
           <p>
             This completed result is read-only. Your current case checkpoint is
             kept.
@@ -251,8 +258,9 @@ export default function ClinicalCaseExperience({
               : 'Apply your focused review'}
           </strong>
           <p>
-            After {reviewPack.title.toLowerCase()}, use independent feedback to
-            make your decisions before seeing explanations.{' '}
+            After {clinicalText(reviewPack.title.toLowerCase())}, use
+            independent feedback to make your decisions before seeing
+            explanations.{' '}
             {session.started && !session.complete
               ? 'Your in-progress version and feedback setting have been kept.'
               : 'Choose your case version and independent feedback below. A version you have seen before remains familiar practice.'}
@@ -284,8 +292,8 @@ export default function ClinicalCaseExperience({
           <p className="eyebrow">
             {progressive ? 'CLINICAL CASE ROOM' : 'UNFOLDING CASE'}
           </p>
-          <h1>{story.title}</h1>
-          <p>{story.summary}</p>
+          <h1>{clinicalText(story.title)}</h1>
+          <p>{clinicalText(story.summary)}</p>
           <p>
             {variant.items.length} decisions ·{' '}
             {progressive ? 'Six thinking stages' : 'Changing observations'}
@@ -311,7 +319,7 @@ export default function ClinicalCaseExperience({
                   checked={session.variantId === v.id}
                   onChange={() => setSession({ ...session, variantId: v.id })}
                 />
-                {v.label}
+                {clinicalText(v.label)}
               </label>
             ))}
           </fieldset>
@@ -413,7 +421,7 @@ export default function ClinicalCaseExperience({
                 )
                 .map((pillar) => (
                   <p key={pillar.id}>
-                    {pillar.title}
+                    {clinicalText(pillar.title)}
                     <strong>
                       {variant.items.reduce(
                         (sum, step, i) =>
@@ -450,7 +458,7 @@ export default function ClinicalCaseExperience({
                 {missed.map(({ index, skill }) => (
                   <li key={index}>
                     <a href={`#case-decision-${index + 1}`}>
-                      Decision {index + 1}: {skill.title}
+                      Decision {index + 1}: {clinicalText(skill.title)}
                     </a>{' '}
                     <a href={`/study?pillar=${skill.id}`}>Study this skill →</a>
                   </li>
@@ -467,15 +475,15 @@ export default function ClinicalCaseExperience({
               (id) => (
                 <p key={id}>
                   <a className="rr-button" href={remediationHref(id)}>
-                    Review {getRemediationPack(id).title.toLowerCase()} →
+                    Review{' '}
+                    {clinicalText(getRemediationPack(id).title.toLowerCase())} →
                   </a>
                 </p>
               )
             )}
             <p>
-              Focused reviews keep the guided decisions and the
-              different-patient recheck after 24 hours separate from your case
-              result.
+              Focused reviews keep the guided decisions and the different-client
+              recheck after 24 hours separate from your case result.
             </p>
           </section>
           <div className="completion-actions">
@@ -521,16 +529,18 @@ export default function ClinicalCaseExperience({
               >
                 <summary>
                   Decision {i + 1}:{' '}
-                  {pillars.find((p) => p.id === step.skill)!.title} ·{' '}
-                  {caseOutcome(step, session.answers[i]!)}
+                  {clinicalText(
+                    pillars.find((p) => p.id === step.skill)!.title
+                  )}{' '}
+                  · {caseOutcome(step, session.answers[i]!)}
                 </summary>
-                <p>{step.update}</p>
+                <p>{clinicalText(step.update)}</p>
                 <ul>
                   {step.observations.map((o) => (
-                    <li key={o}>{o}</li>
+                    <li key={o}>{clinicalText(o)}</li>
                   ))}
                 </ul>
-                <h2>{step.prompt}</h2>
+                <h2>{clinicalText(step.prompt)}</h2>
                 <Explanation item={step} answer={session.answers[i]!} />
                 <ItemFeedback
                   item={{
@@ -564,7 +574,7 @@ export default function ClinicalCaseExperience({
             {item.challenge ? ' · CHALLENGE' : ''}
           </p>
           <h1 ref={heading} tabIndex={-1}>
-            {story.title}
+            {clinicalText(story.title)}
           </h1>
           {item.bloomLevel && (
             <>
@@ -575,7 +585,7 @@ export default function ClinicalCaseExperience({
                   index={session.index}
                   answered={session.answers.length}
                 />
-                <p>{bloomStage(item.bloomLevel).purpose}</p>
+                <p>{clinicalText(bloomStage(item.bloomLevel).purpose)}</p>
                 <div
                   className="bloom-current"
                   data-bloom-level={item.bloomLevel}
@@ -599,18 +609,20 @@ export default function ClinicalCaseExperience({
                   </p>
                   <span>
                     Clinical judgment focus:{' '}
-                    {pillars.find((p) => p.id === item.skill)!.title}
+                    {clinicalText(
+                      pillars.find((p) => p.id === item.skill)!.title
+                    )}
                   </span>
                 </div>
               </details>
             </>
           )}
           <p className="clinical-case-patient">
-            <strong>{variant.patient}</strong>
+            <strong>{clinicalText(variant.patient)}</strong>
           </p>
           <details key={`handoff-${session.index}`}>
             <summary>Admission handoff</summary>
-            <p>{variant.handoff}</p>
+            <p>{clinicalText(variant.handoff)}</p>
           </details>
           {session.index > 0 && (
             <details>
@@ -618,10 +630,10 @@ export default function ClinicalCaseExperience({
               {variant.items.slice(0, session.index).map((earlier, i) => (
                 <div key={earlier.id}>
                   <h3>Update {i + 1}</h3>
-                  <p>{earlier.update}</p>
+                  <p>{clinicalText(earlier.update)}</p>
                   <ul>
                     {earlier.observations.map((o) => (
-                      <li key={o}>{o}</li>
+                      <li key={o}>{clinicalText(o)}</li>
                     ))}
                   </ul>
                 </div>
@@ -630,17 +642,17 @@ export default function ClinicalCaseExperience({
           )}
           <section
             className="clinical-case-observations"
-            aria-label="Current patient update"
+            aria-label="Current client update"
           >
             <h2>Current observations</h2>
-            <p>{item.update}</p>
+            <p>{clinicalText(item.update)}</p>
             <ul>
               {item.observations.map((o) => (
-                <li key={o}>{o}</li>
+                <li key={o}>{clinicalText(o)}</li>
               ))}
             </ul>
           </section>
-          <h2>{item.prompt}</h2>
+          <h2>{clinicalText(item.prompt)}</h2>
           {item.format === 'plan' ? (
             <CasePlanBuilder
               key={item.id}
@@ -653,7 +665,7 @@ export default function ClinicalCaseExperience({
             <div>
               {item.rows.map((row) => (
                 <fieldset key={row.id} disabled={committed}>
-                  <legend>{row.text}</legend>
+                  <legend>{clinicalText(row.text)}</legend>
                   {item.columns.map((column) => (
                     <label className="clinical-case-choice" key={column.id}>
                       <input
@@ -674,7 +686,7 @@ export default function ClinicalCaseExperience({
                           })
                         }
                       />
-                      {column.text}
+                      {clinicalText(column.text)}
                     </label>
                   ))}
                 </fieldset>
@@ -713,7 +725,7 @@ export default function ClinicalCaseExperience({
                       })
                     }
                   />
-                  {option.text}
+                  {clinicalText(option.text)}
                 </label>
               ))}
             </fieldset>

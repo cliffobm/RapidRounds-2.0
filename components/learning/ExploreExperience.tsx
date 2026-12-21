@@ -1,3 +1,4 @@
+import { clinicalText } from '@/lib/learning/clinical-language'
 import Link from 'next/link'
 import {
   HeartPulse,
@@ -87,7 +88,7 @@ export default function ExploreExperience() {
                 {topics.map((topic) => (
                   <Link href={`/quiz?bank=${topic.key}`} key={topic.key}>
                     <span>
-                      {topic.title}
+                      {clinicalText(topic.title ?? '')}
                       <small>{topic.items} available</small>
                     </span>
                     <ArrowUpRight size={19} />
@@ -101,7 +102,7 @@ export default function ExploreExperience() {
       <div className="method-note">
         <HeartPulse size={27} />
         <div>
-          <h3>Want the patient story, too?</h3>
+          <h3>Want the client story, too?</h3>
           <p>
             See how a clinical situation changes through six guided decisions.
           </p>

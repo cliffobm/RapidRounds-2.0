@@ -73,7 +73,7 @@ export default function HomeExperience() {
           <details className="home-mode-details">
             <summary>Details</summary>
             <p>
-              Follow a changing patient story. Choose guided learning or an
+              Follow a changing client story. Choose guided learning or an
               independent case challenge.
             </p>
           </details>

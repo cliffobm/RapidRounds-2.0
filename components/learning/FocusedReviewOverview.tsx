@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useEffect, useState } from 'react'
 import type { AttemptRecord } from '@/lib/learning/attempt-history'
 import { useAuth } from '@/store/useAuth'
@@ -146,7 +147,7 @@ export default function FocusedReviewOverview({
                     ? 'Recommended'
                     : 'Available'}
       </span>
-      <h3 id={`focused-${pack.id}`}>{pack.title}</h3>
+      <h3 id={`focused-${pack.id}`}>{clinicalText(pack.title ?? '')}</h3>
       <p>{pack.subtitle}</p>
       {summary ? (
         <p>
@@ -155,7 +156,7 @@ export default function FocusedReviewOverview({
             : summary.waiting && summary.dueAt
               ? `${summary.answered} decisions completed. Recheck opens ${new Date(summary.dueAt).toLocaleString()}.`
               : summary.recheck === 'due'
-                ? 'Your different-patient recheck is ready.'
+                ? 'Your different-client recheck is ready.'
                 : `${summary.answered} of ${summary.total} decisions completed.`}
         </p>
       ) : (

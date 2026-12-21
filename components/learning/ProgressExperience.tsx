@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useState } from 'react'
 import Link from 'next/link'
 import type { AttemptRecord } from '@/lib/learning/attempt-history'
@@ -22,7 +23,7 @@ import ProgressDataTools from './ProgressDataTools'
 import ProgressReviewPlan from './ProgressReviewPlan'
 
 const kinds: Record<AttemptRecord['kind'], string> = {
-  'rapid-round': 'Patient encounter',
+  'rapid-round': 'Client encounter',
   'rapid-response': 'Rapid Response',
   study: 'Clinical study',
   practice: 'Practice questions',
@@ -80,7 +81,7 @@ function ResultCard({
           <p className="eyebrow">{kinds[attempt.kind]}</p>
           <h3>
             <Link prefetch={false} href={attempt.href}>
-              {attempt.title}
+              {clinicalText(attempt.title ?? '')}
             </Link>
           </h3>
           <p className="progress-result-meta">
@@ -315,7 +316,7 @@ function ProgressWorkspace({ view }: { view: ProgressView }) {
               href={href!}
               aria-current={view === id ? 'page' : undefined}
             >
-              {label}
+              {clinicalText(label ?? '')}
             </Link>
           ))}
         </nav>
@@ -384,12 +385,12 @@ function ProgressWorkspace({ view }: { view: ProgressView }) {
                     {snapshot.unfinished.map((item) => (
                       <li key={item.id}>
                         <div>
-                          <h3>{item.title}</h3>
+                          <h3>{clinicalText(item.title ?? '')}</h3>
                           <p>
                             {item.kind === 'rapid-round'
                               ? item.detail.replace(
                                   'Rapid Round',
-                                  'Patient encounter'
+                                  'Client encounter'
                                 )
                               : item.detail}
                           </p>
@@ -399,7 +400,7 @@ function ProgressWorkspace({ view }: { view: ProgressView }) {
                           className="rr-button-secondary"
                           href={item.href}
                         >
-                          Resume {item.title} →
+                          Resume {clinicalText(item.title ?? '')} →
                         </Link>
                       </li>
                     ))}
@@ -478,7 +479,7 @@ function ProgressWorkspace({ view }: { view: ProgressView }) {
                           <option value="all">All activities</option>
                           {Object.entries(kinds).map(([key, label]) => (
                             <option value={key} key={key}>
-                              {label}
+                              {clinicalText(label ?? '')}
                             </option>
                           ))}
                         </select>
@@ -492,7 +493,7 @@ function ProgressWorkspace({ view }: { view: ProgressView }) {
                           <option value="all">All topics and cases</option>
                           {topics.map((item) => (
                             <option value={item.key} key={item.key}>
-                              {item.title}
+                              {clinicalText(item.title ?? '')}
                             </option>
                           ))}
                         </select>
@@ -506,7 +507,7 @@ function ProgressWorkspace({ view }: { view: ProgressView }) {
                           <option value="all">All levels</option>
                           {Object.entries(levels).map(([key, label]) => (
                             <option value={key} key={key}>
-                              {label}
+                              {clinicalText(label ?? '')}
                             </option>
                           ))}
                         </select>
@@ -536,7 +537,7 @@ function ProgressWorkspace({ view }: { view: ProgressView }) {
                                 prefetch={false}
                                 href={`/study?pillar=${skill.id}`}
                               >
-                                {skill.title} →
+                                {clinicalText(skill.title ?? '')} →
                               </Link>
                               <span>
                                 {skill.missed}{' '}
@@ -608,7 +609,7 @@ function ProgressWorkspace({ view }: { view: ProgressView }) {
               )}
               {legacy && (
                 <details className="progress-history-method">
-                  <summary>Patient encounters</summary>
+                  <summary>Client encounters</summary>
                   <RapidRoundProgress />
                 </details>
               )}

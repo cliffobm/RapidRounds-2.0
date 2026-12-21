@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { expect, test, type Page } from '@playwright/test'
 import {
   caseRoomCases,
@@ -41,7 +42,10 @@ async function choose(
       )!
       await page
         .getByRole('group', { name: slot.label, exact: true })
-        .getByRole('radio', { name: option.text, exact: true })
+        .getByRole('radio', {
+          name: clinicalText(option.text ?? ''),
+          exact: true,
+        })
         .check()
       if (reloadPlan && index === 0) {
         await page.reload()
@@ -53,7 +57,7 @@ async function choose(
                 : 'Your assembled plan',
             exact: true,
           })
-        ).toContainText(option.text)
+        ).toContainText(clinicalText(option.text ?? ''))
         await expect(
           page.getByRole('button', { name: 'Confirm decision', exact: true })
         ).toBeDisabled()
@@ -65,15 +69,18 @@ async function choose(
         answer.includes(`${row.id}:${c.id}`)
       )!
       await page
-        .getByRole('group', { name: row.text, exact: true })
-        .getByRole('radio', { name: column.text, exact: true })
+        .getByRole('group', { name: clinicalText(row.text ?? ''), exact: true })
+        .getByRole('radio', {
+          name: clinicalText(column.text ?? ''),
+          exact: true,
+        })
         .check()
     }
   } else {
     for (const id of answer)
       await page
         .getByRole(item.format === 'single' ? 'radio' : 'checkbox', {
-          name: item.options.find((o) => o.id === id)!.text,
+          name: clinicalText(item.options.find((o) => o.id === id)!.text ?? ''),
           exact: true,
         })
         .check()
@@ -137,14 +144,17 @@ for (const [storyIndex, story] of caseRoomCases.entries())
       answers[0] = [first.options.find((o) => o.id !== first.correct)!.id]
       for (const [index, item] of variant.items.entries()) {
         await expect(
-          page.getByRole('heading', { name: item.prompt, exact: true })
+          page.getByRole('heading', {
+            name: clinicalText(item.prompt ?? ''),
+            exact: true,
+          })
         ).toBeVisible()
         await expect(page.locator('[data-bloom-level]')).toHaveAttribute(
           'data-bloom-level',
           item.bloomLevel!
         )
         await expect(
-          page.getByText(item.reasoning, { exact: true })
+          page.getByText(clinicalText(item.reasoning ?? ''), { exact: true })
         ).toHaveCount(0)
         const nextUpdate = variant.items[index + 1]?.update
         if (
@@ -159,7 +169,10 @@ for (const [storyIndex, story] of caseRoomCases.entries())
         if (index === 4) {
           await page.reload()
           await expect(
-            page.getByRole('heading', { name: item.prompt, exact: true })
+            page.getByRole('heading', {
+              name: clinicalText(item.prompt ?? ''),
+              exact: true,
+            })
           ).toBeVisible()
         }
         await choose(page, item, answers[index]!, index === 10)
@@ -202,7 +215,7 @@ for (const [storyIndex, story] of caseRoomCases.entries())
         name: 'Bloom learning progression',
       })
       for (const stage of bloomStages)
-        await expect(stages).toContainText(stage.title)
+        await expect(stages).toContainText(clinicalText(stage.title ?? ''))
       await expect(stages.getByText('Answered', { exact: true })).toHaveCount(6)
       if (narrow || dark)
         await page.screenshot({
@@ -245,7 +258,7 @@ for (const [storyIndex, story] of caseRoomCases.entries())
             .getByText('Handoff meets this case’s criteria', { exact: true })
         ).toBeVisible()
         await expect(
-          page.getByText(last.reasoning, { exact: true })
+          page.getByText(clinicalText(last.reasoning ?? ''), { exact: true })
         ).toBeVisible()
       }
       await expect(
@@ -282,11 +295,13 @@ test('Bloom guided mode keeps feedback and the assembled plan through reload wit
     await page
       .getByRole('button', { name: 'Confirm decision', exact: true })
       .click()
-    await expect(page.getByText(item.reasoning, { exact: true })).toBeVisible()
+    await expect(
+      page.getByText(clinicalText(item.reasoning ?? ''), { exact: true })
+    ).toBeVisible()
     if (index === 10) {
       await page.reload()
       await expect(
-        page.getByText(item.reasoning, { exact: true })
+        page.getByText(clinicalText(item.reasoning ?? ''), { exact: true })
       ).toBeVisible()
       for (const radio of await page.getByRole('radio').all())
         await expect(radio).toBeDisabled()
@@ -388,7 +403,10 @@ test('Saved published work opens its original questions and scoring, while the u
     page.getByRole('note', { name: 'Saved case version' })
   ).toBeVisible()
   await expect(
-    page.getByRole('heading', { name: path.items[index]!.prompt, exact: true })
+    page.getByRole('heading', {
+      name: clinicalText(path.items[index]!.prompt ?? ''),
+      exact: true,
+    })
   ).toBeVisible()
   await page
     .getByRole('link', { name: 'Start the updated case', exact: false })
@@ -410,7 +428,10 @@ test('Saved published work opens its original questions and scoring, while the u
     page.getByRole('button', { name: 'Start case', exact: true })
   ).toHaveCount(0)
   await expect(
-    page.getByRole('heading', { name: path.items[index]!.prompt, exact: true })
+    page.getByRole('heading', {
+      name: clinicalText(path.items[index]!.prompt ?? ''),
+      exact: true,
+    })
   ).toHaveCount(0)
 })
 

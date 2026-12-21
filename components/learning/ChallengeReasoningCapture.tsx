@@ -1,5 +1,6 @@
 'use client'
 
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useChallengeBenchmark } from './ChallengeBenchmarkProvider'
 import { ContentReviewStatus } from './ContentReview'
@@ -745,7 +746,7 @@ export default function ChallengeReasoningCapture({
       )}
       {open && challenge && evidence && (
         <div className="challenge-question">
-          <h3>{challenge.title}</h3>
+          <h3>{clinicalText(challenge.title ?? '')}</h3>
           <ContentReviewStatus
             roundId={roundReviewReference(
               evidence.presentation.roundId,
@@ -769,7 +770,7 @@ export default function ChallengeReasoningCapture({
                 : 'Reference response—earlier exposure unknown.'}
           </p>
           <div className="round-update">
-            <p>{challenge.update}</p>
+            <p>{clinicalText(challenge.update ?? '')}</p>
           </div>
           <fieldset
             className="challenge-choices"
@@ -779,7 +780,7 @@ export default function ChallengeReasoningCapture({
               (evidence.initialResponse !== null && !practice)
             }
           >
-            <legend>{challenge.prompt}</legend>
+            <legend>{clinicalText(challenge.prompt ?? '')}</legend>
             {evidence.presentation.displayedOptionIds.map((id) => {
               const option = challenge.options.find((value) => value.id === id)!
               return (
@@ -790,7 +791,7 @@ export default function ChallengeReasoningCapture({
                     checked={selected === id}
                     onChange={() => updateDraft({ selectedOptionId: id })}
                   />{' '}
-                  <span>{option.text}</span>
+                  <span>{clinicalText(option.text ?? '')}</span>
                 </label>
               )
             })}
@@ -809,7 +810,7 @@ export default function ChallengeReasoningCapture({
                 <summary>Record my reasoning (optional)</summary>
                 <p className="quiet-label">
                   Brief answers are enough. Grammar and writing polish are not
-                  scored. Use fictional information; do not enter patient
+                  scored. Use fictional information; do not enter client
                   identifiers.
                 </p>
                 {(Object.keys(prompts) as (keyof typeof prompts)[]).map(
@@ -914,13 +915,13 @@ export default function ChallengeReasoningCapture({
                 <details>
                   <summary>View my original response</summary>
                   <p>
-                    {
+                    {clinicalText(
                       challenge.options.find(
                         (value) =>
                           value.id ===
                           evidence.initialResponse!.selectedOptionId
-                      )?.text
-                    }
+                      )?.text ?? ''
+                    )}
                   </p>
                   {(Object.keys(prompts) as (keyof typeof prompts)[]).map(
                     (key) => (

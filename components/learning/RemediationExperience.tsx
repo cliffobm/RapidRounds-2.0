@@ -23,6 +23,7 @@ import {
   type RemediationSession,
 } from '@/lib/learning/remediation-pathway'
 import { getRemediationPack } from '@/lib/learning/remediation-packs'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import type {
   RemediationPack,
   RemediationPackId,
@@ -220,9 +221,11 @@ function RemediationWorkspace({
         ← Progress
       </a>
       <p className="eyebrow">FOCUSED REVIEW</p>
-      <h1>{pack.title}</h1>
-      <p className="eyebrow">{pack.subtitle}</p>
-      {!session ? <p className="progress-lead">{pack.description}</p> : null}
+      <h1>{clinicalText(pack.title)}</h1>
+      <p className="eyebrow">{clinicalText(pack.subtitle)}</p>
+      {!session ? (
+        <p className="progress-lead">{clinicalText(pack.description)}</p>
+      ) : null}
       <LearningSyncStatus reviewOnly />
       {session ? (
         <p className="quiet-label">
@@ -254,8 +257,8 @@ function RemediationWorkspace({
           <h2 id="review-start-heading">A clearer next step</h2>
           <p>
             Start with the basics, work through competing priorities, then apply
-            the reasoning to a different patient. A final question opens the
-            next day.
+            the reasoning to a different client. A final question opens the next
+            day.
           </p>
           <ul className="review-route">
             <li>8 decisions now</li>
@@ -308,32 +311,32 @@ function RemediationWorkspace({
                   : 'Review this decision'}
               </h2>
               <p className="remediation-takeaway">
-                <InlineReferenceText text={feedback.takeaway} />
+                <InlineReferenceText text={clinicalText(feedback.takeaway)} />
               </p>
               <p>
                 <strong>Your choice:</strong>{' '}
-                {
+                {clinicalText(
                   feedback.options.find(
                     (option) =>
                       option.id === session.answers[feedbackIndex!]!.selected
-                  )?.text
-                }
+                  )?.text ?? ''
+                )}
               </p>
               <p>
                 <strong>Best response:</strong>{' '}
-                {
+                {clinicalText(
                   feedback.options.find(
                     (option) => option.id === feedback.correct
-                  )?.text
-                }
+                  )?.text ?? ''
+                )}
               </p>
               <details>
                 <summary>Why each option fits or falls short</summary>
                 <ul className="remediation-rationales">
                   {feedback.options.map((option) => (
                     <li key={option.id}>
-                      <strong>{option.text}</strong>
-                      <p>{option.explanation}</p>
+                      <strong>{clinicalText(option.text)}</strong>
+                      <p>{clinicalText(option.explanation)}</p>
                     </li>
                   ))}
                 </ul>
@@ -360,16 +363,16 @@ function RemediationWorkspace({
               <p className="eyebrow">{phaseNames[step.phase]}</p>
               {step.phase === 'recheck' ? (
                 <p>
-                  A different-patient recheck. Commit your response before
+                  A recheck with a different client. Commit your response before
                   seeing the explanation. This outcome is kept separate from the
                   guided review.
                 </p>
               ) : null}
               <p className="remediation-context">
-                <InlineReferenceText text={step.context} />
+                <InlineReferenceText text={clinicalText(step.context)} />
               </p>
               <h2 id="review-question-heading" ref={heading} tabIndex={-1}>
-                {step.prompt}
+                {clinicalText(step.prompt)}
               </h2>
               <fieldset className="remediation-options">
                 <legend className="sr-only">Choose one response</legend>
@@ -385,7 +388,7 @@ function RemediationWorkspace({
                       checked={selected === option.id}
                       onChange={() => setSelected(option.id)}
                     />
-                    <span>{option.text}</span>
+                    <span>{clinicalText(option.text)}</span>
                   </label>
                 ))}
               </fieldset>
@@ -411,7 +414,8 @@ function RemediationWorkspace({
                 <div>
                   <dt>Guided review</dt>
                   <dd>
-                    {outcomes?.guidedCorrect} of {outcomes?.guidedAnswered} correct
+                    {outcomes?.guidedCorrect} of {outcomes?.guidedAnswered}{' '}
+                    correct
                   </dd>
                 </div>
                 <div>
@@ -431,7 +435,7 @@ function RemediationWorkspace({
               </p>
               {summary?.waiting && summary.dueAt ? (
                 <p>
-                  The different-patient recheck opens{' '}
+                  The recheck with a different client opens{' '}
                   <time dateTime={summary.dueAt}>
                     {new Date(summary.dueAt).toLocaleString()}
                   </time>
@@ -451,7 +455,7 @@ function RemediationWorkspace({
                 <div className="review-next-target">
                   <h3>One skill to revisit</h3>
                   <p>
-                    {missedSkill.title}: {missedSkill.missed}{' '}
+                    {clinicalText(missedSkill.title)}: {missedSkill.missed}{' '}
                     {missedSkill.missed === 1 ? 'decision' : 'decisions'} to
                     review in this pathway.
                   </p>
@@ -459,7 +463,7 @@ function RemediationWorkspace({
                     href={`/study?pillar=${missedSkill.id}`}
                     className="text-link"
                   >
-                    Study {missedSkill.title.toLowerCase()} →
+                    Study {clinicalText(missedSkill.title.toLowerCase())} →
                   </Link>
                 </div>
               ) : null}
@@ -503,29 +507,30 @@ function RemediationWorkspace({
                 return (
                   <div className="remediation-history-item" key={item.id}>
                     <h3>
-                      {index + 1}. {item.prompt}
+                      {index + 1}. {clinicalText(item.prompt)}
                     </h3>
                     <p>
                       <strong>Your choice:</strong>{' '}
-                      {
+                      {clinicalText(
                         item.options.find(
                           (option) => option.id === answer.selected
-                        )?.text
-                      }
+                        )?.text ?? ''
+                      )}
                     </p>
                     <p>
                       <strong>Best response:</strong>{' '}
-                      {
+                      {clinicalText(
                         item.options.find(
                           (option) => option.id === item.correct
-                        )?.text
-                      }
+                        )?.text ?? ''
+                      )}
                     </p>
-                    <p>{item.takeaway}</p>
+                    <p>{clinicalText(item.takeaway)}</p>
                     <ul>
                       {item.options.map((option) => (
                         <li key={option.id}>
-                          <strong>{option.text}</strong> — {option.explanation}
+                          <strong>{clinicalText(option.text)}</strong> —{' '}
+                          {clinicalText(option.explanation)}
                         </li>
                       ))}
                     </ul>

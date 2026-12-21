@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useRef, useState } from 'react'
 import { z } from 'zod'
 import { useLearningSession } from '@/components/learning/useLearningSession'
@@ -158,7 +159,7 @@ export default function LegacyPractice({
                 <HeartPulse size={24} />
               </span>
               <span className="topic-meta">{topic.category}</span>
-              <h3>{topic.title}</h3>
+              <h3>{clinicalText(topic.title ?? '')}</h3>
               <span className="quiet-label">
                 {topic.items < 5
                   ? 'Preview collection · limited coverage'
@@ -395,8 +396,10 @@ function PracticeRound({
                         : 'Incorrect'}
                   </summary>
                   <div className="decision-review-body">
-                    <p>{question.context}</p>
-                    <h3 className="review-question">{question.prompt}</h3>
+                    <p>{clinicalText(question.context ?? '')}</p>
+                    <h3 className="review-question">
+                      {clinicalText(question.prompt ?? '')}
+                    </h3>
                     <QuestionExplanation
                       question={question}
                       selected={
@@ -463,7 +466,7 @@ function PracticeRound({
           <div className="round-heading">
             <div>
               <p className="eyebrow">{topic.category} / PRACTICE</p>
-              <h1>{topic.title}</h1>
+              <h1>{clinicalText(topic.title ?? '')}</h1>
             </div>
             <span className="round-counter">
               {index + 1}
@@ -543,7 +546,7 @@ function PracticeRound({
           {answer && item.reflection && (
             <section className="reflection-box">
               <h2>Explain your reasoning</h2>
-              <p>{item.reflection}</p>
+              <p>{clinicalText(item.reflection ?? '')}</p>
               {item.primaryCompetency && (
                 <Link
                   className="text-link"

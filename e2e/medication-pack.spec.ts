@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import {
   practiceLibrary,
@@ -55,11 +56,19 @@ for (const level of ['challenge', 'advanced'] as const) {
       const choice = q.options.find((o) =>
         index === 0 ? !q.correct.includes(o.id) : q.correct.includes(o.id)
       )!
-      await page.getByRole('radio', { name: choice.text, exact: true }).check()
+      await page
+        .getByRole('radio', {
+          name: clinicalText(choice.text ?? ''),
+          exact: true,
+        })
+        .check()
       if (index === 1) {
         await page.reload()
         await expect(
-          page.getByRole('radio', { name: choice.text, exact: true })
+          page.getByRole('radio', {
+            name: clinicalText(choice.text ?? ''),
+            exact: true,
+          })
         ).toBeChecked()
       }
       expect(
@@ -94,13 +103,13 @@ for (const level of ['challenge', 'advanced'] as const) {
     await review.locator('summary').first().click()
     await expect(
       review.getByRole('region', { name: 'Clinical reasoning', exact: true })
-    ).toContainText(questions[0]!.review!.reasoning[0]!)
+    ).toContainText(clinicalText(questions[0]!.review!.reasoning[0]! ?? ''))
     await expect(
       review.getByRole('region', {
         name: 'Clinical judgment debrief',
         exact: true,
       })
-    ).toContainText(questions[0]!.review!.debrief)
+    ).toContainText(clinicalText(questions[0]!.review!.debrief ?? ''))
     if (level === 'advanced')
       await expect(
         review.getByRole('region', {
@@ -111,7 +120,9 @@ for (const level of ['challenge', 'advanced'] as const) {
     await review.getByText('Other options', { exact: true }).click()
     for (const option of questions[0]!.options)
       await expect(
-        review.getByText(option.explanation, { exact: true })
+        review.getByText(clinicalText(option.explanation ?? ''), {
+          exact: true,
+        })
       ).toBeVisible()
   })
 }

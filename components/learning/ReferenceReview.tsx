@@ -1,3 +1,4 @@
+import { clinicalText } from '@/lib/learning/clinical-language'
 import Link from 'next/link'
 export default function ReferenceReview({ title }: { title: string }) {
   return (
@@ -6,19 +7,19 @@ export default function ReferenceReview({ title }: { title: string }) {
         ← Reasoning studio
       </Link>
       <p className="eyebrow">REFERENCE COLLECTION / REVIEW PENDING</p>
-      <h1>{title}</h1>
+      <h1>{clinicalText(title ?? '')}</h1>
       <section className="pathway-section">
         <h2>This collection needs clinical review</h2>
         <p>
           The inherited tables and calculation tools have been withdrawn from
           the review edition while their sources, units, formulas, ranges and
-          patient-specific limitations are checked. No drug dosing or clinical
+          client-specific limitations are checked. No drug dosing or clinical
           calculation tool is available on this page.
         </p>
         <p>
-          For patient care, use your organization’s approved resources and
+          For client care, use your organization’s approved resources and
           clinical escalation process. Rapid Rounds currently provides fictional
-          learning activities outside patient care.
+          learning activities outside client care.
         </p>
         <Link className="rr-button" href="/content-review">
           See the content review plan →

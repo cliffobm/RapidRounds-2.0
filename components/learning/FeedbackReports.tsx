@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useAuth } from '@/store/useAuth'
@@ -141,13 +142,13 @@ function Report({
       <p className="eyebrow">
         {feedbackStatuses[report.status]} · {feedbackReasons[report.reason]}
       </p>
-      <h2>{report.prompt}</h2>
+      <h2>{clinicalText(report.prompt ?? '')}</h2>
       <p className="quiet-label">
         {report.activity} · {report.item_id} · revision {report.item_revision}
       </p>
       {report.patient_context && (
         <details>
-          <summary>Patient context when reported</summary>
+          <summary>Client context when reported</summary>
           <p>{report.patient_context}</p>
         </details>
       )}

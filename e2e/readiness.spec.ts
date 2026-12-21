@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import { guidedCases } from '../lib/learning/cases'
 import { transferQuestions } from '../lib/learning/worked-examples'
@@ -38,7 +39,7 @@ test('saved learning flows connect to the pathway and preserve first application
   await expect(page.getByRole('radio').nth(1)).toBeDisabled()
   await page.goto('/home')
   await page
-    .getByRole('link', { name: 'Continue: The deteriorating patient' })
+    .getByRole('link', { name: 'Continue: The deteriorating client' })
     .click()
   await page.getByRole('button', { name: 'Continue the story' }).click()
   for (const [index, step] of story.stages.entries()) {
@@ -56,10 +57,12 @@ test('saved learning flows connect to the pathway and preserve first application
   await expect(
     page.getByRole('link', { name: 'Revisit the guided case' })
   ).toBeVisible()
-  await page.getByRole('link', { name: 'Try the new patient' }).click()
+  await page.getByRole('link', { name: 'Try the new client' }).click()
   for (const [index, item] of transferQuestions.entries()) {
     await expect(
-      page.getByText(transferQuestions[0]!.rationale, { exact: true })
+      page.getByText(clinicalText(transferQuestions[0]!.rationale ?? ''), {
+        exact: true,
+      })
     ).toHaveCount(0)
     await page.getByRole('radio').nth(item.correct).check()
     await page

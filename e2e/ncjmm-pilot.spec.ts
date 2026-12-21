@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect, type Page } from '@playwright/test'
 import { clinicalCases } from '../lib/learning/clinical-cases'
 import { clinicalCaseSessionId } from '../lib/learning/clinical-case-session'
@@ -13,8 +14,11 @@ async function answer(page: Page, item: CaseItem, partial = false) {
         partial && index === 2 ? c.id !== row.correct : c.id === row.correct
       )!
       await page
-        .getByRole('group', { name: row.text, exact: true })
-        .getByRole('radio', { name: column.text, exact: true })
+        .getByRole('group', { name: clinicalText(row.text ?? ''), exact: true })
+        .getByRole('radio', {
+          name: clinicalText(column.text ?? ''),
+          exact: true,
+        })
         .check()
     }
   } else {
@@ -30,7 +34,7 @@ async function answer(page: Page, item: CaseItem, partial = false) {
     for (const id of ids)
       await page
         .getByRole(item.format === 'single' ? 'radio' : 'checkbox', {
-          name: item.options.find((o) => o.id === id)!.text,
+          name: clinicalText(item.options.find((o) => o.id === id)!.text ?? ''),
           exact: true,
         })
         .check()
@@ -67,21 +71,30 @@ for (const story of clinicalCases)
         .click()
       for (const [index, item] of variant.items.entries()) {
         await expect(
-          page.getByRole('heading', { name: item.prompt, exact: true })
+          page.getByRole('heading', {
+            name: clinicalText(item.prompt ?? ''),
+            exact: true,
+          })
         ).toBeVisible()
         await expect(
-          page.getByText(item.reasoning, { exact: true })
+          page.getByText(clinicalText(item.reasoning ?? ''), { exact: true })
         ).toHaveCount(0)
         if (index < 5)
           await expect(
-            page.getByText(variant.items[index + 1]!.update, { exact: true })
+            page.getByText(
+              clinicalText(variant.items[index + 1]!.update ?? ''),
+              { exact: true }
+            )
           ).toHaveCount(0)
         await answer(page, item, index < 2)
         if (index === 1) {
           const before = await page.locator('input:checked').count()
           await page.reload()
           await expect(
-            page.getByRole('heading', { name: item.prompt, exact: true })
+            page.getByRole('heading', {
+              name: clinicalText(item.prompt ?? ''),
+              exact: true,
+            })
           ).toBeVisible()
           await expect(page.locator('input:checked')).toHaveCount(before)
           await expect(
@@ -217,9 +230,13 @@ test('guided feedback survives reload and the next case version starts a separat
   await page
     .getByRole('button', { name: 'Confirm decision', exact: true })
     .click()
-  await expect(page.getByText(item.reasoning, { exact: true })).toBeVisible()
+  await expect(
+    page.getByText(clinicalText(item.reasoning ?? ''), { exact: true })
+  ).toBeVisible()
   await page.reload()
-  await expect(page.getByText(item.reasoning, { exact: true })).toBeVisible()
+  await expect(
+    page.getByText(clinicalText(item.reasoning ?? ''), { exact: true })
+  ).toBeVisible()
   for (const checkbox of await page.getByRole('checkbox').all())
     await expect(checkbox).toBeDisabled()
   for (let index = 0; index < 6; index++) {
@@ -278,7 +295,10 @@ test('Case Room exposes unfolding cases and a malformed saved case recovers safe
         })
         .getByRole('link')
         .filter({
-          has: page.getByRole('heading', { name: story.title, exact: true }),
+          has: page.getByRole('heading', {
+            name: clinicalText(story.title ?? ''),
+            exact: true,
+          }),
         })
     ).toBeVisible()
   const story = clinicalCases[0]!

@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { rapidRounds } from '../lib/learning/rapid-rounds'
 
@@ -96,7 +97,10 @@ for (const width of [320, 393, 430]) {
             }
           } else {
             await page
-              .getByRole('group', { name: prompt.prompt, exact: true })
+              .getByRole('group', {
+                name: clinicalText(prompt.prompt ?? ''),
+                exact: true,
+              })
               .getByRole('radio')
               .first()
               .check()

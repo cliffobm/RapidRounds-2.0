@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import { evolvingCases } from '../lib/learning/evolving-content'
 import { practiceLibrary } from '../lib/learning/practice-library'
@@ -18,13 +19,13 @@ for (const story of evolvingCases) {
       )!
       await page
         .getByRole('radio', {
-          name: correctOption.text,
+          name: clinicalText(correctOption.text ?? ''),
           exact: true,
         })
         .check()
       await page.getByRole('button', { name: 'Submit answer' }).click()
       await expect(page.getByRole('status')).toContainText(
-        correctOption.explanation
+        clinicalText(correctOption.explanation ?? '')
       )
       await expect(
         page.getByRole('heading', { name: 'Correct', exact: true })
@@ -49,7 +50,7 @@ for (const story of evolvingCases) {
     ).toBeVisible()
     await expect(
       page.getByRole('group', {
-        name: story.paths[1]!.frames[0]!.question.prompt,
+        name: clinicalText(story.paths[1]!.frames[0]!.question.prompt ?? ''),
       })
     ).toBeVisible()
     expect(errors).toEqual([])
@@ -115,7 +116,9 @@ test('advanced cases resume structured choices without writing and delay coachin
     for (const id of question.correct)
       await page
         .getByRole(question.correct.length === 1 ? 'radio' : 'checkbox', {
-          name: question.options.find((o) => o.id === id)!.text,
+          name: clinicalText(
+            question.options.find((o) => o.id === id)!.text ?? ''
+          ),
           exact: true,
         })
         .check()
@@ -125,7 +128,9 @@ test('advanced cases resume structured choices without writing and delay coachin
       for (const id of question.correct)
         await expect(
           page.getByRole(question.correct.length === 1 ? 'radio' : 'checkbox', {
-            name: question.options.find((option) => option.id === id)!.text,
+            name: clinicalText(
+              question.options.find((option) => option.id === id)!.text ?? ''
+            ),
             exact: true,
           })
         ).toBeChecked()
@@ -138,7 +143,9 @@ test('advanced cases resume structured choices without writing and delay coachin
       'Feedback will appear in the debrief'
     )
     await expect(
-      page.getByText(question.options[0]!.explanation, { exact: true })
+      page.getByText(clinicalText(question.options[0]!.explanation ?? ''), {
+        exact: true,
+      })
     ).toHaveCount(0)
     expect(
       await page.evaluate(
@@ -165,12 +172,15 @@ test('advanced cases resume structured choices without writing and delay coachin
   ).toBeChecked()
   await expect(
     page.getByText(
-      questionFor(story.paths[0]!.frames[0]!, 'advanced').options.find(
-        (option) =>
-          questionFor(story.paths[0]!.frames[0]!, 'advanced').correct.includes(
-            option.id
-          )
-      )!.explanation,
+      clinicalText(
+        questionFor(story.paths[0]!.frames[0]!, 'advanced').options.find(
+          (option) =>
+            questionFor(
+              story.paths[0]!.frames[0]!,
+              'advanced'
+            ).correct.includes(option.id)
+        )!.explanation ?? ''
+      ),
       {
         exact: true,
       }
@@ -226,8 +236,10 @@ test('focus interface streamlines entry and a ten-question check saves progress 
     const item = practiceLibrary.find((q) => q.id === ids[index])!
     await page
       .getByRole('radio', {
-        name: item.options.find((option) => option.id === item.correct[0])!
-          .text,
+        name: clinicalText(
+          item.options.find((option) => option.id === item.correct[0])!.text ??
+            ''
+        ),
         exact: true,
       })
       .check()
@@ -235,16 +247,20 @@ test('focus interface streamlines entry and a ten-question check saves progress 
       await page.reload()
       await expect(
         page.getByRole('radio', {
-          name: item.options.find((option) => option.id === item.correct[0])!
-            .text,
+          name: clinicalText(
+            item.options.find((option) => option.id === item.correct[0])!
+              .text ?? ''
+          ),
           exact: true,
         })
       ).toBeChecked()
     }
     await expect(
       page.getByText(
-        item.options.find((option) => option.id === item.correct[0])!
-          .explanation,
+        clinicalText(
+          item.options.find((option) => option.id === item.correct[0])!
+            .explanation ?? ''
+        ),
         { exact: true }
       )
     ).toHaveCount(0)

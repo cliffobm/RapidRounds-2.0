@@ -7,12 +7,19 @@ import {
   RECHECK_DELAY_MS,
 } from '@/lib/learning/remediation'
 import { currentLearnerScope, setLearnerScope } from '@/lib/learning/storage'
+import { clinicalText } from '@/lib/learning/clinical-language'
 
 vi.mock('@/store/useAuth', () => ({
   useAuth: Object.assign(
     (selector: (state: { user: { id: string } | null }) => unknown) =>
-      selector({ user: currentLearnerScope() ? { id: currentLearnerScope()! } : null }),
-    { getState: () => ({ user: currentLearnerScope() ? { id: currentLearnerScope()! } : null }) }
+      selector({
+        user: currentLearnerScope() ? { id: currentLearnerScope()! } : null,
+      }),
+    {
+      getState: () => ({
+        user: currentLearnerScope() ? { id: currentLearnerScope()! } : null,
+      }),
+    }
   ),
 }))
 
@@ -33,7 +40,7 @@ describe('medication review workflow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start review →' }))
     const question = pack.steps[0]!
     const option = screen.getByRole('radio', {
-      name: question.options[0]!.text,
+      name: clinicalText(question.options[0]!.text),
     })
     fireEvent.click(option)
     fireEvent(
@@ -44,41 +51,53 @@ describe('medication review workflow', () => {
     )
     expect(option).toBeChecked()
     fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
-    expect(screen.getAllByText(question.takeaway).length).toBeGreaterThan(0)
+    expect(
+      screen.getAllByText(clinicalText(question.takeaway)).length
+    ).toBeGreaterThan(0)
     setLearnerScope('learner-b')
     view.rerender(<MedicationReviewExperience />)
-    expect(screen.queryByText(question.takeaway)).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(clinicalText(question.takeaway))
+    ).not.toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Start review →' })
     ).toBeInTheDocument()
     setLearnerScope(null)
     view.rerender(<MedicationReviewExperience />)
-    expect(screen.queryByText(question.takeaway)).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(clinicalText(question.takeaway))
+    ).not.toBeInTheDocument()
   })
   it('saves the first response, resumes, and keeps a different account separate', () => {
     const view = render(<MedicationReviewExperience />)
     fireEvent.click(screen.getByRole('button', { name: 'Start review →' }))
     const question = pack.steps[0]!
     fireEvent.click(
-      screen.getByRole('radio', { name: question.options[0]!.text })
+      screen.getByRole('radio', {
+        name: clinicalText(question.options[0]!.text),
+      })
     )
     fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
     expect(loadRemediationSession()!.answers[0]!.selected).toBe(
       question.options[0]!.id
     )
-    expect(screen.getAllByText(question.takeaway).length).toBeGreaterThan(0)
+    expect(
+      screen.getAllByText(clinicalText(question.takeaway)).length
+    ).toBeGreaterThan(0)
     view.unmount()
     setLearnerScope('learner-b')
     const other = render(<MedicationReviewExperience />)
     expect(
       screen.getByRole('button', { name: 'Start review →' })
     ).toBeInTheDocument()
-    expect(screen.queryByText(question.takeaway)).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(clinicalText(question.takeaway))
+    ).not.toBeInTheDocument()
     other.unmount()
     setLearnerScope('learner-a')
     render(<MedicationReviewExperience />)
     expect(
-      screen.getByRole('heading', { name: pack.steps[1]!.prompt })
+      screen.getByRole('heading', { name: clinicalText(pack.steps[1]!.prompt) })
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Start review →' })
@@ -91,9 +110,10 @@ describe('medication review workflow', () => {
       const question = pack.steps[i]!
       fireEvent.click(
         screen.getByRole('radio', {
-          name: question.options.find(
-            (option) => option.id === question.correct
-          )!.text,
+          name: clinicalText(
+            question.options.find((option) => option.id === question.correct)!
+              .text
+          ),
         })
       )
       fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
@@ -111,12 +131,13 @@ describe('medication review workflow', () => {
     act(() => vi.advanceTimersByTime(RECHECK_DELAY_MS))
     const recheck = pack.steps[8]!
     expect(
-      screen.getByRole('heading', { name: recheck.prompt })
+      screen.getByRole('heading', { name: clinicalText(recheck.prompt) })
     ).toBeInTheDocument()
     fireEvent.click(
       screen.getByRole('radio', {
-        name: recheck.options.find((option) => option.id === recheck.correct)!
-          .text,
+        name: clinicalText(
+          recheck.options.find((option) => option.id === recheck.correct)!.text
+        ),
       })
     )
     fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))

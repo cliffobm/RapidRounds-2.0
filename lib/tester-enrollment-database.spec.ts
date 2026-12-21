@@ -272,7 +272,10 @@ describe('real PostgreSQL invitation authorization', () => {
           "where n.nspname='rr_learning_private' and p.proname='enroll_tester'"
       )
     ).rows[0]!
-    expect(fn.prosrc.trim()).toBe(body)
+    // PostgreSQL normalizes Windows line endings while parsing the function.
+    expect(fn.prosrc.trim().replace(/\r\n/g, '\n')).toBe(
+      body.replace(/\r\n/g, '\n')
+    )
     expect(fn.prosecdef).toBe(true)
     expect(fn.proconfig).toContain('search_path=""')
     expect(
