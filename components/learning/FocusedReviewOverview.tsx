@@ -148,7 +148,7 @@ export default function FocusedReviewOverview({
                     : 'Available'}
       </span>
       <h3 id={`focused-${pack.id}`}>{clinicalText(pack.title ?? '')}</h3>
-      <p>{pack.subtitle}</p>
+      <p>{clinicalText(pack.subtitle)}</p>
       {summary ? (
         <p>
           {summary.complete

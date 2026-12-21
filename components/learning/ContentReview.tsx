@@ -221,7 +221,7 @@ export function ClinicalReviewPanel() {
                     </li>
                   ))}
             </ul>
-            <p>{item.mechanism}</p>
+            <p>{clinicalText(item.mechanism)}</p>
             <p>{item.trace?.reassess ?? item.carryForward}</p>
           </article>
         ))}
@@ -257,7 +257,7 @@ export function ClinicalReviewPanel() {
                 </li>
               ))}
             </ul>
-            <p>{item.mechanism}</p>
+            <p>{clinicalText(item.mechanism)}</p>
             <p>{item.carryForward}</p>
           </article>
         ))}

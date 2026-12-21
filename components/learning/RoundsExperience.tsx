@@ -320,7 +320,7 @@ export function GuidedRound({ story }: { story: GuidedCase }) {
           <div className="round-heading">
             <div>
               <p className="eyebrow">GUIDED CASE / {story.category}</p>
-              <h1>{story.subtitle}</h1>
+              <h1>{clinicalText(story.subtitle)}</h1>
             </div>
             <span className="round-counter">
               {index + 1}
