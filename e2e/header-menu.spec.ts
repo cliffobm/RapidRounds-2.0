@@ -78,7 +78,12 @@ for (const width of [320, 390, 768, 1440]) {
     await expect(options).toHaveCount(0)
     await expect(menu).toBeFocused()
     await menu.click()
-    await page.getByRole('heading', { level: 1 }).click()
+    // The panel covers part of the heading on phones. The brand remains
+    // outside the panel and links to the current page, so this exercises
+    // outside dismissal without selecting an option or changing routes.
+    await page
+      .getByRole('link', { name: 'Rapid Rounds home', exact: true })
+      .click()
     await expect(options).toHaveCount(0)
     await menu.click()
     await options.getByRole('link', { name: 'Settings', exact: true }).click()
