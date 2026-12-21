@@ -155,6 +155,7 @@ export default function ProgressOverview({
         <h2 id="progress-next-heading">{next.title}</h2>
         <p>{next.detail}</p>
         <Link
+          prefetch={false}
           className="rr-button"
           href={next.href}
           aria-label={`${next.label}: ${next.title}`}
@@ -162,11 +163,15 @@ export default function ProgressOverview({
           {next.label} →
         </Link>
         <div className="progress-overview-secondary">
-          <Link className="text-link" href="/practice/review">
+          <Link prefetch={false} className="text-link" href="/practice/review">
             Your review plan →
           </Link>
           {unfinished.length > 1 && (
-            <Link className="text-link" href="/progress/history#unfinished">
+            <Link
+              prefetch={false}
+              className="text-link"
+              href="/progress/history#unfinished"
+            >
               View all unfinished ({unfinished.length}) →
             </Link>
           )}
@@ -179,7 +184,7 @@ export default function ProgressOverview({
       >
         <div className="progress-overview-section-heading">
           <h2 id="progress-learning-heading">Your learning</h2>
-          <Link className="text-link" href="/progress/topics">
+          <Link prefetch={false} className="text-link" href="/progress/topics">
             View all topics →
           </Link>
         </div>
@@ -188,6 +193,7 @@ export default function ProgressOverview({
             {topics.map((topic) => (
               <li key={topic.topicId}>
                 <Link
+                  prefetch={false}
                   className="progress-topic-preview"
                   href={`/progress/topics#${encodeURIComponent(`progress-topic-${topic.topicId}`)}`}
                 >
@@ -224,7 +230,7 @@ export default function ProgressOverview({
       >
         <div className="progress-overview-section-heading">
           <h2 id="progress-recent-heading">Recent results</h2>
-          <Link className="text-link" href="/progress/history">
+          <Link prefetch={false} className="text-link" href="/progress/history">
             View history →
           </Link>
         </div>
@@ -234,7 +240,11 @@ export default function ProgressOverview({
               const percentage = practicePercentage(attempt)
               return (
                 <li key={attempt.id}>
-                  <Link className="progress-result-preview" href={attempt.href}>
+                  <Link
+                    prefetch={false}
+                    className="progress-result-preview"
+                    href={attempt.href}
+                  >
                     <span>
                       <strong>{attempt.title}</strong>
                       <small>

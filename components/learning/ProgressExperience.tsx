@@ -79,7 +79,9 @@ function ResultCard({
         <div>
           <p className="eyebrow">{kinds[attempt.kind]}</p>
           <h3>
-            <Link href={attempt.href}>{attempt.title}</Link>
+            <Link prefetch={false} href={attempt.href}>
+              {attempt.title}
+            </Link>
           </h3>
           <p className="progress-result-meta">
             {levels[attempt.level]} · {modes[attempt.mode]}
@@ -200,7 +202,7 @@ function ResultCard({
           does not reduce your score. Unanswered handoffs are excluded.
         </p>
       </details>
-      <Link className="progress-revisit" href={attempt.href}>
+      <Link prefetch={false} className="progress-revisit" href={attempt.href}>
         Open activity →
       </Link>
     </article>
@@ -287,7 +289,7 @@ function ProgressWorkspace({ view }: { view: ProgressView }) {
   return (
     <div className="rr-experience pathway-layout progress-experience page-enter">
       {view === 'data' && (
-        <Link className="text-link" href="/settings">
+        <Link prefetch={false} className="text-link" href="/settings">
           ← Back to Settings
         </Link>
       )}
@@ -308,6 +310,7 @@ function ProgressWorkspace({ view }: { view: ProgressView }) {
             ['history', 'History', '/progress/history'],
           ].map(([id, label, href]) => (
             <Link
+              prefetch={false}
               key={id}
               href={href!}
               aria-current={view === id ? 'page' : undefined}
@@ -321,7 +324,10 @@ function ProgressWorkspace({ view }: { view: ProgressView }) {
       {snapshot.storageUnavailable && (
         <p className="storage-notice" role="status">
           Saved progress is unavailable in this browser. Open{' '}
-          <Link href="/settings/data">Your data</Link> for saving options.
+          <Link prefetch={false} href="/settings/data">
+            Your data
+          </Link>{' '}
+          for saving options.
         </p>
       )}
       {!loaded ? (
@@ -388,7 +394,11 @@ function ProgressWorkspace({ view }: { view: ProgressView }) {
                               : item.detail}
                           </p>
                         </div>
-                        <Link className="rr-button-secondary" href={item.href}>
+                        <Link
+                          prefetch={false}
+                          className="rr-button-secondary"
+                          href={item.href}
+                        >
                           Resume {item.title} →
                         </Link>
                       </li>
@@ -404,10 +414,18 @@ function ProgressWorkspace({ view }: { view: ProgressView }) {
                   <h2>No results yet</h2>
                   <p>Complete a round or case to save your result here.</p>
                   <div className="quick-launch">
-                    <Link className="rr-button" href="/practice">
+                    <Link
+                      prefetch={false}
+                      className="rr-button"
+                      href="/practice"
+                    >
                       Practice questions
                     </Link>
-                    <Link className="rr-button-secondary" href="/case-room">
+                    <Link
+                      prefetch={false}
+                      className="rr-button-secondary"
+                      href="/case-room"
+                    >
                       Choose a case
                     </Link>
                   </div>
@@ -514,7 +532,10 @@ function ProgressWorkspace({ view }: { view: ProgressView }) {
                         <ul>
                           {review.map((skill) => (
                             <li key={skill.id}>
-                              <Link href={`/study?pillar=${skill.id}`}>
+                              <Link
+                                prefetch={false}
+                                href={`/study?pillar=${skill.id}`}
+                              >
                                 {skill.title} →
                               </Link>
                               <span>

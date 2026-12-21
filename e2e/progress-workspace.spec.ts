@@ -118,6 +118,7 @@ for (const [width, dark] of [
       exact: true,
     })
     await tabs.getByRole('link', { name: 'Topics', exact: true }).click()
+    await expect(page).toHaveURL(/\/progress\/topics$/)
     await expect(
       page.getByRole('heading', {
         level: 1,
@@ -135,6 +136,7 @@ for (const [width, dark] of [
     await accessible(page)
 
     await tabs.getByRole('link', { name: 'History', exact: true }).click()
+    await expect(page).toHaveURL(/\/progress\/history$/)
     await expect(
       page.getByRole('heading', { level: 1, name: 'History', exact: true })
     ).toBeVisible()
@@ -192,3 +194,28 @@ for (const [width, dark] of [
     expect(errors).toEqual([])
   })
 }
+
+test('repeated Overview, Topics and History switches always commit the selected page', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/progress')
+  const tabs = page.getByRole('navigation', {
+    name: 'Progress sections',
+    exact: true,
+  })
+  for (let cycle = 0; cycle < 5; cycle++) {
+    for (const [label, path, title] of [
+      ['Topics', '/progress/topics', 'Topics & skills'],
+      ['History', '/progress/history', 'History'],
+      ['Overview', '/progress', 'Progress'],
+    ] as const) {
+      await tabs.getByRole('link', { name: label, exact: true }).click()
+      await expect(page).toHaveURL(new RegExp(path + '$'))
+      await expect(
+        page.getByRole('heading', { level: 1, name: title, exact: true })
+      ).toBeVisible()
+    }
+  }
+})

@@ -16,6 +16,8 @@ Compact saving status remains on the learning pages. Offline, device-only and co
 
 A lazily loaded, owner-keyed records provider is shared while navigating between these related destinations. Loading earlier account history in one view keeps the same loaded record set in the others. Leaving this workspace releases its subscriptions; returning refreshes the existing recent-cache view. The prior 200-attempt browser cache, optional account-history pagination, export format, immutable attempts and cloud/recovery fields are unchanged.
 
+Progress workspace links load their destination on selection rather than background prefetch. Client navigation still retains the shared record set. Repeated page switches assert both the destination URL and the rendered page.
+
 Owner checks, request cancellation and final pre-download owner assertions remain in the extracted paging/export logic. Late responses for a previous account cannot enter the next account's view. No database migration, auth-provider change or storage-format rewrite is required.
 
 Publish only to the existing shared review Preview. Keep main and production unchanged, both challenge-storage flags false, and the established invitation/cloud-learning configuration intact.
