@@ -509,7 +509,7 @@ describe('case attempts and learner history', () => {
     expect(recordAttempt(clinicalCaseAttempt(story, state, completedAt))).toBe(
       true
     )
-    const view = render(createElement(ProgressExperience))
+    const view = render(createElement(ProgressExperience, { view: 'history' }))
     const card = screen
       .getByRole('link', { name: story.title })
       .closest('article')!
