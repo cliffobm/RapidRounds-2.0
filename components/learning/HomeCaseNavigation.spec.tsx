@@ -71,7 +71,7 @@ describe('Home and Case Room navigation', () => {
     ]
     render(<ContinueLearning />)
     expect(
-      await screen.findByRole('link', { name: 'Continue: Saved patient →' })
+      await screen.findByRole('link', { name: 'Continue: Saved client →' })
     ).toHaveAttribute('href', '/rapid-rounds?resume=kept-encounter')
     expect(
       screen.getByRole('link', { name: 'View all progress →' })

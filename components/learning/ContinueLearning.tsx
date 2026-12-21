@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import type { ResumeActivity } from '@/lib/learning/progress'
@@ -78,7 +79,7 @@ export default function ContinueLearning() {
       <div className="continue-links">
         {snapshot.links.slice(0, 1).map((link) => (
           <Link className="rr-button-secondary" key={link.id} href={link.href}>
-            Continue: {link.title} →
+            Continue: {clinicalText(link.title)} →
           </Link>
         ))}
         <Link className="text-link" href="/progress">

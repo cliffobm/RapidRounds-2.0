@@ -338,7 +338,7 @@ test('unfinished study restores lessons and submitted feedback through Home and 
   await page.goto(`/study?pillar=${unit.id}`)
   await page
     .getByRole('radio', {
-      name: unit.pre.options[unit.pre.correct]!,
+      name: clinicalText(unit.pre.options[unit.pre.correct]!),
       exact: true,
     })
     .check()
@@ -359,7 +359,7 @@ test('unfinished study restores lessons and submitted feedback through Home and 
     .click()
   await page
     .getByRole('radio', {
-      name: unit.post.options[unit.post.correct]!,
+      name: clinicalText(unit.post.options[unit.post.correct]!),
       exact: true,
     })
     .check()
