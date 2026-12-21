@@ -140,13 +140,16 @@ test('narrow-screen layouts and dark theme remain accessible', async ({
   }
   await page.setViewportSize({ width: 390, height: 900 })
   await page.goto('/')
+  await page.getByRole('button', { name: 'App menu', exact: true }).click()
   await page.getByRole('button', { name: 'Use dark theme' }).click()
+  await expect(page.locator('html')).toHaveClass(/dark/)
   await expect(
-    page.getByRole('button', { name: 'Use light theme' })
-  ).toBeVisible()
+    page.getByRole('button', { name: 'App menu', exact: true })
+  ).toHaveAttribute('aria-expanded', 'false')
   for (const route of ['/', '/quiz', '/rr/sepsis', '/study']) {
     await page.goto(route)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.getByRole('button', { name: 'App menu', exact: true }).click()
     await expect(
       page.getByRole('button', { name: 'Use light theme' })
     ).toBeVisible()
@@ -161,6 +164,10 @@ test('narrow-screen layouts and dark theme remain accessible', async ({
       }))
     })
     expect(violations).toEqual([])
+    await page.keyboard.press('Escape')
+    await expect(
+      page.getByRole('button', { name: 'App menu', exact: true })
+    ).toHaveAttribute('aria-expanded', 'false')
     if (route === '/')
       await page.screenshot({
         path: '../redesign-home-dark-390.png',

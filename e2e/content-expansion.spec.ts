@@ -173,6 +173,7 @@ test('glossary preserves the selected answer and labels authored, reference-assi
     evidence_class: 'authored_draft_practice',
     competency_eligible: false,
   })
+  await page.getByRole('button', { name: 'App menu', exact: true }).click()
   await page.getByRole('link', { name: 'Glossary', exact: true }).click()
   await page.getByRole('button', { name: 'Values & units' }).click()
   await page.getByRole('searchbox').fill('sodium')

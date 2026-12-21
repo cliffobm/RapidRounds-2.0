@@ -660,8 +660,7 @@
   }
 }
 
-/* A round is a focused task. Keep branding and appearance available without
-   competing global destinations around the question. */
+/* Keep active rounds compact, with secondary options inside the app menu. */
 .rr-app:has(:is(.blueprint-rounds-active, [data-learning-active='true']))
   .rr-topbar-inner {
   min-height: 56px;
@@ -669,11 +668,6 @@
 }
 .rr-app:has(:is(.blueprint-rounds-active, [data-learning-active='true']))
   .rr-desktop-nav,
-.rr-app:has(:is(.blueprint-rounds-active, [data-learning-active='true']))
-  .rr-header-actions
-  > a,
-.rr-app:has(:is(.blueprint-rounds-active, [data-learning-active='true']))
-  .rr-review-badge,
 .rr-app:has(:is(.blueprint-rounds-active, [data-learning-active='true']))
   .rr-wordmark
   small {

@@ -3,6 +3,12 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
+  CloseButton,
+  Popover,
+  PopoverButton,
+  PopoverPanel,
+} from '@headlessui/react'
+import {
   Home,
   Layers3,
   Stethoscope,
@@ -13,6 +19,7 @@ import {
   UserRound,
   Settings,
   BookA,
+  Menu,
 } from 'lucide-react'
 import { Logo } from '@/components/ui/Logo'
 import { useTheme } from '@/app/providers'
@@ -80,43 +87,64 @@ function HeaderActions() {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   return (
-    <div className="rr-header-actions">
-      <Link
-        href="/glossary"
-        className="rr-icon-button"
-        aria-label="Glossary"
-        title="Glossary"
+    <Popover key={pathname} className="rr-header-actions">
+      <PopoverButton
+        className="rr-icon-button rr-menu-toggle"
+        aria-label="App menu"
       >
-        <BookA size={20} />
-      </Link>
-      <Link
-        href="/settings"
-        className="rr-icon-button rr-settings-link"
-        aria-label="Settings"
-        aria-current={mounted && pathname === '/settings' ? 'page' : undefined}
+        <Menu size={22} aria-hidden="true" />
+      </PopoverButton>
+      <PopoverPanel
+        as="nav"
+        className="rr-header-dropdown"
+        aria-label="App options"
       >
-        <Settings size={20} />
-      </Link>
-      <span className="rr-review-badge">
-        <i /> Review edition
-      </span>
-      <button
-        className="rr-icon-button"
-        onClick={toggleTheme}
-        aria-label={isDark ? 'Use light theme' : 'Use dark theme'}
-      >
-        {isDark ? <Sun size={19} /> : <Moon size={19} />}
-      </button>
-      {DATABASE_CONFIGURED && (
-        <Link
-          className="rr-icon-button"
-          href={mounted && user ? '/account' : '/auth/sign-in'}
-          aria-label="Your account"
+        <CloseButton
+          as={Link}
+          href="/glossary"
+          className="rr-header-menu-item"
+          aria-current={
+            mounted && pathname === '/glossary' ? 'page' : undefined
+          }
         >
-          <UserRound size={19} />
-        </Link>
-      )}
-    </div>
+          <BookA size={20} aria-hidden="true" />
+          <span>Glossary</span>
+        </CloseButton>
+        <CloseButton
+          as={Link}
+          href="/settings"
+          className="rr-header-menu-item"
+          aria-current={
+            mounted && pathname === '/settings' ? 'page' : undefined
+          }
+        >
+          <Settings size={20} aria-hidden="true" />
+          <span>Settings</span>
+        </CloseButton>
+        <CloseButton className="rr-header-menu-item" onClick={toggleTheme}>
+          {isDark ? (
+            <Sun size={20} aria-hidden="true" />
+          ) : (
+            <Moon size={20} aria-hidden="true" />
+          )}
+          <span>{isDark ? 'Use light theme' : 'Use dark theme'}</span>
+        </CloseButton>
+        {DATABASE_CONFIGURED && (
+          <CloseButton
+            as={Link}
+            className="rr-header-menu-item"
+            href={mounted && user ? '/account' : '/auth/sign-in'}
+            aria-current={
+              mounted && pathname === '/account' ? 'page' : undefined
+            }
+          >
+            <UserRound size={20} aria-hidden="true" />
+            <span>Your account</span>
+          </CloseButton>
+        )}
+        <p className="rr-header-menu-note">Review edition</p>
+      </PopoverPanel>
+    </Popover>
   )
 }
 // Keep browser subscriptions inside the controls. Updating the header must not
@@ -145,7 +173,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
       <header className="rr-topbar">
         <div className="rr-topbar-inner">
-          <Link href="/home" aria-label="Rapid Rounds home">
+          <Link
+            href="/home"
+            className="rr-brand-home"
+            aria-label="Rapid Rounds home"
+          >
             <Logo size="sm" />
           </Link>
           <nav className="rr-desktop-nav" aria-label="Main navigation">
