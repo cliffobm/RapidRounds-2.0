@@ -167,7 +167,8 @@ test('new topic and advanced filters create complete five-question checks withou
         .filter({ has: page.locator('legend') })
       const prompt = await group.locator('legend').innerText()
       const question = practiceLibrary.find(
-        (q) => q.prompt === prompt && q.collectionId === collection.id
+        (q) =>
+          clinicalText(q.prompt) === prompt && q.collectionId === collection.id
       )!
       expect(question.collectionId).toBe(collection.id)
       expect(question.level).toBe('advanced')
