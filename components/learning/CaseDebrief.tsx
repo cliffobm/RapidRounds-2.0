@@ -175,7 +175,7 @@ export default function CaseDebrief({
               {answer.rationale && (
                 <div className="reasoning-note">
                   <h4>Your saved reasoning note · not graded</h4>
-                  <p>{clinicalText(answer.rationale ?? '')}</p>
+                  <p>{answer.rationale}</p>
                 </div>
               )}
             </div>

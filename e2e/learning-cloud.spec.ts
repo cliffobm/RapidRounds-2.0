@@ -334,7 +334,7 @@ test('phone learner follows case feedback through saved focused review, delayed 
     await second.page.reload()
     const recheck = pack.steps[8]!
     await expect(second.page.getByRole('heading', { name: clinicalText(recheck.prompt ?? ''), exact: true })).toBeVisible()
-    await expect(second.page.getByText(recheck.takeaway, { exact: true })).toHaveCount(0)
+    await expect(second.page.getByText(clinicalText(recheck.takeaway), { exact: true })).toHaveCount(0)
     await second.page.getByRole('radio', { name: clinicalText(recheck.options.find((option) => option.id === recheck.correct)!.text ?? ''), exact: true }).check()
     await second.page.getByRole('button', { name: 'Submit answer', exact: true }).click()
     await second.page.getByRole('button', { name: 'View review results', exact: true }).click()

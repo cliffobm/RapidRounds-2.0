@@ -91,14 +91,22 @@ export default function ClinicalStudy({ topic }: { topic: ClinicalTopic }) {
           {topic.sections.map((entry, index) => (
             <details key={entry.heading} className="decision-review">
               <summary>
-                {index + 1}. {entry.heading} ·{' '}
+                {index + 1}. {clinicalText(entry.heading)} ·{' '}
                 {session.answers[index] === entry.check.correct
                   ? 'Correct'
                   : 'Incorrect'}
               </summary>
               <p>{clinicalText(entry.check.prompt ?? '')}</p>
-              <p>Your answer: {entry.check.options[session.answers[index]!]}</p>
-              <p>Correct answer: {entry.check.options[entry.check.correct]}</p>
+              <p>
+                Your answer:{' '}
+                {clinicalText(
+                  entry.check.options[session.answers[index]!] ?? ''
+                )}
+              </p>
+              <p>
+                Correct answer:{' '}
+                {clinicalText(entry.check.options[entry.check.correct] ?? '')}
+              </p>
               <p>{clinicalText(entry.check.rationale ?? '')}</p>
             </details>
           ))}
@@ -138,17 +146,17 @@ export default function ClinicalStudy({ topic }: { topic: ClinicalTopic }) {
               save on this device
             </p>
             <section className="lesson-reading">
-              <h2>{section.heading}</h2>
+              <h2>{clinicalText(section.heading)}</h2>
               <p>
                 <InlineReferenceText text={section.body} />
               </p>
               <article className="worked-example">
                 <h3>Worked example</h3>
-                <p>{section.example}</p>
+                <p>{clinicalText(section.example)}</p>
               </article>
             </section>
             <div className="decision-card">
-              <fieldset aria-label={section.check.prompt}>
+              <fieldset aria-label={clinicalText(section.check.prompt)}>
                 <legend>{clinicalText(section.check.prompt ?? '')}</legend>
                 <p className="question-instruction">Select one answer</p>
                 <div className="answer-list">
@@ -164,7 +172,7 @@ export default function ClinicalStudy({ topic }: { topic: ClinicalTopic }) {
                         disabled={submitted !== undefined}
                         onChange={() => update({ ...session, draft: index })}
                       />
-                      <span>{text}</span>
+                      <span>{clinicalText(text)}</span>
                     </label>
                   ))}
                 </div>
@@ -178,7 +186,9 @@ export default function ClinicalStudy({ topic }: { topic: ClinicalTopic }) {
                   </h3>
                   <p>
                     Correct answer:{' '}
-                    {section.check.options[section.check.correct]}
+                    {clinicalText(
+                      section.check.options[section.check.correct] ?? ''
+                    )}
                   </p>
                   <p>{clinicalText(section.check.rationale ?? '')}</p>
                 </div>

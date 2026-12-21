@@ -82,10 +82,20 @@ describe('clinical language at the presentation boundary', () => {
         'A brief arousal response and reduced arousal require reassessment.'
       )
     ).toBe(
-      'A brief response to stimulation and reduced alertness require reassessment.'
+      'A brief return of alertness and reduced alertness require reassessment.'
     )
     expect(clinicalText('Arousal can transiently improve breathing.')).toBe(
-      'Stimulation can temporarily improve breathing.'
+      'Increased alertness can temporarily improve breathing.'
+    )
+    expect(
+      clinicalText(
+        'Transfer with continuous oximetry and oxygen after the initial arousal response'
+      )
+    ).toBe(
+      'Transfer with continuous oximetry and oxygen after the initial return of alertness'
+    )
+    expect(clinicalText('New poor arousal with slow, shallow breathing')).toBe(
+      'New difficulty waking with slow, shallow breathing'
     )
   })
 

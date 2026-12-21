@@ -66,10 +66,15 @@ const phrases: [string, string][] = [
   ],
   [
     'Arousal can transiently improve breathing.',
-    'Stimulation can temporarily improve breathing.',
+    'Increased alertness can temporarily improve breathing.',
   ],
-  ['initial arousal response', 'initial response to stimulation'],
-  ['brief arousal response', 'brief response to stimulation'],
+  // The source may describe reversal rather than stimulation; retain that distinction.
+  ['initial arousal response', 'initial return of alertness'],
+  ['brief arousal response', 'brief return of alertness'],
+  [
+    'New poor arousal with slow, shallow breathing',
+    'New difficulty waking with slow, shallow breathing',
+  ],
   ['Improving global arousal', 'Improving overall alertness'],
   ['Reduced arousal', 'Reduced alertness'],
   ['reduced arousal', 'reduced alertness'],

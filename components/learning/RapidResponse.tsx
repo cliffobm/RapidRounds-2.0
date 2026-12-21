@@ -100,14 +100,16 @@ function ResponseResults({
               <p>{clinicalText(stage.update ?? '')}</p>
               <ul className="response-observations">
                 {stage.observations.map((value) => (
-                  <li key={value}>{value}</li>
+                  <li key={value}>{clinicalText(value)}</li>
                 ))}
               </ul>
               {stage.rhythmId ? (
                 <EcgStrip rhythmId={stage.rhythmId} concealLabel={false} />
               ) : null}
               {stage.pulseContext ? (
-                <p className="response-pulse-context">{stage.pulseContext}</p>
+                <p className="response-pulse-context">
+                  {clinicalText(stage.pulseContext)}
+                </p>
               ) : null}
               <h3>{clinicalText(stage.question.prompt ?? '')}</h3>
               <p className="quiet-label">
@@ -646,7 +648,7 @@ export default function RapidResponse({
                     <p>{clinicalText(stage.update ?? '')}</p>
                     <ul className="response-observations">
                       {stage.observations.map((value) => (
-                        <li key={value}>{value}</li>
+                        <li key={value}>{clinicalText(value)}</li>
                       ))}
                     </ul>
                     {stage.rhythmId ? (
@@ -654,7 +656,7 @@ export default function RapidResponse({
                     ) : null}
                     {stage.pulseContext ? (
                       <p className="response-pulse-context">
-                        {stage.pulseContext}
+                        {clinicalText(stage.pulseContext)}
                       </p>
                     ) : null}
                   </section>

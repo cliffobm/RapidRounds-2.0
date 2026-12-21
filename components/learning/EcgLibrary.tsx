@@ -107,14 +107,14 @@ export default function EcgLibrary() {
                 <h3>What to notice</h3>
                 <ul>
                   {rhythm.features.map((feature) => (
-                    <li key={feature}>{feature}</li>
+                    <li key={feature}>{clinicalText(feature)}</li>
                   ))}
                 </ul>
               </div>
               <div>
                 <h3>Connect it to the client</h3>
-                <p>{rhythm.pulseContext}</p>
-                <p>{rhythm.clinicalContext}</p>
+                <p>{clinicalText(rhythm.pulseContext)}</p>
+                <p>{clinicalText(rhythm.clinicalContext)}</p>
               </div>
             </div>
             <details className="ecg-sources">

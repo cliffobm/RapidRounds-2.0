@@ -2,7 +2,11 @@ import { beforeEach, describe, it, expect } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import ClinicalStudy from './ClinicalStudy'
 import { materialStudyTopics } from '@/lib/learning/material-study'
-import { clinicalStudyKey } from '@/lib/learning/clinical-study-session'
+import {
+  clinicalStudyKey,
+  clinicalStudyRevision,
+} from '@/lib/learning/clinical-study-session'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { readProgress } from '@/lib/learning/progress'
 import { PreferencesProvider } from '@/components/settings/PreferencesProvider'
 beforeEach(() => localStorage.clear())
@@ -14,6 +18,51 @@ const open = () =>
     </PreferencesProvider>
   )
 describe('clinical topic lessons', () => {
+  it('uses client terminology in worked examples and clear waking language in options and saved feedback without changing the lesson revision', async () => {
+    const original = JSON.stringify(topic)
+    const revision = clinicalStudyRevision(topic)
+    let view = open()
+    expect(
+      await screen.findByText(clinicalText(topic.sections[0]!.example))
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(topic.sections[0]!.example)
+    ).not.toBeInTheDocument()
+    fireEvent.click(
+      screen.getByRole('radio', {
+        name: topic.sections[0]!.check.options[
+          topic.sections[0]!.check.correct
+        ]!,
+        exact: true,
+      })
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next section' }))
+    const option = 'New difficulty waking with slow, shallow breathing'
+    fireEvent.click(screen.getByRole('radio', { name: option, exact: true }))
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
+    const key = clinicalStudyKey(topic.id)
+    const saved = localStorage.getItem(key)!
+    expect(JSON.parse(saved)).toMatchObject({
+      revision,
+      index: 1,
+      answers: [1, 2],
+      draft: 2,
+    })
+    view.unmount()
+    view = open()
+    expect(
+      await screen.findByRole('radio', { name: option, exact: true })
+    ).toBeChecked()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      `Correct answer: ${option}`
+    )
+    expect(localStorage.getItem(key)).toBe(saved)
+    expect(JSON.stringify(topic)).toBe(original)
+    expect(clinicalStudyRevision(topic)).toBe(revision)
+    view.unmount()
+  })
+
   it('restores a selected draft and a confirmed answer after leaving the lesson', async () => {
     let view = open()
     const text = topic.sections[0]!.check.options[1]!
@@ -40,7 +89,7 @@ describe('clinical topic lessons', () => {
     for (const [index, section] of topic.sections.entries()) {
       fireEvent.click(
         await screen.findByRole('radio', {
-          name: section.check.options[section.check.correct]!,
+          name: clinicalText(section.check.options[section.check.correct]!),
           exact: true,
         })
       )

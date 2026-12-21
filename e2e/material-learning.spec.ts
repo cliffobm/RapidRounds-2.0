@@ -97,7 +97,7 @@ test('all clinical lessons preserve drafts, score actual checks and appear in Pr
     await page.goto(`/study/topics/${topic.id}`)
     for (const [index, section] of topic.sections.entries()) {
       const radio = page.getByRole('radio', {
-        name: section.check.options[section.check.correct]!,
+        name: clinicalText(section.check.options[section.check.correct]!),
         exact: true,
       })
       await radio.check()

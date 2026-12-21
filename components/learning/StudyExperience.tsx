@@ -384,7 +384,7 @@ function StudySession({
             <article key={section.heading}>
               <span className="reading-number">0{index + 1}</span>
               <div>
-                <h2>{section.heading}</h2>
+                <h2>{clinicalText(section.heading)}</h2>
                 <p>{clinicalText(section.body ?? '')}</p>
               </div>
             </article>
@@ -394,13 +394,13 @@ function StudySession({
             <div>
               <h2>Worked example: make the reasoning visible</h2>
               <h3>What you notice</h3>
-              <p>{workedExamples[unit.id].observation}</p>
+              <p>{clinicalText(workedExamples[unit.id].observation)}</p>
               <h3>Reasoning walkthrough</h3>
-              <p>{workedExamples[unit.id].reasoning}</p>
+              <p>{clinicalText(workedExamples[unit.id].reasoning)}</p>
               <h3>A common trap</h3>
-              <p>{workedExamples[unit.id].pitfall}</p>
+              <p>{clinicalText(workedExamples[unit.id].pitfall)}</p>
               <h3>Try it in a different situation</h3>
-              <p>{workedExamples[unit.id].transfer}</p>
+              <p>{clinicalText(workedExamples[unit.id].transfer)}</p>
               <p className="review-note">
                 Original fictional teaching example · Clinical review pending.
               </p>

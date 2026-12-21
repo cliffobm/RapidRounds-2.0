@@ -466,7 +466,7 @@ function RoundExperience({
               <h2>{encounterTitle(round)}</h2>
               <details className="encounter-details">
                 <summary>About this encounter</summary>
-                <p>{round.focus}</p>
+                <p>{clinicalText(round.focus)}</p>
               </details>
               <p className="quiet-label">
                 {clinicalText(round.patient ?? '')} · About 4–5 minutes plus
@@ -589,7 +589,7 @@ function RoundExperience({
                 >
                   <small>{clinicalText(r.patient ?? '')}</small>
                   <strong>{encounterTitle(r)}</strong>
-                  <span>{r.focus}</span>
+                  <span>{clinicalText(r.focus)}</span>
                   {saved.some((s) => s.roundId === r.id && s.complete) && (
                     <small>Encounter completed</small>
                   )}
@@ -694,7 +694,7 @@ function RoundExperience({
                           )!.text ?? ''
                         )}
                       </p>
-                      <p>{round.clue.takeaway}</p>
+                      <p>{clinicalText(round.clue.takeaway)}</p>
                       <button
                         className="text-link"
                         onClick={() =>
@@ -1137,7 +1137,7 @@ function RoundExplanation({
   const credit = skipped ? null : gradeRoundPrompt(item, selected)
   return (
     <div className="round-explanation">
-      <p>{item.brief}</p>
+      <p>{clinicalText(item.brief)}</p>
       {item.format === 'choice' && selected.length > 0 && (
         <p className="round-selected-explanation">
           <strong>
@@ -1178,12 +1178,12 @@ function RoundExplanation({
             ).map(([label, text]) => (
               <div key={label}>
                 <dt>{clinicalText(label ?? '')}</dt>
-                <dd>{text}</dd>
+                <dd>{clinicalText(text)}</dd>
               </div>
             ))}
           </dl>
         ) : (
-          <p>{item.mechanism}</p>
+          <p>{clinicalText(item.mechanism)}</p>
         )}
         {item.format === 'choice' ? (
           <ul className="round-option-review">
@@ -1215,7 +1215,7 @@ function RoundExplanation({
           </ul>
         )}
         <p>
-          <strong>Carry this forward:</strong> {item.carryForward}
+          <strong>Carry this forward:</strong> {clinicalText(item.carryForward)}
         </p>
       </details>
     </div>
@@ -1244,7 +1244,7 @@ function RoundDebrief({
               ? 'You connected this client’s changing story.'
               : 'You have a clear next practice target.'}
           </h2>
-          <p>{round.focus}</p>
+          <p>{clinicalText(round.focus)}</p>
         </div>
       </div>
       {connected.length > 0 && (
@@ -1260,7 +1260,7 @@ function RoundDebrief({
       {revisit.length > 0 && (
         <div className="round-next-focus">
           <h3>Your next focus</h3>
-          <p>{revisit[0]!.item.carryForward}</p>
+          <p>{clinicalText(revisit[0]!.item.carryForward)}</p>
           <p>
             Explore the explanation below, then try the idea with another
             client.

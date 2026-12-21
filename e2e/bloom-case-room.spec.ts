@@ -41,7 +41,7 @@ async function choose(
         answer.includes(`${slot.id}:${o.id}`)
       )!
       await page
-        .getByRole('group', { name: slot.label, exact: true })
+        .getByRole('group', { name: clinicalText(slot.label), exact: true })
         .getByRole('radio', {
           name: clinicalText(option.text ?? ''),
           exact: true,
