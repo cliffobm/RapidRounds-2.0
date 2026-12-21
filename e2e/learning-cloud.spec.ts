@@ -162,6 +162,10 @@ async function saved(page: Page) {
   await expect(page.locator('.learning-sync:visible').getByText('Progress saved to your account', { exact: true }).first()).toBeVisible()
 }
 async function downloadExport(page: Page) {
+  if (new URL(page.url()).pathname !== '/settings/data') {
+    await page.goto(origin + '/settings/data')
+    await saved(page)
+  }
   const downloaded = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export progress', exact: true }).click()
   const stream = await (await downloaded).createReadStream()
@@ -316,7 +320,7 @@ test('phone learner follows case feedback through saved focused review, delayed 
     second = await device(browser, server)
     // Freeze Date while real timers keep hydration and account saving active.
     await second.page.clock.setFixedTime(new Date(Date.parse(beforeRecheck.dueAt!) - 1))
-    await second.page.goto(origin + '/progress')
+    await second.page.goto(origin + '/practice/review')
     await saved(second.page)
     const reviewCard = second.page.getByRole('region', { name: pack.title, exact: true })
     await reviewCard.getByRole('link', { name: 'View saved review →', exact: true }).click()
@@ -403,12 +407,12 @@ test('separate devices restore activity results and all review packs, including 
   const first = await device(browser, server, ownerA, seed)
   const second = await device(browser, server)
   try {
-    await first.page.goto(origin + '/progress')
+    await first.page.goto(origin + '/progress/history')
     await saved(first.page)
     await expect.poll(() => server.reviews.size).toBe(3)
     expect(server.attempts.size).toBe(1)
     await second.page.clock.install({ time: new Date('2026-12-11T13:00:00.000Z') })
-    await second.page.goto(origin + '/progress')
+    await second.page.goto(origin + '/progress/history')
     await saved(second.page)
     await expect(second.page.getByRole('heading', { name: fixtureAttempt.title })).toBeVisible()
     for (const envelope of envelopes) {

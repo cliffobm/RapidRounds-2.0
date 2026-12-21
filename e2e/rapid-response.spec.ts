@@ -229,7 +229,7 @@ test('all six Rapid Response cases withhold feedback, score canonical decisions 
         value.timing.budgetMs === null
     )
   ).toBe(true)
-  await page.goto('/progress')
+  await page.goto('/progress/history')
   for (const story of rapidResponseCases) {
     const card = page.locator('.progress-result').filter({
       has: page.getByRole('heading', { name: story.title, exact: true }),
@@ -282,7 +282,7 @@ test('active timing excludes explicit pauses and leaving, with draft resume from
     .click()
   await page.getByRole('button', { name: 'Pause case', exact: true }).click()
   const secondPause = await sessionFor(page, story.id)
-  await page.goto('/progress')
+  await page.goto('/progress/history')
   await page
     .getByRole('link', { name: `Resume ${story.title} →`, exact: true })
     .click()

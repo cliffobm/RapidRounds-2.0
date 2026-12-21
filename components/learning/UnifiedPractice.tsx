@@ -317,6 +317,11 @@ export default function UnifiedPractice({
             Focus on a topic or mix your practice. Then choose your feedback
             style and five or ten questions.
           </p>
+          <div className="quick-launch">
+            <Link className="text-link" href="/practice/review">
+              Review plan →
+            </Link>
+          </div>
           {saved.length ? (
             <section
               className="practice-resume"

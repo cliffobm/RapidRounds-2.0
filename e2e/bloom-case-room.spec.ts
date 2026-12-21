@@ -379,7 +379,7 @@ test('Saved published work opens its original questions and scoring, while the u
       index,
     }
   )
-  await page.goto('/progress')
+  await page.goto('/progress/history')
   await page
     .locator(`a[href="${clinicalCaseHref(old)}"]`)
     .first()

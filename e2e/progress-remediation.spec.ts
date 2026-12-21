@@ -19,7 +19,7 @@ for (const previous of published.sessions) {
       },
       { key: REMEDIATION_KEY, raw }
     )
-    await page.goto('/progress')
+    await page.goto('/practice/review')
     const card = page.getByRole('region', {
       name: 'Medication safety',
       exact: true,
@@ -69,11 +69,14 @@ for (const previous of published.sessions) {
       .getByRole('button', { name: 'Submit answer', exact: true })
       .click()
     await page.getByRole('link', { name: '← Progress', exact: true }).click()
+    await expect(page).toHaveURL(/\/progress$/)
+    await page.goto('/practice/review')
     await expect(
       page
         .getByRole('region', { name: 'Medication safety', exact: true })
         .getByText('1 of 9 decisions completed.', { exact: true })
     ).toBeVisible()
+    await page.goto('/settings/data')
     const downloaded = page.waitForEvent('download')
     await page
       .getByRole('button', { name: 'Export progress', exact: true })
@@ -92,14 +95,14 @@ for (const previous of published.sessions) {
   })
 }
 
-test('phone review saves the first response and is discoverable from Progress', async ({
+test('phone review saves the first response and is discoverable from the review plan', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/progress')
+  await page.goto('/practice/review')
   await expect(
-    page.getByRole('heading', { name: 'Recorded practice patterns' })
+    page.getByRole('heading', { name: 'Review plan', exact: true })
   ).toBeVisible()
   await page
     .getByRole('link', { name: 'Review opioids, sedation and breathing →' })
@@ -151,7 +154,7 @@ test('phone review saves the first response and is discoverable from Progress', 
     fullPage: true,
     animations: 'disabled',
   })
-  await page.goto('/progress')
+  await page.goto('/practice/review')
   await expect(
     page.getByRole('link', { name: 'Continue review →' })
   ).toBeVisible()
@@ -159,6 +162,10 @@ test('phone review saves the first response and is discoverable from Progress', 
   await expect(
     page.getByRole('combobox', { name: 'Activity', exact: true })
   ).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: 'Export progress', exact: true })
+  ).toHaveCount(0)
+  await page.goto('/settings/data')
   await expect(
     page.getByRole('button', { name: 'Export progress', exact: true })
   ).toBeVisible()
@@ -197,7 +204,7 @@ test('saved waiting state becomes a different-item recheck and remains separate 
     page.getByRole('heading', { name: 'Come back for a fresh check' })
   ).toBeVisible()
   await expect(page.getByRole('radio')).toHaveCount(0)
-  await page.goto('/progress')
+  await page.goto('/practice/review')
   await expect(
     page.getByRole('link', { name: 'View saved review →' })
   ).toBeVisible()
@@ -238,7 +245,7 @@ test('saved waiting state becomes a different-item recheck and remains separate 
     .getByRole('button', { name: 'View review results', exact: true })
     .click()
   await expect(page.getByText(/does not establish mastery/)).toBeVisible()
-  await page.goto('/progress')
+  await page.goto('/practice/review')
   await expect(
     page.getByText(
       /Guided review: 8 of 8 answers correct. Delayed recheck: correct./
@@ -247,6 +254,7 @@ test('saved waiting state becomes a different-item recheck and remains separate 
   await expect(
     page.getByText('RECOMMENDED REVIEW', { exact: true })
   ).toHaveCount(0)
+  await page.goto('/progress/topics')
   await expect(
     page.getByText(/Older summary scores stay in your history/)
   ).toBeVisible()

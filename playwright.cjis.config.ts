@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './e2e',
   testMatch: [
+    'progress-workspace.spec.ts',
     'header-menu.spec.ts',
     'remediation-expansion.spec.ts',
     'progress-remediation.spec.ts',

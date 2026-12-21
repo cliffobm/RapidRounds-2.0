@@ -41,6 +41,10 @@ test('anonymous access remains gated and durable challenge requests are disabled
     '/case-room/encounters',
     '/feedback',
     '/progress',
+    '/progress/topics',
+    '/progress/history',
+    '/practice/review',
+    '/settings/data',
   ]) {
     const response = await request.get(path, { maxRedirects: 0 })
     expect([302, 303, 307, 308]).toContain(response.status())

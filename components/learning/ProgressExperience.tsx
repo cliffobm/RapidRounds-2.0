@@ -1,48 +1,28 @@
 'use client'
-
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import type { AttemptRecord } from '@/lib/learning/attempt-history'
 import { formatResponseTime } from '@/lib/learning/rapid-response-session'
-import { readProgress, type ProgressSnapshot } from '@/lib/learning/progress'
-import RapidRoundProgress from './RapidRoundProgress'
-import LearningEvidenceOverview from './LearningEvidenceOverview'
-import {
-  readRemediationSession,
-  readRemediationArchive,
-  REMEDIATION_KEY,
-  REMEDIATION_ARCHIVE_KEY,
-} from '@/lib/learning/remediation'
-import {
-  currentLearnerScope,
-  learnerStorage,
-  remediationRecordKey,
-  learningDataEvent,
-  learningEventChange,
-  learningStorageEventKey,
-} from '@/lib/learning/storage'
-import { remediationPacks } from '@/lib/learning/remediation-packs'
-import {
-  readRemediationSession as readPathwaySession,
-  readRemediationArchive as readPathwayArchive,
-} from '@/lib/learning/remediation-pathway'
-import { useLearningSync, LearningSyncStatus } from './LearnerDataProvider'
-import { useAuth } from '@/store/useAuth'
-import { readAttempts } from '@/lib/learning/attempt-history'
-import { REVIEW_LEARNING_SYNC_ENABLED } from '@/lib/learning/review-cloud-flags'
-import { readAccountReviews } from '@/lib/learning/review-cloud-transport'
-import { preservedReviewCopies } from './useReviewCloudSync'
-import type { CloudReviewRecord } from '@/lib/learning/review-cloud-contract'
-import { CLOUD_OUTBOX_PREFIX, pendingAttempts, pendingCheckpoints, pendingReviewWrites, outboxHasUnreadableEntries } from '@/lib/learning/cloud-outbox'
 import {
   comparePracticeAttempt,
   missedPracticeSkills,
   practicePercentage,
   recentPracticeAttempts,
 } from '@/lib/learning/progress-view'
+import { useLearningSync, LearningSyncStatus } from './LearnerDataProvider'
+import {
+  useOptionalProgressRecords,
+  useProgressRecords,
+} from './ProgressRecordsContext'
+import ProgressRecordsProvider from './ProgressRecordsProvider'
+import LearningEvidenceOverview from './LearningEvidenceOverview'
+import RapidRoundProgress from './RapidRoundProgress'
+import ProgressOverview from './ProgressOverview'
+import ProgressDataTools from './ProgressDataTools'
+import ProgressReviewPlan from './ProgressReviewPlan'
 
 const kinds: Record<AttemptRecord['kind'], string> = {
-  'rapid-round': 'Rapid Round',
+  'rapid-round': 'Patient encounter',
   'rapid-response': 'Rapid Response',
   study: 'Clinical study',
   practice: 'Practice questions',
@@ -63,24 +43,6 @@ const modes: Record<AttemptRecord['mode'], string> = {
   check: 'Knowledge check',
   case: 'Case practice',
 }
-const emptySnapshot: ProgressSnapshot = {
-  attempts: [],
-  unfinished: [],
-  storageUnavailable: false,
-}
-function hasFocusedRecords() {
-  try {
-    const storage = learnerStorage(currentLearnerScope())
-    return remediationPacks.some(
-      (pack) =>
-        storage.getItem(remediationRecordKey(pack.id)) !== null ||
-        storage.getItem(remediationRecordKey(pack.id, true)) !== null
-    )
-  } catch {
-    return false
-  }
-}
-
 function topicKey(attempt: AttemptRecord) {
   return JSON.stringify([attempt.kind, attempt.contentId])
 }
@@ -245,68 +207,34 @@ function ResultCard({
   )
 }
 
-export default function ProgressExperience() {
-  const owner = useAuth((s) => s.user?.id ?? null)
-  return <ProgressWorkspace key={owner ?? 'offline'} owner={owner} />
+export type ProgressView = 'overview' | 'topics' | 'history' | 'review' | 'data'
+export default function ProgressExperience({
+  view = 'overview',
+}: { view?: ProgressView } = {}) {
+  const records = useOptionalProgressRecords()
+  return records ? (
+    <ProgressWorkspace view={view} />
+  ) : (
+    <ProgressRecordsProvider>
+      <ProgressWorkspace view={view} />
+    </ProgressRecordsProvider>
+  )
 }
-
-function ProgressWorkspace({ owner }: { owner: string | null }) {
+function ProgressWorkspace({ view }: { view: ProgressView }) {
+  const {
+    snapshot,
+    allAttempts,
+    loaded,
+    owns,
+    historyBusy,
+    historyEnd,
+    historyNotice,
+    loadEarlier,
+  } = useProgressRecords()
   const sync = useLearningSync()
-  const userId = useAuth((s) => s.user?.id)
-  const [earlier, setEarlier] = useState<AttemptRecord[]>([]),
-    [historyPage, setHistoryPage] = useState(1),
-    [historyBusy, setHistoryBusy] = useState(false),
-    [historyEnd, setHistoryEnd] = useState(false),
-    [historyNotice, setHistoryNotice] = useState('')
-  const [ownsDeviceHistory, setOwnsDeviceHistory] = useState(false)
-  const [snapshot, setSnapshot] = useState<ProgressSnapshot>(emptySnapshot)
-  const [loaded, setLoaded] = useState(false)
   const [activity, setActivity] = useState('all')
   const [topic, setTopic] = useState('all')
   const [level, setLevel] = useState('all')
-  const [exportNotice, setExportNotice] = useState('')
-  const lifetime = useRef<AbortController | null>(null)
-  const mounted = useRef(true)
-  const owns = () => mounted.current && currentLearnerScope() === owner &&
-    (useAuth.getState().user?.id ?? null) === owner
-  useEffect(() => {
-    mounted.current = true
-    const controller = new AbortController()
-    lifetime.current = controller
-    const refresh = () => {
-      if (controller.signal.aborted || currentLearnerScope() !== owner ||
-          (useAuth.getState().user?.id ?? null) !== owner) return
-      setSnapshot(readProgress())
-      setLoaded(true)
-    }
-    refresh()
-    const stored = (event: StorageEvent) => {
-      if (learningStorageEventKey(event, owner) !== null) refresh()
-    }
-    const changed = (event: Event) => {
-      if (learningEventChange(event, owner)) refresh()
-    }
-    const unsubscribe = useAuth.subscribe((state) => {
-      if ((state.user?.id ?? null) !== owner) controller.abort()
-    })
-    window.addEventListener('storage', stored)
-    window.addEventListener(learningDataEvent, changed)
-    window.addEventListener('rapidrounds-progress', refresh)
-    return () => {
-      mounted.current = false
-      controller.abort()
-      unsubscribe()
-      window.removeEventListener('storage', stored)
-      window.removeEventListener(learningDataEvent, changed)
-      window.removeEventListener('rapidrounds-progress', refresh)
-    }
-  }, [owner])
-
-  const allAttempts = [
-    ...new Map(
-      [...snapshot.attempts, ...earlier].map((a) => [a.id, a])
-    ).values(),
-  ]
   const available = allAttempts.filter(
     (attempt) => activity === 'all' || attempt.kind === activity
   )
@@ -335,461 +263,83 @@ function ProgressWorkspace({ owner }: { owner: string | null }) {
     (attempt) => comparePracticeAttempt(attempt, allAttempts).label !== 'saved'
   ).length
 
-  async function loadEarlier() {
-    if (!owns()) return
-    setHistoryBusy(true)
-    setHistoryNotice('')
-    try {
-      const r = await fetch(`/api/learning-progress?page=${historyPage}`, {
-        cache: 'no-store', signal: lifetime.current?.signal ?? null,
-      })
-      if (!owns()) return
-      const data = await r.json()
-      if (!owns()) return
-      if (!r.ok || data.owner !== owner)
-        throw Error(data.error ?? 'Earlier account history is unavailable.')
-      setEarlier((v) => [
-        ...new Map(
-          [...v, ...readAttempts(JSON.stringify(data.attempts))].map((a) => [
-            a.id,
-            a,
-          ])
-        ).values(),
-      ])
-      setHistoryPage((p) => p + 1)
-      setHistoryEnd(!data.hasMore)
-    } catch (e) {
-      if (!owns()) return
-      setHistoryNotice(
-        e instanceof Error ? e.message : 'Earlier history could not be loaded.'
-      )
-    } finally {
-      if (owns()) setHistoryBusy(false)
-    }
-  }
-  async function exportProgress() {
-    const owner = userId ?? null
-    const assertOwner = () => {
-      if (
-        !mounted.current || lifetime.current?.signal.aborted ||
-        currentLearnerScope() !== owner ||
-        (useAuth.getState().user?.id ?? null) !== owner
-      )
-        throw Error('Account changed during export')
-    }
-    try {
-      assertOwner()
-      setExportNotice('Preparing your progress export…')
-      const exported = new Map(allAttempts.map((a) => [a.id, a]))
-      const pendingActivity = owner ? pendingAttempts(owner) : []
-      for (const entry of pendingActivity) exported.set(entry.attempt.id, entry.attempt)
-      const pendingCheckpointWrites = owner ? pendingCheckpoints(owner) : []
-      const pendingReviewOperations = owner ? pendingReviewWrites(owner) : []
-      // Export exact durable queue text, including unreadable entries, so an
-      // offline backup never silently drops records beyond the 200-item cache.
-      const preservedCheckpointCopies = owner ? Object.keys(window.localStorage)
-        .filter((key) => key.startsWith('rr.checkpoint.preserved.v1:' + owner + ':'))
-        .map((key) => ({ key, raw: window.localStorage.getItem(key) })) : []
-      const rawPendingWrites = owner ? Object.keys(window.localStorage)
-        .filter((key) => key.startsWith(CLOUD_OUTBOX_PREFIX + encodeURIComponent(owner) + ':'))
-        .map((key) => ({ key, raw: window.localStorage.getItem(key) })) : []
-      // Pin browser data to the initiating owner before any asynchronous work.
-      const storage = learnerStorage(owner)
-      const reviewRaw = storage.getItem(REMEDIATION_KEY)
-      const review = readRemediationSession(reviewRaw)
-      const archives =
-        readRemediationArchive(storage.getItem(REMEDIATION_ARCHIVE_KEY)) ?? []
-      const reviews = remediationPacks.map((pack) => {
-        const raw = storage.getItem(remediationRecordKey(pack.id))
-        const archiveRaw = storage.getItem(remediationRecordKey(pack.id, true))
-        const session = readPathwaySession(pack.id, raw)
-        return {
-          packId: pack.id,
-          revision: pack.revision,
-          session: session?.ownerId === owner ? session : null,
-          raw,
-          archives: readPathwayArchive(pack.id, archiveRaw) ?? [],
-          archiveRaw,
-        }
-      })
-      let accountExportComplete = !userId
-      let accountExportWarning = ''
-      let accountReviews: CloudReviewRecord[] = []
-      if (userId && sync.summary) {
-        try {
-        let page = 0
-        for (;;) {
-          const response = await fetch(`/api/learning-progress?page=${page}`, {
-            cache: 'no-store', signal: lifetime.current?.signal ?? null,
-          })
-          assertOwner()
-          const data = await response.json()
-          assertOwner()
-          if (!response.ok || data.owner !== userId)
-            throw Error('Account export unavailable')
-          for (const a of readAttempts(JSON.stringify(data.attempts)))
-            exported.set(a.id, a)
-          if (!data.hasMore) break
-          page++
-        }
-        accountExportComplete = true
-        } catch {
-          assertOwner()
-          accountExportWarning = 'Account history was unavailable; this export includes the device cache.'
-        }
-      } else if (userId) {
-        accountExportWarning = 'Account history has not been loaded; this export includes the device cache.'
-      }
-      if (userId && REVIEW_LEARNING_SYNC_ENABLED) {
-        try {
-          const data = await readAccountReviews(userId, lifetime.current?.signal)
-          assertOwner()
-          accountReviews = data.reviews
-        } catch {
-          assertOwner()
-          accountExportComplete = false
-          accountExportWarning = 'Account review data was unavailable; exact device copies are included.'
-        }
-      }
-      assertOwner()
-      const preservedDeviceReviewCopies = preservedReviewCopies(owner)
-      const blob = new Blob(
-        [
-          JSON.stringify(
-            {
-              format: 'rapidrounds-progress-export-v1',
-              exportedAt: new Date().toISOString(),
-              attempts: [...exported.values()],
-              unfinished: snapshot.unfinished,
-              browserOnlyReview: review?.ownerId === owner ? review : null,
-              browserOnlyReviewRaw: reviewRaw,
-              browserOnlyReviewArchives: archives,
-              browserOnlyReviews: reviews,
-              // Retained legacy export fields above so old review tooling can
-              // still recover the exact raw. These names no longer imply that
-              // review data is excluded from account sync.
-              focusedReviews: reviews,
-              accountReviews,
-              preservedDeviceReviewCopies,
-              accountExportComplete,
-              accountExportWarning,
-              reviewSyncState: sync.reviewState,
-              pendingActivity,
-              pendingCheckpointWrites,
-              pendingReviewOperations,
-              rawPendingWrites,
-              preservedCheckpointCopies,
-              pendingDataUnreadable: owner ? outboxHasUnreadableEntries(owner) : false,
-            },
-            null,
-            2
-          ),
-        ],
-        { type: 'application/json' }
-      )
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `rapidrounds-progress-${new Date().toISOString().slice(0, 10)}.json`
-      document.body.appendChild(link)
-      try {
-        assertOwner()
-        link.click()
-      } finally {
-        link.remove()
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000)
-      }
-      if (owns()) setExportNotice(accountExportWarning || 'Your progress export is ready in your downloads.')
-    } catch {
-      if (!owns()) return
-      setExportNotice(
-        'The complete export could not be prepared. Your saved progress is unchanged; retry when account history is available.'
-      )
-    }
-  }
-
   if (!owns()) return <p role="status">Loading your progress…</p>
+  const titles = {
+    overview: 'Progress',
+    topics: 'Topics & skills',
+    history: 'History',
+    review: 'Review plan',
+    data: 'Your data',
+  }
+  const descriptions = {
+    overview: 'See how you’re doing. Choose what’s next.',
+    topics: 'Explore your practice by topic and decision skill.',
+    history: 'Your results and saved activities.',
+    review: 'Practice a focus. Return for a recheck.',
+    data: 'Manage saving and download your learning records.',
+  }
+  const progressPage =
+    view === 'overview' || view === 'topics' || view === 'history'
+  const legacy =
+    allAttempts.some((attempt) => attempt.kind === 'rapid-round') ||
+    snapshot.unfinished.some((item) => item.kind === 'rapid-round') ||
+    !!sync.summary?.roundIds?.length
   return (
     <div className="rr-experience pathway-layout progress-experience page-enter">
-      <p className="eyebrow">YOUR LEARNING</p>
-      <h1>Progress</h1>
-      <p className="progress-lead">
-        Pick up where you left off. See what to practice next.
+      {view === 'data' && (
+        <Link className="text-link" href="/settings">
+          ← Back to Settings
+        </Link>
+      )}
+      <p className="eyebrow">
+        {view === 'review'
+          ? 'FOCUSED PRACTICE'
+          : view === 'data'
+            ? 'SETTINGS'
+            : 'YOUR LEARNING'}
       </p>
-      <LearningSyncStatus />
-      {sync.importAvailable && (
-        <section className="learning-history-import">
-          <h2>Earlier history on this browser</h2>
-          <p>
-            Older unassigned activities may belong to someone else who used this
-            device. Import only your own work. Existing account checkpoints are
-            kept.
-          </p>
-          <label>
-            <input
-              type="checkbox"
-              checked={ownsDeviceHistory}
-              onChange={(e) => setOwnsDeviceHistory(e.target.checked)}
-            />{' '}
-            These earlier activities are mine.
-          </label>
-          <button
-            className="rr-button-secondary"
-            disabled={!ownsDeviceHistory}
-            onClick={() => void sync.importHistory()}
-          >
-            Import my earlier history
-          </button>
-        </section>
+      <h1>{titles[view]}</h1>
+      <p className="progress-lead">{descriptions[view]}</p>
+      {progressPage && (
+        <nav className="progress-tabs" aria-label="Progress sections">
+          {[
+            ['overview', 'Overview', '/progress'],
+            ['topics', 'Topics', '/progress/topics'],
+            ['history', 'History', '/progress/history'],
+          ].map(([id, label, href]) => (
+            <Link
+              key={id}
+              href={href!}
+              aria-current={view === id ? 'page' : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+      )}
+      {view === 'data' ? <ProgressDataTools /> : <LearningSyncStatus compact />}
+      {snapshot.storageUnavailable && (
+        <p className="storage-notice" role="status">
+          Saved progress is unavailable in this browser. Open{' '}
+          <Link href="/settings/data">Your data</Link> for saving options.
+        </p>
       )}
       {!loaded ? (
         <p role="status">Loading your saved progress…</p>
       ) : (
         <>
-          {snapshot.storageUnavailable && (
-            <p className="storage-notice" role="status">
-              Saved progress is unavailable in this browser. New activities are
-              still available below.
-            </p>
+          {view === 'overview' && (
+            <ProgressOverview
+              attempts={allAttempts}
+              unfinished={snapshot.unfinished}
+            />
           )}
-          <LearningEvidenceOverview attempts={allAttempts} />
-          <details className="progress-history-method">
-            <summary>Rapid Round activity</summary>
-            <RapidRoundProgress showEmpty />
-          </details>
-          {allAttempts.length || snapshot.unfinished.length ? (
-            <section
-              className="progress-overview"
-              aria-label="Your activity summary"
-            >
-              <div>
-                <strong>
-                  {Math.max(trackedTotal, sync.summary?.attempts ?? 0)}
-                </strong>
-                <span>Completed practice attempts</span>
-              </div>
-              <div>
-                <strong>{snapshot.unfinished.length}</strong>
-                <span>Activities to continue</span>
-              </div>
-              <div>
-                <strong>{allAttempts.length - trackedTotal}</strong>
-                <span>Earlier saved results</span>
-              </div>
-            </section>
-          ) : null}
-          {snapshot.unfinished.length > 0 && (
-            <section
-              className="progress-resume"
-              aria-labelledby="progress-resume-heading"
-            >
-              <h2 id="progress-resume-heading">Continue learning</h2>
-              <ul>
-                {snapshot.unfinished.map((item) => (
-                  <li key={item.id}>
-                    <div>
-                      <h3>{item.title}</h3>
-                      <p>{item.detail}</p>
-                    </div>
-                    <Link className="rr-button-secondary" href={item.href}>
-                      Resume {item.title} →
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {!allAttempts.length ? (
-            <section
-              className="progress-empty"
-              aria-labelledby="progress-empty-heading"
-            >
-              <h2 id="progress-empty-heading">Your next round starts here</h2>
-              <p>Finish a question set or case to save your result here.</p>
-              <div className="quick-launch">
-                <Link className="rr-button" href="/practice">
-                  Practice questions
-                </Link>
-                <Link className="rr-button-secondary" href="/rr">
-                  Choose a case
-                </Link>
-              </div>
-              {hasFocusedRecords() ? (
-                <>
-                  <button
-                    type="button"
-                    className="rr-button-secondary"
-                    onClick={exportProgress}
-                  >
-                    Export progress
-                  </button>
-                  {exportNotice ? <p role="status">{exportNotice}</p> : null}
-                </>
-              ) : null}
-            </section>
-          ) : (
+          {view === 'topics' && (
             <>
-              <section
-                className="progress-history"
-                aria-labelledby="progress-history-heading"
-              >
-                <div className="progress-section-heading">
-                  <div>
-                    <h2 id="progress-history-heading">Practice history</h2>
-                    <p>
-                      Review your results. Identical repeated sets are kept
-                      separate from new independent work above.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="rr-button-secondary"
-                    onClick={exportProgress}
-                  >
-                    Export progress
-                  </button>
-                </div>
-                <details className="progress-history-method">
-                  <summary>About this history</summary>
-                  <p>
-                    This browser caches the latest 200 attempts. Load earlier
-                    account history below to expand this view. Account-saved
-                    completed attempts are retained separately from that cache,
-                    and lifetime totals do not reset when old checkpoints leave
-                    the recent list. First recorded means the earliest
-                    comparable result loaded here, not your first exposure to
-                    the content. Repeated cases can become familiar. Scores
-                    across different cases, levels or modes are not combined
-                    into an average. Study activities appear under Continue
-                    learning while they are unfinished; they are not included in
-                    practice scores.
-                  </p>
-                </details>
-                {exportNotice && <p role="status">{exportNotice}</p>}
-                <div
-                  className="progress-filters"
-                  role="group"
-                  aria-label="Filter results"
-                >
-                  <label>
-                    Activity
-                    <select
-                      value={activity}
-                      onChange={(event) => {
-                        setActivity(event.target.value)
-                        setTopic('all')
-                      }}
-                    >
-                      <option value="all">All activities</option>
-                      {Object.entries(kinds).map(([key, label]) => (
-                        <option value={key} key={key}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Topic or case
-                    <select
-                      value={topic}
-                      onChange={(event) => setTopic(event.target.value)}
-                    >
-                      <option value="all">All topics and cases</option>
-                      {topics.map((item) => (
-                        <option value={item.key} key={item.key}>
-                          {item.title}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Reasoning level
-                    <select
-                      value={level}
-                      onChange={(event) => setLevel(event.target.value)}
-                    >
-                      <option value="all">All levels</option>
-                      {Object.entries(levels).map(([key, label]) => (
-                        <option value={key} key={key}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                <p aria-live="polite" className="progress-result-total">
-                  {filtered.length}{' '}
-                  {filtered.length === 1 ? 'result' : 'results'} in this view
-                </p>
-                {review.length > 0 && (
-                  <section
-                    className="progress-study"
-                    aria-labelledby="progress-study-heading"
-                  >
-                    <h3 id="progress-study-heading">
-                      Review from these results
-                    </h3>
-                    <p>
-                      Revisit the decision skills behind your missed answers.
-                    </p>
-                    <ul>
-                      {review.map((skill) => (
-                        <li key={skill.id}>
-                          <Link href={`/study?pillar=${skill.id}`}>
-                            {skill.title} →
-                          </Link>
-                          <span>
-                            {skill.missed}{' '}
-                            {skill.missed === 1 ? 'answer' : 'answers'} to
-                            revisit
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-                {tracked.length > 0 && (
-                  <div className="progress-results-grid">
-                    {tracked.map((attempt) => (
-                      <ResultCard
-                        key={attempt.id}
-                        attempt={attempt}
-                        attempts={allAttempts}
-                      />
-                    ))}
-                  </div>
-                )}
-                {saved.length > 0 && (
-                  <section
-                    className="progress-saved"
-                    aria-labelledby="progress-saved-heading"
-                  >
-                    <h3 id="progress-saved-heading">
-                      Earlier saved results · date unknown
-                    </h3>
-                    <p>
-                      These results were recovered from saved activities. Their
-                      completion time and attempt order were not recorded, so
-                      they are kept separate from comparisons.
-                    </p>
-                    <div className="progress-results-grid">
-                      {saved.map((attempt) => (
-                        <ResultCard
-                          key={attempt.id}
-                          attempt={attempt}
-                          attempts={allAttempts}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                )}
-                {!filtered.length && (
-                  <p className="progress-filter-empty">
-                    No results match these filters. Choose another activity or
-                    level.
-                  </p>
-                )}
-              </section>
+              <LearningEvidenceOverview
+                attempts={allAttempts}
+                showHeading={false}
+              />
               {sync.summary &&
                 sync.summary.attempts > allAttempts.length &&
                 !historyEnd && (
@@ -804,6 +354,243 @@ function ProgressWorkspace({ owner }: { owner: string | null }) {
                   </button>
                 )}
               {historyNotice && <p role="status">{historyNotice}</p>}
+            </>
+          )}
+          {view === 'review' && <ProgressReviewPlan />}
+          {view === 'history' && (
+            <>
+              <p className="progress-local-note">
+                {Math.max(trackedTotal, sync.summary?.attempts ?? 0)} completed
+                {Math.max(trackedTotal, sync.summary?.attempts ?? 0) === 1
+                  ? ' attempt'
+                  : ' attempts'}{' '}
+                · {snapshot.unfinished.length} saved{' '}
+                {snapshot.unfinished.length === 1 ? 'activity' : 'activities'}
+              </p>
+              {snapshot.unfinished.length > 0 && (
+                <section
+                  className="progress-resume"
+                  id="unfinished"
+                  aria-labelledby="progress-resume-heading"
+                >
+                  <h2 id="progress-resume-heading">Continue learning</h2>
+                  <ul>
+                    {snapshot.unfinished.map((item) => (
+                      <li key={item.id}>
+                        <div>
+                          <h3>{item.title}</h3>
+                          <p>
+                            {item.kind === 'rapid-round'
+                              ? item.detail.replace(
+                                  'Rapid Round',
+                                  'Patient encounter'
+                                )
+                              : item.detail}
+                          </p>
+                        </div>
+                        <Link className="rr-button-secondary" href={item.href}>
+                          Resume {item.title} →
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {!allAttempts.length ? (
+                <section
+                  className="progress-empty"
+                  aria-label="No completed results"
+                >
+                  <h2>No results yet</h2>
+                  <p>Complete a round or case to save your result here.</p>
+                  <div className="quick-launch">
+                    <Link className="rr-button" href="/practice">
+                      Practice questions
+                    </Link>
+                    <Link className="rr-button-secondary" href="/case-room">
+                      Choose a case
+                    </Link>
+                  </div>
+                </section>
+              ) : (
+                <>
+                  <section
+                    className="progress-history"
+                    aria-labelledby="progress-history-heading"
+                  >
+                    <div className="progress-section-heading">
+                      <div>
+                        <h2 id="progress-history-heading">Practice history</h2>
+                        <p>
+                          Review your results. Open Topics to explore your
+                          learning patterns.
+                        </p>
+                      </div>
+                    </div>
+                    <details className="progress-history-method">
+                      <summary>About this history</summary>
+                      <p>
+                        This browser caches the latest 200 attempts. Load
+                        earlier account history below to expand this view.
+                        Account-saved completed attempts are retained separately
+                        from that cache, and lifetime totals do not reset when
+                        old checkpoints leave the recent list. First recorded
+                        means the earliest comparable result loaded here, not
+                        your first exposure to the content. Repeated cases can
+                        become familiar. Scores across different cases, levels
+                        or modes are not combined into an average. Study
+                        activities appear under Continue learning while they are
+                        unfinished; they are not included in practice scores.
+                      </p>
+                    </details>
+                    <div
+                      className="progress-filters"
+                      role="group"
+                      aria-label="Filter results"
+                    >
+                      <label>
+                        Activity
+                        <select
+                          value={activity}
+                          onChange={(event) => {
+                            setActivity(event.target.value)
+                            setTopic('all')
+                          }}
+                        >
+                          <option value="all">All activities</option>
+                          {Object.entries(kinds).map(([key, label]) => (
+                            <option value={key} key={key}>
+                              {label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Topic or case
+                        <select
+                          value={topic}
+                          onChange={(event) => setTopic(event.target.value)}
+                        >
+                          <option value="all">All topics and cases</option>
+                          {topics.map((item) => (
+                            <option value={item.key} key={item.key}>
+                              {item.title}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Reasoning level
+                        <select
+                          value={level}
+                          onChange={(event) => setLevel(event.target.value)}
+                        >
+                          <option value="all">All levels</option>
+                          {Object.entries(levels).map(([key, label]) => (
+                            <option value={key} key={key}>
+                              {label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                    <p aria-live="polite" className="progress-result-total">
+                      {filtered.length}{' '}
+                      {filtered.length === 1 ? 'result' : 'results'} in this
+                      view
+                    </p>
+                    {review.length > 0 && (
+                      <section
+                        className="progress-study"
+                        aria-labelledby="progress-study-heading"
+                      >
+                        <h3 id="progress-study-heading">
+                          Review from these results
+                        </h3>
+                        <p>
+                          Revisit the decision skills behind your missed
+                          answers.
+                        </p>
+                        <ul>
+                          {review.map((skill) => (
+                            <li key={skill.id}>
+                              <Link href={`/study?pillar=${skill.id}`}>
+                                {skill.title} →
+                              </Link>
+                              <span>
+                                {skill.missed}{' '}
+                                {skill.missed === 1 ? 'answer' : 'answers'} to
+                                revisit
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    )}
+                    {tracked.length > 0 && (
+                      <div className="progress-results-grid">
+                        {tracked.map((attempt) => (
+                          <ResultCard
+                            key={attempt.id}
+                            attempt={attempt}
+                            attempts={allAttempts}
+                          />
+                        ))}
+                      </div>
+                    )}
+                    {saved.length > 0 && (
+                      <section
+                        className="progress-saved"
+                        aria-labelledby="progress-saved-heading"
+                      >
+                        <h3 id="progress-saved-heading">
+                          Earlier saved results · date unknown
+                        </h3>
+                        <p>
+                          These results were recovered from saved activities.
+                          Their completion time and attempt order were not
+                          recorded, so they are kept separate from comparisons.
+                        </p>
+                        <div className="progress-results-grid">
+                          {saved.map((attempt) => (
+                            <ResultCard
+                              key={attempt.id}
+                              attempt={attempt}
+                              attempts={allAttempts}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    )}
+                    {!filtered.length && (
+                      <p className="progress-filter-empty">
+                        No results match these filters. Choose another activity
+                        or level.
+                      </p>
+                    )}
+                  </section>
+                  {sync.summary &&
+                    sync.summary.attempts > allAttempts.length &&
+                    !historyEnd && (
+                      <button
+                        className="rr-button-secondary"
+                        disabled={historyBusy}
+                        onClick={() => void loadEarlier()}
+                      >
+                        {historyBusy
+                          ? 'Loading earlier attempts…'
+                          : 'Load earlier account history'}
+                      </button>
+                    )}
+                  {historyNotice && <p role="status">{historyNotice}</p>}
+                </>
+              )}
+              {legacy && (
+                <details className="progress-history-method">
+                  <summary>Patient encounters</summary>
+                  <RapidRoundProgress />
+                </details>
+              )}
             </>
           )}
         </>

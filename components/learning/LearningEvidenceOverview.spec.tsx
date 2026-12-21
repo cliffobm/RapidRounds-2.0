@@ -10,11 +10,11 @@ beforeEach(() => {
   localStorage.clear()
   setLearnerScope(null)
 })
-describe('recorded practice patterns', () => {
+describe('topics and skills', () => {
   it('keeps old summaries useful without inventing trends or competency grades', () => {
     render(<LearningEvidenceOverview attempts={[]} />)
     expect(
-      screen.getByRole('heading', { name: 'Recorded practice patterns' })
+      screen.getByRole('heading', { name: 'Topics & skills' })
     ).toBeInTheDocument()
     expect(
       screen.getByText(/Older summary scores stay in your history/)
@@ -23,26 +23,29 @@ describe('recorded practice patterns', () => {
       screen.queryByText('Improving', { exact: true })
     ).not.toBeInTheDocument()
     expect(
-      screen.getByRole('link', {
+      screen.queryByRole('link', {
         name: 'Review opioids, sedation and breathing →',
       })
-    ).toHaveAttribute('href', '/review/medication-safety')
+    ).not.toBeInTheDocument()
   })
-  it('offers a saved-review continuation instead of repeatedly recommending the pack', () => {
+  it('keeps saved guided reviews separate from independent topic evidence and the review plan', () => {
     expect(saveRemediationSession(newRemediationSession())).toBe(true)
     render(<LearningEvidenceOverview attempts={[]} />)
     expect(
-      screen.getByRole('link', { name: 'Continue review →' })
-    ).toHaveAttribute('href', '/review/medication-safety')
+      screen.queryByRole('link', { name: 'Continue review →' })
+    ).not.toBeInTheDocument()
     expect(screen.queryByText('RECOMMENDED REVIEW')).not.toBeInTheDocument()
     expect(
       screen.queryByText('Want a focused refresher?')
     ).not.toBeInTheDocument()
     expect(
-      screen.getByText(/Check the saving status above before leaving/)
+      screen.getByText(/Older summary scores stay in your history/)
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/Guided results and later rechecks stay separate from first-recorded independent practice patterns/)
-    ).toBeInTheDocument()
+      screen.queryByText('Improving', { exact: true })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Focused review' })
+    ).not.toBeInTheDocument()
   })
 })

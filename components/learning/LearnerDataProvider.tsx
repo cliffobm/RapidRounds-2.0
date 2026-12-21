@@ -779,64 +779,96 @@ export default function LearnerDataProvider({
     </LearnerContext.Provider>
   )
 }
-export function LearningSyncStatus({ reviewOnly = false }: { reviewOnly?: boolean } = {}) {
+export function LearningSyncStatus({
+  reviewOnly = false,
+  compact = false,
+}: { reviewOnly?: boolean; compact?: boolean } = {}) {
   const sync = useLearningSync()
   const state = reviewOnly ? sync.reviewState : sync.state
   return (
     <div className="learning-sync">
       <span aria-live="polite">
-        {
+        {compact && state === 'device' && sync.notice ? 'Saved on this device only' : compact && state === 'saved' && (sync.notice || sync.reviewNotice) ? 'Some learning records need attention' :
           {
-            device: reviewOnly ? 'Review saved on this device' : 'Device progress',
+            device: reviewOnly
+              ? 'Review saved on this device'
+              : 'Device progress',
             loading: 'Loading account progress…',
             saving: 'Saving to your account…',
             saved: 'Progress saved to your account',
             offline: 'Account sync unavailable · changes kept on this device',
             conflict: 'Choose which saved work to continue',
-          }[state]
-        }
+          }[state]}
       </span>
-      {(state === 'offline' ||
-        (state === 'device' && !!sync.notice)) && (
-        <button className="text-link" onClick={sync.retry}>
-          {state === 'device'
-            ? 'Check account saving'
-            : 'Retry account saving'}
-        </button>
+      {compact &&
+        (state === 'offline' ||
+          state === 'conflict' ||
+          !!sync.notice ||
+          !!sync.reviewNotice) && (
+          <Link className="text-link" href="/settings/data">
+            Review saving options
+          </Link>
+        )}
+      {!compact && (
+        <>
+          {(state === 'offline' || (state === 'device' && !!sync.notice)) && (
+            <button className="text-link" onClick={sync.retry}>
+              {state === 'device'
+                ? 'Check account saving'
+                : 'Retry account saving'}
+            </button>
+          )}
+          {sync.notice && <p>{sync.notice}</p>}
+          {sync.state === 'conflict' &&
+            !sync.conflicts.length &&
+            !sync.reviewConflicts.length && (
+              <Link className="text-link" href="/settings/data">
+                Export saved and pending activity copies
+              </Link>
+            )}
+          {sync.reviewNotice && <p>{sync.reviewNotice}</p>}
+          {sync.reviewConflicts.map((conflict) => (
+            <div key={conflict.packId} className="learning-conflict">
+              <p>
+                {conflict.title} has different committed answers on this device
+                and in your account. Your device copy is preserved. Continuing
+                the account review also saves this copy in its archive when
+                space is available.
+              </p>
+              <button
+                className="rr-button-secondary"
+                onClick={() => sync.continueAccountReview(conflict.packId)}
+              >
+                Keep device copy and continue account review
+              </button>
+              <Link className="text-link" href="/settings/data">
+                Export both copies from Your data
+              </Link>
+            </div>
+          ))}
+          {sync.conflicts.map((record) => (
+            <div key={record.key} className="learning-conflict">
+              <p>
+                Choose which checkpoint to continue for{' '}
+                {checkpointLabel(record.key)}. Completed attempts already
+                recorded in your account are kept.
+              </p>
+              <button
+                className="rr-button-secondary"
+                onClick={() => sync.resolve(record.key, 'account')}
+              >
+                Use account checkpoint
+              </button>
+              <button
+                className="text-link"
+                onClick={() => sync.resolve(record.key, 'device')}
+              >
+                Keep this device checkpoint
+              </button>
+            </div>
+          ))}
+        </>
       )}
-      {sync.notice && <p>{sync.notice}</p>}
-      {sync.state === 'conflict' && !sync.conflicts.length && !sync.reviewConflicts.length && <Link className="text-link" href="/progress">Export saved and pending activity copies</Link>}
-      {sync.reviewNotice && <p>{sync.reviewNotice}</p>}
-      {sync.reviewConflicts.map((conflict) => (
-        <div key={conflict.packId} className="learning-conflict">
-          <p>{conflict.title} has different committed answers on this device and in your account. Your device copy is preserved. Continuing the account review also saves this copy in its archive when space is available.</p>
-          <button className="rr-button-secondary" onClick={() => sync.continueAccountReview(conflict.packId)}>
-            Keep device copy and continue account review
-          </button>
-          <Link className="text-link" href="/progress">Export both copies from Progress</Link>
-        </div>
-      ))}
-      {sync.conflicts.map((record) => (
-        <div key={record.key} className="learning-conflict">
-          <p>
-            Choose which checkpoint to continue for{' '}
-            {checkpointLabel(record.key)}. Completed attempts already recorded
-            in your account are kept.
-          </p>
-          <button
-            className="rr-button-secondary"
-            onClick={() => sync.resolve(record.key, 'account')}
-          >
-            Use account checkpoint
-          </button>
-          <button
-            className="text-link"
-            onClick={() => sync.resolve(record.key, 'device')}
-          >
-            Keep this device checkpoint
-          </button>
-        </div>
-      ))}
     </div>
   )
 }

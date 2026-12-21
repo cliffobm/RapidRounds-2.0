@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import FocusedReviewOverview from './FocusedReviewOverview'
 import type { AttemptRecord } from '@/lib/learning/attempt-history'
 import {
   learningEvidence,
@@ -16,30 +15,38 @@ const credit = (value: number) => Number(value.toFixed(1))
 
 export default function LearningEvidenceOverview({
   attempts,
+  showHeading = true,
 }: {
   attempts: AttemptRecord[]
+  showHeading?: boolean
 }) {
   const topics = learningEvidence(attempts)
 
   return (
     <section
       className="learning-evidence"
-      aria-labelledby="learning-pattern-heading"
+      aria-labelledby={showHeading ? 'learning-pattern-heading' : undefined}
+      aria-label={showHeading ? undefined : 'Topic practice patterns'}
     >
-      <div className="progress-section-heading">
-        <div>
-          <h2 id="learning-pattern-heading">Recorded practice patterns</h2>
-          <p>
-            See what your recorded practice shows and choose your next step.
-          </p>
+      {showHeading && (
+        <div className="progress-section-heading">
+          <div>
+            <h2 id="learning-pattern-heading">Topics &amp; skills</h2>
+            <p>
+              See what your recorded practice shows and choose your next step.
+            </p>
+          </div>
         </div>
-      </div>
-      <FocusedReviewOverview attempts={attempts} />
+      )}
 
       {topics.length ? (
         <div className="learning-evidence-grid">
           {topics.map((topic) => (
-            <div className="learning-topic" key={topic.topicId}>
+            <div
+              className="learning-topic"
+              key={topic.topicId}
+              id={`progress-topic-${topic.topicId}`}
+            >
               <div className="learning-topic-heading">
                 <h3>{topic.title}</h3>
                 <span

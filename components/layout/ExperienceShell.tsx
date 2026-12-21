@@ -115,7 +115,7 @@ function HeaderActions() {
           href="/settings"
           className="rr-header-menu-item"
           aria-current={
-            mounted && pathname === '/settings' ? 'page' : undefined
+            mounted && pathname?.startsWith('/settings') ? 'page' : undefined
           }
         >
           <Settings size={20} aria-hidden="true" />

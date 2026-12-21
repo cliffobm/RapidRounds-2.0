@@ -108,16 +108,16 @@ for (const story of rapidRounds) {
         })
       ).toHaveCount(1)
     }
-    await page.goto('/progress')
+    await page.goto('/progress/history')
     await expect(
       page.locator('.progress-result').filter({ hasText: story.title })
     ).toHaveCount(1)
-    // The older round-path panel is now optional, below recorded practice
-    // patterns. Learners open it deliberately to inspect scenario coverage.
+    // Earlier patient encounters retain their own history panel, separate
+    // from the current mixed-question Rapid Rounds.
     await expect(
       page.getByText('1 of 10 scenario families explored')
     ).not.toBeVisible()
-    await page.getByText('Rapid Round activity', { exact: true }).click()
+    await page.getByText('Patient encounters', { exact: true }).click()
     await expect(
       page.getByText('1 of 10 scenario families explored')
     ).toBeVisible()

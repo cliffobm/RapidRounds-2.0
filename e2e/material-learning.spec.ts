@@ -138,7 +138,7 @@ test('all clinical lessons preserve drafts, score actual checks and appear in Pr
       `/practice?collection=${topic.practiceCollectionId}`
     )
   }
-  await page.goto('/progress')
+  await page.goto('/progress/history')
   await expect(page.locator('.progress-result')).toHaveCount(
     materialStudyTopics.length
   )

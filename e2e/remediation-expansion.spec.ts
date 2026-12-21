@@ -31,7 +31,7 @@ for (const packId of [
       },
       { key, raw }
     )
-    await page.goto('/progress')
+    await page.goto('/practice/review')
     const card = page.getByRole('region', { name: pack.title, exact: true })
     await expect(card.getByText('Saved version needs updating')).toBeVisible()
     await card
@@ -78,11 +78,14 @@ for (const packId of [
       .getByRole('button', { name: 'Submit answer', exact: true })
       .click()
     await page.getByRole('link', { name: '← Progress', exact: true }).click()
+    await expect(page).toHaveURL(/\/progress$/)
+    await page.goto('/practice/review')
     await expect(
       page
         .getByRole('region', { name: pack.title, exact: true })
         .getByText('1 of 9 decisions completed.', { exact: true })
     ).toBeVisible()
+    await page.goto('/settings/data')
     const downloaded = page.waitForEvent('download')
     await page
       .getByRole('button', { name: 'Export progress', exact: true })
@@ -103,7 +106,7 @@ for (const packId of [
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/progress')
+    await page.goto('/practice/review')
     await page
       .getByRole('link', {
         name:
@@ -156,6 +159,8 @@ for (const packId of [
       animations: 'disabled',
     })
     await page.getByRole('link', { name: '← Progress', exact: true }).click()
+    await expect(page).toHaveURL(/\/progress$/)
+    await page.goto('/practice/review')
     const card = page.getByRole('region', { name: pack.title, exact: true })
     await expect(
       card.getByText('1 of 9 decisions completed.', { exact: true })
@@ -197,7 +202,7 @@ for (const packId of [
       })
     ).toBeVisible()
     await expect(page.getByRole('radio')).toHaveCount(0)
-    await page.goto('/progress')
+    await page.goto('/practice/review')
     await expect(
       page
         .getByRole('region', { name: pack.title, exact: true })
@@ -257,7 +262,7 @@ for (const packId of [
         : '/evolving/case-room-respiratory-change?afterReview=cardiorespiratory-deterioration'
     )
     await expect(page.getByText(/does not establish mastery/)).toBeVisible()
-    await page.goto('/progress')
+    await page.goto('/practice/review')
     await expect(
       page
         .getByRole('region', { name: pack.title, exact: true })

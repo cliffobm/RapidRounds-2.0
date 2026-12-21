@@ -113,7 +113,7 @@ describe('owner-bound progress exports', () => {
       value: vi.fn(),
     })
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-    render(<ProgressExperience />)
+    render(<ProgressExperience view="data" />)
     fireEvent.click(screen.getByRole('button', { name: 'Export progress' }))
     await waitFor(() => expect(blob).toBeDefined())
     const text = await new Promise<string>((resolve) => {
@@ -160,7 +160,7 @@ describe('owner-bound progress exports', () => {
       const click = vi
         .spyOn(HTMLAnchorElement.prototype, 'click')
         .mockImplementation(() => {})
-      render(<ProgressExperience />)
+      render(<ProgressExperience view="data" />)
       fireEvent.click(screen.getByRole('button', { name: 'Export progress' }))
       state.user = owner ? { id: owner } : null
       setLearnerScope(owner)
@@ -192,7 +192,7 @@ describe('owner-bound progress exports', () => {
     const click = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(() => {})
-    render(<ProgressExperience />)
+    render(<ProgressExperience view="data" />)
     fireEvent.click(screen.getByRole('button', { name: 'Export progress' }))
     state.user = null
     await act(async () =>
@@ -223,7 +223,7 @@ describe('owner-bound progress exports', () => {
       value: vi.fn((value: Blob) => { blob = value; return 'blob:offline-progress' }) })
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() })
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-    render(<ProgressExperience />)
+    render(<ProgressExperience view="data" />)
     fireEvent.click(screen.getByRole('button', { name: 'Export progress' }))
     await waitFor(() => expect(blob).toBeDefined())
     const raw = await new Promise<string>((resolve) => {

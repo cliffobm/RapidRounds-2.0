@@ -174,7 +174,7 @@ test('guided questions provide immediate feedback and preserve first and repeat 
     page.getByRole('region', { name: 'Practice result' })
   ).toContainText('4 of 5 questions correct')
   const firstId = (await currentSession(page)).id
-  await page.goto('/progress')
+  await page.goto('/progress/history')
   await expect(
     page.getByRole('heading', { name: 'Practice history', exact: true })
   ).toBeVisible()
@@ -202,7 +202,7 @@ test('guided questions provide immediate feedback and preserve first and repeat 
     .poll(async () => (await currentSession(page))?.id)
     .not.toBe(firstId)
   await completeGuided(page)
-  await page.goto('/progress')
+  await page.goto('/progress/history')
   await expect(page.locator('.progress-result')).toHaveCount(2)
   await expect(
     page.locator('.progress-result').filter({ hasText: 'Repeat practice' })
@@ -260,7 +260,7 @@ for (const count of [5, 10] as const) {
     await expect(
       page.getByText(`Question 2 of ${count}`, { exact: true })
     ).toBeVisible()
-    await page.goto('/progress')
+    await page.goto('/progress/history')
     await expect(
       page.getByText(`Knowledge check · Question 2 of ${count}`, {
         exact: true,
@@ -300,7 +300,7 @@ for (const count of [5, 10] as const) {
     await expect(
       page.getByRole('heading', { name: 'Correct answer', exact: true })
     ).toBeVisible()
-    await page.goto('/progress')
+    await page.goto('/progress/history')
     await expect(page.locator('.progress-result')).toHaveCount(1)
     await expect(page.locator('.progress-result')).toContainText(
       'Knowledge check'
@@ -351,7 +351,7 @@ test('unfinished study restores lessons and submitted feedback through Home and 
     })
     .check()
   await page.getByRole('button', { name: 'Check answer', exact: true }).click()
-  await page.goto('/progress')
+  await page.goto('/progress/history')
   await expect(
     page.getByText('Application knowledge check', { exact: true })
   ).toBeVisible()
@@ -373,7 +373,7 @@ test('unfinished study restores lessons and submitted feedback through Home and 
   await expect(
     page.getByRole('heading', { name: 'You closed the loop.', exact: true })
   ).toBeVisible()
-  await page.goto('/progress')
+  await page.goto('/progress/history')
   await expect(
     page.getByRole('link', { name: `Resume ${unit.title} →`, exact: true })
   ).toHaveCount(0)
