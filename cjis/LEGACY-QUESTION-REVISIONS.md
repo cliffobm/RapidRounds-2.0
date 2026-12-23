@@ -40,7 +40,7 @@ The existing advanced item about recurrent symptoms now identifies the suspected
 
 The previously published 340-item library is frozen as `archives/practice-2026-12-21.json` (`practice-1:3e2b6b53`). Its 320-item predecessor continues to resolve from that frozen snapshot. Earlier saved work uses its original definitions and answer keys. A narrow display clarification explains the old infusion phrase without adding a drug identity to historical content or regrading it.
 
-Fresh `/quiz?bank=…` links open the current reviewed collection. A valid saved original quiz resumes its original edition with an explicit option to use updated questions; choosing that option preserves the original checkpoint. Malformed saved work remains available for recovery rather than being overwritten. Edition selection respects the signed-in learner's storage scope.
+Fresh `/quiz?bank=…` links open the current reviewed collection. A valid saved original quiz resumes its original edition with an explicit option to use updated questions; choosing that option preserves the original checkpoint. Malformed saved work remains available for recovery rather than being overwritten. Edition selection respects the signed-in learner's storage scope. Starting from the original `/quiz` entry loads the persisted session at its canonical `/practice` URL. This full-page handoff avoids leaving a new question on an old quiz address if a client-side route transition does not commit; failed saves continue in place.
 
 ## Clearer results
 

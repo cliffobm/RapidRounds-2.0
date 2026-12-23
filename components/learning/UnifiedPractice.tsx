@@ -238,7 +238,14 @@ export default function UnifiedPractice({
         ? ''
         : 'Progress could not be saved. Keep this page open to continue.'
     )
-    if (persisted) router.replace(practiceSessionHref(next), { scroll: false })
+    if (persisted) {
+      const href = practiceSessionHref(next)
+      // The original quiz entry is a different route. Load the stored session
+      // at its canonical address rather than leaving a question on /quiz when
+      // a client transition does not commit.
+      if (window.location.pathname === '/quiz') window.location.replace(href)
+      else router.replace(href, { scroll: false })
+    }
   }
   const submit = () => {
     if (!session || !session.selected || answer) return

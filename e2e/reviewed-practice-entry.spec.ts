@@ -40,6 +40,9 @@ test('fresh bank links open reviewed topic practice and preserve modern answers 
   await expect(
     page.getByRole('complementary', { name: 'Saved question edition' })
   ).toHaveCount(0)
+  // A document-only marker distinguishes a real saved-session handoff from
+  // an optimistic question that leaves the original quiz document in place.
+  await page.evaluate(() => Reflect.set(window, '__rrEntryDocumentProbe', true))
   await page
     .getByRole('button', {
       name: 'Start 5-question guided practice',
@@ -47,6 +50,9 @@ test('fresh bank links open reviewed topic practice and preserve modern answers 
     })
     .click()
   await expect(page).toHaveURL(/\/practice\?session=/)
+  expect(
+    await page.evaluate(() => Reflect.has(window, '__rrEntryDocumentProbe'))
+  ).toBe(false)
   const session = await currentPractice(page)
   expect(session.collectionId).toBe('acute_mi')
   expect(session.revision).toBe(PRACTICE_LIBRARY_REVISION)
