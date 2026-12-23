@@ -281,6 +281,7 @@ test('phone learner follows case feedback through saved focused review, delayed 
     await first.page.reload()
     await finishIndependentCase(first.page, firstVariant, 1)
     await expect(first.page.getByRole('heading', { name: 'Your next learning step', exact: true })).toBeVisible()
+    await first.page.getByText('More learning options', { exact: true }).click()
     await expect(first.page.getByRole('link', { name: `Decision 1: ${pillars.find((pillar) => pillar.id === missed.skill)!.title}`, exact: true })).toBeVisible()
     await phoneFits(first.page)
     await expect.poll(() => server.attempts.size).toBe(1)
