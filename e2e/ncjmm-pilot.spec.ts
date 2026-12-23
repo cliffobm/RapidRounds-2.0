@@ -186,6 +186,7 @@ for (const story of clinicalCases)
           await page.evaluate((key) => localStorage.getItem(key), historyKey)
         )
       ).toHaveLength(1)
+      await page.getByText('More learning options', { exact: true }).click()
       await expect(
         page.getByRole('link', { name: 'Practice this topic →', exact: true })
       ).toHaveAttribute(
@@ -256,6 +257,7 @@ test('guided feedback survives reload and the next case version starts a separat
   await expect(
     page.getByRole('heading', { name: '100% · Case score', exact: true })
   ).toBeVisible()
+  await page.getByText('More learning options', { exact: true }).click()
   await page
     .getByRole('button', { name: 'Try the other case version', exact: true })
     .click()

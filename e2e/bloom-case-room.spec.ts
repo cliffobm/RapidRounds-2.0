@@ -205,11 +205,15 @@ for (const [storyIndex, story] of caseRoomCases.entries())
           exact: true,
         })
       ).toBeVisible()
+      await page.getByText('Score details', { exact: true }).click()
       await expect(
-        page.getByText('Each decision counts equally.', { exact: false })
+        page.getByText(
+          'Each decision is worth one point. Multi-part answers can earn partial credit.',
+          { exact: true }
+        )
       ).toBeVisible()
       await page
-        .getByText('View your thinking progression', { exact: true })
+        .getByText('Skills & thinking progression', { exact: true })
         .click()
       const stages = page.getByRole('list', {
         name: 'Bloom learning progression',
@@ -261,6 +265,7 @@ for (const [storyIndex, story] of caseRoomCases.entries())
           page.getByText(clinicalText(last.reasoning ?? ''), { exact: true })
         ).toBeVisible()
       }
+      await page.getByText('More learning options', { exact: true }).click()
       await expect(
         page.getByRole('link', { name: /^Practice this topic/ })
       ).toHaveAttribute(
@@ -557,7 +562,10 @@ test('A high overall score still calls out an incompatible constructed plan', as
       exact: true,
     })
     .click()
-  await page.locator(`#case-decision-${planIndex + 1} > summary`).click()
+  await expect(page.locator(`#case-decision-${planIndex + 1}`)).toHaveAttribute(
+    'open',
+    ''
+  )
   await expect(
     page.getByText('Plan needs revision', { exact: true })
   ).toBeVisible()

@@ -38,7 +38,18 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
       expect(
         getPracticeQuestion(original.id, DECEMBER_PRACTICE_LIBRARY_REVISION)
       ).toEqual(original)
-      expect(getPracticeQuestion(original.id)).toEqual(original)
+      const current = getPracticeQuestion(original.id)!
+      if (
+        original.id ===
+        'v2-ac-anaphylaxis-mods-trauma-sedation-advanced-recurrent-airway-symptoms-after-apparent-recovery'
+      ) {
+        expect(current.revision).toBe('2.0:2026-12-22.1')
+        expect(current).not.toEqual(original)
+        expect(current.context).toContain(
+          'The antibiotic was stopped and has not been restarted'
+        )
+        expect(current.correct).toEqual(original.correct)
+      } else expect(current).toEqual(original)
     }
     const originals = publishedDecember.filter(
       (q) => q.collectionId === 'neuro_template' && q.level === 'advanced'
@@ -82,7 +93,7 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
         examples.some((example) => example.id === q.id)
       )
     )
-    expect(result.canonical).toHaveLength(340)
+    expect(result.canonical).toHaveLength(350)
     expect(qualityCollections).toHaveLength(20)
     expect(
       result.audits.every(
@@ -99,14 +110,14 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
     }
     expect(
       new Set(qualityDrafts.map((q) => `${q.scenario}|${q.question}`)).size
-    ).toBe(340)
+    ).toBe(350)
     expect(
       new Set(
         qualityDrafts.map((q) =>
           JSON.stringify(q.options.map((o) => o.text).sort())
         )
       ).size
-    ).toBe(340)
+    ).toBe(350)
   })
   it('holds flagged wording out of the curated learner bank without automatically changing its reasoning level', () => {
     const draft = qualityDrafts[0]!
@@ -196,7 +207,7 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
       answered: 5,
       revision: PREVIOUS_PRACTICE_LIBRARY_REVISION,
     })
-    expect(practiceLibrary).toHaveLength(340)
+    expect(practiceLibrary).toHaveLength(350)
     expect(practiceLibrary.every((q) => !ids.includes(q.id))).toBe(true)
   })
 })

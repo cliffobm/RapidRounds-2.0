@@ -13,6 +13,7 @@ import { materialCollections, materialQuestions } from './material-questions'
 import generatedQualityQuestions from './quality-practice.generated.json'
 import novemberQualityQuestions from './archives/practice-2026-11-02.json'
 import decemberQualityQuestions from './archives/practice-2026-12-06.json'
+import december21QualityQuestions from './archives/practice-2026-12-21.json'
 
 export type PracticeLevel = ReasoningLevel | 'unclassified'
 export type UnifiedPracticeQuestion = EvolvingQuestion & {
@@ -128,11 +129,11 @@ const decemberQuestionsById = new Map(
   decemberLibraryQuestions.map((q) => [q.id, q])
 )
 
-// The published 320 definitions remain an exact, hash-checked prefix. New
-// content is appended, so restoring that revision adds no duplicate JSON bank.
-// Archive these definitions before any future edit to a published prefix item.
+// The published 320-item revision is a prefix of the frozen 340-item snapshot,
+// never a prefix of today's edited/generated bank. Both older revisions must
+// keep their original wording and answer keys after a current item is revised.
 export const NCJMM_PRACTICE_LIBRARY_REVISION = 'practice-1:73e13ea1'
-const ncjmmLibraryQuestions = generatedQualityQuestions.slice(
+const ncjmmLibraryQuestions = december21QualityQuestions.slice(
   0,
   320
 ) as UnifiedPracticeQuestion[]
@@ -140,6 +141,16 @@ const ncjmmLibraryUnchanged =
   `practice-1:${contentRevision(ncjmmLibraryQuestions)}` ===
   NCJMM_PRACTICE_LIBRARY_REVISION
 const ncjmmQuestionsById = new Map(ncjmmLibraryQuestions.map((q) => [q.id, q]))
+
+export const DECEMBER_21_PRACTICE_LIBRARY_REVISION = 'practice-1:3e2b6b53'
+const december21LibraryQuestions =
+  december21QualityQuestions as UnifiedPracticeQuestion[]
+const december21LibraryUnchanged =
+  `practice-1:${contentRevision(december21LibraryQuestions)}` ===
+  DECEMBER_21_PRACTICE_LIBRARY_REVISION
+const december21QuestionsById = new Map(
+  december21LibraryQuestions.map((question) => [question.id, question])
+)
 
 export const qualityPracticeQuestions =
   generatedQualityQuestions as UnifiedPracticeQuestion[]
@@ -186,6 +197,11 @@ export function getPracticeQuestion(
   revision = PRACTICE_LIBRARY_REVISION
 ) {
   if (revision === PRACTICE_LIBRARY_REVISION) return questionsById.get(id)
+  if (
+    revision === DECEMBER_21_PRACTICE_LIBRARY_REVISION &&
+    december21LibraryUnchanged
+  )
+    return december21QuestionsById.get(id)
   if (revision === NCJMM_PRACTICE_LIBRARY_REVISION && ncjmmLibraryUnchanged)
     return ncjmmQuestionsById.get(id)
   if (

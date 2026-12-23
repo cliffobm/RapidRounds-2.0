@@ -6,60 +6,52 @@ import {
 import { summarizePractice } from '@/lib/learning/practice-result'
 import { getPracticeExplanation } from '@/lib/learning/practice-explanations'
 import InlineReferenceText from './InlineReferenceText'
+import LearningResultSummary from './LearningResultSummary'
 
 export function PracticeScore({
   result,
   noun = 'decisions',
   label = 'PRACTICE SCORE',
+  mode,
 }: {
   result: ReturnType<typeof summarizePractice>
   noun?: 'decisions' | 'questions'
   label?: string
+  mode?: string
 }) {
   return (
-    <section className="practice-score" aria-label="Practice result">
-      <div className="practice-score-main">
-        <p className="eyebrow">{clinicalText(label ?? '')}</p>
-        <strong className="practice-score-value">
-          {result.percentage === null
-            ? 'No scored decisions'
-            : `${result.percentage}%`}
-        </strong>
-        <p>
+    <LearningResultSummary
+      className="practice-score"
+      percentage={result.percentage}
+      label={clinicalText(label)}
+      {...(mode ? { mode } : {})}
+      detail={
+        <>
           {result.correct} of {result.answered} {noun} correct
-        </p>
-      </div>
-      <dl className="practice-score-counts">
-        <div>
-          <dt>Correct</dt>
-          <dd>{result.correct}</dd>
-        </div>
-        <div>
-          <dt>Incorrect</dt>
-          <dd>{result.incorrect}</dd>
-        </div>
-        <div>
-          <dt>Not answered</dt>
-          <dd>{result.unanswered}</dd>
-        </div>
-      </dl>
+        </>
+      }
+      stats={[
+        { label: 'Correct', value: result.correct },
+        { label: 'Incorrect', value: result.incorrect },
+        { label: 'Not answered', value: result.unanswered },
+      ]}
+    >
       {result.assisted > 0 && (
         <p>Reference support used: {result.assisted}. No points deducted.</p>
       )}
       <details className="score-method">
-        <summary>How your score is calculated</summary>
+        <summary>Score details</summary>
         <p>
-          Correct answers divided by answered {noun}, rounded to the nearest
-          percent. Each decision earns one point when all required responses are
-          correct. Unanswered handoff decisions are excluded. Reasoning notes
-          and confidence are not graded.
+          Correct answers ÷ answered {noun}, rounded. Each decision earns one
+          point when all required responses are correct. Unanswered handoff
+          decisions are excluded. Notes and confidence are not graded.
         </p>
         <p>
           This score describes this practice attempt; it does not establish
           clinical competence.
         </p>
       </details>
-    </section>
+    </LearningResultSummary>
   )
 }
 

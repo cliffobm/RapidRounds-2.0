@@ -4,6 +4,7 @@ import {
   practiceLibrary,
   getPracticeQuestion,
   NOVEMBER_PRACTICE_LIBRARY_REVISION,
+  PRACTICE_LIBRARY_REVISION,
 } from '../lib/learning/practice-library'
 import {
   createPracticeSession,
@@ -21,8 +22,21 @@ function marleySession(historical = false) {
     mode: 'guided',
     count: 5,
   })!
-  session.ids = [question.id, ...session.ids.filter((id) => id !== question.id)]
-  if (historical) session.revision = NOVEMBER_PRACTICE_LIBRARY_REVISION
+  session.revision = historical
+    ? NOVEMBER_PRACTICE_LIBRARY_REVISION
+    : PRACTICE_LIBRARY_REVISION
+  const otherIds = practiceLibrary
+    .filter(
+      (item) =>
+        item.id !== question.id &&
+        item.collectionId === question.collectionId &&
+        item.level === 'challenge' &&
+        getPracticeQuestion(item.id, session.revision)
+    )
+    .map((item) => item.id)
+  expect(otherIds.length).toBeGreaterThanOrEqual(4)
+  // Always five valid items, including for editions predating later additions.
+  session.ids = [question.id, ...otherIds.slice(0, 4)]
   return {
     session,
     question: getPracticeQuestion(question.id, session.revision)!,

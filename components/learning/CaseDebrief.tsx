@@ -12,6 +12,8 @@ import { summarizePractice } from '@/lib/learning/practice-result'
 import { pillars } from '@/lib/learning/pillars'
 import { PracticeScore, QuestionExplanation } from './PracticeFeedback'
 import ItemFeedback from './ItemFeedback'
+import { ResultNextStep } from './LearningResultSummary'
+import resultStyles from './LearningResultSummary.module.css'
 
 export default function CaseDebrief({
   story,
@@ -53,44 +55,70 @@ export default function CaseDebrief({
     <div className="case-debrief">
       <p className="eyebrow">CASE COMPLETE · {session.level}</p>
       <h2>Your case results</h2>
-      <PracticeScore result={result} />
-      <section className="debrief-next" aria-labelledby="review-next-title">
-        <h3 id="review-next-title">
-          {missed.length ? 'Review next' : 'Your next challenge'}
-        </h3>
+      <PracticeScore result={result} label="Case score" />
+      <div className={resultStyles.reviewToolbar}>
         {missed.length ? (
-          <>
-            <p>Focus your next practice on:</p>
+          <button
+            className="rr-button-secondary"
+            onClick={() => {
+              setFilter('review')
+              reviewHeading.current?.focus()
+            }}
+          >
+            Review incorrect decisions
+          </button>
+        ) : (
+          <a
+            className="rr-button-secondary"
+            href="#case-debrief-review"
+            onClick={() => reviewHeading.current?.focus()}
+          >
+            Review answers & rationales →
+          </a>
+        )}
+      </div>
+      <ResultNextStep
+        title="Your next step"
+        description={
+          missed[0]
+            ? clinicalText(missed[0].skill.title)
+            : result.answered
+              ? 'Apply the reasoning to a new case.'
+              : 'Start a fresh practice set.'
+        }
+        href={
+          missed[0]
+            ? `/practice?skill=${missed[0].skill.id}&mode=guided`
+            : result.answered
+              ? '/case-room'
+              : '/practice?mode=guided&count=5'
+        }
+        actionLabel={
+          missed[0]
+            ? 'Practice this skill →'
+            : result.answered
+              ? 'Choose another case →'
+              : 'Start practice →'
+        }
+      >
+        {missed.length > 0 && (
+          <details className={resultStyles.moreOptions}>
+            <summary>Study these decisions</summary>
             <ul>
               {missed.map((decision) => (
                 <li key={decision.index}>
                   <Link href={`/study?pillar=${decision.skill.id}`}>
-                    {clinicalText(decision.skill.title ?? '')}
-                  </Link>
-                  <span>Decision {decision.index + 1}</span>
+                    {clinicalText(decision.skill.title)}
+                  </Link>{' '}
+                  · Decision {decision.index + 1}
                 </li>
               ))}
             </ul>
-            <button
-              className="rr-button-secondary"
-              onClick={() => {
-                setFilter('review')
-                reviewHeading.current?.focus()
-              }}
-            >
-              Review incorrect decisions
-            </button>
-          </>
-        ) : (
-          <p>
-            {result.answered
-              ? 'You answered every scored decision correctly. Try another version or increase the reasoning level below.'
-              : 'Complete another version to receive a practice score.'}
-          </p>
+          </details>
         )}
-      </section>
+      </ResultNextStep>
       <div className="debrief-heading">
-        <h3 tabIndex={-1} ref={reviewHeading}>
+        <h3 id="case-debrief-review" tabIndex={-1} ref={reviewHeading}>
           Decision review
         </h3>
         {missed.length > 0 && (

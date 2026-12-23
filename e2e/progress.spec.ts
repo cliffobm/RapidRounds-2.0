@@ -92,10 +92,11 @@ async function selectCanonicalAnswer(page: Page, wrong = false) {
 async function startPractice(
   page: Page,
   mode: 'guided' | 'check',
-  count: 5 | 10
+  count: 5 | 10,
+  level: 'foundation' | 'challenge' | 'all' = count === 5 ? 'challenge' : 'all'
 ) {
   await page.goto(
-    `/practice?collection=${encodeURIComponent(collection.id)}&mode=${mode}&count=${count}&level=${count === 5 ? 'challenge' : 'all'}`
+    `/practice?collection=${encodeURIComponent(collection.id)}&mode=${mode}&count=${count}&level=${level}`
   )
   await expect(
     page.getByRole('heading', { name: 'Practice your next decision' })
@@ -170,7 +171,8 @@ test('guided questions provide immediate feedback and preserve first and repeat 
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 950 })
-  await startPractice(page, 'guided', 5)
+  // A complete five-item pool makes both attempts comparable despite bank expansion.
+  await startPractice(page, 'guided', 5, 'foundation')
   await completeGuided(page, true)
   await expect(
     page.getByRole('region', { name: 'Practice result' })
@@ -178,7 +180,9 @@ test('guided questions provide immediate feedback and preserve first and repeat 
   await expect(
     page.getByRole('region', { name: 'Practice result' })
   ).toContainText('4 of 5 questions correct')
-  const firstId = (await currentSession(page)).id
+  const firstSession = await currentSession(page)
+  const firstId = firstSession.id
+  expect(firstSession.level).toBe('foundation')
   await page.goto('/progress/history')
   await expect(
     page.getByRole('heading', { name: 'Practice history', exact: true })
@@ -197,6 +201,8 @@ test('guided questions provide immediate feedback and preserve first and repeat 
   await page
     .getByRole('button', { name: 'Start another practice', exact: true })
     .click()
+  await page.getByText('Customize reasoning level', { exact: true }).click()
+  await page.getByRole('button', { name: 'Foundation', exact: true }).click()
   await page
     .getByRole('button', {
       name: 'Start 5-question guided practice',
@@ -206,6 +212,9 @@ test('guided questions provide immediate feedback and preserve first and repeat 
   await expect
     .poll(async () => (await currentSession(page))?.id)
     .not.toBe(firstId)
+  const repeatSession = await currentSession(page)
+  expect(repeatSession.level).toBe('foundation')
+  expect([...repeatSession.ids].sort()).toEqual([...firstSession.ids].sort())
   await completeGuided(page)
   await page.goto('/progress/history')
   await expect(page.locator('.progress-result')).toHaveCount(2)

@@ -354,6 +354,7 @@ test('phone learner follows case feedback through saved focused review, delayed 
     await apply.click()
     await expect(second.page.getByText('Apply your focused review', { exact: true })).toBeVisible()
     await second.page.screenshot({ path: testInfo.outputPath('case-after-review-390.png'), fullPage: true, animations: 'disabled' })
+    await second.page.getByText('More learning options', { exact: true }).click()
     await second.page.getByRole('button', { name: 'Try the other case version', exact: true }).click()
     await expect(second.page.getByRole('radio', { name: nextVariant.label, exact: true })).toBeChecked()
     await expect(second.page.getByRole('radio', { name: 'Independent · Review after the case', exact: true })).toBeChecked()

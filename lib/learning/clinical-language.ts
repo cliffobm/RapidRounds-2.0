@@ -12,6 +12,11 @@ export function clinicalText(value: string): string {
 }
 
 const phrases: [string, string][] = [
+  // Clarify old saved editions without replacing their stored definitions.
+  [
+    'the infusion trigger has remained disconnected',
+    'the infusion suspected of causing the reaction has remained stopped',
+  ],
   [
     'Activate the emergency response and assess and support airway and breathing within training and protocol.',
     'Activate the rapid response team and assess and support the client’s airway and breathing within your scope of practice.',

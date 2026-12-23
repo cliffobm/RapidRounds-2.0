@@ -2,6 +2,7 @@ import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import { additionalCases } from '../lib/learning/additional-cases'
 import { authoredQuestions } from '../lib/learning/authored-questions'
+import { seedLegacyPractice } from './legacy-practice-fixture'
 
 test('inline definitions preserve answers, support keyboard dismissal and record assistance', async ({
   page,
@@ -9,6 +10,8 @@ test('inline definitions preserve answers, support keyboard dismissal and record
   await page.setViewportSize({ width: 320, height: 900 })
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
+  // Resume a valid original edition: these assertions protect its saved evidence.
+  await seedLegacyPractice(page, 'neuro_template')
   await page.goto('/quiz?bank=neuro_template')
   await page.getByRole('radio').first().check()
   const trigger = page.getByRole('button', { name: 'Reference: aphasia' })
@@ -136,6 +139,8 @@ test('glossary preserves the selected answer and labels authored, reference-assi
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 950 })
+  // Resume a valid original edition: these assertions protect its saved evidence.
+  await seedLegacyPractice(page, 'neuro_template')
   await page.goto('/quiz?bank=neuro_template')
   await page.getByRole('button', { name: 'Skip this question' }).click()
   await expect(
@@ -162,7 +167,11 @@ test('glossary preserves the selected answer and labels authored, reference-assi
   await expect(page.getByText(/Reference-assisted practice/)).toBeVisible()
   await page.getByText('Why each option matters', { exact: true }).click()
   await expect(
-    page.getByText(clinicalText(item.explanations[position]! ?? ''), { exact: true }).first()
+    page
+      .getByText(clinicalText(item.explanations[position]! ?? ''), {
+        exact: true,
+      })
+      .first()
   ).toBeVisible()
   await page.reload()
   await expect(page.getByRole('radio').nth(position)).toBeChecked()

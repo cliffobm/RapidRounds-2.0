@@ -739,15 +739,17 @@ describe('case-player feedback and accessible controls', () => {
     expect(
       screen.getByRole('heading', { name: '100% · Case score' })
     ).toBeInTheDocument()
-    expect(
-      screen.getByText('12 of 12 points · Independent practice')
-    ).toBeInTheDocument()
+    expect(screen.getByText('12 of 12 points')).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Practice this topic →' })
     ).toHaveAttribute(
       'href',
       '/practice?collection=sepsis_septic_shock&level=challenge'
     )
+    expect(
+      screen.getByText('Independent practice', { exact: true })
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByText('More learning options', { exact: true }))
     expect(
       screen.getByRole('link', { name: 'Study the reasoning' })
     ).toHaveAttribute('href', '/study/topics/sepsis-reassessment')

@@ -5958,29 +5958,29 @@
   },
   {
     "id": "v2-ac-anaphylaxis-mods-trauma-sedation-advanced-recurrent-airway-symptoms-after-apparent-recovery",
-    "revision": "2.0:2026-12-06.1",
-    "context": "A patient treated for anaphylaxis initially regained normal speech and blood pressure. Forty minutes later the patient develops hoarseness and dizziness without a recurrent rash. Blood pressure falls to 86/54 and the infusion trigger has remained disconnected. The patient received a bronchodilator earlier and wheeze is now minimal. The emergency clinician is still available in the unit.",
+    "revision": "2.0:2026-12-22.1",
+    "context": "A client developed anaphylaxis during an IV antibiotic infusion. The antibiotic was stopped and has not been restarted; speech and blood pressure initially returned to baseline after emergency treatment. Forty minutes later, hoarseness and dizziness recur without a rash. Blood pressure is now 86/54 mmHg. Wheezing is minimal after an earlier bronchodilator. The emergency clinician is still available in the unit.",
     "prompt": "Which plan best evaluates this change and anticipates the immediate risk?",
     "options": [
       {
         "id": "A",
-        "text": "Investigate vasovagal symptoms while maintaining the observation schedule",
-        "explanation": "Dizziness and hypotension could be vasovagal, but recurrent airway symptoms make that a dangerous early closure."
+        "text": "Keep the client supine, give the prescribed crystalloid bolus, and use the pressure response to decide whether epinephrine is needed.",
+        "explanation": "Positioning and fluids support circulation, but they are adjuncts to epinephrine during recurrent anaphylaxis. New hoarseness indicates an airway threat; a temporary pressure response cannot establish that mediator-driven airway and vascular effects have resolved."
       },
       {
         "id": "B",
-        "text": "Prioritize delayed medication effects and repeat allergy documentation",
-        "explanation": "Documentation and medication review are useful later but do not address active airway and circulation threats."
+        "text": "Administer the prescribed antihistamine and corticosteroid, with frequent airway and blood-pressure reassessment.",
+        "explanation": "Antihistamines mainly address skin symptoms and do not reverse shock or airway obstruction. Corticosteroids do not act quickly enough to replace epinephrine in this emergency. Reassessment and adjunct medicines must not postpone first-line treatment."
       },
       {
         "id": "C",
-        "text": "Reactivate the anaphylaxis response and reassess airway and perfusion",
-        "explanation": "Recurrent airway and circulatory compromise can occur without rash; urgent reassessment and protocol treatment address renewed risk."
+        "text": "Reactivate the anaphylaxis response, administer intramuscular epinephrine per protocol, and support airway and circulation.",
+        "explanation": "Recurrent hoarseness with hypotension indicates renewed airway and circulatory compromise. Epinephrine addresses airway edema, vasodilation and capillary leakage; stopping the suspected antibiotic does not prevent a later recurrence. Activate emergency help and treat promptly within scope and the anaphylaxis protocol."
       },
       {
         "id": "D",
-        "text": "Treat residual bronchospasm and reassess after the next nebulizer",
-        "explanation": "Minimal wheeze does not account for hoarseness and shock; a bronchodilator cannot replace systemic emergency treatment."
+        "text": "Give another prescribed nebulized bronchodilator, then reassess the voice change and blood pressure.",
+        "explanation": "A bronchodilator may relieve lower-airway bronchospasm but does not adequately treat upper-airway swelling or systemic vasodilation. Minimal wheezing does not explain recurrent hoarseness and hypotension, and waiting for a nebulizer response delays epinephrine."
       }
     ],
     "correct": [
@@ -6003,7 +6003,7 @@
         "Recurrent hoarseness",
         "New hypotension",
         "No recurrent rash",
-        "Trigger remains removed",
+        "The suspected antibiotic infusion was stopped and has not been restarted",
         "Minimal wheeze after bronchodilator"
       ],
       "reasoning": [
@@ -6011,9 +6011,9 @@
         "Identify renewed ABC compromise despite absent skin findings",
         "Anticipate recurrent airway obstruction and shock"
       ],
-      "debrief": "Treatment response is provisional; a new dangerous pattern warrants renewed evaluation even when the original trigger and rash are absent.",
+      "debrief": "Connect recurrent airway symptoms and falling blood pressure even when the skin is clear and the suspected antibiotic remains stopped. Removing the exposure does not end the risk of a later reaction; renewed airway or circulatory compromise requires immediate emergency treatment and close reassessment.",
       "conflict": "Initial recovery and clear skin contrast with recurrent hoarseness and hypotension.",
-      "anticipation": "Recurrent airway obstruction or circulatory collapse requires immediate reassessment.",
+      "anticipation": "Recurrent airway obstruction or circulatory collapse requires immediate epinephrine per protocol, bedside support, emergency assistance and repeated assessment of response.",
       "uncertainty": "The pattern supports recurrent anaphylaxis but does not exclude other causes of hypotension.",
       "references": [
         {
@@ -23732,6 +23732,720 @@
         {
           "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c05ee6a5-c98b-45f4-83fd-40781639d653",
           "title": "Clinical reference — dailymed.nlm.nih.gov"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-legacy-ngn-acs-ischemic-injury",
+    "revision": "2.0:2026-12-22.1",
+    "context": "Ellis reports chest pressure at rest with sweating that began 90 minutes ago. A repeat ECG shows new horizontal ST depression in leads V4–V6, without ST elevation. High-sensitivity troponin rises from 18 to 76 ng/L over the laboratory’s serial-testing interval; its upper reference limit is 14 ng/L. Blood pressure is 126/78 mmHg and the pressure is still present.",
+    "prompt": "Which interpretation should guide the nurse’s urgent report to the acute coronary syndrome team?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Transient ischemia without ongoing myocardial injury, requiring repeat ECG assessment after the discomfort improves with treatment.",
+        "explanation": "The current troponin trend already demonstrates injury. A future improvement in symptoms would not reverse that finding or make it appropriate to defer assessment of continuing ischemia now."
+      },
+      {
+        "id": "B",
+        "text": "Acute myocardial injury with evidence of ischemia, requiring urgent assessment through the non-ST-elevation acute coronary syndrome pathway.",
+        "explanation": "A rise in troponin above the assay’s reference limit indicates acute myocardial injury; the continuing symptoms and new ischemic ECG changes make myocardial infarction a concern. Absence of ST elevation does not make the episode low risk. Report the symptom, ECG and troponin trajectory promptly through the acute coronary syndrome pathway. These findings do not, by themselves, establish plaque rupture or exclude another mechanism of ischemic injury."
+      },
+      {
+        "id": "C",
+        "text": "Unstable angina with a stress-related troponin change, requiring observation until the chest pressure has fully resolved.",
+        "explanation": "Unstable angina describes ischemia without acute myocardial injury. The documented troponin rise above the stated reference limit, together with new ECG changes, needs urgent reassessment rather than being attributed to stress while symptoms continue."
+      },
+      {
+        "id": "D",
+        "text": "Chronic myocardial injury with a transient repolarization change, requiring comparison with outpatient results before escalation.",
+        "explanation": "A chronically elevated troponin may occur in several conditions, but the new rise and simultaneous ischemic symptoms and ECG findings are evidence of an acute process. Previous records can help the team without delaying the urgent report."
+      }
+    ],
+    "correct": [
+      "B"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "acute_mi",
+    "collectionTitle": "Acute coronary syndromes",
+    "category": "Cardiovascular",
+    "level": "challenge",
+    "sources": [
+      "acs",
+      "deterioration"
+    ],
+    "origin": "authored",
+    "skill": "prioritize_hypotheses",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Persistent chest pressure with sweating",
+        "New ST depression without ST elevation",
+        "Rising troponin above the stated laboratory reference limit",
+        "Maintained blood pressure despite ongoing symptoms"
+      ],
+      "reasoning": [
+        "Combine the serial biomarker change with the current symptoms and ECG",
+        "Distinguish acute ischemic injury from angina without injury and escalate promptly"
+      ],
+      "debrief": "Use a pattern of symptoms, ECG findings and serial biomarkers rather than a single label. A maintained pressure and absent ST elevation do not exclude time-sensitive myocardial injury. The nurse communicates the concerning pattern while the clinical team establishes its cause and treatment.",
+      "references": [
+        {
+          "url": "https://professional.heart.org/en/science-news/patient-resources/key-patient-messages-2025-acute-coronary-syndromes-guideline",
+          "title": "AHA: 2025 acute coronary syndromes guideline resources"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/cg50/chapter/recommendations",
+          "title": "NICE CG50: recognising deterioration"
+        },
+        {
+          "url": "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001309",
+          "title": "Clinical reference — www.ahajournals.org"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-legacy-ngn-trauma-airway-priority",
+    "revision": "2.0:2026-12-22.1",
+    "context": "Avery, 21, arrives after a motorcycle collision and has a Glasgow Coma Scale score of 12. The initial rapid check finds no catastrophic external bleeding. Breathing is noisy, blood-stained secretions are visible in the mouth, and Avery cannot speak clearly. A colleague is maintaining manual cervical-spine stabilization while the trauma team assembles.",
+    "prompt": "Which action should the nurse prioritize while the trauma team continues the primary survey?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Move Avery directly to head CT with monitoring and request an airway reassessment on arrival in the scanner.",
+        "explanation": "Head imaging is important after trauma with reduced consciousness, but transport does not address the current threat to airway patency. A potentially obstructed airway needs assessment and support before a move to a less accessible location."
+      },
+      {
+        "id": "B",
+        "text": "Complete chest auscultation and bedside ultrasound first, using oxygen saturation to decide whether airway assistance is required.",
+        "explanation": "Thoracic assessment should continue with the team, but neither imaging nor saturation is a gate to treating obvious airway obstruction. Oxygen saturation may lag behind a developing airway problem and does not establish airway patency."
+      },
+      {
+        "id": "C",
+        "text": "Repeat the consciousness score and pupil examination first, using a further score decline to trigger airway intervention.",
+        "explanation": "Serial neurologic assessment is needed, but the current airway findings already warrant action. Waiting for a lower consciousness score risks worsening obstruction and secondary hypoxic injury."
+      },
+      {
+        "id": "D",
+        "text": "Call for immediate airway assistance and help clear and support the airway while cervical-spine stabilization is maintained.",
+        "explanation": "Noisy breathing, visible secretions and impaired speech suggest that airway patency is threatened. Airway assessment, suction and other support within scope and the trauma protocol should occur immediately, with expert help and manual in-line stabilization. The initial check has not identified catastrophic external hemorrhage that would take priority. A Glasgow Coma Scale score of 12 raises concern but does not independently prescribe intubation; the airway, ventilation and clinical course determine the required support."
+      }
+    ],
+    "correct": [
+      "D"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "anaphylaxis_mods_trauma_sedation",
+    "collectionTitle": "Critical care essentials",
+    "category": "Critical care",
+    "level": "challenge",
+    "sources": [
+      "traumaAssessment",
+      "headInjury"
+    ],
+    "origin": "authored",
+    "skill": "take_action",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Reduced consciousness after a high-energy collision",
+        "No catastrophic external bleeding identified on the initial check",
+        "Noisy breathing, visible secretions and impaired speech",
+        "A colleague is already maintaining cervical-spine stabilization"
+      ],
+      "reasoning": [
+        "Identify an immediate airway threat after the initial catastrophic-bleeding check",
+        "Coordinate airway support and spinal protection before investigations or transport"
+      ],
+      "debrief": "A primary survey prioritizes current life threats, not a memorized imaging sequence or a consciousness score in isolation. Recognize evidence of obstruction, obtain help and support the airway within scope while protecting the cervical spine and continuing team assessment.",
+      "references": [
+        {
+          "url": "https://www.nice.org.uk/guidance/ng39/chapter/Recommendations",
+          "title": "NICE NG39: major trauma assessment"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng232/chapter/Recommendations",
+          "title": "NICE NG232: head injury assessment"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng41/chapter/recommendations",
+          "title": "Clinical reference — www.nice.org.uk"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-legacy-ngn-hypertension-without-injury",
+    "revision": "2.0:2026-12-22.1",
+    "context": "Morgan, 56 and not pregnant, attends a same-day clinic after running out of prescribed antihypertensive medication five days ago. Blood pressure is 196/124 mmHg and remains 190/122 after rest and repeat measurement with an appropriate cuff. Morgan reports no chest discomfort, dyspnea, focal weakness, new headache or visual change, and the neurologic examination is unchanged. The clinician’s assessment, ECG and kidney results show no evidence of acute target-organ injury. Morgan can return for follow-up but needs help obtaining a refill.",
+    "prompt": "Which plan best balances the risk of persistent hypertension with the risk of rapid blood-pressure reduction?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Arrange timely prescriber review to restart or adjust oral therapy, resolve the refill barrier and confirm follow-up with return precautions.",
+        "explanation": "The markedly elevated reading needs timely treatment and reliable follow-up, but the completed assessment has not identified an acute hypertensive emergency. Coordinate prescriber-directed oral treatment and address why therapy stopped. Rapidly forcing the pressure toward a normal value can reduce organ perfusion, especially when autoregulation has adapted to chronic hypertension. Confirm monitoring and clear instructions for urgent reassessment if chest, breathing, neurologic or visual symptoms develop; today’s assessment does not guarantee that new injury cannot occur later."
+      },
+      {
+        "id": "B",
+        "text": "Arrange a short-acting oral rescue dose and repeated pressure checks until the reading approaches the usual long-term outpatient target.",
+        "explanation": "Long-term targets do not establish an immediate normalization goal. A rescue-dose approach focused on a near-normal reading can cause an excessive fall without addressing sustained treatment access and follow-up. Medication decisions should follow the clinician’s assessment and planned oral regimen."
+      },
+      {
+        "id": "C",
+        "text": "Arrange monitored emergency treatment with a titratable intravenous agent because the repeated pressure remains above the severe-hypertension threshold.",
+        "explanation": "The pressure value alone does not establish acute target-organ injury. In this assessed, nonpregnant client without evidence of emergency, the 2025 AHA/ACC guideline supports timely outpatient oral therapy rather than aggressive parenteral pressure reduction. A new concerning finding would change that decision."
+      },
+      {
+        "id": "D",
+        "text": "Arrange another home blood-pressure log and defer medication review until several days of readings show whether the elevation is sustained.",
+        "explanation": "A log can guide follow-up, but this clinic has already confirmed severe elevation and identified interrupted treatment. Deferring medication access and clinical review leaves a modifiable problem unaddressed."
+      }
+    ],
+    "correct": [
+      "A"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "cv_hypertensive_crises",
+    "collectionTitle": "Hypertensive crises",
+    "category": "Cardiovascular",
+    "level": "challenge",
+    "sources": [
+      "deterioration",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "generate_solutions",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Severe pressure elevation persists on an appropriate repeat measurement",
+        "An interruption in prescribed antihypertensive treatment",
+        "No new symptoms or examination findings suggesting acute organ injury",
+        "No evidence of acute injury on the clinician’s ECG and kidney assessment",
+        "A refill barrier with follow-up available"
+      ],
+      "reasoning": [
+        "Distinguish the pressure value from evidence of acute organ injury",
+        "Balance timely sustained treatment against harm from excessive acute lowering",
+        "Build a feasible medication-access and reassessment plan"
+      ],
+      "debrief": "Urgency comes from the clinical syndrome as well as the number. For severe hypertension without evidence of acute target-organ injury, prioritize a workable prescriber-directed oral treatment plan, access and follow-up. Reassess promptly if new symptoms change the risk picture.",
+      "conflict": "The pressure is severely elevated, but the current clinical assessment does not show acute target-organ injury.",
+      "anticipation": "Verify medication access and follow-up, and specify new symptoms that require urgent reassessment rather than waiting for the planned visit.",
+      "uncertainty": "Absence of detected injury today does not establish the cause of hypertension or exclude later deterioration.",
+      "references": [
+        {
+          "url": "https://www.nice.org.uk/guidance/cg50/chapter/recommendations",
+          "title": "NICE CG50: recognising deterioration"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://professional.heart.org/en/science-news/2025-high-blood-pressure-guideline/top-things-to-know",
+          "title": "Clinical reference — professional.heart.org"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-legacy-ngn-heart-sound-murmur-timing",
+    "revision": "2.0:2026-12-22.1",
+    "context": "A handoff describes a murmur as diastolic because it is loudest at the cardiac apex. At the bedside, the nurse hears the first sound most clearly at the apex and confirms that it occurs just before a single carotid upstroke. The murmur begins with that sound and continues to the next heart sound. The client reports no new dyspnea or dizziness during the assessment.",
+    "prompt": "Which description should the nurse use to correct the murmur’s timing in the handoff?",
+    "options": [
+      {
+        "id": "A",
+        "text": "A continuous murmur, because it persists across the interval between two heart sounds without an intervening silent segment.",
+        "explanation": "A murmur sustained from S1 to S2 can be systolic throughout that interval. A continuous murmur extends through S2 into diastole; the presented observation does not describe that pattern."
+      },
+      {
+        "id": "B",
+        "text": "A diastolic murmur, because the sound immediately before the carotid upstroke marks the completion of ventricular contraction.",
+        "explanation": "This reverses the timing of S1 and S2. S1 precedes the carotid upstroke at the beginning of systole; S2 is associated with semilunar valve closure at the end of ventricular ejection."
+      },
+      {
+        "id": "C",
+        "text": "A systolic murmur, beginning at S1 just before the carotid upstroke and continuing to S2.",
+        "explanation": "The sound immediately before the carotid upstroke is S1, associated with atrioventricular valve closure at the beginning of ventricular systole. A murmur spanning S1 to S2 therefore occurs during systole. The apex is a listening location, not a definition of diastole. Document the observed timing and other examination findings without inferring a specific valve lesion from location and timing alone."
+      },
+      {
+        "id": "D",
+        "text": "A diastolic murmur, because sounds heard most clearly at the apex arise during ventricular filling through the mitral valve.",
+        "explanation": "Both systolic and diastolic sounds can be heard at the apex. Ventricular filling occurs after S2, whereas this murmur begins with the sound identified as S1 by the carotid relationship."
+      }
+    ],
+    "correct": [
+      "C"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "heart_sounds",
+    "collectionTitle": "Heart sounds",
+    "category": "Cardiovascular",
+    "level": "challenge",
+    "sources": [
+      "auscultation"
+    ],
+    "origin": "authored",
+    "skill": "analyze_cues",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "The earlier phase label was based on the listening location",
+        "The first sound at the apex occurs just before the carotid upstroke",
+        "The murmur spans the interval from that first sound to the next sound"
+      ],
+      "reasoning": [
+        "Use the carotid upstroke to identify S1 rather than relying on a verbal label",
+        "Place the murmur within the cardiac cycle and correct the handoff"
+      ],
+      "debrief": "Separate where a sound is heard from when it occurs. Relate S1 to the carotid upstroke, then describe the murmur’s relationship to S1 and S2. Precise observations support further assessment without overstating a diagnosis.",
+      "references": [
+        {
+          "url": "https://www.merckmanuals.com/professional/cardiovascular-disorders/approach-to-the-cardiac-patient/cardiac-auscultation",
+          "title": "Merck Manual Professional: cardiac auscultation"
+        },
+        {
+          "url": "https://umedics-series1.iowa.uiowa.edu/normal/auscIntro.html",
+          "title": "Clinical reference — umedics-series1.iowa.uiowa.edu"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-legacy-ngn-ventilation-pressure-clearance",
+    "revision": "2.0:2026-12-22.1",
+    "context": "Rowan has acute respiratory distress syndrome and a predicted body weight of 70 kg, with tidal volume set at 420 mL and respiratory rate at 20/min. During a valid inspiratory-hold measurement without active breathing effort, plateau pressure is 34 cm H₂O with PEEP of 10 cm H₂O. The team has checked for obstruction, and expiratory flow returns to baseline before the next breath. An arterial blood gas shows pH 7.30 and PaCO₂ 50 mmHg. The clinician and respiratory therapist are reviewing a change to reduce ventilator-related lung injury.",
+    "prompt": "Which proposal best addresses the elevated plateau pressure while checking that effective ventilation is maintained?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Reduce tidal volume and raise rate proportionally, using unchanged calculated minute ventilation to confirm that carbon dioxide clearance is preserved.",
+        "explanation": "The algebra preserves total minute ventilation but not necessarily the amount reaching gas-exchanging alveoli. Smaller breaths can devote a larger proportion to dead space, and a faster rate may impair complete exhalation. Blood gases and expiratory flow must be reassessed rather than assuming equivalent clearance."
+      },
+      {
+        "id": "B",
+        "text": "Increase tidal volume and lower rate, using fewer total breaths to reduce the accumulated effect of ventilator-related lung stress.",
+        "explanation": "Reducing breath frequency does not make a larger tidal volume an appropriate response to this elevated plateau pressure. A larger breath may further increase end-inspiratory pressure and stretch; mechanical injury cannot be judged from the breath count alone."
+      },
+      {
+        "id": "C",
+        "text": "Reduce tidal volume under protocol, adjust rate cautiously, and reassess plateau pressure, expiratory flow, pH and carbon dioxide.",
+        "explanation": "A high plateau pressure during a valid passive measurement raises concern about excessive end-inspiratory pressure and lung stress. The team can reduce tidal volume within its lung-protective protocol and cautiously adjust rate while reassessing mechanics and blood gases. Minute ventilation is tidal volume multiplied by rate; matching that total does not guarantee the same alveolar ventilation because some of each breath ventilates dead space rather than exchanging gas. Follow pH and PaCO₂, and check for incomplete exhalation or auto-PEEP as rate increases. The nurse proposes and monitors the authorized plan rather than independently prescribing ventilator settings."
+      },
+      {
+        "id": "D",
+        "text": "Keep tidal volume and raise PEEP, using a higher oxygen saturation to confirm that lung stress has improved.",
+        "explanation": "PEEP may be adjusted for a specific recruitment or oxygenation goal, but improved saturation does not demonstrate reduced lung stress or resolve an elevated plateau pressure. The present question requires reassessment of distending pressure and ventilation, not an oxygenation surrogate."
+      }
+    ],
+    "correct": [
+      "C"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "pulm_template",
+    "collectionTitle": "Respiratory assessment",
+    "category": "Respiratory",
+    "level": "advanced",
+    "sources": [
+      "ventilationMechanics",
+      "ventilatoryFailure"
+    ],
+    "origin": "authored",
+    "skill": "generate_solutions",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "ARDS with tidal volume of 6 mL/kg predicted body weight",
+        "A technically valid plateau pressure of 34 cm H₂O",
+        "Rate of 20/min with calculated minute ventilation of 8.4 L/min",
+        "Current pH of 7.30 and PaCO₂ of 50 mmHg",
+        "Expiratory flow reaches baseline before the next breath",
+        "Obstruction and active-effort measurement problems have been assessed"
+      ],
+      "reasoning": [
+        "Relate the valid plateau pressure to the current lung-protective strategy",
+        "Distinguish total minute ventilation from gas-exchanging alveolar ventilation",
+        "Specify pressure, exhalation and blood-gas checks after an authorized adjustment"
+      ],
+      "debrief": "Reducing lung stretch and preserving effective ventilation are related but different goals. Use the team’s protocol and the client’s measured response rather than assuming that a matched tidal-volume–rate product guarantees safety or adequate carbon dioxide removal.",
+      "conflict": "Tidal volume is already within a lung-protective range, but plateau pressure remains elevated and further volume reduction may worsen carbon dioxide clearance.",
+      "anticipation": "Reassess plateau pressure, pH, PaCO₂ and complete exhalation; revise the plan if acidosis, trapping or other intolerance develops.",
+      "uncertainty": "A matched calculated minute volume does not establish equal alveolar ventilation, and the information does not determine a complete individualized ventilator prescription.",
+      "references": [
+        {
+          "url": "https://www.hamilton-medical.com/en_US/Article-page~knowledge-base~62e7ac96-b7b9-4566-a7bc-f7c9797d7348~Calculation-of-V-alv--VDaw-and-VDaw-VTe~.html",
+          "title": "Hamilton Medical: alveolar ventilation and dead space"
+        },
+        {
+          "url": "https://www.merckmanuals.com/professional/critical-care-medicine/respiratory-failure-and-mechanical-ventilation/ventilatory-failure",
+          "title": "Merck Manual Professional: ventilatory failure, June 2026"
+        },
+        {
+          "url": "https://www.merckmanuals.com/professional/critical-care-medicine/respiratory-failure-and-mechanical-ventilation/acute-hypoxemic-respiratory-failure-ahrf-ards",
+          "title": "Clinical reference — www.merckmanuals.com"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-legacy-ngn-infection-multiple-organ-trends",
+    "revision": "2.0:2026-12-22.1",
+    "context": "During treatment for a severe abdominal infection, Jordan’s temperature falls from 39.1 to 37.5°C and mean arterial pressure is now 70 mmHg on the current support. Over the same 12 hours, oxygen requirements increase and Jordan becomes newly confused. Creatinine rises from 0.9 to 1.8 mg/dL while measured urine output falls. Platelets fall from 182 to 78 × 10⁹/L and INR rises from 1.1 to 1.8. During rounds, a colleague suggests reducing surveillance because the fever and pressure have improved.",
+    "prompt": "Which interpretation most strongly supports maintaining intensive reassessment rather than reducing surveillance?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Several organ systems show new dysfunction despite improvement in temperature and supported blood pressure.",
+        "explanation": "The respiratory, neurologic, kidney and coagulation changes indicate worsening function across several systems. An improved temperature or a pressure maintained with support does not establish organ recovery. Request urgent integrated reassessment of perfusion, infection/source control, treatment effects and alternative causes. These data raise concern for evolving multiple-organ dysfunction but do not identify its mechanism or establish a specific coagulation diagnosis without further assessment."
+      },
+      {
+        "id": "B",
+        "text": "The infection is resolving, with diluted laboratory values reflecting a delayed response to resuscitation.",
+        "explanation": "Fluid-related dilution can affect some measurements, but it does not safely explain the combined oxygen, mental-status and kidney deterioration. Review exposures and fluid balance within the assessment rather than using one proposed explanation to dismiss the entire trend."
+      },
+      {
+        "id": "C",
+        "text": "An isolated kidney injury is delaying recovery, while the remaining changes can be monitored routinely.",
+        "explanation": "The observations extend beyond kidney function: oxygen needs, mentation, platelets and coagulation are changing concurrently. Treating them as routine background findings misses the need to evaluate a multisystem process and treatment-related complications."
+      },
+      {
+        "id": "D",
+        "text": "Restored blood pressure establishes adequate organ perfusion, with abnormal results expected to recover later.",
+        "explanation": "Pressure is one component of circulatory assessment and is currently supported. It cannot independently establish effective organ blood flow or oxygen use, particularly while several functional measures are worsening. The current trajectory needs review before surveillance is reduced."
+      }
+    ],
+    "correct": [
+      "A"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "anaphylaxis_mods_trauma_sedation",
+    "collectionTitle": "Critical care essentials",
+    "category": "Critical care",
+    "level": "challenge",
+    "sources": [
+      "ssc2026",
+      "deterioration"
+    ],
+    "origin": "authored",
+    "skill": "evaluate_outcomes",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Severe infection under treatment, with improved temperature and supported pressure",
+        "Increasing oxygen requirement",
+        "New confusion",
+        "Rising creatinine with falling urine output",
+        "Falling platelets with a rising INR"
+      ],
+      "reasoning": [
+        "Compare simultaneous organ-function trajectories with the apparent improvement in headline vital signs",
+        "Recognize a multisystem pattern rather than explaining each change in isolation",
+        "Maintain appropriate monitoring and request reassessment of the current plan"
+      ],
+      "debrief": "Evaluate recovery across organ systems. Treatment can improve one measured endpoint while the broader course deteriorates. An integrated trend report is more useful than a memorized list of laboratory abnormalities or reassurance from fever resolution.",
+      "conflict": "Fever and supported pressure improve while oxygen need, mentation, kidney function and coagulation worsen.",
+      "anticipation": "Continue close serial organ-function assessment and escalate further respiratory, circulatory, neurologic or bleeding changes.",
+      "uncertainty": "The pattern does not establish one cause, prove disseminated intravascular coagulation or identify the treatment each organ requires.",
+      "references": [
+        {
+          "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+          "title": "Surviving Sepsis Campaign: adult sepsis and septic shock, 2026"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/cg50/chapter/recommendations",
+          "title": "NICE CG50: recognising deterioration"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-legacy-ngn-sedation-agitation-assessment",
+    "revision": "2.0:2026-12-22.1",
+    "context": "Finley is mechanically ventilated while receiving prescribed fentanyl and midazolam infusions. During a turn, Finley grimaces, coughs against the ventilator and reaches toward the endotracheal tube. The Richmond Agitation-Sedation Scale score is +3, compared with the prescribed target of 0 to −1. A second nurse is at the bedside, and the team has not yet reassessed pain, the airway or the ventilator circuit.",
+    "prompt": "Which coordinated bedside response should the nurse initiate before requesting a routine increase in sedation?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Increase the midazolam infusion to a deeper target, then assess the airway and pain once movement no longer interferes with examination.",
+        "explanation": "Immediate rescue treatment may be needed for severe danger under the team’s protocol, but routinely deepening sedation before evaluating airway, ventilation and pain can mask a treatable cause. The existing lighter target should not be silently replaced with a deeper one."
+      },
+      {
+        "id": "B",
+        "text": "Begin a spontaneous awakening and breathing trial, using the new motor activity as evidence that Finley is ready for ventilator liberation.",
+        "explanation": "Motor activity and agitation do not establish readiness for either trial. Awakening and breathing trials require the team’s readiness and safety assessment; the present airway risk and unassessed causes must be addressed first."
+      },
+      {
+        "id": "C",
+        "text": "Request a switch to another sedative, treating the current infusions as evidence that pain is already covered adequately.",
+        "explanation": "Changing a sedative can be considered after assessment, but the presence of fentanyl does not demonstrate effective pain control. First evaluate the response and competing causes rather than attributing the episode to failure of a drug class."
+      },
+      {
+        "id": "D",
+        "text": "Protect the airway equipment, assess breathing and pain with the team, then address identified causes within the prescribed sedation plan.",
+        "explanation": "Agitation is a finding that requires an explanation. Immediately protect the tube and assess airway, breathing, equipment and pain with assistance; then address identified causes and titrate authorized therapy toward the individualized target. An infusion being present does not establish adequate analgesia or exclude a physiologic problem. Routine deepening of sedation can mask deterioration and expose the client to avoidable harm."
+      }
+    ],
+    "correct": [
+      "D"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "anaphylaxis_mods_trauma_sedation",
+    "collectionTitle": "Critical care essentials",
+    "category": "Critical care",
+    "level": "challenge",
+    "sources": [
+      "opioidSafety",
+      "medicationSafety"
+    ],
+    "origin": "authored",
+    "skill": "take_action",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Continuous analgesic and sedative exposure",
+        "New grimacing, ventilator asynchrony and reaching toward the tube during turning",
+        "Agitation above the individualized prescribed target",
+        "A colleague can help while causes have not yet been reassessed"
+      ],
+      "reasoning": [
+        "Treat new agitation as a potential airway, ventilation, pain or other physiologic problem",
+        "Coordinate immediate protection and assessment before revising an individualized medication plan"
+      ],
+      "debrief": "Use analgesia and sedation as part of an assessed plan, not as a substitute for assessment. Protect the client and equipment, investigate the change and work toward the agreed target. Daily awakening and breathing trials remain important when their safety criteria are met.",
+      "references": [
+        {
+          "url": "https://www.apsf.org/article/monitoring-for-opioid-induced-respiratory-depression/",
+          "title": "APSF: monitoring opioid-induced ventilatory impairment"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
+          "title": "NICE NG5: medicines optimisation"
+        },
+        {
+          "url": "https://www.sccm.org/clinical-resources/iculiberation-home/abcdef-bundles",
+          "title": "Clinical reference — www.sccm.org"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-legacy-ngn-shock-preserved-pressure",
+    "revision": "2.0:2026-12-22.1",
+    "context": "Reese is being observed after gastrointestinal bleeding and had been alert with warm hands earlier. Blood pressure is now 112/70 mmHg, but the pulse rises from 88 to 122/min and the hands become cool and clammy. Urine output falls from 55 to 15 mL/hour over two measured hours. Lactate rises from 1.6 to 3.8 mmol/L, and the team has not yet reassessed the reason for these changes.",
+    "prompt": "Which interpretation should the nurse use to request urgent perfusion reassessment despite the current blood pressure?",
+    "options": [
+      {
+        "id": "A",
+        "text": "The urine decline favors reduced oral intake, with the skin and pulse findings reviewed after fluid balance has been calculated.",
+        "explanation": "Intake and fluid balance matter, but calculating them should occur alongside an urgent assessment of the current pattern. The observations do not yet establish a simple intake deficit or justify postponing evaluation of circulation."
+      },
+      {
+        "id": "B",
+        "text": "The combined skin, pulse, urine and lactate trend raises concern for impaired tissue perfusion before pronounced hypotension develops.",
+        "explanation": "Compensatory vasoconstriction and tachycardia can maintain measured pressure while effective tissue blood flow is inadequate. The new cool skin, reduced urine output and lactate trend strengthen the concern in a client with recent bleeding. Escalate and reassess promptly; the findings do not prove ongoing hemorrhage or establish a fluid, blood-product or vasoactive prescription without further assessment."
+      },
+      {
+        "id": "C",
+        "text": "The maintained pressure favors sufficient organ flow, with the low urine output reflecting a delayed response to the earlier bleeding.",
+        "explanation": "Kidney response may lag, but reduced output accompanied by new skin changes, tachycardia and rising lactate cannot safely be attributed to the past episode. A pressure reading does not independently establish organ perfusion."
+      },
+      {
+        "id": "D",
+        "text": "The lactate rise favors an adrenergic stress response, with tachycardia and cool hands supporting anxiety as the main explanation.",
+        "explanation": "Adrenergic stimulation can contribute to elevated lactate and tachycardia, but anxiety does not safely account for the entire measured trend, especially reduced urine output after bleeding. Assess alternative explanations without closing the perfusion assessment."
+      }
+    ],
+    "correct": [
+      "B"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "multisystem_core_shock",
+    "collectionTitle": "Shock & perfusion",
+    "category": "Critical care",
+    "level": "challenge",
+    "sources": [
+      "fluids",
+      "deterioration",
+      "ssc2026"
+    ],
+    "origin": "authored",
+    "skill": "analyze_cues",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Recent gastrointestinal bleeding",
+        "Maintained pressure with a rising pulse and cool clammy skin",
+        "A measured decline in urine output",
+        "Rising lactate during the clinical change"
+      ],
+      "reasoning": [
+        "Integrate current organ-perfusion cues with the recent bleeding history",
+        "Distinguish a maintained pressure from evidence of adequate tissue blood flow"
+      ],
+      "debrief": "Shock assessment concerns tissue perfusion and oxygen use, not a blood-pressure definition in isolation. Recognize a converging trend and request reassessment before waiting for a low pressure to confirm that the client is deteriorating.",
+      "references": [
+        {
+          "url": "https://www.nice.org.uk/guidance/cg174/chapter/recommendations",
+          "title": "NICE CG174: adult fluid assessment"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/cg50/chapter/recommendations",
+          "title": "NICE CG50: recognising deterioration"
+        },
+        {
+          "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+          "title": "Surviving Sepsis Campaign: adult sepsis and septic shock, 2026"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-legacy-ngn-stroke-improving-deficit",
+    "revision": "2.0:2026-12-22.1",
+    "context": "A relative observed Quinn speaking and moving normally at 09:10, and aphasia with right-arm weakness was discovered at 09:35. At 09:55, arm strength has improved but Quinn still cannot name familiar objects or communicate usual needs. Bedside glucose is 110 mg/dL. The noncontrast head CT report states that no intracranial hemorrhage is seen, and the stroke specialist has not yet reviewed the complete update.",
+    "prompt": "Which action best supports the next time-sensitive stroke treatment decision?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Continue the stroke pathway, reporting the last-known-well time, persistent deficits and CT result for urgent specialist treatment review.",
+        "explanation": "A noncontrast CT without hemorrhage does not exclude early ischemic stroke. Persistent aphasia may remain disabling even when arm strength improves, so improvement does not resolve the need for urgent reperfusion assessment. Communicate the observed last-known-well and discovery times accurately, the residual deficit and the imaging result while continuing serial assessment. Eligibility and treatment choice require the stroke team’s full evaluation, including contraindications and any further imaging."
+      },
+      {
+        "id": "B",
+        "text": "Request repeat noncontrast imaging before specialist review because the first CT has not demonstrated an acute ischemic lesion.",
+        "explanation": "Early ischemic changes may not be visible on noncontrast CT. The absence of a visible ischemic lesion should not become a requirement that delays specialist assessment of the persistent clinical deficit and treatment window."
+      },
+      {
+        "id": "C",
+        "text": "Change to a transient-symptom observation pathway, arranging later vascular testing because arm strength has improved since the first assessment.",
+        "explanation": "The language deficit remains present and disabling; the episode has not fully resolved. Even complete transient recovery would still require urgent cerebrovascular evaluation rather than reassurance from a single improving feature."
+      },
+      {
+        "id": "D",
+        "text": "Request antiplatelet therapy and swallowing assessment before updating the specialist because the scan has excluded an intracranial hemorrhage.",
+        "explanation": "Swallowing precautions and appropriate prescribed antithrombotic treatment are important, but they should not delay the urgent specialist update and reperfusion decision. A negative hemorrhage scan does not independently determine the medication plan or remove the treatment window."
+      }
+    ],
+    "correct": [
+      "A"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "neuro_template",
+    "collectionTitle": "Neurologic assessment",
+    "category": "Neuro",
+    "level": "challenge",
+    "sources": [
+      "stroke",
+      "strokeTiming"
+    ],
+    "origin": "authored",
+    "skill": "take_action",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "Last known well at 09:10, distinct from discovery at 09:35",
+        "Persistent disabling language difficulty",
+        "Partial improvement of arm weakness",
+        "Current bedside glucose of 110 mg/dL",
+        "CT reports no hemorrhage rather than excluding early ischemia"
+      ],
+      "reasoning": [
+        "Integrate the verified timeline, current focal deficit and limits of early CT",
+        "Preserve urgent specialist review despite partial symptom improvement"
+      ],
+      "debrief": "Report what the scan excludes and what the clinical examination still shows. A better limb examination does not erase a persisting disabling language deficit. Accurate timing and serial findings support a time-sensitive decision without assuming eligibility for a particular treatment.",
+      "references": [
+        {
+          "url": "https://www.stroke.org/en/about-stroke/stroke-symptoms",
+          "title": "American Stroke Association: stroke symptoms"
+        },
+        {
+          "url": "https://www.stroke.org/-/media/files/professional/quality-improvement/get-with-the-guidelines/get-with-the-guidelines-stroke/workshops-and-webinars/ml-stroke-call-to-action-may-2019--v3.pdf?la=en",
+          "title": "AHA stroke quality program: last known well and discovery time"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng128/chapter/recommendations",
+          "title": "Clinical reference — www.nice.org.uk"
+        }
+      ]
+    }
+  },
+  {
+    "id": "v2-legacy-ngn-sepsis-organ-dysfunction",
+    "revision": "2.0:2026-12-22.1",
+    "context": "Drew is receiving prescribed antibiotics for pneumonia and was fully oriented yesterday. Drew is now newly disoriented and has produced 0.3 mL/kg/hour of urine over six measured hours. Creatinine has risen from 0.9 to 1.6 mg/dL since admission. Temperature is 37.3°C and blood pressure is 112/70 mmHg, so a colleague suggests waiting for fever or hypotension before escalating.",
+    "prompt": "Which concern should lead the nurse’s request for urgent clinical reassessment?",
+    "options": [
+      {
+        "id": "A",
+        "text": "A separate kidney problem with hospital-related confusion, allowing the two findings to be assessed at the next routine review.",
+        "explanation": "Alternative kidney and cognitive causes must be considered, but concurrent new changes during infection need timely integrated assessment. Labelling them separate routine problems prematurely loses a potentially important common process."
+      },
+      {
+        "id": "B",
+        "text": "Inadequate fluid intake as the main explanation, with intake replacement planned before evaluating the response to infection treatment.",
+        "explanation": "Volume depletion is possible, but urine output and creatinine do not independently establish a fluid deficit or a fluid prescription. Reassess hydration, perfusion, kidney causes and the neurologic change alongside the infection plan rather than making intake replacement a prerequisite."
+      },
+      {
+        "id": "C",
+        "text": "Possible infection-associated organ dysfunction, requiring prompt reassessment despite the absence of fever or marked hypotension.",
+        "explanation": "New neurologic and kidney dysfunction in the setting of infection raises concern for sepsis and requires prompt reassessment. Sepsis is not defined by fever, a positive blood culture or hypotension alone. The clinician must assess infection response, perfusion, medications, obstruction and other causes rather than attributing each abnormality to infection automatically. Existing antibiotics do not establish that the current treatment is adequate or that the source is controlled."
+      },
+      {
+        "id": "D",
+        "text": "An expected inflammatory response to treated pneumonia, with escalation guided by the appearance of fever or a lower pressure.",
+        "explanation": "The changes describe organ function rather than an uncomplicated inflammatory response. Waiting for fever or a lower pressure would delay assessment of deterioration that is already present."
+      }
+    ],
+    "correct": [
+      "C"
+    ],
+    "reflection": "What new evidence would make you reconsider this decision?",
+    "collectionId": "sepsis_septic_shock",
+    "collectionTitle": "Sepsis & shock",
+    "category": "Critical care",
+    "level": "challenge",
+    "sources": [
+      "ssc2026",
+      "sepsis",
+      "deterioration",
+      "aki"
+    ],
+    "origin": "authored",
+    "skill": "recognize_cues",
+    "review": {
+      "schemaVersion": "2.0",
+      "keyCues": [
+        "A current infection under treatment",
+        "New disorientation compared with the documented baseline",
+        "Sustained low measured urine output with rising creatinine",
+        "Temperature and pressure do not show the expected dramatic change"
+      ],
+      "reasoning": [
+        "Identify new organ dysfunction in the context of an infection",
+        "Escalate the clinical pattern without waiting for an old fever-or-hypotension stereotype"
+      ],
+      "debrief": "Recognize sepsis as a concern about infection-associated organ dysfunction, not a requirement for one vital-sign pattern. Escalate new changes promptly and keep competing causes in the assessment. Neither antibiotics already being prescribed nor a near-normal temperature establishes recovery.",
+      "references": [
+        {
+          "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+          "title": "Surviving Sepsis Campaign: adult sepsis and septic shock, 2026"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng253/chapter/Managing-suspected-sepsis",
+          "title": "NICE NG253: suspected sepsis"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/cg50/chapter/recommendations",
+          "title": "NICE CG50: recognising deterioration"
+        },
+        {
+          "url": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations",
+          "title": "NICE NG148: acute kidney injury"
         }
       ]
     }

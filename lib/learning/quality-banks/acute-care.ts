@@ -22,7 +22,7 @@ const no = (
 ): ChoiceDraftV2 => ({ text, explanation, plausible, error, cues })
 type Advanced = Pick<
   QuestionDraftV2,
-  'conflict' | 'anticipation' | 'uncertainty' | 'referenceUrls'
+  'conflict' | 'anticipation' | 'uncertainty' | 'referenceUrls' | 'revision'
 >
 // Each target is assigned from the actual prompt, independently of difficulty.
 const primarySkills: Record<
@@ -714,40 +714,40 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
   acute(
     'advanced',
     'Recurrent airway symptoms after apparent recovery',
-    'A patient treated for anaphylaxis initially regained normal speech and blood pressure. Forty minutes later the patient develops hoarseness and dizziness without a recurrent rash. Blood pressure falls to 86/54 and the infusion trigger has remained disconnected. The patient received a bronchodilator earlier and wheeze is now minimal. The emergency clinician is still available in the unit.',
+    'A client developed anaphylaxis during an IV antibiotic infusion. The antibiotic was stopped and has not been restarted; speech and blood pressure initially returned to baseline after emergency treatment. Forty minutes later, hoarseness and dizziness recur without a rash. Blood pressure is now 86/54 mmHg. Wheezing is minimal after an earlier bronchodilator. The emergency clinician is still available in the unit.',
     [
       'Documented initial response',
       'Recurrent hoarseness',
       'New hypotension',
       'No recurrent rash',
-      'Trigger remains removed',
+      'The suspected antibiotic infusion was stopped and has not been restarted',
       'Minimal wheeze after bronchodilator',
     ],
     'Which plan best evaluates this change and anticipates the immediate risk?',
     [
       yes(
-        'Reactivate the anaphylaxis response and reassess airway and perfusion',
-        'Recurrent airway and circulatory compromise can occur without rash; urgent reassessment and protocol treatment address renewed risk.',
+        'Reactivate the anaphylaxis response, administer intramuscular epinephrine per protocol, and support airway and circulation.',
+        'Recurrent hoarseness with hypotension indicates renewed airway and circulatory compromise. Epinephrine addresses airway edema, vasodilation and capillary leakage; stopping the suspected antibiotic does not prevent a later recurrence. Activate emergency help and treat promptly within scope and the anaphylaxis protocol.',
         [0, 1, 2, 3, 4]
       ),
       no(
-        'Treat residual bronchospasm and reassess after the next nebulizer',
-        'Minimal wheeze does not account for hoarseness and shock; a bronchodilator cannot replace systemic emergency treatment.',
+        'Give another prescribed nebulized bronchodilator, then reassess the voice change and blood pressure.',
+        'A bronchodilator may relieve lower-airway bronchospasm but does not adequately treat upper-airway swelling or systemic vasodilation. Minimal wheezing does not explain recurrent hoarseness and hypotension, and waiting for a nebulizer response delays epinephrine.',
         'There was wheeze during the first reaction.',
         'premature_closure',
         [1, 2, 5]
       ),
       no(
-        'Investigate vasovagal symptoms while maintaining the observation schedule',
-        'Dizziness and hypotension could be vasovagal, but recurrent airway symptoms make that a dangerous early closure.',
-        'The trigger is removed and the skin remains clear.',
+        'Keep the client supine, give the prescribed crystalloid bolus, and use the pressure response to decide whether epinephrine is needed.',
+        'Positioning and fluids support circulation, but they are adjuncts to epinephrine during recurrent anaphylaxis. New hoarseness indicates an airway threat; a temporary pressure response cannot establish that mediator-driven airway and vascular effects have resolved.',
+        'The infusion is stopped, the skin remains clear, and fluids could improve the hypotension.',
         'cue_misinterpretation',
         [1, 2, 3, 4]
       ),
       no(
-        'Prioritize delayed medication effects and repeat allergy documentation',
-        'Documentation and medication review are useful later but do not address active airway and circulation threats.',
-        'Several rescue medicines were recently administered.',
+        'Administer the prescribed antihistamine and corticosteroid, with frequent airway and blood-pressure reassessment.',
+        'Antihistamines mainly address skin symptoms and do not reverse shock or airway obstruction. Corticosteroids do not act quickly enough to replace epinephrine in this emergency. Reassessment and adjunct medicines must not postpone first-line treatment.',
+        'The recurrent symptoms suggest an allergic mechanism, and adjunct allergy medicines are available.',
         'misprioritization',
         [1, 2, 5]
       ),
@@ -757,15 +757,19 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       'Identify renewed ABC compromise despite absent skin findings',
       'Anticipate recurrent airway obstruction and shock',
     ],
-    'Treatment response is provisional; a new dangerous pattern warrants renewed evaluation even when the original trigger and rash are absent.',
+    'Connect recurrent airway symptoms and falling blood pressure even when the skin is clear and the suspected antibiotic remains stopped. Removing the exposure does not end the risk of a later reaction; renewed airway or circulatory compromise requires immediate emergency treatment and close reassessment.',
     ['anaphylaxis'],
     {
+      revision: '2026-12-22.1',
       conflict:
         'Initial recovery and clear skin contrast with recurrent hoarseness and hypotension.',
       anticipation:
-        'Recurrent airway obstruction or circulatory collapse requires immediate reassessment.',
+        'Recurrent airway obstruction or circulatory collapse requires immediate epinephrine per protocol, bedside support, emergency assistance and repeated assessment of response.',
       uncertainty:
         'The pattern supports recurrent anaphylaxis but does not exclude other causes of hypotension.',
+      referenceUrls: [
+        'https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines',
+      ],
     }
   ),
   acute(

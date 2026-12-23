@@ -2,6 +2,7 @@ import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import { guidedCases } from '../lib/learning/cases'
 import { transferQuestions } from '../lib/learning/worked-examples'
+import { seedLegacyPractice } from './legacy-practice-fixture'
 
 test('original logo remains available when the introduction video cannot load', async ({
   page,
@@ -78,6 +79,8 @@ test('saved learning flows connect to the pathway and preserve first application
   ).toBeVisible()
   await page.reload()
   await expect(page.getByText(/3 of 3 choices matched/)).toBeVisible()
+  // Existing original-edition work must still resume after the entry upgrade.
+  await seedLegacyPractice(page, 'vascular_disease_core')
   await page.goto('/quiz?bank=vascular_disease_core')
   await page.getByRole('button', { name: 'Skip this question' }).click()
   await page.reload()

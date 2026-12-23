@@ -36,6 +36,11 @@ import ItemFeedback from './ItemFeedback'
 import { bloomStages, bloomStage } from '@/lib/learning/blooms-taxonomy'
 import BloomProgress from './BloomProgress'
 import { CasePlanBuilder, CasePlanReview } from './CasePlanBuilder'
+import LearningResultSummary, {
+  ResultNextStep,
+  openResultReview,
+} from './LearningResultSummary'
+import resultStyles from './LearningResultSummary.module.css'
 import { clinicalText } from '@/lib/learning/clinical-language'
 
 function Explanation({ item, answer }: { item: CaseItem; answer: string[] }) {
@@ -177,6 +182,11 @@ export default function ClinicalCaseExperience({
         })
       : caseCredit(story, variant.items, session.answers)
   const equalDecisions = story.scoringModel === 'equal-decisions-v1'
+  const resultReviews = applicableReviewPacks(
+    story.practiceCollectionId,
+    story.id
+  )
+  const practiceHref = `/practice?collection=${encodeURIComponent(variant.practiceCollectionId ?? story.practiceCollectionId)}&level=challenge`
   const revisionsNeeded = variant.items.flatMap((step, i) =>
     step.format === 'plan' &&
     scoreCaseItem(step, session.answers[i] ?? []) < availablePoints(step)
@@ -353,18 +363,63 @@ export default function ClinicalCaseExperience({
           </button>
         </section>
       ) : session.complete ? (
-        <section>
-          <p className="eyebrow">CASE DEBRIEF</p>
-          <h1 ref={heading} tabIndex={-1}>
-            {Math.round((earned / possible) * 100)}% · Case score
-          </h1>
-          <p>
-            {equalDecisions ? Number(earned.toFixed(1)) : earned} of {possible}{' '}
-            {equalDecisions ? 'decision credits' : 'points'} ·{' '}
-            {session.mode === 'guided'
-              ? 'Guided practice'
-              : 'Independent practice'}
+        <section className={resultStyles.results}>
+          <p className="quiet-label">
+            {clinicalText(story.title)} · {clinicalText(variant.label)}
           </p>
+          <LearningResultSummary
+            headingLevel={1}
+            headingRef={heading}
+            ariaLabel="Case result"
+            percentage={
+              possible > 0 ? Math.round((earned / possible) * 100) : null
+            }
+            label="Case score"
+            mode={
+              session.mode === 'guided'
+                ? 'Guided practice'
+                : 'Independent practice'
+            }
+            detail={
+              <>
+                {equalDecisions ? Number(earned.toFixed(1)) : earned} of{' '}
+                {possible} points
+              </>
+            }
+            stats={[
+              {
+                label: 'Correct',
+                value: variant.items.filter(
+                  (step, i) =>
+                    scoreCaseItem(step, session.answers[i]!) ===
+                    availablePoints(step)
+                ).length,
+              },
+              {
+                label: 'Partial',
+                value: variant.items.filter((step, i) => {
+                  const score = scoreCaseItem(step, session.answers[i]!)
+                  return score > 0 && score < availablePoints(step)
+                }).length,
+              },
+              {
+                label: 'Incorrect',
+                value: variant.items.filter(
+                  (step, i) => scoreCaseItem(step, session.answers[i]!) === 0
+                ).length,
+              },
+            ]}
+          >
+            <details className={resultStyles.method}>
+              <summary>Score details</summary>
+              <p>
+                {equalDecisions
+                  ? 'Each decision is worth one point. Multi-part answers can earn partial credit.'
+                  : 'Select-two items earn one point per correct selection; matrix items earn one point per correct row.'}
+              </p>
+              <p>This practice score does not establish clinical competence.</p>
+            </details>
+          </LearningResultSummary>
           {progressive && revisionsNeeded.length > 0 && (
             <aside
               className="case-plan-verdict"
@@ -378,145 +433,161 @@ export default function ClinicalCaseExperience({
                   : 'responses need'}{' '}
                 revision
               </strong>
-              <p>
-                Review the missing or conflicting parts before using the whole
-                plan.
-              </p>
-              <ul>
+              <p>Check the missing or conflicting plan choices.</p>
+              <div className={resultStyles.inlineLinks}>
                 {revisionsNeeded.map((i) => (
-                  <li key={i}>
-                    <a href={`#case-decision-${i + 1}`}>
-                      Review Decision {i + 1} →
-                    </a>
-                  </li>
+                  <a
+                    key={i}
+                    href={`#case-decision-${i + 1}`}
+                    onClick={() => openResultReview(`case-decision-${i + 1}`)}
+                  >
+                    Review Decision {i + 1} →
+                  </a>
                 ))}
-              </ul>
+              </div>
             </aside>
           )}
-          <p>
-            {equalDecisions
-              ? 'Each decision counts equally. Multi-part answers can earn partial credit. This is a practice score, not a measure of clinical competence.'
-              : 'Select-two items earn one point per correct selection. Each matrix row earns one point. This practice score is not a measure of clinical competence.'}
-          </p>
-          {progressive && (
-            <details
-              className="bloom-overview"
-              aria-label="Thinking progression"
+          <div className={resultStyles.reviewToolbar}>
+            <a
+              className="rr-button-secondary"
+              href={`#case-decision-${(missed[0]?.index ?? 0) + 1}`}
+              onClick={() =>
+                openResultReview(`case-decision-${(missed[0]?.index ?? 0) + 1}`)
+              }
             >
-              <summary>View your thinking progression</summary>
+              Review answers & rationales →
+            </a>
+            <span className="quiet-label">
+              {missed.length
+                ? `${missed.length} decisions to revisit`
+                : 'All decisions reviewed below'}
+            </span>
+          </div>
+          <ResultNextStep
+            title="Your next learning step"
+            titleId="case-next-learning-step"
+            description={
+              missed.length && resultReviews[0]
+                ? clinicalText(getRemediationPack(resultReviews[0]).title)
+                : 'Apply the reasoning to new questions.'
+            }
+            href={
+              missed.length && resultReviews[0]
+                ? remediationHref(resultReviews[0])
+                : practiceHref
+            }
+            actionLabel={
+              missed.length && resultReviews[0] ? (
+                <>
+                  Review{' '}
+                  {clinicalText(
+                    getRemediationPack(resultReviews[0]).title.toLowerCase()
+                  )}{' '}
+                  →
+                </>
+              ) : (
+                'Practice this topic →'
+              )
+            }
+          >
+            <details className={resultStyles.moreOptions}>
+              <summary>More learning options</summary>
+              <div className="completion-actions">
+                {missed.length > 0 && resultReviews[0] && (
+                  <a className="rr-button-secondary" href={practiceHref}>
+                    Practice this topic →
+                  </a>
+                )}
+                <a
+                  className="rr-button-secondary"
+                  href={`/study/topics/${story.studyTopicId}`}
+                >
+                  Study the reasoning
+                </a>
+                {!historical && (
+                  <button
+                    className="rr-button-secondary"
+                    onClick={() =>
+                      setSession(
+                        newClinicalCaseSession(
+                          session.variantId === 'v01' ? 'v02' : 'v01'
+                        )
+                      )
+                    }
+                  >
+                    Try the other case version
+                  </button>
+                )}
+              </div>
+              {missed.length > 0 && (
+                <ul>
+                  {missed.map(({ index, skill }) => (
+                    <li key={index}>
+                      <a
+                        href={`#case-decision-${index + 1}`}
+                        onClick={() =>
+                          openResultReview(`case-decision-${index + 1}`)
+                        }
+                      >
+                        Decision {index + 1}: {clinicalText(skill.title)}
+                      </a>{' '}
+                      ·{' '}
+                      <a href={`/study?pillar=${skill.id}`}>
+                        Study this skill →
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p>
+                Focused reviews include a different-client recheck after 24
+                hours.
+              </p>
+            </details>
+          </ResultNextStep>
+          <details className={resultStyles.moreOptions}>
+            <summary>Skills & thinking progression</summary>
+            {progressive ? (
               <BloomProgress
                 items={variant.items}
                 index={lastIndex}
                 answered={session.answers.length}
                 showCurrent={false}
               />
-            </details>
-          )}
-          {!progressive && (
-            <div className="clinical-case-skill-list">
-              {progressive && <h2>Clinical judgment skills</h2>}
-              {pillars
-                .filter((pillar) =>
-                  variant.items.some((step) => step.skill === pillar.id)
-                )
-                .map((pillar) => (
-                  <p key={pillar.id}>
-                    {clinicalText(pillar.title)}
-                    <strong>
-                      {variant.items.reduce(
-                        (sum, step, i) =>
-                          step.skill === pillar.id
-                            ? sum + scoreCaseItem(step, session.answers[i]!)
-                            : sum,
-                        0
-                      )}{' '}
-                      /{' '}
-                      {variant.items.reduce(
-                        (sum, step) =>
-                          step.skill === pillar.id
-                            ? sum + availablePoints(step)
-                            : sum,
-                        0
-                      )}
-                    </strong>
-                  </p>
-                ))}
-            </div>
-          )}
-          <section
-            className="debrief-next"
-            aria-labelledby="case-next-learning-step"
-          >
-            <h2 id="case-next-learning-step">Your next learning step</h2>
-            <p>
-              {missed.length
-                ? `${missed.length} decisions have credit to revisit. Start with their feedback, then work through the relevant review.`
-                : 'Keep applying the reasoning in another situation. A correct case result does not establish clinical competence.'}
-            </p>
-            {missed.length ? (
-              <ul>
-                {missed.map(({ index, skill }) => (
-                  <li key={index}>
-                    <a href={`#case-decision-${index + 1}`}>
-                      Decision {index + 1}: {clinicalText(skill.title)}
-                    </a>{' '}
-                    <a href={`/study?pillar=${skill.id}`}>Study this skill →</a>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {session.mode === 'guided' ? (
-              <p>
-                Explanations supported this case. Use an independent check to
-                record decisions before feedback.
-              </p>
-            ) : null}
-            {applicableReviewPacks(story.practiceCollectionId, story.id).map(
-              (id) => (
-                <p key={id}>
-                  <a className="rr-button" href={remediationHref(id)}>
-                    Review{' '}
-                    {clinicalText(getRemediationPack(id).title.toLowerCase())} →
-                  </a>
-                </p>
-              )
-            )}
-            <p>
-              Focused reviews keep the guided decisions and the different-client
-              recheck after 24 hours separate from your case result.
-            </p>
-          </section>
-          <div className="completion-actions">
-            {/* Completed sessions are already saved. Direct navigation keeps
-                remediation reliable if a client route transition stalls. */}
-            <a
-              className="rr-button"
-              href={`/practice?collection=${encodeURIComponent(variant.practiceCollectionId ?? story.practiceCollectionId)}&level=challenge`}
-            >
-              Practice this topic →
-            </a>
-            <a
-              className="rr-button-secondary"
-              href={`/study/topics/${story.studyTopicId}`}
-            >
-              Study the reasoning
-            </a>
-            {!historical && (
-              <button
-                className="rr-button-secondary"
-                onClick={() =>
-                  setSession(
-                    newClinicalCaseSession(
-                      session.variantId === 'v01' ? 'v02' : 'v01'
-                    )
+            ) : (
+              <div className="clinical-case-skill-list">
+                {pillars
+                  .filter((pillar) =>
+                    variant.items.some((step) => step.skill === pillar.id)
                   )
-                }
-              >
-                Try the other case version
-              </button>
+                  .map((pillar) => (
+                    <p key={pillar.id}>
+                      {clinicalText(pillar.title)}
+                      <strong>
+                        {variant.items.reduce(
+                          (sum, step, i) =>
+                            step.skill === pillar.id
+                              ? sum + scoreCaseItem(step, session.answers[i]!)
+                              : sum,
+                          0
+                        )}{' '}
+                        /{' '}
+                        {variant.items.reduce(
+                          (sum, step) =>
+                            step.skill === pillar.id
+                              ? sum + availablePoints(step)
+                              : sum,
+                          0
+                        )}
+                      </strong>
+                    </p>
+                  ))}
+              </div>
             )}
-          </div>
-          <h2>Decision review</h2>
+          </details>
+          <h2 id="case-answer-review" tabIndex={-1}>
+            Decision review
+          </h2>
           {variant.items.map((step, i) => (
             <div key={step.id}>
               {step.bloomLevel &&
@@ -556,16 +627,18 @@ export default function ClinicalCaseExperience({
               </details>
             </div>
           ))}
-          <h2>Clinical references</h2>
-          <ul>
-            {story.references.map((ref) => (
-              <li key={ref.url}>
-                <a href={ref.url} target="_blank" rel="noreferrer">
-                  {ref.title}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <details className={resultStyles.moreOptions}>
+            <summary>Clinical references</summary>
+            <ul>
+              {story.references.map((ref) => (
+                <li key={ref.url}>
+                  <a href={ref.url} target="_blank" rel="noreferrer">
+                    {ref.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
         </section>
       ) : (
         <section>

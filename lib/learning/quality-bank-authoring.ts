@@ -11,6 +11,7 @@ import { assessmentQualityQuestions } from './quality-banks/assessment'
 import { geneticsQualityQuestions } from './quality-banks/genetics'
 import { ncjmmExpansionQuestions } from './quality-banks/ncjmm-expansion'
 import { medicationToxicityQuestions } from './quality-banks/medication-toxicity'
+import { legacyRevisionQuestions } from './quality-banks/legacy-revisions'
 import { practiceTopics } from './catalog'
 import { evolvingCases } from './evolving-content'
 import { materialCollections } from './material-questions'
@@ -25,6 +26,7 @@ export const qualityDrafts = [
   ...geneticsQualityQuestions,
   ...ncjmmExpansionQuestions,
   ...medicationToxicityQuestions,
+  ...legacyRevisionQuestions,
 ]
 export const qualityCollections = [
   ...practiceTopics.map((q) => ({
@@ -45,11 +47,11 @@ export const qualityCollections = [
 ]
 export function compileQualityBank() {
   if (
-    qualityDrafts.length !== 340 ||
-    new Set(qualityDrafts.map((q) => q.id)).size !== 340
+    qualityDrafts.length !== 350 ||
+    new Set(qualityDrafts.map((q) => q.id)).size !== 350
   )
     throw new Error(
-      'CJIS v2 medication expansion requires 340 unique authored items.'
+      'The reviewed bank requires 350 unique authored items, including ten legacy successors.'
     )
   if (qualityCollections.length !== 20)
     throw new Error('Expected all 20 topic collections.')
@@ -64,7 +66,10 @@ export function compileQualityBank() {
           : ['neuro_template', 'sepsis_septic_shock'].includes(collection.id) &&
               level !== 'foundation'
             ? 10
-            : 5)
+            : 5) +
+          legacyRevisionQuestions.filter(
+            (q) => q.collectionId === collection.id && q.level === level
+          ).length
       )
         throw new Error(`${collection.id}: unexpected coverage for ${level}.`)
   const canonical = qualityDrafts.map(compileQuestionV2)

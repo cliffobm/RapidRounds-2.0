@@ -40,6 +40,9 @@ import { getRemediationRecommendation } from '@/lib/learning/remediation-recomme
 import { pillars, type PillarId } from '@/lib/learning/pillars'
 import RapidRoundSetup from './RapidRoundSetup'
 import PracticeNextFocus from './PracticeNextFocus'
+import { practiceFocusRecommendations } from '@/lib/learning/practice-focus'
+import { ResultNextStep, openResultReview } from './LearningResultSummary'
+import resultStyles from './LearningResultSummary.module.css'
 
 export type UnifiedPracticeProps = {
   surface?: 'practice' | 'rapid-rounds'
@@ -187,6 +190,17 @@ export default function UnifiedPractice({
     ? getPracticeQuestion(session.ids[session.index]!, session.revision)!
     : null
   const answer = session?.answers[session.index]
+  const resultFocus = session?.complete
+    ? practiceFocusRecommendations(session)
+    : null
+  const resultReviews = session?.complete
+    ? remediationPacks.filter(
+        (pack) =>
+          getRemediationRecommendation(pack.id, [
+            practiceAttemptRecord(session),
+          ]) !== null
+      )
+    : []
 
   const change = (patch: Partial<UnifiedPracticeSession>) =>
     setSession((previous) =>
@@ -601,6 +615,11 @@ export default function UnifiedPractice({
           <PracticeScore
             noun="questions"
             label={rapid ? 'ROUND SCORE' : 'PRACTICE SCORE'}
+            mode={
+              session.mode === 'guided'
+                ? 'Guided practice'
+                : 'Independent practice'
+            }
             result={summarizePractice(
               session.answers.map((entry, index) => ({
                 correct:
@@ -614,28 +633,51 @@ export default function UnifiedPractice({
               }))
             )}
           />
-          <PracticeNextFocus session={session} />
-          <div className="learning-optional-review">
-            {remediationPacks
-              .filter(
-                (pack) =>
-                  getRemediationRecommendation(pack.id, [
-                    practiceAttemptRecord(session),
-                  ]) !== null
-              )
-              .map((pack) => (
-                <p key={pack.id}>
-                  <a href={remediationHref(pack.id)} className="text-link">
-                    Review {pack.title.toLowerCase()} →
-                  </a>
-                </p>
-              ))}
+          <div className={resultStyles.reviewToolbar}>
+            <a
+              className="rr-button-secondary"
+              href="#practice-review-title"
+              onClick={() => openResultReview('practice-review-title')}
+            >
+              Review answers & rationales →
+            </a>
           </div>
+          <PracticeNextFocus session={session} />
+          {!resultFocus?.topics.length && !resultFocus?.skills.length && (
+            <ResultNextStep
+              title="Your next learning step"
+              description="Apply the reasoning to new questions."
+              href={
+                rapid
+                  ? '/rapid-rounds?count=5'
+                  : `/practice?collection=${encodeURIComponent(session.collectionId)}&mode=guided&count=5`
+              }
+              actionLabel={
+                rapid ? 'Start another round →' : 'Practice another set →'
+              }
+            />
+          )}
+          {resultReviews.length > 0 && (
+            <details className={resultStyles.moreOptions}>
+              <summary>Focused reviews</summary>
+              <div className="learning-optional-review">
+                {resultReviews.map((pack) => (
+                  <p key={pack.id}>
+                    <a href={remediationHref(pack.id)} className="text-link">
+                      Review {pack.title.toLowerCase()} →
+                    </a>
+                  </p>
+                ))}
+              </div>
+            </details>
+          )}
           <section
             aria-labelledby="practice-review-title"
             className="practice-review"
           >
-            <h2 id="practice-review-title">Question review</h2>
+            <h2 id="practice-review-title" tabIndex={-1}>
+              Question review
+            </h2>
             <div className="filter-row" aria-label="Filter question review">
               {(['all', 'incorrect'] as const).map((value) => (
                 <button
