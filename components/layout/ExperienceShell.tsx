@@ -102,7 +102,7 @@ function HeaderActions() {
         aria-label="App options"
       >
         <CloseButton
-          as={Link}
+          as="a"
           href="/glossary"
           className="rr-header-menu-item"
           aria-current={
@@ -113,7 +113,7 @@ function HeaderActions() {
           <span>Glossary</span>
         </CloseButton>
         <CloseButton
-          as={Link}
+          as="a"
           href="/settings"
           className="rr-header-menu-item"
           aria-current={
@@ -133,7 +133,7 @@ function HeaderActions() {
         </CloseButton>
         {DATABASE_CONFIGURED && (
           <CloseButton
-            as={Link}
+            as="a"
             className="rr-header-menu-item"
             href={mounted && user ? '/account' : '/auth/sign-in'}
             aria-current={
@@ -145,7 +145,7 @@ function HeaderActions() {
           </CloseButton>
         )}
         <CloseButton
-          as={Link}
+          as="a"
           href="/home?intro=replay"
           className="rr-header-menu-item"
         >
@@ -155,6 +155,16 @@ function HeaderActions() {
         <p className="rr-header-menu-note">Review edition</p>
       </PopoverPanel>
     </Popover>
+  )
+}
+// The welcome owns Home-only query, authentication and preference subscriptions.
+function HomeIntroduction() {
+  const pathname = usePathname()
+  if (pathname !== '/home') return null
+  return (
+    <Suspense fallback={null}>
+      <BrandIntroduction />
+    </Suspense>
   )
 }
 // Keep browser subscriptions inside the controls. Updating the header must not
@@ -197,9 +207,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       {children}
-      <Suspense fallback={null}>
-        <BrandIntroduction />
-      </Suspense>
+      <HomeIntroduction />
       <nav className="rr-mobile-nav" aria-label="Mobile navigation">
         <NavigationLinks />
       </nav>
