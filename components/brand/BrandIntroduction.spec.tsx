@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   cleanup,
   act,
@@ -116,6 +117,32 @@ describe('first Home brand introduction', () => {
     expect(
       document.querySelector('input[aria-label="Home draft"]')
     ).toHaveValue('Retained draft')
+  })
+  it('does not consume the first visit when progress hydration discards an unopened Home candidate', async () => {
+    const owner = view.user!.id
+    function ProgressHydration() {
+      const [hydrating, setHydrating] = useState(false)
+      // A parent can enter a loading view after its child first checks eligibility,
+      // before the queued introduction has committed its actual presentation.
+      useEffect(() => setHydrating(true), [])
+      return hydrating ? <p>Loading account progress</p> : <Home />
+    }
+    const transient = render(<ProgressHydration />)
+    expect(screen.getByText('Loading account progress')).toBeVisible()
+    expect(introduction()).toBeNull()
+    expect(document.querySelector('video')).toBeNull()
+    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
+    expect(localStorage.getItem(brandIntroSeenKey(owner))).toBeNull()
+    transient.unmount()
+
+    render(<Home />)
+    const dialog = await shown()
+    expect(dialog.querySelector('video')).toHaveAttribute(
+      'src',
+      '/brand/rapidrounds-intro.mp4'
+    )
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled()
+    expect(localStorage.getItem(brandIntroSeenKey(owner))).toBe('1')
   })
   it('skips immediately, restores Home focus, and never automatically repeats for that account', async () => {
     const owner = view.user!.id

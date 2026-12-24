@@ -63,9 +63,10 @@ export default function BrandIntroduction() {
       setPresentation({ owner, replay: true })
       return
     }
-    if (owner && brandIntroVisits.claim(owner)) {
+    if (owner && !brandIntroVisits.hasSeen(owner)) {
       // Reduced-motion learners enter Home immediately and are not prompted later.
-      if (!motionReduced) setPresentation({ owner, replay: false })
+      if (motionReduced) brandIntroVisits.remember(owner)
+      else setPresentation({ owner, replay: false })
     }
   }, [pathname, query, owner, loading, ready, motionReduced])
 
@@ -76,6 +77,9 @@ export default function BrandIntroduction() {
 
   useEffect(() => {
     if (!active) return
+    // Record a committed presentation, not a candidate discarded while account
+    // progress is still mounting. Home must actually receive its introduction.
+    if (active.owner) brandIntroVisits.remember(active.owner)
     if (motionReduced) {
       if (!active.replay) finish()
       return

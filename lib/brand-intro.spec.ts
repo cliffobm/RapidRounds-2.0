@@ -14,6 +14,18 @@ function device() {
   }
 }
 describe('account-scoped device introduction preference', () => {
+  it('checks eligibility without consuming an account first visit', () => {
+    const { storage, values } = device()
+    const visits = createBrandIntroVisits(() => storage)
+    expect(visits.hasSeen('owner-a')).toBe(false)
+    expect(visits.hasSeen('owner-a')).toBe(false)
+    expect([...values]).toEqual([['existing-learning-work', 'keep']])
+    expect(visits.claim('owner-a')).toBe(true)
+    expect(visits.hasSeen('owner-a')).toBe(true)
+    expect(createBrandIntroVisits(() => storage).hasSeen('owner-a')).toBe(true)
+    expect(visits.hasSeen('owner-b')).toBe(false)
+    expect(values.has(brandIntroSeenKey('owner-b'))).toBe(false)
+  })
   it('claims a new account once and preserves that choice across registry instances', () => {
     const { storage, values } = device()
     const visits = createBrandIntroVisits(() => storage)

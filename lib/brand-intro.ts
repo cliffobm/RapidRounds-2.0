@@ -16,18 +16,23 @@ export function createBrandIntroVisits(
       // This tab still remembers a dismissal if device storage is unavailable.
     }
   }
+  const hasSeen = (owner: string) => {
+    if (seenThisTab.has(owner)) return true
+    try {
+      if (getStorage().getItem(brandIntroSeenKey(owner)) === '1') {
+        seenThisTab.add(owner)
+        return true
+      }
+    } catch {
+      // An unavailable preference store does not prevent entering Home.
+    }
+    return false
+  }
   return {
     remember,
+    hasSeen,
     claim(owner: string) {
-      if (seenThisTab.has(owner)) return false
-      try {
-        if (getStorage().getItem(brandIntroSeenKey(owner)) === '1') {
-          seenThisTab.add(owner)
-          return false
-        }
-      } catch {
-        // An unavailable preference store does not prevent entering Home.
-      }
+      if (hasSeen(owner)) return false
       remember(owner)
       return true
     },
