@@ -1,4 +1,4 @@
-/* Quiet clinical atmosphere; learning content keeps its established surfaces. */
+/* Soft mint atmosphere; learning content keeps its established surfaces. */
 .rr-app {
   position: relative;
   isolation: isolate;
@@ -15,7 +15,7 @@
   --rr-glass-shadow: #020c1640;
 }
 
-/* The photo is decorative, scrolls naturally, and never appears behind tests. */
+/* Option C: static mint light, with no image request or moving backdrop. */
 .rr-app:has(.home-dashboard)::before,
 .rr-app:has(.rr-landing)::before {
   content: '';
@@ -26,24 +26,37 @@
   height: 1180px;
   max-height: 100%;
   background-image:
-    linear-gradient(100deg, #f5f6f3ed 5%, #f5f6f3f2 48%, #f5f6f3d9),
-    linear-gradient(180deg, transparent 46%, #f5f6f3 100%),
-    url('/brand/clinical-atmosphere.webp');
-  background-size: cover;
-  background-position: center top;
+    radial-gradient(
+      ellipse 48% 30% at 94% 8%,
+      #91e0be80,
+      #c9f1df4d 42%,
+      transparent 82%
+    ),
+    radial-gradient(ellipse 42% 27% at -8% 45%, #b0e7d14d, transparent 78%),
+    radial-gradient(ellipse 45% 28% at 94% 80%, #bfead52b, transparent 80%);
   background-repeat: no-repeat;
 }
 .dark .rr-app:has(.home-dashboard)::before {
   background-image:
-    radial-gradient(ellipse at 40% 35%, #101a27f2 6%, #101a27b8 64%, #101a278c),
-    linear-gradient(180deg, #101a2740, #101a2770 58%, #101a27 100%),
-    url('/brand/clinical-atmosphere.webp');
+    radial-gradient(
+      ellipse 48% 30% at 94% 8%,
+      #6be0b96b,
+      #39ad9f29 43%,
+      transparent 82%
+    ),
+    radial-gradient(ellipse 42% 27% at -8% 45%, #4ec5ac2e, transparent 78%),
+    radial-gradient(ellipse 45% 28% at 94% 80%, #3da89114, transparent 80%);
 }
 .rr-app:has(.rr-landing)::before {
   background-image:
-    radial-gradient(ellipse at 43% 30%, #080f15f5 8%, #080f15c4 68%, #080f1599),
-    linear-gradient(180deg, #080f154d, #080f1599 64%, #080f15 100%),
-    url('/brand/clinical-atmosphere.webp');
+    radial-gradient(
+      ellipse 48% 30% at 94% 8%,
+      #6be0b966,
+      #39ad9f24 43%,
+      transparent 82%
+    ),
+    radial-gradient(ellipse 42% 27% at -8% 45%, #4ec5ac29, transparent 78%),
+    radial-gradient(ellipse 45% 28% at 94% 80%, #3da89114, transparent 80%);
 }
 
 /* Near-solid glass retains contrast even before backdrop-filter is supported. */
@@ -163,7 +176,6 @@
 @media (max-width: 760px) {
   .rr-app:has(.home-dashboard)::before,
   .rr-app:has(.rr-landing)::before {
-    background-position: 70% top;
     height: 1040px;
   }
   .rr-app .home-dashboard .home-round-launch {
@@ -173,7 +185,7 @@
   }
 }
 
-/* High contrast intentionally removes the photograph and transparency. */
+/* High contrast intentionally removes the glow and transparency. */
 html[data-rr-contrast='true'] .rr-app {
   background: var(--rr-bg);
 }

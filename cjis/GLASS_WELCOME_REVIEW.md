@@ -1,6 +1,6 @@
 # Glass Home and brand introduction
 
-Home and the landing page use the existing navy, teal and mint palette with reflective card edges and a subdued clinical photograph. Question and case surfaces retain their readable backgrounds. High-contrast and forced-color modes remove the photo; the effect has no parallax or continuous animation.
+Home and the landing page use option C, **Soft Mint Glow**: soft mint and teal CSS gradients over the existing navy palette, with reflective glass card edges. No photograph is loaded for the background. Question and case surfaces retain their readable backgrounds. High-contrast and forced-color modes remove the decorative glow; the effect has no parallax or continuous animation.
 
 ## Introduction
 
@@ -18,9 +18,9 @@ App-menu destinations (Glossary, Settings, Account and Replay introduction) also
 
 **Explain each answer** and **Review at the end** state when explanations appear. Stored `guided`/`check` values, question definitions, answer keys, revisions and grading remain unchanged. Deferred sets end with **Finish and review**; Rapid Rounds retains **Submit round**.
 
-## Background asset provenance
+## Previous background reference
 
-`public/brand/clinical-atmosphere.webp` is a generated decorative photograph, 1536 by 1024 pixels, 20,950 bytes. The source PNG was encoded to WebP without resizing or cropping. It depicts equipment only and contains no client information. Existing logo files and video are unchanged.
+`public/brand/clinical-atmosphere.webp` remains in the repository as an unused design reference. The active Soft Mint Glow background uses CSS gradients and does not request this photograph. The generated image is 1536 by 1024 pixels, 20,950 bytes; the source PNG was encoded to WebP without resizing or cropping. It depicts equipment only and contains no client information. Existing logo files and video are unchanged.
 
 Generation brief: premium photographic background only, landscape 3:2; deep navy/slate worktop, subtle teal/mint reflected light and polished steel; softly focused stethoscope at the upper right, gauze and brushed tray at the lower left; quiet central negative space. No people, clients, words, logos, ECG graphics, monitors, medication, needles or watermarks.
 

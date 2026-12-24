@@ -25,13 +25,18 @@ async function fits(page: Page) {
 
 for (const width of [320, 390, 1440]) {
   for (const theme of ['light', 'dark'] as const) {
-    test(`glass Home and landing remain readable at ${width}px in ${theme}`, async ({
+    test(`mint glow Home and landing remain readable at ${width}px in ${theme}`, async ({
       page,
     }, testInfo) => {
       await page.setViewportSize({ width, height: 900 })
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' })
       const errors: string[] = []
+      const medicalBackdropRequests: string[] = []
       page.on('pageerror', (error) => errors.push(error.message))
+      page.on('request', (request) => {
+        if (request.url().includes('clinical-atmosphere.webp'))
+          medicalBackdropRequests.push(request.url())
+      })
       for (const route of ['/home', '/']) {
         await page.goto(route)
         await expect(page.getByRole('heading', { level: 1 })).toContainText(
@@ -62,7 +67,8 @@ for (const width of [320, 390, 1440]) {
             pointerEvents: style.pointerEvents,
           }
         })
-        expect(decoration.image).toContain('clinical-atmosphere.webp')
+        expect(decoration.image).toContain('gradient(')
+        expect(decoration.image).not.toMatch(/url\(/i)
         expect(decoration.pointerEvents).toBe('none')
         await expect(page.getByRole('dialog')).toHaveCount(0)
         await fits(page)
@@ -80,13 +86,14 @@ for (const width of [320, 390, 1440]) {
         await page
           .locator('.rr-app')
           .evaluate((app) => getComputedStyle(app, '::before').backgroundImage)
-      ).not.toContain('clinical-atmosphere.webp')
+      ).toBe('none')
+      expect(medicalBackdropRequests).toEqual([])
       expect(errors).toEqual([])
     })
   }
 }
 
-test('high contrast and larger text remove the photo without losing Home actions', async ({
+test('high contrast and larger text remove the glow without losing Home actions', async ({
   page,
 }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 900 })
