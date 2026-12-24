@@ -275,6 +275,7 @@ describe('public tester entry points and resources', () => {
       '/_next/static/css/app.css',
       '/brand/rapidrounds-metallic.png',
       '/brand/rapidrounds-logo.svg',
+      '/brand/rapidrounds-intro-clean.png',
       '/favicon.ico',
       '/_next/image?url=%2Fbrand%2Frapidrounds-metallic.png&w=256&q=75',
     ]) {

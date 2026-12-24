@@ -137,6 +137,7 @@ describe('public tester resources', () => {
       '/_next/static/css/styles.css',
       '/brand/rapidrounds-metallic.png',
       '/brand/rapidrounds-logo.svg',
+      '/brand/rapidrounds-intro-clean.png',
       '/favicon.ico',
     ]) {
       expect(isPublicTesterResource(path, '')).toBe(true)

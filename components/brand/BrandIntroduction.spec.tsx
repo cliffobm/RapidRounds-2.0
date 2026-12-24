@@ -37,6 +37,11 @@ vi.mock('@/components/settings/PreferencesProvider', () => ({
     motionReduced: view.motionReduced,
   }),
 }))
+const originalDecode = Object.getOwnPropertyDescriptor(
+  HTMLImageElement.prototype,
+  'decode'
+)
+const decode = vi.fn<() => Promise<void>>()
 let number = 0
 beforeEach(() => {
   vi.stubGlobal(
@@ -65,14 +70,21 @@ beforeEach(() => {
     loading: false,
     user: { id: `intro-owner-${++number}` },
   })
-  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
-  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+  decode.mockReset().mockResolvedValue(undefined)
+  Object.defineProperty(HTMLImageElement.prototype, 'decode', {
+    configurable: true,
+    writable: true,
+    value: decode,
+  })
 })
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
   vi.useRealTimers()
   vi.restoreAllMocks()
+  if (originalDecode)
+    Object.defineProperty(HTMLImageElement.prototype, 'decode', originalDecode)
+  else Reflect.deleteProperty(HTMLImageElement.prototype, 'decode')
 })
 function Home() {
   return (
@@ -91,8 +103,24 @@ async function shown() {
   return screen.findByRole('dialog', { name: 'RapidRounds introduction' })
 }
 
+const motion = () => screen.getByTestId('brand-intro-motion')
+const logo = () => screen.getByTestId('brand-intro-logo') as HTMLImageElement
+async function loadLogo() {
+  Object.defineProperty(logo(), 'naturalWidth', {
+    configurable: true,
+    value: 1254,
+  })
+  await act(async () => {
+    fireEvent.load(logo())
+    await Promise.resolve()
+  })
+}
+function escape() {
+  fireEvent.keyDown(document, { key: 'Escape', code: 'Escape', bubbles: true })
+}
+
 describe('first Home brand introduction', () => {
-  it('waits for preferences and settled authentication and only plays on Home', async () => {
+  it('waits for preferences and settled authentication, then animates only after the clean logo loads on Home', async () => {
     view.ready = false
     view.loading = true
     const ui = render(<Home />)
@@ -106,14 +134,24 @@ describe('first Home brand introduction', () => {
     expect(introduction()).toBeNull()
     view.pathname = '/home'
     ui.rerender(<Home />)
-    const dialog = await shown()
-    const movie = dialog.querySelector('video')!
-    expect(movie).toHaveAttribute('src', '/brand/rapidrounds-intro.mp4')
-    expect(movie.muted).toBe(true)
-    expect(movie).toHaveAttribute('playsinline')
+    await shown()
+    expect(motion()).toHaveAttribute('data-phase', 'loading')
+    expect(logo()).toHaveAttribute('src', '/brand/rapidrounds-intro-clean.png')
+    expect(logo()).toHaveAccessibleName(/RapidRounds/)
+    expect(document.querySelector('video, audio')).toBeNull()
     expect(
       screen.getByRole('button', { name: 'Skip introduction' })
     ).toBeVisible()
+    await loadLogo()
+    expect(motion()).toHaveAttribute('data-phase', 'playing')
+    expect(screen.getByTestId('brand-intro-ecg')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    )
+    expect(screen.getByTestId('brand-intro-glint')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    )
     expect(
       document.querySelector('input[aria-label="Home draft"]')
     ).toHaveValue('Retained draft')
@@ -122,32 +160,26 @@ describe('first Home brand introduction', () => {
     const owner = view.user!.id
     function ProgressHydration() {
       const [hydrating, setHydrating] = useState(false)
-      // A parent can enter a loading view after its child first checks eligibility,
-      // before the queued introduction has committed its actual presentation.
       useEffect(() => setHydrating(true), [])
       return hydrating ? <p>Loading account progress</p> : <Home />
     }
     const transient = render(<ProgressHydration />)
     expect(screen.getByText('Loading account progress')).toBeVisible()
     expect(introduction()).toBeNull()
-    expect(document.querySelector('video')).toBeNull()
-    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('brand-intro-motion')).toBeNull()
     expect(localStorage.getItem(brandIntroSeenKey(owner))).toBeNull()
     transient.unmount()
-
     render(<Home />)
-    const dialog = await shown()
-    expect(dialog.querySelector('video')).toHaveAttribute(
-      'src',
-      '/brand/rapidrounds-intro.mp4'
-    )
-    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled()
+    await shown()
+    await loadLogo()
+    expect(motion()).toHaveAttribute('data-phase', 'playing')
     expect(localStorage.getItem(brandIntroSeenKey(owner))).toBe('1')
   })
-  it('skips immediately, restores Home focus, and never automatically repeats for that account', async () => {
+  it('skips immediately, restores Home focus, and never automatically repeats for that account on the device', async () => {
     const owner = view.user!.id
     const ui = render(<Home />)
     await shown()
+    // Skip remains available even before the image finishes loading.
     fireEvent.click(screen.getByRole('button', { name: 'Skip introduction' }))
     expect(introduction()).toBeNull()
     await waitFor(() =>
@@ -164,27 +196,43 @@ describe('first Home brand introduction', () => {
     again.rerender(<Home />)
     expect(introduction()).toBeNull()
   })
-  it('closes with Escape and on the original video ending', async () => {
-    const ui = render(<Home />)
+  it('honors a stored receipt from an earlier visit before creating an animation', () => {
+    localStorage.setItem(brandIntroSeenKey(view.user!.id), '1')
+    render(<Home />)
+    expect(introduction()).toBeNull()
+    expect(screen.queryByTestId('brand-intro-motion')).toBeNull()
+  })
+  it('focuses Skip and returns keyboard focus to Home after Escape', async () => {
+    render(<Home />)
     await shown()
     await waitFor(() =>
       expect(
         screen.getByRole('button', { name: 'Skip introduction' })
       ).toHaveFocus()
     )
-    fireEvent.keyDown(document, {
-      key: 'Escape',
-      code: 'Escape',
-      bubbles: true,
-    })
+    escape()
     await waitFor(() => expect(introduction()).toBeNull())
-    view.user = { id: 'intro-ending-owner' }
-    ui.rerender(<Home />)
-    const dialog = await shown()
-    fireEvent.ended(dialog.querySelector('video')!)
-    expect(introduction()).toBeNull()
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'Home' })).toHaveFocus()
+    )
   })
-  it('suppresses automatic motion and offers a still logo for an explicit replay', async () => {
+  it('finishes 2.2 seconds after successful image loading without an animationend event', async () => {
+    vi.useFakeTimers()
+    render(<Home />)
+    expect(motion()).toHaveAttribute('data-phase', 'loading')
+    act(() => vi.advanceTimersByTime(1000))
+    expect(introduction()).not.toBeNull()
+    await loadLogo()
+    expect(motion()).toHaveAttribute('data-phase', 'playing')
+    act(() => vi.advanceTimersByTime(2199))
+    expect(introduction()).not.toBeNull()
+    act(() => vi.advanceTimersByTime(1))
+    expect(introduction()).toBeNull()
+    await act(async () => vi.advanceTimersByTime(32))
+    expect(screen.getByRole('heading', { name: 'Home' })).toHaveFocus()
+    expect(screen.getByLabelText('Home draft')).toHaveValue('Retained draft')
+  })
+  it('suppresses automatic motion and offers a still logo for an explicit reduced-motion replay', async () => {
     view.motionReduced = true
     const ui = render(<Home />)
     expect(introduction()).toBeNull()
@@ -192,15 +240,26 @@ describe('first Home brand introduction', () => {
     view.query = 'intro=replay'
     window.history.replaceState({}, '', '/home?intro=replay')
     ui.rerender(<Home />)
-    const dialog = await shown()
-    expect(dialog.querySelector('video')).toBeNull()
-    expect(
-      screen.getByRole('img', { name: 'Original RapidRounds metallic logo' })
-    ).toBeVisible()
-    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
+    await shown()
+    expect(motion()).toHaveAttribute('data-phase', 'still')
+    expect(logo()).toHaveAccessibleName(/RapidRounds/)
+    expect(document.querySelector('video, audio')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Continue to Home' }))
     expect(introduction()).toBeNull()
     expect(new URL(window.location.href).searchParams.has('intro')).toBe(false)
+  })
+  it('leaves an explicit still replay open for the learner instead of applying motion timers', async () => {
+    vi.useFakeTimers()
+    view.motionReduced = true
+    view.query = 'intro=replay'
+    window.history.replaceState({}, '', '/home?intro=replay')
+    render(<Home />)
+    expect(motion()).toHaveAttribute('data-phase', 'still')
+    await loadLogo()
+    act(() => vi.advanceTimersByTime(10000))
+    expect(introduction()).not.toBeNull()
+    expect(motion()).toHaveAttribute('data-phase', 'still')
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to Home' }))
   })
   it('cleans replay navigation without Next bypass markers and allows a second keyboard-dismissed replay', async () => {
     const replayUrl = '/home?source=menu&intro=replay#start'
@@ -224,12 +283,9 @@ describe('first Home brand introduction', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { name: 'Home' })).toHaveFocus()
     )
-    // Next updates useSearchParams after the public history call. Model that
-    // transition here; the browser test exercises Next's actual subscription.
     view.query = new URL(window.location.href).searchParams.toString()
     ui.rerender(<Home />)
     expect(introduction()).toBeNull()
-
     window.history.replaceState(
       { __NA: true, _N: true, ...customState },
       '',
@@ -243,11 +299,7 @@ describe('first Home brand introduction', () => {
         screen.getByRole('button', { name: 'Skip introduction' })
       ).toHaveFocus()
     )
-    fireEvent.keyDown(document, {
-      key: 'Escape',
-      code: 'Escape',
-      bubbles: true,
-    })
+    escape()
     await waitFor(() => expect(introduction()).toBeNull())
     expect(replace).toHaveBeenLastCalledWith(
       customState,
@@ -258,7 +310,7 @@ describe('first Home brand introduction', () => {
       expect(screen.getByRole('heading', { name: 'Home' })).toHaveFocus()
     )
   })
-  it('does not show an automatic introduction to anonymous visitors but allows manual replay on Home', async () => {
+  it('does not animate for anonymous visitors but allows an explicit replay on Home', async () => {
     view.user = null
     const ui = render(<Home />)
     expect(introduction()).toBeNull()
@@ -269,6 +321,8 @@ describe('first Home brand introduction', () => {
     view.pathname = '/home'
     ui.rerender(<Home />)
     await shown()
+    await loadLogo()
+    expect(motion()).toHaveAttribute('data-phase', 'playing')
     fireEvent.click(screen.getByRole('button', { name: 'Skip introduction' }))
     expect(introduction()).toBeNull()
     expect(localStorage.length).toBe(0)
@@ -289,28 +343,42 @@ describe('first Home brand introduction', () => {
     ui.rerender(<Home />)
     expect(introduction()).toBeNull()
   })
-  it('releases Home when a video fails and leaves the seen preference intact', async () => {
+  it('remembers a dismissal in the tab when device storage is unavailable', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    const ui = render(<Home />)
+    await shown()
+    fireEvent.click(screen.getByRole('button', { name: 'Skip introduction' }))
+    expect(introduction()).toBeNull()
+    ui.unmount()
     render(<Home />)
-    const dialog = await shown()
-    fireEvent.error(dialog.querySelector('video')!)
+    expect(introduction()).toBeNull()
+    expect(screen.getByLabelText('Home draft')).toHaveValue('Retained draft')
+  })
+  it('releases Home when the logo fails and leaves the seen preference intact', async () => {
+    render(<Home />)
+    await shown()
+    fireEvent.error(logo())
     expect(introduction()).toBeNull()
     expect(screen.getByLabelText('Home draft')).toHaveValue('Retained draft')
     expect(localStorage.getItem(brandIntroSeenKey(view.user!.id))).toBe('1')
   })
-  it('releases Home when the browser rejects autoplay', async () => {
-    vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(
-      new Error('autoplay denied')
-    )
+  it('releases Home when decoding the loaded logo fails', async () => {
+    decode.mockRejectedValue(new Error('decode failed'))
     render(<Home />)
-    await waitFor(() =>
-      expect(HTMLMediaElement.prototype.play).toHaveBeenCalled()
-    )
-    await waitFor(() => expect(introduction()).toBeNull())
+    await shown()
+    await loadLogo()
+    expect(introduction()).toBeNull()
     expect(screen.getByLabelText('Home draft')).toHaveValue('Retained draft')
+    expect(localStorage.getItem(brandIntroSeenKey(view.user!.id))).toBe('1')
   })
-  it('ignores an outgoing account play rejection after the next account starts its introduction', async () => {
+  it('ignores an outgoing account decode rejection after the next account starts its animation', async () => {
     let rejectFirst!: (reason: Error) => void
-    vi.mocked(HTMLMediaElement.prototype.play).mockImplementationOnce(
+    decode.mockImplementationOnce(
       () =>
         new Promise<void>((_, reject) => {
           rejectFirst = reject
@@ -318,18 +386,79 @@ describe('first Home brand introduction', () => {
     )
     const ui = render(<Home />)
     await shown()
+    await loadLogo()
     view.user = { id: 'intro-next-after-pending-owner' }
     ui.rerender(<Home />)
     await shown()
-    await act(async () => rejectFirst(new Error('old media stopped')))
-    expect(introduction()).toBeVisible()
+    await loadLogo()
+    expect(motion()).toHaveAttribute('data-phase', 'playing')
+    await act(async () => rejectFirst(new Error('old decode failed')))
+    expect(introduction()).not.toBeNull()
+    expect(motion()).toHaveAttribute('data-phase', 'playing')
     fireEvent.click(screen.getByRole('button', { name: 'Skip introduction' }))
   })
-  it('has a bounded fallback if media never finishes loading', async () => {
+  it('does not let an unmounted presentation decode failure alter a later replay URL', async () => {
+    let rejectOld!: (reason: Error) => void
+    decode.mockImplementationOnce(
+      () =>
+        new Promise<void>((_, reject) => {
+          rejectOld = reject
+        })
+    )
+    const first = render(<Home />)
+    await shown()
+    await loadLogo()
+    first.unmount()
+    window.history.replaceState(
+      {},
+      '',
+      '/home?source=menu&intro=replay#current'
+    )
+    view.query = 'source=menu&intro=replay'
+    render(<Home />)
+    await shown()
+    await loadLogo()
+    expect(motion()).toHaveAttribute('data-phase', 'playing')
+    await act(async () => rejectOld(new Error('unmounted decode failed')))
+    expect(
+      window.location.pathname + window.location.search + window.location.hash
+    ).toBe('/home?source=menu&intro=replay#current')
+    expect(introduction()).not.toBeNull()
+    expect(motion()).toHaveAttribute('data-phase', 'playing')
+    fireEvent.click(screen.getByRole('button', { name: 'Skip introduction' }))
+  })
+  it('cancels the outgoing account completion timer before the next account begins', async () => {
+    vi.useFakeTimers()
+    const ui = render(<Home />)
+    await loadLogo()
+    act(() => vi.advanceTimersByTime(1000))
+    view.user = { id: 'intro-next-after-running-owner' }
+    ui.rerender(<Home />)
+    await loadLogo()
+    act(() => vi.advanceTimersByTime(1200))
+    expect(introduction()).not.toBeNull()
+    expect(motion()).toHaveAttribute('data-phase', 'playing')
+    act(() => vi.advanceTimersByTime(1000))
+    expect(introduction()).toBeNull()
+  })
+  it('closes automatic motion immediately if reduced motion is enabled during playback', async () => {
+    const ui = render(<Home />)
+    await loadLogo()
+    expect(motion()).toHaveAttribute('data-phase', 'playing')
+    view.motionReduced = true
+    ui.rerender(<Home />)
+    await waitFor(() => expect(introduction()).toBeNull())
+    view.motionReduced = false
+    ui.rerender(<Home />)
+    expect(introduction()).toBeNull()
+  })
+  it('has a five-second fallback when the logo never finishes loading', () => {
     vi.useFakeTimers()
     render(<Home />)
-    expect(HTMLMediaElement.prototype.play).toHaveBeenCalled()
-    act(() => vi.advanceTimersByTime(7500))
+    expect(motion()).toHaveAttribute('data-phase', 'loading')
+    act(() => vi.advanceTimersByTime(4999))
+    expect(introduction()).not.toBeNull()
+    act(() => vi.advanceTimersByTime(1))
     expect(introduction()).toBeNull()
     expect(screen.getByLabelText('Home draft')).toHaveValue('Retained draft')
   })

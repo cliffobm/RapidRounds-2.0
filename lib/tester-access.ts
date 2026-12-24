@@ -36,6 +36,7 @@ export function isPublicTesterResource(
     [
       '/brand/rapidrounds-metallic.png',
       '/brand/rapidrounds-logo.svg',
+      '/brand/rapidrounds-intro-clean.png',
       '/favicon.ico',
     ].includes(pathname)
   )

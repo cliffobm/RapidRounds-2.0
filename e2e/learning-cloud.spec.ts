@@ -568,29 +568,35 @@ for (const fixture of oldSessions) test('opaque published review recovery and ex
 // The introduction is a device presentation preference, never clinical evidence.
 // These accounts and API responses are synthetic and cannot contact hosted Auth.
 const introSeenKey = (owner: string) => 'rr.brand-intro.seen.v1:' + encodeURIComponent(owner)
-test('first authenticated Home plays the original introduction once without changing learning evidence', async ({ browser }) => {
+test('first authenticated Home animates the clean logo once without changing learning evidence', async ({ browser }) => {
   const server = new FakeAccount()
   const first = await device(browser, server)
+  const oldMovieRequests: string[] = []
+  first.page.on('request', (request) => {
+    if (request.url().includes('/brand/rapidrounds-intro.mp4')) oldMovieRequests.push(request.url())
+  })
   try {
     await first.page.emulateMedia({ reducedMotion: 'no-preference' })
     await first.page.addInitScript(() => {
-      ;(window as any).__brandVideoEnded = false
-      document.addEventListener('ended', (event) => {
-        if (event.target instanceof HTMLVideoElement && event.target.getAttribute('src') === '/brand/rapidrounds-intro.mp4')
-          (window as any).__brandVideoEnded = true
-      }, true)
+      const timeline = { started: null as number | null, completed: null as number | null }
+      ;(window as any).__rrIntroTimeline = timeline
+      new MutationObserver(() => {
+        if (timeline.started === null && document.querySelector('[data-testid="brand-intro-motion"][data-phase="playing"]')) timeline.started = performance.now()
+        if (timeline.started !== null && timeline.completed === null && !document.querySelector('[role="dialog"]')) timeline.completed = performance.now()
+      }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-phase'] })
     })
     await first.page.goto(origin + '/home', { waitUntil: 'domcontentloaded' })
     const dialog = first.page.getByRole('dialog', { name: 'RapidRounds introduction', exact: true })
     await expect(dialog).toBeVisible()
-    const movie = dialog.locator('video')
-    await expect(movie).toHaveAttribute('src', '/brand/rapidrounds-intro.mp4')
-    expect(await movie.evaluate((video: HTMLVideoElement) => video.muted && video.playsInline)).toBe(true)
+    await expect(dialog.getByTestId('brand-intro-motion')).toHaveAttribute('data-phase', 'playing')
+    await expect(dialog.getByTestId('brand-intro-logo')).toHaveAttribute('src', '/brand/rapidrounds-intro-clean.png')
+    await expect(dialog.locator('video, audio')).toHaveCount(0)
     await expect(first.page.locator('.home-dashboard')).toBeAttached()
-    await expect.poll(() => first.page.evaluate(() => (window as any).__brandVideoEnded), { timeout: 10_000 }).toBe(true)
     await expect(dialog).toHaveCount(0)
+    const timeline = await first.page.evaluate(() => (window as any).__rrIntroTimeline)
+    expect(timeline.started).not.toBeNull()
+    expect(timeline.completed).not.toBeNull()
     await expect(first.page.getByRole('heading', { level: 1 })).toBeFocused()
-    await expect(first.page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect.poll(() => first.page.evaluate((key) => localStorage.getItem(key), introSeenKey(ownerA))).toBe('1')
     await first.page.reload()
     await expect(first.page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -599,6 +605,7 @@ test('first authenticated Home plays the original introduction once without chan
     await first.page.goto(origin + '/home')
     await expect(first.page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(dialog).toHaveCount(0)
+    expect(oldMovieRequests).toEqual([])
     expect(server.attempts.size).toBe(0)
     expect(server.checkpoints.size).toBe(0)
     expect(server.reviews.size).toBe(0)
@@ -607,7 +614,7 @@ test('first authenticated Home plays the original introduction once without chan
   } finally { await first.context.close() }
 })
 
-test('a different account gets its own introduction despite another account device preference', async ({ browser }) => {
+test('a different account gets its own clean-logo introduction despite another account device preference', async ({ browser }) => {
   const server = new FakeAccount()
   const other = await device(browser, server, ownerB, { [introSeenKey(ownerA)]: '1' })
   try {
@@ -615,6 +622,7 @@ test('a different account gets its own introduction despite another account devi
     await other.page.goto(origin + '/home', { waitUntil: 'domcontentloaded' })
     const dialog = other.page.getByRole('dialog', { name: 'RapidRounds introduction', exact: true })
     await expect(dialog).toBeVisible()
+    await expect(dialog.getByTestId('brand-intro-motion')).toHaveAttribute('data-phase', 'playing')
     await dialog.getByRole('button', { name: 'Skip introduction', exact: true }).click()
     await expect(dialog).toHaveCount(0)
     expect(await other.page.evaluate((keys) => keys.map((key) => localStorage.getItem(key)), [introSeenKey(ownerA), introSeenKey(ownerB)])).toEqual(['1', '1'])
@@ -628,25 +636,40 @@ test('a different account gets its own introduction despite another account devi
   } finally { await other.context.close() }
 })
 
-test('authenticated reduced motion skips automatic playback and offers a still logo on replay', async ({ browser }) => {
+for (const preference of ['OS', 'app'] as const) test(`authenticated ${preference} reduced motion bypasses automatic animation and offers a clean still replay`, async ({ browser }) => {
   const server = new FakeAccount()
-  const first = await device(browser, server)
+  const seed: Record<string, string> = {}
+  if (preference === 'app') seed['rapidrounds-preferences-v1'] = JSON.stringify({ reduceMotion: true })
+  const first = await device(browser, server, ownerA, seed)
+  const introRequests: string[] = []
+  const oldMovieRequests: string[] = []
+  first.page.on('request', (request) => {
+    if (request.url().includes('/brand/rapidrounds-intro-clean.png')) introRequests.push(request.url())
+    if (request.url().includes('/brand/rapidrounds-intro.mp4')) oldMovieRequests.push(request.url())
+  })
   try {
+    if (preference === 'app') await first.page.emulateMedia({ reducedMotion: 'no-preference' })
     await first.page.goto(origin + '/home')
     await expect(first.page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(first.page.locator('html')).toHaveAttribute('data-rr-motion', 'true')
     const dialog = first.page.getByRole('dialog', { name: 'RapidRounds introduction', exact: true })
     await expect(dialog).toHaveCount(0)
-    await expect(first.page.locator('video')).toHaveCount(0)
+    await expect(first.page.locator('video, audio')).toHaveCount(0)
     await expect.poll(() => first.page.evaluate((key) => localStorage.getItem(key), introSeenKey(ownerA))).toBe('1')
+    expect(introRequests).toEqual([])
     await first.page.getByRole('button', { name: 'App menu', exact: true }).click()
     await first.page.getByRole('link', { name: 'Replay introduction', exact: true }).click()
     await expect(dialog).toBeVisible()
-    await expect(dialog.getByAltText('Original RapidRounds metallic logo', { exact: true })).toBeVisible()
-    await expect(dialog.locator('video')).toHaveCount(0)
+    await expect(dialog.getByTestId('brand-intro-motion')).toHaveAttribute('data-phase', 'still')
+    await expect(dialog.getByTestId('brand-intro-logo')).toBeVisible()
+    await expect(dialog.getByTestId('brand-intro-ecg')).toBeHidden()
+    await expect(dialog.getByTestId('brand-intro-glint')).toBeHidden()
+    await expect(dialog.locator('video, audio')).toHaveCount(0)
     await dialog.getByRole('button', { name: 'Continue to Home', exact: true }).click()
     await expect(dialog).toHaveCount(0)
     await expect(first.page).toHaveURL(/\/home$/)
     await expect(first.page.getByRole('heading', { level: 1 })).toBeFocused()
+    expect(oldMovieRequests).toEqual([])
     expect(server.attempts.size).toBe(0)
     expect(server.checkpoints.size).toBe(0)
     expect(server.writes).toEqual([])

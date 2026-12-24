@@ -171,6 +171,7 @@ test('only the exact public authentication entries and logo resources are public
   for (const path of [
     '/brand/rapidrounds-metallic.png',
     '/brand/rapidrounds-logo.svg',
+    '/brand/rapidrounds-intro-clean.png',
   ]) {
     expect((await request.get(path, { maxRedirects: 0 })).status()).toBe(200)
   }
