@@ -222,7 +222,7 @@ test('guided feedback survives reload and the next case version starts a separat
   await page.goto(`/evolving/${story.id}`)
   await page
     .getByRole('radio', {
-      name: 'Guided · Explanation after each decision',
+      name: 'Explain each answer · Feedback after each decision',
       exact: true,
     })
     .check()

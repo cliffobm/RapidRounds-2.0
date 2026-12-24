@@ -68,7 +68,7 @@ describe('UnifiedPractice', () => {
       )
       fireEvent.click(
         screen.getByRole('button', {
-          name: index === 4 ? 'Submit check' : 'Save and continue',
+          name: index === 4 ? 'Finish and review' : 'Save and continue',
           exact: true,
         })
       )
@@ -130,9 +130,7 @@ describe('UnifiedPractice', () => {
     expect(
       screen.queryByRole('textbox', { name: 'Search practice topics' })
     ).not.toBeInTheDocument()
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Start 5-question check' })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Start 5 questions' }))
     const session = savedSession()
     expect(session.collectionId).toBe('pulm_template')
     expect(
@@ -204,9 +202,7 @@ describe('UnifiedPractice', () => {
     expect(
       screen.getByRole('button', { name: '10 questions', exact: true })
     ).toBeEnabled()
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Start 5-question guided practice' })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Start 5 questions' }))
     expect(savedSession().collectionId).toBe('all')
     expect(savedSession().level).toBe('advanced')
   })
@@ -219,7 +215,7 @@ describe('UnifiedPractice', () => {
       />
     )
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Start 5-question check' })
+      await screen.findByRole('button', { name: 'Start 5 questions' })
     )
     for (let index = 0; index < 5; index++) {
       await waitFor(() => expect(savedSession().index).toBe(index))
@@ -242,7 +238,7 @@ describe('UnifiedPractice', () => {
       )
       fireEvent.click(
         screen.getByRole('button', {
-          name: index === 4 ? 'Submit check' : 'Save and continue',
+          name: index === 4 ? 'Finish and review' : 'Save and continue',
         })
       )
     }
@@ -255,7 +251,7 @@ describe('UnifiedPractice', () => {
   it('resumes a selected draft and stable question order without revealing check answers', async () => {
     const first = render(<UnifiedPractice initialMode="check" />)
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Start 5-question check' })
+      await screen.findByRole('button', { name: 'Start 5 questions' })
     )
     const question = getPracticeQuestion(savedSession().ids[0]!)!
     const selected = question.options[1]!
@@ -346,7 +342,7 @@ describe('UnifiedPractice', () => {
       screen.getByRole('button', { name: 'Advanced', exact: true })
     )
     expect(
-      screen.getByRole('button', { name: 'Start 5-question guided practice' })
+      screen.getByRole('button', { name: 'Start 5 questions' })
     ).toBeEnabled()
     expect(
       screen.getByRole('button', { name: '10 questions', exact: true })
@@ -361,7 +357,7 @@ describe('UnifiedPractice', () => {
       })
     )
     expect(
-      screen.getByRole('button', { name: 'Start 5-question guided practice' })
+      screen.getByRole('button', { name: 'Start 5 questions' })
     ).toBeEnabled()
     expect(
       screen.getByText(
@@ -373,7 +369,7 @@ describe('UnifiedPractice', () => {
   it('keeps practice usable during the visit when storage fails, without redirecting to an unsaved attempt', async () => {
     render(<UnifiedPractice />)
     const start = await screen.findByRole('button', {
-      name: 'Start 5-question guided practice',
+      name: 'Start 5 questions',
     })
     const storageSpy = vi
       .spyOn(Storage.prototype, 'setItem')
@@ -429,12 +425,10 @@ describe('UnifiedPractice', () => {
     ).toHaveAttribute('aria-pressed', 'true')
     expect(
       screen.getByRole('button', {
-        name: /^Check Results after the last question$/,
+        name: /^Review at the end Finish the set, then see your score and explanations\.$/,
       })
     ).toHaveAttribute('aria-pressed', 'true')
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Start 5-question check' })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Start 5 questions' }))
     expect(savedSession().id).not.toBe(session.id)
     expect(savedSession().level).toBe('advanced')
   })
@@ -501,7 +495,7 @@ describe('UnifiedPractice', () => {
     ).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'Start 5-question check',
+        name: 'Start 5 questions',
         exact: true,
       })
     )

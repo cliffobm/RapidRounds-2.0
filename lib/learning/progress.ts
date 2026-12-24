@@ -1,3 +1,4 @@
+import { feedbackModeLabels } from './feedback-mode-labels'
 import { learningStorage as localStorage } from '@/lib/learning/storage'
 import { z } from 'zod'
 import { historyKey, readAttempts, type AttemptRecord } from './attempt-history'
@@ -135,7 +136,7 @@ export function readProgress(storage?: ProgressStorage): ProgressSnapshot {
           title: session.title,
           href: practiceSessionHref(session),
           kind: 'practice',
-          detail: `${session.surface === 'rapid-rounds' ? 'Rapid Round' : session.mode === 'check' ? 'Knowledge check' : 'Guided practice'} · Question ${session.index + 1} of ${session.ids.length}`,
+          detail: `${session.surface === 'rapid-rounds' ? 'Rapid Round' : feedbackModeLabels[session.mode]} · Question ${session.index + 1} of ${session.ids.length}`,
           updatedAt: session.updatedAt,
         })
     }
@@ -155,7 +156,7 @@ export function readProgress(storage?: ProgressStorage): ProgressSnapshot {
           title: story.title,
           href: clinicalCaseHref(story),
           kind: 'evolving-case',
-          detail: `${session.mode === 'guided' ? 'Guided' : 'Independent'} case · ${story.progression === 'blooms' ? `${bloomStage(story.variants.find((v) => v.id === session.variantId)!.items[session.index]!.bloomLevel!).title} · ` : ''}Decision ${session.index + 1} of ${story.variants.find((v) => v.id === session.variantId)!.items.length}`,
+          detail: `${feedbackModeLabels[session.mode]} · ${story.progression === 'blooms' ? `${bloomStage(story.variants.find((v) => v.id === session.variantId)!.items[session.index]!.bloomLevel!).title} · ` : ''}Decision ${session.index + 1} of ${story.variants.find((v) => v.id === session.variantId)!.items.length}`,
           updatedAt: session.updatedAt,
         })
     }

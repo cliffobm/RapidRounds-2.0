@@ -45,7 +45,7 @@ test('fresh bank links open reviewed topic practice and preserve modern answers 
   await page.evaluate(() => Reflect.set(window, '__rrEntryDocumentProbe', true))
   await page
     .getByRole('button', {
-      name: 'Start 5-question guided practice',
+      name: 'Start 5 questions',
       exact: true,
     })
     .click()
@@ -132,7 +132,7 @@ test('a saved original edition resumes its answers and can open updated question
   ).toBe(saved)
   await page
     .getByRole('button', {
-      name: 'Start 5-question guided practice',
+      name: 'Start 5 questions',
       exact: true,
     })
     .click()
@@ -174,7 +174,7 @@ test('an unreadable original checkpoint offers recovery and reviewed practice wi
   ).toHaveAttribute('href', '/settings/data')
   await page
     .getByRole('button', {
-      name: 'Start 5-question guided practice',
+      name: 'Start 5 questions',
       exact: true,
     })
     .click()

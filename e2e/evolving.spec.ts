@@ -221,12 +221,12 @@ test('focus interface streamlines entry and a ten-question check saves progress 
   await page.getByRole('link', { name: 'Practice', exact: true }).click()
   await page
     .getByRole('button', {
-      name: 'Check Results after the last question',
+      name: 'Review at the end Finish the set, then see your score and explanations.',
       exact: true,
     })
     .click()
   await page.getByRole('button', { name: '10 questions', exact: true }).click()
-  await page.getByRole('button', { name: 'Start 10-question check' }).click()
+  await page.getByRole('button', { name: 'Start 10 questions' }).click()
   for (let index = 0; index < 10; index++) {
     const ids = await page.evaluate(
       () =>
@@ -266,7 +266,7 @@ test('focus interface streamlines entry and a ten-question check saves progress 
     ).toHaveCount(0)
     await page
       .getByRole('button', {
-        name: index === 9 ? 'Submit check' : 'Save and continue',
+        name: index === 9 ? 'Finish and review' : 'Save and continue',
       })
       .click()
   }

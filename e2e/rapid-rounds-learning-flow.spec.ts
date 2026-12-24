@@ -217,7 +217,7 @@ for (const [count, level] of [
     ).toBeVisible()
     await expect(
       page.getByRole('button', {
-        name: 'Start 5-question guided practice',
+        name: 'Start 5 questions',
         exact: true,
       })
     ).toBeEnabled()

@@ -232,7 +232,7 @@ export default function QuickCheck({
             onClick={start}
             disabled={pool.length < count}
           >
-            Start {count}-question check
+            Start {count} questions
           </button>
         </section>
       ) : session.complete ? (
@@ -355,7 +355,7 @@ export default function QuickCheck({
               }}
             >
               {session.index === session.ids.length - 1
-                ? 'Submit check'
+                ? 'Finish and review'
                 : 'Save and continue'}
             </button>
           </section>

@@ -1,0 +1,25 @@
+# Glass Home and brand introduction
+
+Home and the landing page use the existing navy, teal and mint palette with reflective card edges and a subdued clinical photograph. Question and case surfaces retain their readable backgrounds. High-contrast and forced-color modes remove the photo; the effect has no parallax or continuous animation.
+
+## Introduction
+
+The original `/brand/rapidrounds-intro.mp4` plays muted and inline on the first authenticated Home visit for each account on each device/browser profile. Home remains mounted underneath. Skip is immediately available; Escape, video completion, playback failure and a seven-second watchdog release Home. The app menu offers **Replay introduction**.
+
+Reduced-motion users enter Home immediately. Explicit replay uses the original still logo. The receipt is a device presentation preference (`rr.brand-intro.seen.v1:` plus encoded account ID), separate from learning progress. It is not a cloud completion record. Clearing browser data or using a new device can show the introduction again. If local storage is unavailable, the current tab still remembers it.
+
+## Feedback wording
+
+**Explain each answer** and **Review at the end** state when explanations appear. Stored `guided`/`check` values, question definitions, answer keys, revisions and grading remain unchanged. Deferred sets end with **Finish and review**; Rapid Rounds retains **Submit round**.
+
+## Background asset provenance
+
+`public/brand/clinical-atmosphere.webp` is a generated decorative photograph, 1536 by 1024 pixels, 20,950 bytes. The source PNG was encoded to WebP without resizing or cropping. It depicts equipment only and contains no client information. Existing logo files and video are unchanged.
+
+Generation brief: premium photographic background only, landscape 3:2; deep navy/slate worktop, subtle teal/mint reflected light and polished steel; softly focused stethoscope at the upper right, gauze and brushed tray at the lower left; quiet central negative space. No people, clients, words, logos, ECG graphics, monitors, medication, needles or watermarks.
+
+## Release boundaries and verification
+
+Only the shared review branch/deployment is updated. Challenge storage remains disabled; main, hosted authentication settings and the production database are unchanged. No database migration or new email is involved.
+
+Browser coverage includes Home/landing at 320, 390 and 1440 pixels in both themes, accessibility scans, larger text/high contrast, manual replay/focus/Skip/Escape, and synthetic authenticated-account introduction checks. Full regression and CI results are recorded in the pull request for the released commit. Browser fixtures intercept Auth and progress requests and do not provision real accounts.

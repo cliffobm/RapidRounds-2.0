@@ -1,5 +1,6 @@
 'use client'
 import { clinicalText } from '@/lib/learning/clinical-language'
+import { feedbackModeLabels } from '@/lib/learning/feedback-mode-labels'
 import { learningStorage as localStorage } from '@/lib/learning/storage'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -357,8 +358,8 @@ export default function UnifiedPractice({
                   href={practiceSessionHref(entry)}
                 >
                   {clinicalText(entry.title ?? '')} ·{' '}
-                  {entry.mode === 'guided' ? 'Guided' : 'Check'} · Question{' '}
-                  {entry.index + 1} of {entry.ids.length}
+                  {feedbackModeLabels[entry.mode]} · Question {entry.index + 1}{' '}
+                  of {entry.ids.length}
                 </Link>
               ))}
             </section>
@@ -476,7 +477,7 @@ export default function UnifiedPractice({
               ) : null}
             </fieldset>
             <fieldset>
-              <legend>Feedback style</legend>
+              <legend>When should explanations appear?</legend>
               <div className="practice-mode-grid">
                 {(['guided', 'check'] as const).map((value) => (
                   <button
@@ -485,11 +486,11 @@ export default function UnifiedPractice({
                     aria-pressed={mode === value}
                     onClick={() => setMode(value)}
                   >
-                    <strong>{value === 'guided' ? 'Guided' : 'Check'}</strong>
+                    <strong>{feedbackModeLabels[value]}</strong>
                     <span>
                       {value === 'guided'
-                        ? 'Feedback after each answer'
-                        : 'Results after the last question'}
+                        ? 'See feedback before moving to the next question.'
+                        : 'Finish the set, then see your score and explanations.'}
                     </span>
                   </button>
                 ))}
@@ -603,8 +604,7 @@ export default function UnifiedPractice({
               disabled={pool.length < count}
               onClick={start}
             >
-              Start {count}-question{' '}
-              {mode === 'guided' ? 'guided practice' : 'check'}{' '}
+              Start {count} questions{' '}
               <ArrowRight size={18} aria-hidden="true" />
             </button>
           </section>
@@ -616,17 +616,12 @@ export default function UnifiedPractice({
         <>
           <p>
             {clinicalText(session.title ?? '')} ·{' '}
-            {session.mode === 'guided' ? 'Guided practice' : 'Knowledge check'}{' '}
-            · {session.ids.length} questions
+            {feedbackModeLabels[session.mode]} · {session.ids.length} questions
           </p>
           <PracticeScore
             noun="questions"
             label={rapid ? 'ROUND SCORE' : 'PRACTICE SCORE'}
-            mode={
-              session.mode === 'guided'
-                ? 'Guided practice'
-                : 'Independent practice'
-            }
+            mode={feedbackModeLabels[session.mode]}
             result={summarizePractice(
               session.answers.map((entry, index) => ({
                 correct:
@@ -801,11 +796,7 @@ export default function UnifiedPractice({
         >
           <div className="question-meta">
             <span>
-              {rapid
-                ? 'Rapid Round'
-                : session.mode === 'guided'
-                  ? 'Guided practice'
-                  : 'Knowledge check'}
+              {rapid ? 'Rapid Round' : feedbackModeLabels[session.mode]}
             </span>
             <span>
               Question {session.index + 1} of {session.ids.length}
@@ -914,7 +905,7 @@ export default function UnifiedPractice({
               session.index === session.ids.length - 1
                 ? rapid
                   ? 'Submit round'
-                  : 'Submit check'
+                  : 'Finish and review'
                 : session.mode === 'check'
                   ? 'Save and continue'
                   : 'Submit answer'}

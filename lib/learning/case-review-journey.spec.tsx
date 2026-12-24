@@ -144,7 +144,9 @@ describe('case review records', () => {
       screen.getByRole('button', { name: 'Try the other case version' })
     )
     expect(
-      screen.getByRole('radio', { name: 'Independent · Review after the case' })
+      screen.getByRole('radio', {
+        name: 'Review at the end · Score and explanations after the case',
+      })
     ).toBeChecked()
     expect(JSON.parse(learningStorage.getItem(key)!).state.variantId).toBe(
       'v02'

@@ -1,5 +1,6 @@
 'use client'
 import { clinicalText } from '@/lib/learning/clinical-language'
+import { feedbackModeLabels } from '@/lib/learning/feedback-mode-labels'
 import { useState } from 'react'
 import Link from 'next/link'
 import type { AttemptRecord } from '@/lib/learning/attempt-history'
@@ -40,8 +41,7 @@ const levels: Record<AttemptRecord['level'], string> = {
   unclassified: 'Level not recorded',
 }
 const modes: Record<AttemptRecord['mode'], string> = {
-  guided: 'Guided practice',
-  check: 'Knowledge check',
+  ...feedbackModeLabels,
   case: 'Case practice',
 }
 function topicKey(attempt: AttemptRecord) {

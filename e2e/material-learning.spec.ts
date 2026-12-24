@@ -159,7 +159,7 @@ test('new topic and advanced filters create complete five-question checks withou
       `/practice?collection=${collection.id}&level=advanced&mode=check&count=5`
     )
     await page
-      .getByRole('button', { name: 'Start 5-question check', exact: true })
+      .getByRole('button', { name: 'Start 5 questions', exact: true })
       .click()
     for (let index = 0; index < 5; index++) {
       const group = page
@@ -187,7 +187,7 @@ test('new topic and advanced filters create complete five-question checks withou
       ).toHaveCount(0)
       await page
         .getByRole('button', {
-          name: index === 4 ? 'Submit check' : 'Save and continue',
+          name: index === 4 ? 'Finish and review' : 'Save and continue',
           exact: true,
         })
         .click()
@@ -248,7 +248,7 @@ test('phone topic choices lead to focused practice, brief guided feedback and a 
   })
   await page
     .getByRole('button', {
-      name: 'Start 5-question guided practice',
+      name: 'Start 5 questions',
       exact: true,
     })
     .click()
@@ -430,7 +430,7 @@ test('trauma knowledge check conceals explanations until completion and then exp
     ).toHaveCount(0)
     await page
       .getByRole('button', {
-        name: index === 4 ? 'Submit check' : 'Save and continue',
+        name: index === 4 ? 'Finish and review' : 'Save and continue',
         exact: true,
       })
       .click()

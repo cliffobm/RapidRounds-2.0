@@ -78,7 +78,7 @@ for (const level of ['challenge', 'advanced'] as const) {
       ).toBe(true)
       await page
         .getByRole('button', {
-          name: index === 9 ? 'Submit check' : 'Save and continue',
+          name: index === 9 ? 'Finish and review' : 'Save and continue',
           exact: true,
         })
         .click()

@@ -1,0 +1,246 @@
+/* Quiet clinical atmosphere; learning content keeps its established surfaces. */
+.rr-app {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 94% 0, #b8f5dc14, transparent 46rem),
+    var(--rr-bg);
+  --rr-glass-edge: #c8dcd9;
+  --rr-glass-fill: #ffffffed;
+  --rr-glass-shadow: #0d1c2d0d;
+}
+.dark .rr-app {
+  --rr-glass-edge: #577174;
+  --rr-glass-fill: #182637f5;
+  --rr-glass-shadow: #020c1640;
+}
+
+/* The photo is decorative, scrolls naturally, and never appears behind tests. */
+.rr-app:has(.home-dashboard)::before,
+.rr-app:has(.rr-landing)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0 0 auto;
+  height: 1180px;
+  max-height: 100%;
+  background-image:
+    linear-gradient(100deg, #f5f6f3ed 5%, #f5f6f3f2 48%, #f5f6f3d9),
+    linear-gradient(180deg, transparent 46%, #f5f6f3 100%),
+    url('/brand/clinical-atmosphere.webp');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+}
+.dark .rr-app:has(.home-dashboard)::before {
+  background-image:
+    radial-gradient(ellipse at 40% 35%, #101a27f2 6%, #101a27b8 64%, #101a278c),
+    linear-gradient(180deg, #101a2740, #101a2770 58%, #101a27 100%),
+    url('/brand/clinical-atmosphere.webp');
+}
+.rr-app:has(.rr-landing)::before {
+  background-image:
+    radial-gradient(ellipse at 43% 30%, #080f15f5 8%, #080f15c4 68%, #080f1599),
+    linear-gradient(180deg, #080f154d, #080f1599 64%, #080f15 100%),
+    url('/brand/clinical-atmosphere.webp');
+}
+
+/* Near-solid glass retains contrast even before backdrop-filter is supported. */
+.rr-app .rr-topbar {
+  background: var(--rr-surface);
+  background:
+    linear-gradient(115deg, #ffffff0d, transparent 60%),
+    color-mix(in srgb, var(--rr-surface) 96%, transparent);
+  border-bottom-color: var(--rr-glass-edge);
+  box-shadow:
+    inset 0 1px 0 #ffffff1a,
+    0 5px 24px var(--rr-glass-shadow);
+}
+.rr-app .rr-header-dropdown {
+  background: var(--rr-surface);
+  border-color: var(--rr-glass-edge);
+  box-shadow:
+    inset 0 1px 0 #ffffff24,
+    0 20px 48px #0716262b;
+}
+.rr-app .rr-menu-toggle {
+  background:
+    linear-gradient(145deg, #ffffff16, transparent 68%), var(--rr-surface);
+  border-color: var(--rr-glass-edge);
+  box-shadow: inset 0 1px 0 #ffffff2b;
+}
+.rr-app .rr-mobile-nav {
+  background: linear-gradient(130deg, #d8fff21a, transparent 54%), #112235f7;
+  border-color: #91b8b266;
+  box-shadow:
+    inset 0 1px 0 #e0fff230,
+    0 12px 32px #07162630;
+}
+
+.rr-app .home-dashboard .home-brand-strip {
+  padding-block: 6px;
+}
+.rr-app .home-dashboard .home-brand-strip p {
+  color: var(--rr-ink);
+}
+.rr-app .home-dashboard .home-round-launch {
+  border-color: #7eaaa687;
+  background:
+    linear-gradient(
+      128deg,
+      #e0fff21a,
+      transparent 35%,
+      #b8f5dc05 72%,
+      #e9fff51a
+    ),
+    radial-gradient(ellipse at 100% 0, #245b58, #14323d 60%, #102332);
+  box-shadow:
+    inset 0 1px 0 #e8fff966,
+    inset 1px 0 0 #ddfff21a,
+    0 20px 44px #0d1c2d1c;
+}
+.rr-app .home-dashboard :is(.home-next-card, .continue-learning) {
+  background: var(--rr-surface);
+  background:
+    linear-gradient(130deg, #ffffff0d, transparent 56%), var(--rr-glass-fill);
+  border-color: var(--rr-glass-edge);
+  box-shadow:
+    inset 0 1px 0 #ffffff70,
+    0 12px 32px var(--rr-glass-shadow);
+}
+.dark .rr-app .home-dashboard :is(.home-next-card, .continue-learning) {
+  box-shadow:
+    inset 0 1px 0 #d8fff226,
+    inset 1px 0 0 #d8fff20a,
+    0 14px 38px var(--rr-glass-shadow);
+}
+.rr-app .home-dashboard .home-round-actions .rr-button-mint {
+  box-shadow:
+    inset 0 1px 0 #ffffffa6,
+    0 5px 15px #010f1914;
+}
+.rr-app .home-dashboard .home-round-actions .rr-button-secondary {
+  background: #142f3a80;
+  border-color: #a4c7c2;
+  box-shadow: inset 0 1px 0 #e5fff21c;
+}
+.rr-app .home-dashboard .continue-links a {
+  background:
+    linear-gradient(130deg, #ffffff08, transparent 65%), var(--rr-surface);
+  border-color: var(--rr-glass-edge);
+  box-shadow: inset 0 1px 0 #ffffff1a;
+}
+.rr-app .home-reference-links {
+  border-top: 1px solid var(--rr-line);
+  margin-top: 24px;
+}
+.rr-app .rr-landing .landing-paths > a {
+  background: linear-gradient(130deg, #c9fff00d, transparent 65%), #10232dec;
+  border-color: #5d85867a;
+  box-shadow:
+    inset 0 1px 0 #e8fff21f,
+    0 14px 34px #01090e24;
+}
+.rr-app .rr-landing .landing-logo-stage {
+  box-shadow:
+    inset 0 1px 0 #d8fff226,
+    0 14px 60px #020b121f;
+}
+
+@supports (backdrop-filter: blur(12px)) {
+  .rr-app .rr-topbar,
+  .rr-app .rr-mobile-nav {
+    -webkit-backdrop-filter: blur(16px) saturate(115%);
+    backdrop-filter: blur(16px) saturate(115%);
+  }
+  .rr-app .home-dashboard :is(.home-next-card, .continue-learning) {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
+
+@media (max-width: 760px) {
+  .rr-app:has(.home-dashboard)::before,
+  .rr-app:has(.rr-landing)::before {
+    background-position: 70% top;
+    height: 1040px;
+  }
+  .rr-app .home-dashboard .home-round-launch {
+    box-shadow:
+      inset 0 1px 0 #e8fff966,
+      0 14px 30px #0d1c2d17;
+  }
+}
+
+/* High contrast intentionally removes the photograph and transparency. */
+html[data-rr-contrast='true'] .rr-app {
+  background: var(--rr-bg);
+}
+html[data-rr-contrast='true'] .rr-app::before {
+  display: none;
+}
+html[data-rr-contrast='true']
+  .rr-app
+  :is(
+    .rr-topbar,
+    .rr-header-dropdown,
+    .rr-menu-toggle,
+    .home-next-card,
+    .continue-learning,
+    .continue-links a
+  ) {
+  background: var(--rr-surface);
+  border-color: var(--rr-line);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-rr-contrast='true'] .rr-app .home-dashboard .home-round-launch {
+  background: #102332;
+  border-color: #d4eee9;
+  box-shadow: none;
+}
+html[data-rr-contrast='true'] .rr-app .rr-mobile-nav {
+  background: #112235;
+  border-color: #d4eee9;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-rr-contrast='true'] .rr-app .home-round-actions .rr-button-secondary {
+  background: #102332;
+  border-color: #d4eee9;
+}
+html[data-rr-contrast='true'] .rr-app:has(.rr-landing) {
+  background: #080f15;
+}
+html[data-rr-contrast='true'] .rr-app .rr-landing .landing-paths > a {
+  background: #10232d;
+  border-color: #d4eee9;
+  box-shadow: none;
+}
+
+@media (forced-colors: active) {
+  .rr-app {
+    background: Canvas;
+  }
+  .rr-app::before {
+    display: none;
+  }
+  .rr-app
+    :is(
+      .rr-topbar,
+      .rr-mobile-nav,
+      .rr-header-dropdown,
+      .home-round-launch,
+      .home-next-card,
+      .continue-learning
+    ) {
+    background: Canvas;
+    border-color: CanvasText;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

@@ -550,7 +550,7 @@ describe('case resume and result recovery in Progress', () => {
       title: story.title,
       href: '/evolving/sepsis-reassessment',
       kind: 'evolving-case',
-      detail: 'Guided case · Decision 2 of 6',
+      detail: 'Explain each answer · Decision 2 of 6',
       updatedAt: completedAt,
     })
     expect(
@@ -683,7 +683,7 @@ describe('case-player feedback and accessible controls', () => {
     let view = render(createElement(ClinicalCaseExperience, { story }))
     fireEvent.click(
       screen.getByRole('radio', {
-        name: 'Guided · Explanation after each decision',
+        name: 'Explain each answer · Feedback after each decision',
       })
     )
     fireEvent.click(screen.getByRole('button', { name: 'Start case' }))
@@ -747,7 +747,7 @@ describe('case-player feedback and accessible controls', () => {
       '/practice?collection=sepsis_septic_shock&level=challenge'
     )
     expect(
-      screen.getByText('Independent practice', { exact: true })
+      screen.getByText('Review at the end', { exact: true })
     ).toBeInTheDocument()
     fireEvent.click(screen.getByText('More learning options', { exact: true }))
     expect(

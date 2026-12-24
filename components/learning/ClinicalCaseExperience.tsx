@@ -42,6 +42,7 @@ import LearningResultSummary, {
 } from './LearningResultSummary'
 import resultStyles from './LearningResultSummary.module.css'
 import { clinicalText } from '@/lib/learning/clinical-language'
+import { feedbackModeLabels } from '@/lib/learning/feedback-mode-labels'
 
 function Explanation({ item, answer }: { item: CaseItem; answer: string[] }) {
   return (
@@ -334,13 +335,17 @@ export default function ClinicalCaseExperience({
             ))}
           </fieldset>
           <fieldset>
-            <legend>Feedback</legend>
+            <legend>When should explanations appear?</legend>
             {(
               [
-                { id: 'check', label: 'Independent · Review after the case' },
+                {
+                  id: 'check',
+                  label:
+                    'Review at the end · Score and explanations after the case',
+                },
                 {
                   id: 'guided',
-                  label: 'Guided · Explanation after each decision',
+                  label: 'Explain each answer · Feedback after each decision',
                 },
               ] as const
             ).map((mode) => (
@@ -375,11 +380,7 @@ export default function ClinicalCaseExperience({
               possible > 0 ? Math.round((earned / possible) * 100) : null
             }
             label="Case score"
-            mode={
-              session.mode === 'guided'
-                ? 'Guided practice'
-                : 'Independent practice'
-            }
+            mode={feedbackModeLabels[session.mode]}
             detail={
               <>
                 {equalDecisions ? Number(earned.toFixed(1)) : earned} of{' '}

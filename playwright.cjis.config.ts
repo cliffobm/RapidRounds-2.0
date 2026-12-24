@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './e2e',
   testMatch: [
+    'glass-welcome.spec.ts',
     'results-clarity.spec.ts',
     'reviewed-practice-entry.spec.ts',
     'clinical-terminology.spec.ts',

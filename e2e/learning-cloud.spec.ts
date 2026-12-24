@@ -272,7 +272,7 @@ test('phone learner follows case feedback through saved focused review, delayed 
   try {
     await first.page.clock.install({ time: new Date('2026-12-14T12:00:00.000Z') })
     await first.page.goto(origin + '/evolving/' + story.id)
-    await expect(first.page.getByRole('radio', { name: 'Independent · Review after the case', exact: true })).toBeChecked()
+    await expect(first.page.getByRole('radio', { name: 'Review at the end · Score and explanations after the case', exact: true })).toBeChecked()
     await first.page.getByRole('button', { name: 'Start case', exact: true }).click()
     const missed = firstVariant.items[0]!
     expect(missed.format).toBe('single')
@@ -358,7 +358,7 @@ test('phone learner follows case feedback through saved focused review, delayed 
     await second.page.getByText('More learning options', { exact: true }).click()
     await second.page.getByRole('button', { name: 'Try the other case version', exact: true }).click()
     await expect(second.page.getByRole('radio', { name: nextVariant.label, exact: true })).toBeChecked()
-    await expect(second.page.getByRole('radio', { name: 'Independent · Review after the case', exact: true })).toBeChecked()
+    await expect(second.page.getByRole('radio', { name: 'Review at the end · Score and explanations after the case', exact: true })).toBeChecked()
     await second.page.clock.setFixedTime(new Date(Date.parse(beforeRecheck.dueAt!) + 1000))
     await second.page.getByRole('button', { name: 'Start case', exact: true }).click()
     await chooseCaseResponse(second.page, nextVariant.items[0]!)
@@ -560,6 +560,96 @@ for (const fixture of oldSessions) test('opaque published review recovery and ex
       expect(archived.some((entry: { raw: string }) => entry.raw === raw)).toBe(true)
       expect(JSON.parse(archived.find((entry: { raw: string }) => entry.raw === raw).raw).dueAt).toBe(session.dueAt)
     } finally { await second.context.close() }
+    expect(server.violations).toEqual([])
+  } finally { await first.context.close() }
+})
+
+
+// The introduction is a device presentation preference, never clinical evidence.
+// These accounts and API responses are synthetic and cannot contact hosted Auth.
+const introSeenKey = (owner: string) => 'rr.brand-intro.seen.v1:' + encodeURIComponent(owner)
+test('first authenticated Home plays the original introduction once without changing learning evidence', async ({ browser }) => {
+  const server = new FakeAccount()
+  const first = await device(browser, server)
+  try {
+    await first.page.emulateMedia({ reducedMotion: 'no-preference' })
+    await first.page.addInitScript(() => {
+      ;(window as any).__brandVideoEnded = false
+      document.addEventListener('ended', (event) => {
+        if (event.target instanceof HTMLVideoElement && event.target.getAttribute('src') === '/brand/rapidrounds-intro.mp4')
+          (window as any).__brandVideoEnded = true
+      }, true)
+    })
+    await first.page.goto(origin + '/home', { waitUntil: 'domcontentloaded' })
+    const dialog = first.page.getByRole('dialog', { name: 'RapidRounds introduction', exact: true })
+    await expect(dialog).toBeVisible()
+    const movie = dialog.locator('video')
+    await expect(movie).toHaveAttribute('src', '/brand/rapidrounds-intro.mp4')
+    expect(await movie.evaluate((video: HTMLVideoElement) => video.muted && video.playsInline)).toBe(true)
+    await expect(first.page.locator('.home-dashboard')).toBeAttached()
+    await expect.poll(() => first.page.evaluate(() => (window as any).__brandVideoEnded), { timeout: 10_000 }).toBe(true)
+    await expect(dialog).toHaveCount(0)
+    await expect(first.page.getByRole('heading', { level: 1 })).toBeFocused()
+    await expect(first.page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect.poll(() => first.page.evaluate((key) => localStorage.getItem(key), introSeenKey(ownerA))).toBe('1')
+    await first.page.reload()
+    await expect(first.page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(dialog).toHaveCount(0)
+    await first.page.goto(origin + '/practice')
+    await first.page.goto(origin + '/home')
+    await expect(first.page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(dialog).toHaveCount(0)
+    expect(server.attempts.size).toBe(0)
+    expect(server.checkpoints.size).toBe(0)
+    expect(server.reviews.size).toBe(0)
+    expect(server.writes).toEqual([])
+    expect(server.violations).toEqual([])
+  } finally { await first.context.close() }
+})
+
+test('a different account gets its own introduction despite another account device preference', async ({ browser }) => {
+  const server = new FakeAccount()
+  const other = await device(browser, server, ownerB, { [introSeenKey(ownerA)]: '1' })
+  try {
+    await other.page.emulateMedia({ reducedMotion: 'no-preference' })
+    await other.page.goto(origin + '/home', { waitUntil: 'domcontentloaded' })
+    const dialog = other.page.getByRole('dialog', { name: 'RapidRounds introduction', exact: true })
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('button', { name: 'Skip introduction', exact: true }).click()
+    await expect(dialog).toHaveCount(0)
+    expect(await other.page.evaluate((keys) => keys.map((key) => localStorage.getItem(key)), [introSeenKey(ownerA), introSeenKey(ownerB)])).toEqual(['1', '1'])
+    await other.page.reload()
+    await expect(other.page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(dialog).toHaveCount(0)
+    expect(server.attempts.size).toBe(0)
+    expect(server.checkpoints.size).toBe(0)
+    expect(server.writes).toEqual([])
+    expect(server.violations).toEqual([])
+  } finally { await other.context.close() }
+})
+
+test('authenticated reduced motion skips automatic playback and offers a still logo on replay', async ({ browser }) => {
+  const server = new FakeAccount()
+  const first = await device(browser, server)
+  try {
+    await first.page.goto(origin + '/home')
+    await expect(first.page.getByRole('heading', { level: 1 })).toBeVisible()
+    const dialog = first.page.getByRole('dialog', { name: 'RapidRounds introduction', exact: true })
+    await expect(dialog).toHaveCount(0)
+    await expect(first.page.locator('video')).toHaveCount(0)
+    await expect.poll(() => first.page.evaluate((key) => localStorage.getItem(key), introSeenKey(ownerA))).toBe('1')
+    await first.page.getByRole('button', { name: 'App menu', exact: true }).click()
+    await first.page.getByRole('link', { name: 'Replay introduction', exact: true }).click()
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByAltText('Original RapidRounds metallic logo', { exact: true })).toBeVisible()
+    await expect(dialog.locator('video')).toHaveCount(0)
+    await dialog.getByRole('button', { name: 'Continue to Home', exact: true }).click()
+    await expect(dialog).toHaveCount(0)
+    await expect(first.page).toHaveURL(/\/home$/)
+    await expect(first.page.getByRole('heading', { level: 1 })).toBeFocused()
+    expect(server.attempts.size).toBe(0)
+    expect(server.checkpoints.size).toBe(0)
+    expect(server.writes).toEqual([])
     expect(server.violations).toEqual([])
   } finally { await first.context.close() }
 })

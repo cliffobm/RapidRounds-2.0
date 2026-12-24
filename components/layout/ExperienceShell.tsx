@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -20,8 +20,10 @@ import {
   Settings,
   BookA,
   Menu,
+  PlayCircle,
 } from 'lucide-react'
 import { Logo } from '@/components/ui/Logo'
+import BrandIntroduction from '@/components/brand/BrandIntroduction'
 import { useTheme } from '@/app/providers'
 import { useAuth } from '@/store/useAuth'
 import { DATABASE_CONFIGURED } from '@/lib/env'
@@ -142,6 +144,14 @@ function HeaderActions() {
             <span>Your account</span>
           </CloseButton>
         )}
+        <CloseButton
+          as={Link}
+          href="/home?intro=replay"
+          className="rr-header-menu-item"
+        >
+          <PlayCircle size={20} aria-hidden="true" />
+          <span>Replay introduction</span>
+        </CloseButton>
         <p className="rr-header-menu-note">Review edition</p>
       </PopoverPanel>
     </Popover>
@@ -187,6 +197,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       {children}
+      <Suspense fallback={null}>
+        <BrandIntroduction />
+      </Suspense>
       <nav className="rr-mobile-nav" aria-label="Mobile navigation">
         <NavigationLinks />
       </nav>

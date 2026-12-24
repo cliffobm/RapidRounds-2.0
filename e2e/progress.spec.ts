@@ -111,7 +111,7 @@ async function startPractice(
   }
   await page
     .getByRole('button', {
-      name: `Start ${count}-question ${mode === 'guided' ? 'guided practice' : 'check'}`,
+      name: `Start ${count} questions`,
       exact: true,
     })
     .click()
@@ -205,7 +205,7 @@ test('guided questions provide immediate feedback and preserve first and repeat 
   await page.getByRole('button', { name: 'Foundation', exact: true }).click()
   await page
     .getByRole('button', {
-      name: 'Start 5-question guided practice',
+      name: 'Start 5 questions',
       exact: true,
     })
     .click()
@@ -282,7 +282,7 @@ for (const count of [5, 10] as const) {
     ).toBeVisible()
     await page.goto('/progress/history')
     await expect(
-      page.getByText(`Knowledge check · Question 2 of ${count}`, {
+      page.getByText(`Review at the end · Question 2 of ${count}`, {
         exact: true,
       })
     ).toBeVisible()
@@ -300,11 +300,13 @@ for (const count of [5, 10] as const) {
         ).toHaveCount(0)
       }
       await expect(
-        page.getByRole('button', { name: /Submit check|Save and continue/ })
+        page.getByRole('button', {
+          name: /Finish and review|Save and continue/,
+        })
       ).toBeEnabled()
       await page
         .getByRole('button', {
-          name: index === count - 1 ? 'Submit check' : 'Save and continue',
+          name: index === count - 1 ? 'Finish and review' : 'Save and continue',
           exact: true,
         })
         .click()
@@ -325,7 +327,7 @@ for (const count of [5, 10] as const) {
     await page.goto('/progress/history')
     await expect(page.locator('.progress-result')).toHaveCount(1)
     await expect(page.locator('.progress-result')).toContainText(
-      'Knowledge check'
+      'Review at the end'
     )
     await expect(
       page.getByRole('link', {

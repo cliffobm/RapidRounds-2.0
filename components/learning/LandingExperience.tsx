@@ -102,7 +102,7 @@ export default function LandingExperience() {
         <Link href="/rapid-rounds">
           <Layers3 />
           <span>
-            One client. Four focused prompts.<strong>Rapid Rounds</strong>
+            Five or ten mixed questions.<strong>Rapid Rounds</strong>
           </span>
           <ArrowRight />
         </Link>
@@ -122,7 +122,7 @@ export default function LandingExperience() {
         </Link>
       </section>
       <footer className="landing-footer">
-        <p>{brand.approach}</p>
+        <p>{clinicalText(brand.approach)}</p>
         <span>
           Educational review edition · Faculty review pending · For learning,
           outside client care.
