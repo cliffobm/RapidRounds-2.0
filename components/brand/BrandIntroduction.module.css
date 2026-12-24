@@ -89,6 +89,7 @@
   object-fit: contain;
 }
 .promise {
+  color: #eef4f5;
   text-align: center;
   font-size: clamp(1.4rem, 5vw, 2rem);
   font-weight: 750;

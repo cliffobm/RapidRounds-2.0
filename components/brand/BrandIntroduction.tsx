@@ -38,8 +38,13 @@ export default function BrandIntroduction() {
       url.searchParams.get('intro') === 'replay'
     ) {
       url.searchParams.delete('intro')
+      // Let Next update its query subscribers and reattach its own navigation
+      // markers. Passing those markers back makes Next bypass that update.
+      const historyState = { ...window.history.state }
+      delete historyState.__NA
+      delete historyState._N
       window.history.replaceState(
-        window.history.state,
+        historyState,
         '',
         url.pathname + url.search + url.hash
       )

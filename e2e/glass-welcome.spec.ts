@@ -43,11 +43,16 @@ for (const width of [320, 390, 1440]) {
         )
         await page.evaluate(() => document.fonts.ready)
         if (route === '/') {
+          const mixedRound = page.getByRole('link', {
+            name: 'Five or ten mixed questions. Rapid Rounds',
+            exact: true,
+          })
+          await expect(mixedRound).toBeVisible()
+          await expect(mixedRound).toHaveAttribute('href', '/rapid-rounds')
           await expect(
-            page.getByText('Five or ten mixed questions.', { exact: true })
-          ).toBeVisible()
-          await expect(
-            page.getByText('One client. Four focused prompts.', { exact: true })
+            page.getByRole('link', {
+              name: /One client\. Four focused prompts/,
+            })
           ).toHaveCount(0)
         }
         const decoration = await page.locator('.rr-app').evaluate((app) => {

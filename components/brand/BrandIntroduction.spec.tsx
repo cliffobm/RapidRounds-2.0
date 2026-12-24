@@ -202,6 +202,62 @@ describe('first Home brand introduction', () => {
     expect(introduction()).toBeNull()
     expect(new URL(window.location.href).searchParams.has('intro')).toBe(false)
   })
+  it('cleans replay navigation without Next bypass markers and allows a second keyboard-dismissed replay', async () => {
+    const replayUrl = '/home?source=menu&intro=replay#start'
+    const customState = { reviewSource: 'app-menu' }
+    window.history.replaceState(
+      { __NA: true, _N: true, ...customState },
+      '',
+      replayUrl
+    )
+    view.query = new URL(window.location.href).searchParams.toString()
+    const replace = vi.spyOn(window.history, 'replaceState')
+    const ui = render(<Home />)
+    await shown()
+    fireEvent.click(screen.getByRole('button', { name: 'Skip introduction' }))
+    expect(introduction()).toBeNull()
+    expect(replace).toHaveBeenLastCalledWith(
+      customState,
+      '',
+      '/home?source=menu#start'
+    )
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'Home' })).toHaveFocus()
+    )
+    // Next updates useSearchParams after the public history call. Model that
+    // transition here; the browser test exercises Next's actual subscription.
+    view.query = new URL(window.location.href).searchParams.toString()
+    ui.rerender(<Home />)
+    expect(introduction()).toBeNull()
+
+    window.history.replaceState(
+      { __NA: true, _N: true, ...customState },
+      '',
+      replayUrl
+    )
+    view.query = new URL(window.location.href).searchParams.toString()
+    ui.rerender(<Home />)
+    await shown()
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Skip introduction' })
+      ).toHaveFocus()
+    )
+    fireEvent.keyDown(document, {
+      key: 'Escape',
+      code: 'Escape',
+      bubbles: true,
+    })
+    await waitFor(() => expect(introduction()).toBeNull())
+    expect(replace).toHaveBeenLastCalledWith(
+      customState,
+      '',
+      '/home?source=menu#start'
+    )
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'Home' })).toHaveFocus()
+    )
+  })
   it('does not show an automatic introduction to anonymous visitors but allows manual replay on Home', async () => {
     view.user = null
     const ui = render(<Home />)
