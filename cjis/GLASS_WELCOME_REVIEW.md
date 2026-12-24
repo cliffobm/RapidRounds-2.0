@@ -8,6 +8,10 @@ The original `/brand/rapidrounds-intro.mp4` plays muted and inline on the first 
 
 Reduced-motion users enter Home immediately. Explicit replay uses the original still logo. The receipt is a device presentation preference (`rr.brand-intro.seen.v1:` plus encoded account ID), separate from learning progress. It is not a cloud completion record. Clearing browser data or using a new device can show the introduction again. If local storage is unavailable, the current tab still remembers it.
 
+## Progress navigation
+
+Overview, Topics and History use document navigation. Repeated-switch testing exposed an intermittent client transition that received its response but left the previous page and URL in place. Native section links reliably commit the requested page. Returning to History reloads its pagination; saved answers, grades, records and cloud progress are retained.
+
 ## Feedback wording
 
 **Explain each answer** and **Review at the end** state when explanations appear. Stored `guided`/`check` values, question definitions, answer keys, revisions and grading remain unchanged. Deferred sets end with **Finish and review**; Rapid Rounds retains **Submit round**.

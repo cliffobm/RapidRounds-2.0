@@ -305,19 +305,19 @@ function ProgressWorkspace({ view }: { view: ProgressView }) {
       <p className="progress-lead">{descriptions[view]}</p>
       {progressPage && (
         <nav className="progress-tabs" aria-label="Progress sections">
+          {/* Commit the selected server page with document navigation. */}
           {[
             ['overview', 'Overview', '/progress'],
             ['topics', 'Topics', '/progress/topics'],
             ['history', 'History', '/progress/history'],
           ].map(([id, label, href]) => (
-            <Link
-              prefetch={false}
+            <a
               key={id}
               href={href!}
               aria-current={view === id ? 'page' : undefined}
             >
               {clinicalText(label ?? '')}
-            </Link>
+            </a>
           ))}
         </nav>
       )}
