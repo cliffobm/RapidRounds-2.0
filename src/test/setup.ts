@@ -2,22 +2,6 @@ import '@testing-library/jest-dom'
 import { expect, afterEach, vi } from 'vitest'
 import { cleanup } from '@testing-library/react'
 
-// user-event leaves getter-only focus/blur methods on a reused jsdom prototype.
-// React Aria (used by Headless UI) wraps focus by assignment on import. Preserve
-// the active implementation while restoring the writable browser descriptor so
-// isolated suites remain compatible when they share a single Vitest fork.
-for (const method of ['focus', 'blur'] as const) {
-  const descriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, method)
-  if (descriptor?.configurable && descriptor.get && !descriptor.set) {
-    Object.defineProperty(HTMLElement.prototype, method, {
-      configurable: true,
-      enumerable: descriptor.enumerable,
-      writable: true,
-      value: HTMLElement.prototype[method],
-    })
-  }
-}
-
 // Cleanup after each test
 afterEach(() => {
   cleanup()
