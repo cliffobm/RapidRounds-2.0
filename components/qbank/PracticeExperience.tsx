@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useRef, useState } from 'react'
 import { z } from 'zod'
 import { useLearningSession } from '@/components/learning/useLearningSession'
@@ -10,7 +11,6 @@ import {
   Zap,
   Search,
   ArrowUpRight,
-  Trophy,
   Layers3,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -38,7 +38,16 @@ import {
   PREVIOUS_PRACTICE_LIBRARY_REVISION,
 } from '@/lib/learning/practice-library'
 import { getPracticeExplanation } from '@/lib/learning/practice-explanations'
-import { QuestionExplanation } from '@/components/learning/PracticeFeedback'
+import {
+  PracticeScore,
+  QuestionExplanation,
+} from '@/components/learning/PracticeFeedback'
+import { summarizePractice } from '@/lib/learning/practice-result'
+import {
+  ResultNextStep,
+  openResultReview,
+} from '@/components/learning/LearningResultSummary'
+import resultStyles from '@/components/learning/LearningResultSummary.module.css'
 
 export default function LegacyPractice({
   initialBank = '',
@@ -158,7 +167,7 @@ export default function LegacyPractice({
                 <HeartPulse size={24} />
               </span>
               <span className="topic-meta">{topic.category}</span>
-              <h3>{topic.title}</h3>
+              <h3>{clinicalText(topic.title ?? '')}</h3>
               <span className="quiet-label">
                 {topic.items < 5
                   ? 'Preview collection · limited coverage'
@@ -344,12 +353,6 @@ function PracticeRound({
     submitted.current = false
     started.current = Date.now()
   }
-  const correct = responses.filter(
-    (response) => response.outcome === 'correct'
-  ).length
-  const answered = responses.filter(
-    (response) => response.outcome !== 'nonresponse'
-  ).length
   return (
     <div className="rr-experience round-layout page-enter">
       <button className="back-link" onClick={onExit}>
@@ -359,25 +362,42 @@ function PracticeRound({
         <p role="status">{historyNotice || notice}</p>
       )}
       {finished ? (
-        <section className="completion-card">
-          <span className="completion-icon">
-            <Trophy size={38} />
-          </span>
-          <p className="eyebrow">ROUND COMPLETE</p>
-          <h1>
-            A little clearer.
-            <br />A little more ready.
-          </h1>
-          <p>
-            {correct} correct · {answered} answered ·{' '}
-            {responses.length - answered} skipped
-          </p>
-          <p>Feedback is for practice, not a competency estimate.</p>
+        <section className={resultStyles.results}>
+          <h1>Your results</h1>
+          <PracticeScore
+            noun="questions"
+            label="Practice score"
+            mode="Original question set"
+            result={summarizePractice(
+              responses.map((response) => ({
+                correct: response.outcome === 'correct',
+                skipped: response.outcome === 'nonresponse',
+                assisted: response.definitions_used > 0,
+              }))
+            )}
+          />
+          <div className={resultStyles.reviewToolbar}>
+            <a
+              className="rr-button-secondary"
+              href="#legacy-answer-review"
+              onClick={() => openResultReview('legacy-answer-review')}
+            >
+              Review answers & rationales →
+            </a>
+          </div>
+          <ResultNextStep
+            title="Your next step"
+            description="Continue with the updated questions."
+            href={`/practice?collection=${encodeURIComponent(bankKey)}`}
+            actionLabel="Use updated practice →"
+          />
           <section
             className="practice-review"
             aria-labelledby="legacy-answer-review"
           >
-            <h2 id="legacy-answer-review">Question review</h2>
+            <h2 id="legacy-answer-review" tabIndex={-1}>
+              Question review
+            </h2>
             {responses.map((response, position) => {
               const question = getPracticeQuestion(
                 response.item_id,
@@ -395,8 +415,10 @@ function PracticeRound({
                         : 'Incorrect'}
                   </summary>
                   <div className="decision-review-body">
-                    <p>{question.context}</p>
-                    <h3 className="review-question">{question.prompt}</h3>
+                    <p>{clinicalText(question.context ?? '')}</p>
+                    <h3 className="review-question">
+                      {clinicalText(question.prompt ?? '')}
+                    </h3>
                     <QuestionExplanation
                       question={question}
                       selected={
@@ -411,59 +433,62 @@ function PracticeRound({
               )
             })}
           </section>
-          <div className="completion-actions">
-            {(roundNumber + 1) * 5 < bank.items.length && (
+          <details className={resultStyles.moreOptions}>
+            <summary>Original practice options</summary>
+            <div className="completion-actions">
+              {(roundNumber + 1) * 5 < bank.items.length && (
+                <button
+                  className="rr-button"
+                  onClick={() => {
+                    setSession((previous) => ({
+                      roundNumber: previous.roundNumber + 1,
+                      definitionUses: 0,
+                      index: 0,
+                      responses: [],
+                      finished: false,
+                      attemptId: newAttemptId('legacy'),
+                      startedAt: new Date().toISOString(),
+                    }))
+                    submitted.current = false
+                    started.current = Date.now()
+                  }}
+                >
+                  Continue this topic <ArrowRight size={18} />
+                </button>
+              )}
+              <button className="rr-button" onClick={onExit}>
+                Choose your next round <ArrowRight size={18} />
+              </button>
+              <Link href="/study" className="rr-button-secondary">
+                Build the reasoning behind it
+              </Link>
               <button
-                className="rr-button"
+                className="rr-button-secondary"
                 onClick={() => {
-                  setSession((previous) => ({
-                    roundNumber: previous.roundNumber + 1,
+                  setSession({
+                    roundNumber: 0,
                     definitionUses: 0,
                     index: 0,
                     responses: [],
                     finished: false,
                     attemptId: newAttemptId('legacy'),
                     startedAt: new Date().toISOString(),
-                  }))
+                  })
                   submitted.current = false
                   started.current = Date.now()
                 }}
               >
-                Continue this topic <ArrowRight size={18} />
+                Replay this topic from the beginning
               </button>
-            )}
-            <button className="rr-button" onClick={onExit}>
-              Choose your next round <ArrowRight size={18} />
-            </button>
-            <Link href="/study" className="rr-button-secondary">
-              Build the reasoning behind it
-            </Link>
-            <button
-              className="rr-button-secondary"
-              onClick={() => {
-                setSession({
-                  roundNumber: 0,
-                  definitionUses: 0,
-                  index: 0,
-                  responses: [],
-                  finished: false,
-                  attemptId: newAttemptId('legacy'),
-                  startedAt: new Date().toISOString(),
-                })
-                submitted.current = false
-                started.current = Date.now()
-              }}
-            >
-              Replay this topic from the beginning
-            </button>
-          </div>
+            </div>
+          </details>
         </section>
       ) : (
         <>
           <div className="round-heading">
             <div>
               <p className="eyebrow">{topic.category} / PRACTICE</p>
-              <h1>{topic.title}</h1>
+              <h1>{clinicalText(topic.title ?? '')}</h1>
             </div>
             <span className="round-counter">
               {index + 1}
@@ -543,7 +568,7 @@ function PracticeRound({
           {answer && item.reflection && (
             <section className="reflection-box">
               <h2>Explain your reasoning</h2>
-              <p>{item.reflection}</p>
+              <p>{clinicalText(item.reflection ?? '')}</p>
               {item.primaryCompetency && (
                 <Link
                   className="text-link"

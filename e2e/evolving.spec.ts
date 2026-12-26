@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import { evolvingCases } from '../lib/learning/evolving-content'
 import { practiceLibrary } from '../lib/learning/practice-library'
@@ -18,13 +19,13 @@ for (const story of evolvingCases) {
       )!
       await page
         .getByRole('radio', {
-          name: correctOption.text,
+          name: clinicalText(correctOption.text ?? ''),
           exact: true,
         })
         .check()
       await page.getByRole('button', { name: 'Submit answer' }).click()
       await expect(page.getByRole('status')).toContainText(
-        correctOption.explanation
+        clinicalText(correctOption.explanation ?? '')
       )
       await expect(
         page.getByRole('heading', { name: 'Correct', exact: true })
@@ -49,7 +50,7 @@ for (const story of evolvingCases) {
     ).toBeVisible()
     await expect(
       page.getByRole('group', {
-        name: story.paths[1]!.frames[0]!.question.prompt,
+        name: clinicalText(story.paths[1]!.frames[0]!.question.prompt ?? ''),
       })
     ).toBeVisible()
     expect(errors).toEqual([])
@@ -115,7 +116,9 @@ test('advanced cases resume structured choices without writing and delay coachin
     for (const id of question.correct)
       await page
         .getByRole(question.correct.length === 1 ? 'radio' : 'checkbox', {
-          name: question.options.find((o) => o.id === id)!.text,
+          name: clinicalText(
+            question.options.find((o) => o.id === id)!.text ?? ''
+          ),
           exact: true,
         })
         .check()
@@ -125,7 +128,9 @@ test('advanced cases resume structured choices without writing and delay coachin
       for (const id of question.correct)
         await expect(
           page.getByRole(question.correct.length === 1 ? 'radio' : 'checkbox', {
-            name: question.options.find((option) => option.id === id)!.text,
+            name: clinicalText(
+              question.options.find((option) => option.id === id)!.text ?? ''
+            ),
             exact: true,
           })
         ).toBeChecked()
@@ -138,7 +143,9 @@ test('advanced cases resume structured choices without writing and delay coachin
       'Feedback will appear in the debrief'
     )
     await expect(
-      page.getByText(question.options[0]!.explanation, { exact: true })
+      page.getByText(clinicalText(question.options[0]!.explanation ?? ''), {
+        exact: true,
+      })
     ).toHaveCount(0)
     expect(
       await page.evaluate(
@@ -165,12 +172,15 @@ test('advanced cases resume structured choices without writing and delay coachin
   ).toBeChecked()
   await expect(
     page.getByText(
-      questionFor(story.paths[0]!.frames[0]!, 'advanced').options.find(
-        (option) =>
-          questionFor(story.paths[0]!.frames[0]!, 'advanced').correct.includes(
-            option.id
-          )
-      )!.explanation,
+      clinicalText(
+        questionFor(story.paths[0]!.frames[0]!, 'advanced').options.find(
+          (option) =>
+            questionFor(
+              story.paths[0]!.frames[0]!,
+              'advanced'
+            ).correct.includes(option.id)
+        )!.explanation ?? ''
+      ),
       {
         exact: true,
       }
@@ -197,24 +207,26 @@ test('focus interface streamlines entry and a ten-question check saves progress 
   ).toBeVisible()
   await expect(
     page
-      .locator('.home-hero')
+      .locator('.home-brand-strip')
       .getByRole('img', { name: 'Rapid Rounds metallic RR logo' })
   ).toBeVisible()
   await expect(
-    page.getByText(
-      'Build the clinical judgment to recognize patterns, connect clues, and choose what to do next.'
-    )
+    page.getByText('Clinical judgment. One decision at a time.')
   ).toBeVisible()
-  await expect(page.locator('.home-modes .intro-copy').first()).toBeHidden()
+  await expect(page.locator('.home-modes .intro-copy')).toHaveCount(0)
+  await expect(page.locator('.home-round-details')).not.toHaveAttribute(
+    'open',
+    ''
+  )
   await page.getByRole('link', { name: 'Practice', exact: true }).click()
   await page
     .getByRole('button', {
-      name: 'Check Results after the last question',
+      name: 'Review at the end Finish the set, then see your score and explanations.',
       exact: true,
     })
     .click()
   await page.getByRole('button', { name: '10 questions', exact: true }).click()
-  await page.getByRole('button', { name: 'Start 10-question check' }).click()
+  await page.getByRole('button', { name: 'Start 10 questions' }).click()
   for (let index = 0; index < 10; index++) {
     const ids = await page.evaluate(
       () =>
@@ -224,8 +236,10 @@ test('focus interface streamlines entry and a ten-question check saves progress 
     const item = practiceLibrary.find((q) => q.id === ids[index])!
     await page
       .getByRole('radio', {
-        name: item.options.find((option) => option.id === item.correct[0])!
-          .text,
+        name: clinicalText(
+          item.options.find((option) => option.id === item.correct[0])!.text ??
+            ''
+        ),
         exact: true,
       })
       .check()
@@ -233,22 +247,26 @@ test('focus interface streamlines entry and a ten-question check saves progress 
       await page.reload()
       await expect(
         page.getByRole('radio', {
-          name: item.options.find((option) => option.id === item.correct[0])!
-            .text,
+          name: clinicalText(
+            item.options.find((option) => option.id === item.correct[0])!
+              .text ?? ''
+          ),
           exact: true,
         })
       ).toBeChecked()
     }
     await expect(
       page.getByText(
-        item.options.find((option) => option.id === item.correct[0])!
-          .explanation,
+        clinicalText(
+          item.options.find((option) => option.id === item.correct[0])!
+            .explanation ?? ''
+        ),
         { exact: true }
       )
     ).toHaveCount(0)
     await page
       .getByRole('button', {
-        name: index === 9 ? 'Submit check' : 'Save and continue',
+        name: index === 9 ? 'Finish and review' : 'Save and continue',
       })
       .click()
   }
@@ -257,7 +275,7 @@ test('focus interface streamlines entry and a ten-question check saves progress 
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'Clinical Case Room',
+      name: 'Case Room',
       exact: true,
     })
   ).toBeVisible()

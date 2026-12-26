@@ -1,9 +1,13 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import { guidedCases } from '../lib/learning/cases'
 import { studyUnits } from '../lib/learning/study'
+import { seedLegacyPractice } from './legacy-practice-fixture'
 
 for (const width of [390, 1440]) {
-  test(`redesigned learning flows work at ${width}px`, async ({ page }) => {
+  test(`redesigned learning and saved original practice flows work at ${width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 950 })
     const errors: string[] = []
     const external: string[] = []
@@ -41,6 +45,7 @@ for (const width of [390, 1440]) {
         )
       ).toBe(true)
     }
+    await seedLegacyPractice(page, 'acute_mi')
     await page.goto('/quiz?bank=acute_mi')
     await expect(
       page.getByRole('button', { name: 'Check answer' })
@@ -59,8 +64,14 @@ for (const width of [390, 1440]) {
     for (let index = 0; index < 4; index++)
       await page.getByRole('button', { name: 'Skip this question' }).click()
     await expect(
-      page.getByText('1 correct · 1 answered · 4 skipped')
-    ).toBeVisible()
+      page.getByRole('region', { name: 'Practice result' })
+    ).toContainText('1 of 1 questions correct')
+    const score = page.getByRole('region', { name: 'Practice result' })
+    await expect(score.getByText('100%', { exact: true })).toBeVisible()
+    await expect(
+      score.locator('dl > div').filter({ hasText: 'Not answered' })
+    ).toContainText('4')
+    await seedLegacyPractice(page, 'vascular_disease_core')
     await page.goto('/quiz?bank=vascular_disease_core')
     await expect(page.getByText('Question 1 of 5')).toBeVisible()
     await page.getByRole('button', { name: 'Skip this question' }).click()
@@ -76,7 +87,9 @@ for (const width of [390, 1440]) {
       await expect(page.getByText(`Decision ${index + 1} of 6`)).toBeVisible()
       await page.getByRole('radio').nth(step.correct).check()
       await page.getByRole('button', { name: 'Check answer' }).click()
-      await expect(page.getByRole('status')).toContainText(step.rationale)
+      await expect(page.getByRole('status')).toContainText(
+        clinicalText(step.rationale ?? '')
+      )
       await page
         .getByRole('button', {
           name: index === 5 ? 'See your debrief' : 'Continue the story',
@@ -140,13 +153,16 @@ test('narrow-screen layouts and dark theme remain accessible', async ({
   }
   await page.setViewportSize({ width: 390, height: 900 })
   await page.goto('/')
+  await page.getByRole('button', { name: 'App menu', exact: true }).click()
   await page.getByRole('button', { name: 'Use dark theme' }).click()
+  await expect(page.locator('html')).toHaveClass(/dark/)
   await expect(
-    page.getByRole('button', { name: 'Use light theme' })
-  ).toBeVisible()
+    page.getByRole('button', { name: 'App menu', exact: true })
+  ).toHaveAttribute('aria-expanded', 'false')
   for (const route of ['/', '/quiz', '/rr/sepsis', '/study']) {
     await page.goto(route)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.getByRole('button', { name: 'App menu', exact: true }).click()
     await expect(
       page.getByRole('button', { name: 'Use light theme' })
     ).toBeVisible()
@@ -161,6 +177,10 @@ test('narrow-screen layouts and dark theme remain accessible', async ({
       }))
     })
     expect(violations).toEqual([])
+    await page.keyboard.press('Escape')
+    await expect(
+      page.getByRole('button', { name: 'App menu', exact: true })
+    ).toHaveAttribute('aria-expanded', 'false')
     if (route === '/')
       await page.screenshot({
         path: '../redesign-home-dark-390.png',

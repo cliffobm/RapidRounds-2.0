@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { learningStorage as localStorage } from '@/lib/learning/storage'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -231,7 +232,7 @@ export default function QuickCheck({
             onClick={start}
             disabled={pool.length < count}
           >
-            Start {count}-question check
+            Start {count} questions
           </button>
         </section>
       ) : session.complete ? (
@@ -257,10 +258,10 @@ export default function QuickCheck({
                   {matchesAnswer(question, [session.answers[i]!])
                     ? 'Correct'
                     : 'Incorrect'}{' '}
-                  · {question.topic}
+                  · {clinicalText(question.topic ?? '')}
                 </summary>
-                <p>{question.context}</p>
-                <h3>{question.prompt}</h3>
+                <p>{clinicalText(question.context ?? '')}</p>
+                <h3>{clinicalText(question.prompt ?? '')}</h3>
                 <QuestionExplanation
                   question={question}
                   selected={[session.answers[i]!]}
@@ -300,10 +301,10 @@ export default function QuickCheck({
           <section className="pathway-section">
             <p>
               Question {session.index + 1} of {session.ids.length} ·{' '}
-              {item.topic}
+              {clinicalText(item.topic ?? '')}
             </p>
             <div className="patient-context">
-              <p>{item.context}</p>
+              <p>{clinicalText(item.context ?? '')}</p>
             </div>
             <ScenarioQuestion
               question={item}
@@ -354,7 +355,7 @@ export default function QuickCheck({
               }}
             >
               {session.index === session.ids.length - 1
-                ? 'Submit check'
+                ? 'Finish and review'
                 : 'Save and continue'}
             </button>
           </section>

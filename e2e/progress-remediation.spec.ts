@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import published from '../lib/learning/__fixtures__/published-medication-fa5f477.json'
@@ -19,7 +20,7 @@ for (const previous of published.sessions) {
       },
       { key: REMEDIATION_KEY, raw }
     )
-    await page.goto('/progress')
+    await page.goto('/practice/review')
     const card = page.getByRole('region', {
       name: 'Medication safety',
       exact: true,
@@ -43,7 +44,10 @@ for (const previous of published.sessions) {
       })
       .click()
     await expect(
-      page.getByRole('heading', { name: pack.steps[0]!.prompt, exact: true })
+      page.getByRole('heading', {
+        name: clinicalText(pack.steps[0]!.prompt ?? ''),
+        exact: true,
+      })
     ).toBeVisible()
     const saved = await page.evaluate(
       ({ key, archiveKey }) => ({
@@ -61,7 +65,10 @@ for (const previous of published.sessions) {
     const first = pack.steps[0]!
     await page
       .getByRole('radio', {
-        name: first.options.find((option) => option.id === first.correct)!.text,
+        name: clinicalText(
+          first.options.find((option) => option.id === first.correct)!.text ??
+            ''
+        ),
         exact: true,
       })
       .check()
@@ -69,11 +76,14 @@ for (const previous of published.sessions) {
       .getByRole('button', { name: 'Submit answer', exact: true })
       .click()
     await page.getByRole('link', { name: '← Progress', exact: true }).click()
+    await expect(page).toHaveURL(/\/progress$/)
+    await page.goto('/practice/review')
     await expect(
       page
         .getByRole('region', { name: 'Medication safety', exact: true })
         .getByText('1 of 9 decisions completed.', { exact: true })
     ).toBeVisible()
+    await page.goto('/settings/data')
     const downloaded = page.waitForEvent('download')
     await page
       .getByRole('button', { name: 'Export progress', exact: true })
@@ -92,14 +102,14 @@ for (const previous of published.sessions) {
   })
 }
 
-test('phone review saves the first response and is discoverable from Progress', async ({
+test('phone review saves the first response and is discoverable from the review plan', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/progress')
+  await page.goto('/practice/review')
   await expect(
-    page.getByRole('heading', { name: 'Recorded practice patterns' })
+    page.getByRole('heading', { name: 'Review plan', exact: true })
   ).toBeVisible()
   await page
     .getByRole('link', { name: 'Review opioids, sedation and breathing →' })
@@ -108,8 +118,10 @@ test('phone review saves the first response and is discoverable from Progress', 
   const question = pack.steps[0]!
   await page
     .getByRole('radio', {
-      name: question.options.find((option) => option.id === question.correct)!
-        .text,
+      name: clinicalText(
+        question.options.find((option) => option.id === question.correct)!
+          .text ?? ''
+      ),
       exact: true,
     })
     .check()
@@ -123,12 +135,17 @@ test('phone review saves the first response and is discoverable from Progress', 
     .click()
   for (const option of question.options) {
     await expect(
-      feedback.getByText(option.explanation, { exact: true })
+      feedback.getByText(clinicalText(option.explanation ?? ''), {
+        exact: true,
+      })
     ).toBeVisible()
   }
   await page.reload()
   await expect(
-    page.getByRole('heading', { name: pack.steps[1]!.prompt, exact: true })
+    page.getByRole('heading', {
+      name: clinicalText(pack.steps[1]!.prompt ?? ''),
+      exact: true,
+    })
   ).toBeVisible()
   expect(
     await page.evaluate(
@@ -151,7 +168,7 @@ test('phone review saves the first response and is discoverable from Progress', 
     fullPage: true,
     animations: 'disabled',
   })
-  await page.goto('/progress')
+  await page.goto('/practice/review')
   await expect(
     page.getByRole('link', { name: 'Continue review →' })
   ).toBeVisible()
@@ -159,6 +176,10 @@ test('phone review saves the first response and is discoverable from Progress', 
   await expect(
     page.getByRole('combobox', { name: 'Activity', exact: true })
   ).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: 'Export progress', exact: true })
+  ).toHaveCount(0)
+  await page.goto('/settings/data')
   await expect(
     page.getByRole('button', { name: 'Export progress', exact: true })
   ).toBeVisible()
@@ -178,8 +199,10 @@ test('saved waiting state becomes a different-item recheck and remains separate 
     const question = pack.steps[i]!
     await page
       .getByRole('radio', {
-        name: question.options.find((option) => option.id === question.correct)!
-          .text,
+        name: clinicalText(
+          question.options.find((option) => option.id === question.correct)!
+            .text ?? ''
+        ),
         exact: true,
       })
       .check()
@@ -197,7 +220,7 @@ test('saved waiting state becomes a different-item recheck and remains separate 
     page.getByRole('heading', { name: 'Come back for a fresh check' })
   ).toBeVisible()
   await expect(page.getByRole('radio')).toHaveCount(0)
-  await page.goto('/progress')
+  await page.goto('/practice/review')
   await expect(
     page.getByRole('link', { name: 'View saved review →' })
   ).toBeVisible()
@@ -224,12 +247,17 @@ test('saved waiting state becomes a different-item recheck and remains separate 
   await expect(page).toHaveURL(/\/review\/medication-safety$/)
   const question = pack.steps[8]!
   await expect(
-    page.getByRole('heading', { name: question.prompt, exact: true })
+    page.getByRole('heading', {
+      name: clinicalText(question.prompt ?? ''),
+      exact: true,
+    })
   ).toBeVisible()
   await page
     .getByRole('radio', {
-      name: question.options.find((option) => option.id === question.correct)!
-        .text,
+      name: clinicalText(
+        question.options.find((option) => option.id === question.correct)!
+          .text ?? ''
+      ),
       exact: true,
     })
     .check()
@@ -238,15 +266,16 @@ test('saved waiting state becomes a different-item recheck and remains separate 
     .getByRole('button', { name: 'View review results', exact: true })
     .click()
   await expect(page.getByText(/does not establish mastery/)).toBeVisible()
-  await page.goto('/progress')
+  await page.goto('/practice/review')
   await expect(
     page.getByText(
-      /Review finished: 9 of 9 answers correct. Later recheck: correct./
+      /Guided review: 8 of 8 answers correct. Delayed recheck: correct./
     )
   ).toBeVisible()
   await expect(
     page.getByText('RECOMMENDED REVIEW', { exact: true })
   ).toHaveCount(0)
+  await page.goto('/progress/topics')
   await expect(
     page.getByText(/Older summary scores stay in your history/)
   ).toBeVisible()

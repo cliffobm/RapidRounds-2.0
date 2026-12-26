@@ -1,5 +1,6 @@
 'use client'
 
+import { clinicalText } from '@/lib/learning/clinical-language'
 import Link from 'next/link'
 import { useId, useState } from 'react'
 import {
@@ -40,11 +41,11 @@ export default function EcgLibrary() {
         ← Practice
       </Link>
       <p className="eyebrow">ECG REFERENCE</p>
-      <h1>Read the rhythm. Assess the patient.</h1>
+      <h1>Read the rhythm. Assess the client.</h1>
       <p className="ecg-library-intro">
         Explore 17 teaching examples before putting rhythm recognition into a
-        patient scenario. Compare rate, regularity, P waves, PR intervals and
-        QRS width.
+        client scenario. Compare rate, regularity, P waves, PR intervals and QRS
+        width.
       </p>
       <aside className="ecg-context-note" aria-label="How to use these strips">
         <p>
@@ -55,7 +56,7 @@ export default function EcgLibrary() {
         </p>
         <p>
           These original single-channel drawings simplify ECG features. They are
-          not patient recordings or substitutes for a diagnostic 12-lead ECG.
+          not client recordings or substitutes for a diagnostic 12-lead ECG.
           Clinical review is pending.
         </p>
       </aside>
@@ -97,21 +98,23 @@ export default function EcgLibrary() {
             aria-labelledby={`rhythm-${rhythm.id}`}
           >
             <p className="eyebrow">{rhythm.category}</p>
-            <h2 id={`rhythm-${rhythm.id}`}>{rhythm.label}</h2>
+            <h2 id={`rhythm-${rhythm.id}`}>
+              {clinicalText(rhythm.label ?? '')}
+            </h2>
             <EcgStrip rhythmId={rhythm.id} concealLabel={false} />
             <div className="ecg-teaching-details">
               <div>
                 <h3>What to notice</h3>
                 <ul>
                   {rhythm.features.map((feature) => (
-                    <li key={feature}>{feature}</li>
+                    <li key={feature}>{clinicalText(feature)}</li>
                   ))}
                 </ul>
               </div>
               <div>
-                <h3>Connect it to the patient</h3>
-                <p>{rhythm.pulseContext}</p>
-                <p>{rhythm.clinicalContext}</p>
+                <h3>Connect it to the client</h3>
+                <p>{clinicalText(rhythm.pulseContext)}</p>
+                <p>{clinicalText(rhythm.clinicalContext)}</p>
               </div>
             </div>
             <details className="ecg-sources">

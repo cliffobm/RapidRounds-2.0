@@ -17,6 +17,7 @@ import { historyKey, readAttempts } from '@/lib/learning/attempt-history'
 import PracticePage from '@/app/practice/page'
 import { materialQuestions } from '@/lib/learning/material-questions'
 import { loadPractice } from '@/lib/cjis/practice'
+import { clinicalText } from '@/lib/learning/clinical-language'
 
 const { routerReplace } = vi.hoisted(() => ({ routerReplace: vi.fn() }))
 vi.mock('next/navigation', () => ({
@@ -57,14 +58,17 @@ describe('UnifiedPractice', () => {
         (o) => o.id === question.correct[0]
       )!
       expect(
-        await screen.findByText(question.context, { exact: true })
+        await screen.findByText(clinicalText(question.context), { exact: true })
       ).toBeVisible()
       fireEvent.click(
-        screen.getByRole('radio', { name: correct.text, exact: true })
+        screen.getByRole('radio', {
+          name: clinicalText(correct.text),
+          exact: true,
+        })
       )
       fireEvent.click(
         screen.getByRole('button', {
-          name: index === 4 ? 'Submit check' : 'Save and continue',
+          name: index === 4 ? 'Finish and review' : 'Save and continue',
           exact: true,
         })
       )
@@ -75,13 +79,17 @@ describe('UnifiedPractice', () => {
   })
   it('shows searchable topic choices immediately and makes all topics discoverable without a dropdown', async () => {
     render(<UnifiedPractice />)
-    expect(await screen.findByText('340 questions available.')).toBeVisible()
+    expect(
+      await screen.findByText(`${practicePool().length} questions available.`)
+    ).toBeVisible()
     expect(screen.getByText('Selected topic')).toBeVisible()
     expect(
       screen.getByText('Questions from across all clinical areas.')
     ).toBeVisible()
     expect(
-      screen.getByRole('button', { name: /Mixed topics 340 questions/ })
+      screen.getByRole('button', {
+        name: new RegExp(`Mixed topics ${practicePool().length} questions`),
+      })
     ).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(
       screen.getByRole('button', {
@@ -122,9 +130,7 @@ describe('UnifiedPractice', () => {
     expect(
       screen.queryByRole('textbox', { name: 'Search practice topics' })
     ).not.toBeInTheDocument()
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Start 5-question check' })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Start 5 questions' }))
     const session = savedSession()
     expect(session.collectionId).toBe('pulm_template')
     expect(
@@ -134,7 +140,10 @@ describe('UnifiedPractice', () => {
     ).toBe(true)
     const option = getPracticeQuestion(session.ids[0]!)!.options[1]!
     fireEvent.click(
-      screen.getByRole('radio', { name: option.text, exact: true })
+      screen.getByRole('radio', {
+        name: clinicalText(option.text),
+        exact: true,
+      })
     )
     expect(
       screen.queryByRole('button', { name: 'Change topic' })
@@ -142,7 +151,10 @@ describe('UnifiedPractice', () => {
     first.unmount()
     render(<UnifiedPractice initialSessionId={session.id} />)
     expect(
-      await screen.findByRole('radio', { name: option.text, exact: true })
+      await screen.findByRole('radio', {
+        name: clinicalText(option.text),
+        exact: true,
+      })
     ).toBeChecked()
     expect(savedSession().ids).toEqual(session.ids)
     expect(savedSession().collectionId).toBe('pulm_template')
@@ -177,7 +189,9 @@ describe('UnifiedPractice', () => {
     ).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: 'Change topic' }))
     fireEvent.click(
-      screen.getByRole('button', { name: /Mixed topics 340 questions/ })
+      screen.getByRole('button', {
+        name: new RegExp(`Mixed topics ${practicePool().length} questions`),
+      })
     )
     expect(
       screen.getByText('Questions from across all clinical areas.')
@@ -188,9 +202,7 @@ describe('UnifiedPractice', () => {
     expect(
       screen.getByRole('button', { name: '10 questions', exact: true })
     ).toBeEnabled()
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Start 5-question guided practice' })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Start 5 questions' }))
     expect(savedSession().collectionId).toBe('all')
     expect(savedSession().level).toBe('advanced')
   })
@@ -203,7 +215,7 @@ describe('UnifiedPractice', () => {
       />
     )
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Start 5-question check' })
+      await screen.findByRole('button', { name: 'Start 5 questions' })
     )
     for (let index = 0; index < 5; index++) {
       await waitFor(() => expect(savedSession().index).toBe(index))
@@ -219,11 +231,14 @@ describe('UnifiedPractice', () => {
         question.correct.includes(option.id)
       )!
       fireEvent.click(
-        screen.getByRole('radio', { name: correct.text, exact: true })
+        screen.getByRole('radio', {
+          name: clinicalText(correct.text),
+          exact: true,
+        })
       )
       fireEvent.click(
         screen.getByRole('button', {
-          name: index === 4 ? 'Submit check' : 'Save and continue',
+          name: index === 4 ? 'Finish and review' : 'Save and continue',
         })
       )
     }
@@ -236,7 +251,7 @@ describe('UnifiedPractice', () => {
   it('resumes a selected draft and stable question order without revealing check answers', async () => {
     const first = render(<UnifiedPractice initialMode="check" />)
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Start 5-question check' })
+      await screen.findByRole('button', { name: 'Start 5 questions' })
     )
     const question = getPracticeQuestion(savedSession().ids[0]!)!
     const selected = question.options[1]!
@@ -244,13 +259,19 @@ describe('UnifiedPractice', () => {
       .getAllByRole('radio')
       .map((input) => input.getAttribute('value'))
     fireEvent.click(
-      screen.getByRole('radio', { name: selected.text, exact: true })
+      screen.getByRole('radio', {
+        name: clinicalText(selected.text),
+        exact: true,
+      })
     )
     const session = savedSession()
     first.unmount()
     render(<UnifiedPractice initialSessionId={session.id} />)
     expect(
-      await screen.findByRole('radio', { name: selected.text, exact: true })
+      await screen.findByRole('radio', {
+        name: clinicalText(selected.text),
+        exact: true,
+      })
     ).toBeChecked()
     expect(
       screen.getAllByRole('radio').map((input) => input.getAttribute('value'))
@@ -292,7 +313,10 @@ describe('UnifiedPractice', () => {
       referenceQuestion.correct.includes(option.id)
     )!
     fireEvent.click(
-      screen.getByRole('radio', { name: correct.text, exact: true })
+      screen.getByRole('radio', {
+        name: clinicalText(correct.text),
+        exact: true,
+      })
     )
     fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
     expect(
@@ -318,7 +342,7 @@ describe('UnifiedPractice', () => {
       screen.getByRole('button', { name: 'Advanced', exact: true })
     )
     expect(
-      screen.getByRole('button', { name: 'Start 5-question guided practice' })
+      screen.getByRole('button', { name: 'Start 5 questions' })
     ).toBeEnabled()
     expect(
       screen.getByRole('button', { name: '10 questions', exact: true })
@@ -328,20 +352,24 @@ describe('UnifiedPractice', () => {
     ).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: 'Change topic' }))
     fireEvent.click(
-      screen.getByRole('button', { name: /Mixed topics 340 questions/ })
+      screen.getByRole('button', {
+        name: new RegExp(`Mixed topics ${practicePool().length} questions`),
+      })
     )
     expect(
-      screen.getByRole('button', { name: 'Start 5-question guided practice' })
+      screen.getByRole('button', { name: 'Start 5 questions' })
     ).toBeEnabled()
     expect(
-      screen.getByText('120 questions available at this level.')
+      screen.getByText(
+        `${practicePool('all', 'advanced').length} questions available at this level.`
+      )
     ).toBeVisible()
   })
 
   it('keeps practice usable during the visit when storage fails, without redirecting to an unsaved attempt', async () => {
     render(<UnifiedPractice />)
     const start = await screen.findByRole('button', {
-      name: 'Start 5-question guided practice',
+      name: 'Start 5 questions',
     })
     const storageSpy = vi
       .spyOn(Storage.prototype, 'setItem')
@@ -387,7 +415,9 @@ describe('UnifiedPractice', () => {
     })
     render(page)
     expect(
-      await screen.findByText('120 questions available at this level.')
+      await screen.findByText(
+        `${practicePool('all', 'advanced').length} questions available at this level.`
+      )
     ).toBeVisible()
     fireEvent.click(screen.getByText('Customize reasoning level'))
     expect(
@@ -395,12 +425,10 @@ describe('UnifiedPractice', () => {
     ).toHaveAttribute('aria-pressed', 'true')
     expect(
       screen.getByRole('button', {
-        name: /^Check Results after the last question$/,
+        name: /^Review at the end Finish the set, then see your score and explanations\.$/,
       })
     ).toHaveAttribute('aria-pressed', 'true')
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Start 5-question check' })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Start 5 questions' }))
     expect(savedSession().id).not.toBe(session.id)
     expect(savedSession().level).toBe('advanced')
   })
@@ -409,7 +437,9 @@ describe('UnifiedPractice', () => {
     render(
       await PracticePage({ searchParams: Promise.resolve({ level: 'expert' }) })
     )
-    expect(await screen.findByText('340 questions available.')).toBeVisible()
+    expect(
+      await screen.findByText(`${practicePool().length} questions available.`)
+    ).toBeVisible()
     fireEvent.click(screen.getByText('Customize reasoning level'))
     expect(
       screen.getByRole('button', { name: 'All levels', exact: true })
@@ -417,7 +447,9 @@ describe('UnifiedPractice', () => {
   })
   it('uses current levelled questions for a retired unclassified setup link', async () => {
     render(<UnifiedPractice initialLevel="unclassified" />)
-    expect(await screen.findByText('340 questions available.')).toBeVisible()
+    expect(
+      await screen.findByText(`${practicePool().length} questions available.`)
+    ).toBeVisible()
     fireEvent.click(screen.getByText('Customize reasoning level'))
     expect(
       screen.getByRole('button', { name: 'All levels', exact: true })
@@ -452,14 +484,18 @@ describe('UnifiedPractice', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Start another practice' })
     )
-    expect(screen.getByText('15 questions available.')).toBeVisible()
+    expect(
+      screen.getByText(
+        `${practicePool('pulm_template').length} questions available.`
+      )
+    ).toBeVisible()
     fireEvent.click(screen.getByText('Customize reasoning level'))
     expect(
       screen.getByRole('button', { name: 'All levels', exact: true })
     ).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'Start 5-question check',
+        name: 'Start 5 questions',
         exact: true,
       })
     )

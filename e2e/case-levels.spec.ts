@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { expect, test } from '@playwright/test'
 import { evolvingCases } from '../lib/learning/evolving-content'
 import {
@@ -34,18 +35,28 @@ for (const id of [
         for (const [index, frame] of path.frames.entries()) {
           const question = questionFor(frame, level)
           await expect(
-            page.getByRole('group', { name: question.prompt, exact: true })
+            page.getByRole('group', {
+              name: clinicalText(question.prompt ?? ''),
+              exact: true,
+            })
           ).toBeVisible()
           await expect(
-            page.getByText(frame.question.prompt, { exact: true })
+            page.getByText(clinicalText(frame.question.prompt ?? ''), {
+              exact: true,
+            })
           ).toHaveCount(0)
           await expect(
-            page.getByText(frame.complex.prompt, { exact: true })
+            page.getByText(clinicalText(frame.complex.prompt ?? ''), {
+              exact: true,
+            })
           ).toHaveCount(0)
           for (const id of question.correct)
             await page
               .getByRole(question.correct.length === 1 ? 'radio' : 'checkbox', {
-                name: question.options.find((option) => option.id === id)!.text,
+                name: clinicalText(
+                  question.options.find((option) => option.id === id)!.text ??
+                    ''
+                ),
                 exact: true,
               })
               .check()
@@ -60,8 +71,10 @@ for (const id of [
                 page.getByRole(
                   question.correct.length === 1 ? 'radio' : 'checkbox',
                   {
-                    name: question.options.find((option) => option.id === id)!
-                      .text,
+                    name: clinicalText(
+                      question.options.find((option) => option.id === id)!
+                        .text ?? ''
+                    ),
                     exact: true,
                   }
                 )
@@ -72,13 +85,18 @@ for (const id of [
             .click()
           if (level === 'advanced')
             await expect(
-              page.getByText(question.options[0]!.explanation, { exact: true })
+              page.getByText(
+                clinicalText(question.options[0]!.explanation ?? ''),
+                { exact: true }
+              )
             ).toHaveCount(0)
           else
             await expect(page.getByRole('status')).toContainText(
-              question.options.find(
-                (option) => option.id === question.correct[0]
-              )!.explanation
+              clinicalText(
+                question.options.find(
+                  (option) => option.id === question.correct[0]
+                )!.explanation ?? ''
+              )
             )
           await page
             .getByRole('button', {
@@ -142,7 +160,7 @@ test('an earlier Advanced attempt keeps its score and explicitly starts updated 
     .click()
   await expect(
     page.getByRole('group', {
-      name: story.paths[0]!.frames[0]!.advanced.prompt,
+      name: clinicalText(story.paths[0]!.frames[0]!.advanced.prompt ?? ''),
       exact: true,
     })
   ).toBeVisible()

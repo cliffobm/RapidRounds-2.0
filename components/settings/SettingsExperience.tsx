@@ -85,6 +85,7 @@ export default function SettingsExperience() {
         <a href="#goals">Goals</a>
         <a href="#reminders">Reminders</a>
         <a href="#learning-mode">Learning mode</a>
+        <Link href="/settings/data">Your data</Link>
       </nav>
       <fieldset disabled={!ready} className="settings-container">
         <legend className="sr-only">Your preferences</legend>

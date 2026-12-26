@@ -1,0 +1,133 @@
+.progress-overview-next {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--rr-line);
+  border-radius: 20px;
+  background: var(--rr-surface);
+  margin: 24px 0;
+}
+.progress-overview-next .eyebrow,
+.progress-overview-next h2,
+.progress-overview-next p {
+  margin: 0;
+}
+.progress-overview-next > p:not(.eyebrow) {
+  color: var(--rr-muted);
+  line-height: 1.5;
+}
+.progress-overview-next > .rr-button {
+  justify-self: start;
+  margin-top: 4px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+.progress-overview-secondary,
+.progress-overview-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.progress-overview-secondary .text-link,
+.progress-overview-section-heading .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+.progress-overview-section {
+  margin: 28px 0;
+}
+.progress-overview-section-heading {
+  margin-bottom: 8px;
+}
+.progress-overview-section-heading h2 {
+  margin: 0;
+}
+.progress-overview-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rr-line);
+  border-radius: 18px;
+  background: var(--rr-surface);
+}
+.progress-overview-list > li + li {
+  border-top: 1px solid var(--rr-line);
+}
+.progress-topic-preview,
+.progress-result-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 76px;
+  padding: 14px 18px;
+  border-radius: 16px;
+}
+.progress-topic-preview > span:first-child,
+.progress-result-preview > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.progress-topic-preview strong,
+.progress-result-preview strong {
+  display: block;
+  line-height: 1.4;
+}
+.progress-topic-preview small,
+.progress-result-preview small {
+  display: block;
+  margin-top: 4px;
+  color: var(--rr-muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.progress-topic-preview .learning-pattern-status {
+  flex-shrink: 0;
+  max-width: 46%;
+  text-align: center;
+}
+.progress-topic-preview:hover,
+.progress-result-preview:hover {
+  background: var(--rr-bg);
+}
+.progress-preview-score {
+  flex-shrink: 0;
+  text-align: right;
+}
+.progress-preview-score > strong {
+  font-size: 1.4rem;
+}
+.progress-overview-note,
+.progress-overview-empty {
+  color: var(--rr-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.progress-overview-note {
+  margin-top: 10px;
+}
+.progress-overview-empty {
+  padding: 18px;
+  border: 1px solid var(--rr-line);
+  border-radius: 18px;
+  background: var(--rr-surface);
+}
+.learning-topic[id] {
+  scroll-margin-top: 110px;
+}
+@media (max-width: 360px) {
+  .progress-overview-next {
+    padding: 20px;
+  }
+  .progress-topic-preview,
+  .progress-result-preview {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+}

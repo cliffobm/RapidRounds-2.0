@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -32,7 +33,9 @@ export default function LandingExperience() {
             <em>{brand.headline[1]}</em>
           </h1>
           <p className="landing-description">{brand.supporting}</p>
-          <p className="landing-summary intro-copy">{brand.summary}</p>
+          <p className="landing-summary intro-copy">
+            {clinicalText(brand.summary ?? '')}
+          </p>
           <div className="landing-actions">
             <Link href="/rapid-rounds" className="rr-button rr-button-mint">
               Start a Rapid Round <ArrowRight size={19} />
@@ -99,7 +102,7 @@ export default function LandingExperience() {
         <Link href="/rapid-rounds">
           <Layers3 />
           <span>
-            One patient. Four focused prompts.<strong>Rapid Rounds</strong>
+            Five or ten mixed questions.<strong>Rapid Rounds</strong>
           </span>
           <ArrowRight />
         </Link>
@@ -119,10 +122,10 @@ export default function LandingExperience() {
         </Link>
       </section>
       <footer className="landing-footer">
-        <p>{brand.approach}</p>
+        <p>{clinicalText(brand.approach)}</p>
         <span>
           Educational review edition · Faculty review pending · For learning,
-          outside patient care.
+          outside client care.
         </span>
       </footer>
     </div>

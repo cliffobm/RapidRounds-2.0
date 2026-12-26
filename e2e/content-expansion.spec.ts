@@ -1,6 +1,8 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import { additionalCases } from '../lib/learning/additional-cases'
 import { authoredQuestions } from '../lib/learning/authored-questions'
+import { seedLegacyPractice } from './legacy-practice-fixture'
 
 test('inline definitions preserve answers, support keyboard dismissal and record assistance', async ({
   page,
@@ -8,6 +10,8 @@ test('inline definitions preserve answers, support keyboard dismissal and record
   await page.setViewportSize({ width: 320, height: 900 })
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
+  // Resume a valid original edition: these assertions protect its saved evidence.
+  await seedLegacyPractice(page, 'neuro_template')
   await page.goto('/quiz?bank=neuro_template')
   await page.getByRole('radio').first().check()
   const trigger = page.getByRole('button', { name: 'Reference: aphasia' })
@@ -57,7 +61,7 @@ test('case value cards retain source limits and theme, while independent applica
     name: 'Resting adult respiratory rate',
   })
   await expect(card).toContainText('12–18 breaths/min')
-  await expect(card).toContainText('not a patient-specific target')
+  await expect(card).toContainText('not a client-specific target')
   expect(
     await card.evaluate((element) => Boolean(element.closest('.rr-app')))
   ).toBe(true)
@@ -102,7 +106,9 @@ for (const story of additionalCases) {
       ).toBeVisible()
       await page.getByRole('radio').nth(step.correct).check()
       await page.getByRole('button', { name: 'Check answer' }).click()
-      await expect(page.getByRole('status')).toContainText(step.rationale)
+      await expect(page.getByRole('status')).toContainText(
+        clinicalText(step.rationale ?? '')
+      )
       if (index === 1) {
         await page.reload()
         await expect(page.getByRole('radio').nth(step.correct)).toBeChecked()
@@ -133,6 +139,8 @@ test('glossary preserves the selected answer and labels authored, reference-assi
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 950 })
+  // Resume a valid original edition: these assertions protect its saved evidence.
+  await seedLegacyPractice(page, 'neuro_template')
   await page.goto('/quiz?bank=neuro_template')
   await page.getByRole('button', { name: 'Skip this question' }).click()
   await expect(
@@ -159,7 +167,11 @@ test('glossary preserves the selected answer and labels authored, reference-assi
   await expect(page.getByText(/Reference-assisted practice/)).toBeVisible()
   await page.getByText('Why each option matters', { exact: true }).click()
   await expect(
-    page.getByText(item.explanations[position]!, { exact: true }).first()
+    page
+      .getByText(clinicalText(item.explanations[position]! ?? ''), {
+        exact: true,
+      })
+      .first()
   ).toBeVisible()
   await page.reload()
   await expect(page.getByRole('radio').nth(position)).toBeChecked()
@@ -173,6 +185,7 @@ test('glossary preserves the selected answer and labels authored, reference-assi
     evidence_class: 'authored_draft_practice',
     competency_eligible: false,
   })
+  await page.getByRole('button', { name: 'App menu', exact: true }).click()
   await page.getByRole('link', { name: 'Glossary', exact: true }).click()
   await page.getByRole('button', { name: 'Values & units' }).click()
   await page.getByRole('searchbox').fill('sodium')

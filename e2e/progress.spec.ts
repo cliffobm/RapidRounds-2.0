@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect, type Page } from '@playwright/test'
 import {
   getPracticeQuestion,
@@ -82,17 +83,20 @@ async function selectCanonicalAnswer(page: Page, wrong = false) {
       ? !question.correct.includes(entry.id)
       : question.correct.includes(entry.id)
   )!
-  await page.getByRole('radio', { name: option.text, exact: true }).check()
+  await page
+    .getByRole('radio', { name: clinicalText(option.text ?? ''), exact: true })
+    .check()
   return { question, option }
 }
 
 async function startPractice(
   page: Page,
   mode: 'guided' | 'check',
-  count: 5 | 10
+  count: 5 | 10,
+  level: 'foundation' | 'challenge' | 'all' = count === 5 ? 'challenge' : 'all'
 ) {
   await page.goto(
-    `/practice?collection=${encodeURIComponent(collection.id)}&mode=${mode}&count=${count}&level=${count === 5 ? 'challenge' : 'all'}`
+    `/practice?collection=${encodeURIComponent(collection.id)}&mode=${mode}&count=${count}&level=${level}`
   )
   await expect(
     page.getByRole('heading', { name: 'Practice your next decision' })
@@ -107,7 +111,7 @@ async function startPractice(
   }
   await page
     .getByRole('button', {
-      name: `Start ${count}-question ${mode === 'guided' ? 'guided practice' : 'check'}`,
+      name: `Start ${count} questions`,
       exact: true,
     })
     .click()
@@ -133,8 +137,10 @@ async function completeGuided(page: Page, firstWrong = false) {
       })
     ).toBeVisible()
     await expect(page.locator('.brief-answer')).toContainText(
-      question.options.find((option) => question.correct.includes(option.id))!
-        .explanation
+      clinicalText(
+        question.options.find((option) => question.correct.includes(option.id))!
+          .explanation ?? ''
+      )
     )
     await expect(
       page.getByRole('region', { name: 'Clinical reasoning', exact: true })
@@ -165,7 +171,8 @@ test('guided questions provide immediate feedback and preserve first and repeat 
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 950 })
-  await startPractice(page, 'guided', 5)
+  // A complete five-item pool makes both attempts comparable despite bank expansion.
+  await startPractice(page, 'guided', 5, 'foundation')
   await completeGuided(page, true)
   await expect(
     page.getByRole('region', { name: 'Practice result' })
@@ -173,8 +180,10 @@ test('guided questions provide immediate feedback and preserve first and repeat 
   await expect(
     page.getByRole('region', { name: 'Practice result' })
   ).toContainText('4 of 5 questions correct')
-  const firstId = (await currentSession(page)).id
-  await page.goto('/progress')
+  const firstSession = await currentSession(page)
+  const firstId = firstSession.id
+  expect(firstSession.level).toBe('foundation')
+  await page.goto('/progress/history')
   await expect(
     page.getByRole('heading', { name: 'Practice history', exact: true })
   ).toBeVisible()
@@ -192,17 +201,22 @@ test('guided questions provide immediate feedback and preserve first and repeat 
   await page
     .getByRole('button', { name: 'Start another practice', exact: true })
     .click()
+  await page.getByText('Customize reasoning level', { exact: true }).click()
+  await page.getByRole('button', { name: 'Foundation', exact: true }).click()
   await page
     .getByRole('button', {
-      name: 'Start 5-question guided practice',
+      name: 'Start 5 questions',
       exact: true,
     })
     .click()
   await expect
     .poll(async () => (await currentSession(page))?.id)
     .not.toBe(firstId)
+  const repeatSession = await currentSession(page)
+  expect(repeatSession.level).toBe('foundation')
+  expect([...repeatSession.ids].sort()).toEqual([...firstSession.ids].sort())
   await completeGuided(page)
-  await page.goto('/progress')
+  await page.goto('/progress/history')
   await expect(page.locator('.progress-result')).toHaveCount(2)
   await expect(
     page.locator('.progress-result').filter({ hasText: 'Repeat practice' })
@@ -238,7 +252,10 @@ for (const count of [5, 10] as const) {
       .toBe(option.id)
     await page.reload()
     await expect(
-      page.getByRole('radio', { name: option.text, exact: true })
+      page.getByRole('radio', {
+        name: clinicalText(option.text ?? ''),
+        exact: true,
+      })
     ).toBeChecked()
     await page.goto('/home')
     await page
@@ -249,7 +266,10 @@ for (const count of [5, 10] as const) {
       })
       .click()
     await expect(
-      page.getByRole('radio', { name: option.text, exact: true })
+      page.getByRole('radio', {
+        name: clinicalText(option.text ?? ''),
+        exact: true,
+      })
     ).toBeChecked()
     await expect(
       page.getByRole('heading', { name: 'Correct answer', exact: true })
@@ -260,9 +280,9 @@ for (const count of [5, 10] as const) {
     await expect(
       page.getByText(`Question 2 of ${count}`, { exact: true })
     ).toBeVisible()
-    await page.goto('/progress')
+    await page.goto('/progress/history')
     await expect(
-      page.getByText(`Knowledge check · Question 2 of ${count}`, {
+      page.getByText(`Review at the end · Question 2 of ${count}`, {
         exact: true,
       })
     ).toBeVisible()
@@ -274,15 +294,19 @@ for (const count of [5, 10] as const) {
       await expect(page.locator('.answer-review')).toHaveCount(0)
       for (const option of question.options) {
         await expect(
-          page.getByText(option.explanation, { exact: true })
+          page.getByText(clinicalText(option.explanation ?? ''), {
+            exact: true,
+          })
         ).toHaveCount(0)
       }
       await expect(
-        page.getByRole('button', { name: /Submit check|Save and continue/ })
+        page.getByRole('button', {
+          name: /Finish and review|Save and continue/,
+        })
       ).toBeEnabled()
       await page
         .getByRole('button', {
-          name: index === count - 1 ? 'Submit check' : 'Save and continue',
+          name: index === count - 1 ? 'Finish and review' : 'Save and continue',
           exact: true,
         })
         .click()
@@ -300,10 +324,10 @@ for (const count of [5, 10] as const) {
     await expect(
       page.getByRole('heading', { name: 'Correct answer', exact: true })
     ).toBeVisible()
-    await page.goto('/progress')
+    await page.goto('/progress/history')
     await expect(page.locator('.progress-result')).toHaveCount(1)
     await expect(page.locator('.progress-result')).toContainText(
-      'Knowledge check'
+      'Review at the end'
     )
     await expect(
       page.getByRole('link', {
@@ -325,7 +349,7 @@ test('unfinished study restores lessons and submitted feedback through Home and 
   await page.goto(`/study?pillar=${unit.id}`)
   await page
     .getByRole('radio', {
-      name: unit.pre.options[unit.pre.correct]!,
+      name: clinicalText(unit.pre.options[unit.pre.correct]!),
       exact: true,
     })
     .check()
@@ -346,12 +370,12 @@ test('unfinished study restores lessons and submitted feedback through Home and 
     .click()
   await page
     .getByRole('radio', {
-      name: unit.post.options[unit.post.correct]!,
+      name: clinicalText(unit.post.options[unit.post.correct]!),
       exact: true,
     })
     .check()
   await page.getByRole('button', { name: 'Check answer', exact: true }).click()
-  await page.goto('/progress')
+  await page.goto('/progress/history')
   await expect(
     page.getByText('Application knowledge check', { exact: true })
   ).toBeVisible()
@@ -359,7 +383,9 @@ test('unfinished study restores lessons and submitted feedback through Home and 
   await page
     .getByRole('link', { name: `Resume ${unit.title} →`, exact: true })
     .click()
-  await expect(page.getByRole('status')).toContainText(unit.post.rationale)
+  await expect(page.getByRole('status')).toContainText(
+    clinicalText(unit.post.rationale ?? '')
+  )
   await expect(page.getByRole('radio', { checked: true })).toHaveValue(
     String(unit.post.correct)
   )
@@ -373,7 +399,7 @@ test('unfinished study restores lessons and submitted feedback through Home and 
   await expect(
     page.getByRole('heading', { name: 'You closed the loop.', exact: true })
   ).toBeVisible()
-  await page.goto('/progress')
+  await page.goto('/progress/history')
   await expect(
     page.getByRole('link', { name: `Resume ${unit.title} →`, exact: true })
   ).toHaveCount(0)
@@ -383,6 +409,9 @@ test('unfinished study restores lessons and submitted feedback through Home and 
     .getByRole('button', { name: 'Restart checks', exact: true })
     .click()
   await expect(
-    page.getByRole('group', { name: unit.pre.prompt, exact: true })
+    page.getByRole('group', {
+      name: clinicalText(unit.pre.prompt ?? ''),
+      exact: true,
+    })
   ).toBeVisible()
 })

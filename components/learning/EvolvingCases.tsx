@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { learningStorage as localStorage } from '@/lib/learning/storage'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -50,9 +51,11 @@ export function EvolvingCaseGallery() {
             className="topic-card tone-blue"
             href={`/evolving/${story.id}`}
           >
-            <span className="topic-meta">{story.topic}</span>
-            <h3>{story.title}</h3>
-            <p className="intro-copy">{story.summary}</p>
+            <span className="topic-meta">
+              {clinicalText(story.topic ?? '')}
+            </span>
+            <h3>{clinicalText(story.title ?? '')}</h3>
+            <p className="intro-copy">{clinicalText(story.summary ?? '')}</p>
             <span>
               6 guided decisions <span aria-hidden="true">→</span>
             </span>
@@ -130,7 +133,7 @@ export function ScenarioQuestion({
 }) {
   return (
     <fieldset className="scenario-question">
-      <legend>{question.prompt}</legend>
+      <legend>{clinicalText(question.prompt ?? '')}</legend>
       <p>
         {question.correct.length === 1
           ? 'Choose one response.'
@@ -176,7 +179,7 @@ export function ScenarioQuestion({
                   ? String.fromCharCode(65 + position)
                   : ''}
             </span>
-            <span>{option.text}</span>
+            <span>{clinicalText(option.text ?? '')}</span>
           </label>
         ))}
       </div>
@@ -305,12 +308,14 @@ export default function EvolvingCaseExperience({
       className="rr-experience pathway-layout scenario-layout page-enter"
       data-learning-active={Boolean(session && !session.complete)}
     >
-      <Link className="back-link" href="/rr">
+      <Link className="back-link" href="/case-room">
         ← Case room
       </Link>
-      <p className="eyebrow">EVOLVING CASE / {story.topic}</p>
+      <p className="eyebrow">
+        EVOLVING CASE / {clinicalText(story.topic ?? '')}
+      </p>
       <h1 ref={heading} tabIndex={-1}>
-        {title}
+        {clinicalText(title ?? '')}
       </h1>
       <p className="review-note">
         Fictional practice case · Clinical review pending
@@ -330,7 +335,7 @@ export default function EvolvingCaseExperience({
       )}
       {!session ? (
         <section className="pathway-section">
-          <p>{story.summary}</p>
+          <p>{clinicalText(story.summary ?? '')}</p>
           <p className="quiet-label">
             6 guided decisions · Progress saves on this device
           </p>
@@ -359,15 +364,15 @@ export default function EvolvingCaseExperience({
         question && (
           <>
             <div className="scenario-meta">
-              <strong>{path.patient}</strong>
+              <strong>{clinicalText(path.patient ?? '')}</strong>
               <span>
-                {path.label} · {session.level} · Decision {session.index + 1} of{' '}
-                {path.frames.length}
+                {clinicalText(path.label ?? '')} · {session.level} · Decision{' '}
+                {session.index + 1} of {path.frames.length}
               </span>
             </div>
             <p>
               {session.level === 'advanced' ? (
-                path.history
+                clinicalText(path.history)
               ) : (
                 <InlineReferenceText
                   text={path.history}
@@ -384,7 +389,7 @@ export default function EvolvingCaseExperience({
                   You were away for at least 30 minutes. Keep the saved moment,
                   or advance one authored story checkpoint. The unfinished
                   decision is logged as unanswered, not incorrect; confirmed
-                  answers stay unchanged. No real-time patient change has been
+                  answers stay unchanged. No real-time client change has been
                   predicted.
                 </p>
                 <button
@@ -458,11 +463,11 @@ export default function EvolvingCaseExperience({
                 </div>
                 <section className="patient-context">
                   <h2>
-                    Current handover · T+{frame.observation.minute} minutes
+                    Current handoff · T+{frame.observation.minute} minutes
                   </h2>
                   <p>
                     {session.level === 'advanced' ? (
-                      frame.update
+                      clinicalText(frame.update)
                     ) : (
                       <InlineReferenceText
                         text={frame.update}
@@ -483,7 +488,10 @@ export default function EvolvingCaseExperience({
                 </section>
                 <p className="eyebrow">
                   Clinical judgment ·{' '}
-                  {pillars.find((pillar) => pillar.id === frame.skill)!.title}
+                  {clinicalText(
+                    pillars.find((pillar) => pillar.id === frame.skill)!
+                      .title ?? ''
+                  )}
                 </p>
                 <ScenarioQuestion
                   question={question}
@@ -616,7 +624,7 @@ export default function EvolvingCaseExperience({
         <p>
           Observations and paths are authored teaching data. Choice-dependent
           support changes the explanation; it does not calculate drug effects or
-          predict patient outcomes. The question-bank items share these case
+          predict client outcomes. The question-bank items share these case
           families and are not independent transfer evidence.
         </p>
         {story.sources.map((id) => (

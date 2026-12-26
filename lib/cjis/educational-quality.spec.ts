@@ -61,9 +61,11 @@ describe('educational clarity review and attempt preservation', () => {
   })
   it('audits plan criteria and compatibility examples without treating them as a single best-answer key', () => {
     const item = educationalQualityInventory().find(
-      (entry) => entry.format === 'plan'
+      (entry) =>
+        entry.format === 'plan' && (entry.planRubric?.links.length ?? 0) > 0
     )!
     expect(item).toBeDefined()
+    expect(item.planRubric!.links.length).toBeGreaterThan(0)
     expect(scanEducationalItem(item).map((flag) => flag.code)).not.toContain(
       'invalid-plan-rubric'
     )
@@ -139,6 +141,15 @@ describe('educational clarity review and attempt preservation', () => {
       mode: 'check',
       now: '2026-11-04T12:00:00.000Z',
     })!
+    const originalQuestions = archived
+      .filter(
+        (q) =>
+          q.collectionId === oldMarley.collectionId && q.level === 'challenge'
+      )
+      .slice(0, 5)
+    expect(originalQuestions).toHaveLength(5)
+    session.ids = originalQuestions.map((q) => q.id)
+    session.selected = originalQuestions[4]!.correct[0]!
     session.revision = NOVEMBER_PRACTICE_LIBRARY_REVISION
     session.complete = true
     session.index = 4
@@ -187,7 +198,7 @@ describe('educational clarity review and attempt preservation', () => {
 
   it('includes every current case level, legacy route and study format without treating a clean scan as clinical approval', () => {
     const items = educationalQualityInventory()
-    expect(items.filter((q) => q.surface === 'practice')).toHaveLength(340)
+    expect(items.filter((q) => q.surface === 'practice')).toHaveLength(350)
     expect(new Set(items.map((q) => `${q.surface}:${q.id}`)).size).toBe(
       items.length
     )

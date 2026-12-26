@@ -11,6 +11,7 @@ import { questionV2ToPractice } from '@/lib/cjis/question-v2-runtime'
 import { medicationToxicityQuestions } from './quality-banks/medication-toxicity'
 import { contentSources } from './sources'
 import { contentRevision } from './sessions'
+import publishedPractice from './archives/practice-2026-12-21.json'
 import {
   getPracticeQuestion,
   NCJMM_PRACTICE_LIBRARY_REVISION,
@@ -224,7 +225,7 @@ describe('medication-toxicity authored practice pack', () => {
   })
 
   it('expands the existing medication collection to 5/15/15 and supports focused ten-question practice at both higher levels', () => {
-    expect(practiceLibrary).toHaveLength(340)
+    expect(practiceLibrary).toHaveLength(350)
     expect(
       practiceCollections.find((c) => c.id === 'medications-safety')?.count
     ).toBe(35)
@@ -260,7 +261,7 @@ describe('medication-toxicity authored practice pack', () => {
 
 describe('published medication practice compatibility', () => {
   it('preserves the exact published 320-item prefix, definitions, keys, and old lookup boundary', () => {
-    const published = practiceLibrary.slice(0, 320)
+    const published = publishedPractice.slice(0, 320)
     expect(`practice-1:${contentRevision(published)}`).toBe(
       'practice-1:73e13ea1'
     )

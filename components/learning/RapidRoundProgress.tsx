@@ -1,9 +1,10 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { readRoundDashboard } from '@/lib/learning/round-dashboard'
 import { roundPath } from '@/lib/learning/rapid-round-path'
-import { useLearningSync, LearningSyncStatus } from './LearnerDataProvider'
+import { useLearningSync } from './LearnerDataProvider'
 export default function RapidRoundProgress({
   showEmpty = false,
 }: {
@@ -42,48 +43,46 @@ export default function RapidRoundProgress({
   return (
     <section
       className="continue-learning round-path-card"
-      aria-label="Your Rapid Rounds practice path"
+      aria-label="Your client encounters"
     >
       <div>
-        <p className="eyebrow">YOUR NEXT RAPID ROUND</p>
+        <p className="eyebrow">CLIENT ENCOUNTERS</p>
         <h2>
           {unfinished
             ? `Continue ${roundPath.find((r) => r.id === unfinished.roundId)?.title}`
-            : (target?.round.title ?? 'Your next connection starts here.')}
+            : clinicalText(
+                target?.round.title ?? 'Your next client starts here.'
+              )}
         </h2>
         <p>
           {unfinished
-            ? `Presentation ${unfinished.variantId.slice(1)} · Prompt ${unfinished.index + 1} of 4 · Your exact patient and responses are kept.`
-            : (target?.reason ??
-              'Start with one patient and build from what you know.')}
+            ? `Decision ${unfinished.index + 1} of 4 · Your client and responses are kept.`
+            : clinicalText(
+                target?.reason ??
+                  'Start with one client and build from what you know.'
+              )}
         </p>
         <p className="quiet-label">
           {complete.size
-            ? `${complete.size} of ${roundPath.length} scenario families explored`
-            : 'One patient · Four focused prompts · Your pace'}
+            ? `${complete.size} of ${roundPath.length} encounter groups explored`
+            : 'One client · Four decisions · Your pace'}
         </p>
-        {!unfinished && (
-          <p className="quiet-label">
-            10 presentations per scenario · Shuffled without consecutive repeats
-          </p>
-        )}
         {unavailable && (
-          <p>Saved round progress is unavailable in this browser.</p>
+          <p>Saved encounter progress is unavailable in this browser.</p>
         )}
-        <LearningSyncStatus />
       </div>
       <div className="continue-links">
         <Link
           className="rr-button rr-button-mint"
           href={
             unfinished
-              ? `/rapid-rounds?resume=${unfinished.id}`
-              : `/rapid-rounds?case=${target?.round.id ?? roundPath[0].id}`
+              ? `/case-room/encounters?resume=${unfinished.id}`
+              : `/case-room/encounters?case=${target?.round.id ?? roundPath[0].id}`
           }
         >
-          {unfinished ? 'Continue your round' : 'Meet your next patient'} →
+          {unfinished ? 'Continue your encounter' : 'Meet your next client'} →
         </Link>
-        <Link className="text-link" href="/rapid-rounds">
+        <Link className="text-link" href="/case-room/encounters">
           Explore all encounters →
         </Link>
       </div>

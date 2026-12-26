@@ -190,7 +190,7 @@ describe('guided Rapid Round experience', () => {
       )
       fireEvent.click(
         screen.getByRole('button', {
-          name: i === 3 ? 'Take your takeaway' : 'Next patient update',
+          name: i === 3 ? 'Take your takeaway' : 'Next client update',
         })
       )
     }
@@ -253,7 +253,7 @@ describe('guided Rapid Round experience', () => {
       )
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Next patient update' })
+      screen.getByRole('button', { name: 'Next client update' })
     ).toBeEnabled()
   })
   it('holds explanations until an independent round is complete', () => {

@@ -397,6 +397,64 @@ describe('learner data lifecycle', () => {
     await screen.findByText('Progress saved to your account')
     expect(state.fetch).toHaveBeenCalledTimes(2)
   })
+  it('keeps device-only saving explicit in compact status and links to the full data tools', async () => {
+    hydrateLearningRecord('a', key, '{"index":1}')
+    state.fetch.mockResolvedValue(new Response('', { status: 403 }))
+    render(
+      <LearnerDataProvider>
+        <LearningSyncStatus compact />
+      </LearnerDataProvider>
+    )
+    expect(await screen.findByText('Saved on this device only')).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'Review saving options' })
+    ).toHaveAttribute('href', '/settings/data')
+    expect(
+      screen.queryByRole('button', { name: 'Check account saving' })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Retry account saving' })
+    ).not.toBeInTheDocument()
+    expect(learningStorage.getItem(key)).toBe('{"index":1}')
+    expect(state.fetch).toHaveBeenCalledTimes(1)
+    expect(
+      state.fetch.mock.calls.some((call) => call[1]?.method === 'POST')
+    ).toBe(false)
+  })
+  it('keeps a checkpoint conflict visible in compact status without inline resolution controls', async () => {
+    hydrateLearningRecord('a', key, '{"index":2}')
+    localStorage.setItem(
+      'rr.learning.sync.v1:a',
+      JSON.stringify({
+        [key]: { version: 1, hash: checkpointHash('{"index":0}') },
+      })
+    )
+    state.fetch.mockResolvedValue(
+      response('a', [{ key, value: { index: 3 }, version: 2 }])
+    )
+    render(
+      <LearnerDataProvider>
+        <LearningSyncStatus compact />
+      </LearnerDataProvider>
+    )
+    expect(
+      await screen.findByText('Choose which saved work to continue')
+    ).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'Review saving options' })
+    ).toHaveAttribute('href', '/settings/data')
+    expect(
+      screen.queryByRole('button', { name: 'Use account checkpoint' })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Keep this device checkpoint' })
+    ).not.toBeInTheDocument()
+    expect(learningStorage.getItem(key)).toBe('{"index":2}')
+    expect(state.fetch).toHaveBeenCalledTimes(1)
+    expect(
+      state.fetch.mock.calls.some((call) => call[1]?.method === 'POST')
+    ).toBe(false)
+  })
   it('keeps an unprovisioned account local without automatic retries until the learner checks saving', async () => {
     vi.useFakeTimers()
     hydrateLearningRecord('a', key, '{"index":1}')

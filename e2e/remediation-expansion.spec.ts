@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import publishedReviews from '../lib/learning/__fixtures__/published-remediation-db1d48f.json'
@@ -31,8 +32,11 @@ for (const packId of [
       },
       { key, raw }
     )
-    await page.goto('/progress')
-    const card = page.getByRole('region', { name: pack.title, exact: true })
+    await page.goto('/practice/review')
+    const card = page.getByRole('region', {
+      name: clinicalText(pack.title ?? ''),
+      exact: true,
+    })
     await expect(card.getByText('Saved version needs updating')).toBeVisible()
     await card
       .getByRole('link', {
@@ -52,7 +56,10 @@ for (const packId of [
       })
       .click()
     await expect(
-      page.getByRole('heading', { name: pack.steps[0]!.prompt, exact: true })
+      page.getByRole('heading', {
+        name: clinicalText(pack.steps[0]!.prompt ?? ''),
+        exact: true,
+      })
     ).toBeVisible()
     const saved = await page.evaluate(
       ({ key, archiveKey }) => ({
@@ -70,7 +77,10 @@ for (const packId of [
     const first = pack.steps[0]!
     await page
       .getByRole('radio', {
-        name: first.options.find((option) => option.id === first.correct)!.text,
+        name: clinicalText(
+          first.options.find((option) => option.id === first.correct)!.text ??
+            ''
+        ),
         exact: true,
       })
       .check()
@@ -78,11 +88,17 @@ for (const packId of [
       .getByRole('button', { name: 'Submit answer', exact: true })
       .click()
     await page.getByRole('link', { name: '← Progress', exact: true }).click()
+    await expect(page).toHaveURL(/\/progress$/)
+    await page.goto('/practice/review')
     await expect(
       page
-        .getByRole('region', { name: pack.title, exact: true })
+        .getByRole('region', {
+          name: clinicalText(pack.title ?? ''),
+          exact: true,
+        })
         .getByText('1 of 9 decisions completed.', { exact: true })
     ).toBeVisible()
+    await page.goto('/settings/data')
     const downloaded = page.waitForEvent('download')
     await page
       .getByRole('button', { name: 'Export progress', exact: true })
@@ -103,7 +119,7 @@ for (const packId of [
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/progress')
+    await page.goto('/practice/review')
     await page
       .getByRole('link', {
         name:
@@ -120,7 +136,9 @@ for (const packId of [
     const step = pack.steps[0]!
     await page
       .getByRole('radio', {
-        name: step.options.find((option) => option.id === step.correct)!.text,
+        name: clinicalText(
+          step.options.find((option) => option.id === step.correct)!.text ?? ''
+        ),
         exact: true,
       })
       .check()
@@ -132,7 +150,10 @@ for (const packId of [
     ).toBeVisible()
     await page.reload()
     await expect(
-      page.getByRole('heading', { name: pack.steps[1]!.prompt, exact: true })
+      page.getByRole('heading', {
+        name: clinicalText(pack.steps[1]!.prompt ?? ''),
+        exact: true,
+      })
     ).toBeVisible()
     expect(
       await page.evaluate(
@@ -156,7 +177,12 @@ for (const packId of [
       animations: 'disabled',
     })
     await page.getByRole('link', { name: '← Progress', exact: true }).click()
-    const card = page.getByRole('region', { name: pack.title, exact: true })
+    await expect(page).toHaveURL(/\/progress$/)
+    await page.goto('/practice/review')
+    const card = page.getByRole('region', {
+      name: clinicalText(pack.title ?? ''),
+      exact: true,
+    })
     await expect(
       card.getByText('1 of 9 decisions completed.', { exact: true })
     ).toBeVisible()
@@ -164,7 +190,10 @@ for (const packId of [
       .getByRole('link', { name: 'Continue review →', exact: true })
       .click()
     await expect(
-      page.getByRole('heading', { name: pack.steps[1]!.prompt, exact: true })
+      page.getByRole('heading', {
+        name: clinicalText(pack.steps[1]!.prompt ?? ''),
+        exact: true,
+      })
     ).toBeVisible()
   })
   test(`${packId}: saved next-day recheck completes with raw score and a concrete follow-up`, async ({
@@ -179,7 +208,12 @@ for (const packId of [
       const option = step.options.find((option) =>
         index === 0 ? option.id !== step.correct : option.id === step.correct
       )!
-      await page.getByRole('radio', { name: option.text, exact: true }).check()
+      await page
+        .getByRole('radio', {
+          name: clinicalText(option.text ?? ''),
+          exact: true,
+        })
+        .check()
       await page
         .getByRole('button', { name: 'Submit answer', exact: true })
         .click()
@@ -197,10 +231,13 @@ for (const packId of [
       })
     ).toBeVisible()
     await expect(page.getByRole('radio')).toHaveCount(0)
-    await page.goto('/progress')
+    await page.goto('/practice/review')
     await expect(
       page
-        .getByRole('region', { name: pack.title, exact: true })
+        .getByRole('region', {
+          name: clinicalText(pack.title ?? ''),
+          exact: true,
+        })
         .getByRole('link', { name: 'View saved review →', exact: true })
     ).toBeVisible()
     await page.evaluate(
@@ -221,18 +258,26 @@ for (const packId of [
     )
     await page.reload()
     await page
-      .getByRole('region', { name: pack.title, exact: true })
+      .getByRole('region', {
+        name: clinicalText(pack.title ?? ''),
+        exact: true,
+      })
       .getByRole('link', { name: 'Take the recheck →', exact: true })
       .click()
     await expect(page).toHaveURL(new RegExp(`/review/${packId}$`))
     const recheck = pack.steps[8]!
     await expect(
-      page.getByRole('heading', { name: recheck.prompt, exact: true })
+      page.getByRole('heading', {
+        name: clinicalText(recheck.prompt ?? ''),
+        exact: true,
+      })
     ).toBeVisible()
     await page
       .getByRole('radio', {
-        name: recheck.options.find((option) => option.id === recheck.correct)!
-          .text,
+        name: clinicalText(
+          recheck.options.find((option) => option.id === recheck.correct)!
+            .text ?? ''
+        ),
         exact: true,
       })
       .check()
@@ -253,15 +298,21 @@ for (const packId of [
     ).toHaveAttribute(
       'href',
       packId === 'renal-metabolic'
-        ? '/evolving/case-room-kidney-trend'
-        : '/evolving/case-room-respiratory-change'
+        ? '/evolving/case-room-kidney-trend?afterReview=renal-metabolic'
+        : '/evolving/case-room-respiratory-change?afterReview=cardiorespiratory-deterioration'
     )
     await expect(page.getByText(/does not establish mastery/)).toBeVisible()
-    await page.goto('/progress')
+    await page.goto('/practice/review')
     await expect(
       page
-        .getByRole('region', { name: pack.title, exact: true })
-        .getByText(/Review finished: 8 of 9 answers correct/)
+        .getByRole('region', {
+          name: clinicalText(pack.title ?? ''),
+          exact: true,
+        })
+        .getByText(
+          'Guided review: 7 of 8 answers correct. Delayed recheck: correct.',
+          { exact: true }
+        )
     ).toBeVisible()
   })
 }
@@ -287,13 +338,16 @@ test('existing medication checkpoints survive use of a new renal pathway', async
     .click()
   const first = getRemediationPack('renal-metabolic').steps[0]!
   await page
-    .getByRole('radio', { name: first.options[0]!.text, exact: true })
+    .getByRole('radio', {
+      name: clinicalText(first.options[0]!.text ?? ''),
+      exact: true,
+    })
     .check()
   await page.getByRole('button', { name: 'Submit answer', exact: true }).click()
   await page.goto('/review/medication-safety')
   await expect(
     page.getByRole('heading', {
-      name: medicationRemediationPack.steps[1]!.prompt,
+      name: clinicalText(medicationRemediationPack.steps[1]!.prompt ?? ''),
       exact: true,
     })
   ).toBeVisible()

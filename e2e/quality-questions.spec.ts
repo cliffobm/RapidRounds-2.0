@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import {
   practiceCollections,
@@ -27,7 +28,7 @@ test('every topic starts a complete five-question set at every declared reasonin
         )
       ).toBeVisible()
       await page
-        .getByRole('button', { name: 'Start 5-question check', exact: true })
+        .getByRole('button', { name: 'Start 5 questions', exact: true })
         .click()
       await expect(page).toHaveURL(/session=/)
       const sessionId = new URL(page.url()).searchParams.get('session')
@@ -67,7 +68,7 @@ test('Advanced shock gives a clear grade and complete scenario-specific debrief 
     '/practice?collection=multisystem_core_shock&level=advanced&mode=check&count=5'
   )
   await page
-    .getByRole('button', { name: 'Start 5-question check', exact: true })
+    .getByRole('button', { name: 'Start 5 questions', exact: true })
     .click()
   await expect(page).toHaveURL(/session=/)
   const sessionId = new URL(page.url()).searchParams.get('session')
@@ -82,15 +83,20 @@ test('Advanced shock gives a clear grade and complete scenario-specific debrief 
       index === 0 ? !q.correct.includes(o.id) : q.correct.includes(o.id)
     )!
     await expect(
-      page.getByText(q.review!.debrief, { exact: true })
+      page.getByText(clinicalText(q.review!.debrief ?? ''), { exact: true })
     ).toHaveCount(0)
     await expect(
       page.getByRole('region', { name: 'Reassessment and uncertainty' })
     ).toHaveCount(0)
-    await page.getByRole('radio', { name: choice.text, exact: true }).check()
+    await page
+      .getByRole('radio', {
+        name: clinicalText(choice.text ?? ''),
+        exact: true,
+      })
+      .check()
     await page
       .getByRole('button', {
-        name: index === 4 ? 'Submit check' : 'Save and continue',
+        name: index === 4 ? 'Finish and review' : 'Save and continue',
         exact: true,
       })
       .click()
@@ -109,7 +115,7 @@ test('Advanced shock gives a clear grade and complete scenario-specific debrief 
   ).toBeVisible()
   await expect(
     review.getByRole('region', { name: 'Clinical reasoning', exact: true })
-  ).toContainText(q.review!.reasoning[0]!)
+  ).toContainText(clinicalText(q.review!.reasoning[0]! ?? ''))
   await expect(
     review.getByRole('region', {
       name: 'Reassessment and uncertainty',
@@ -127,7 +133,7 @@ test('Advanced shock gives a clear grade and complete scenario-specific debrief 
       name: 'Clinical judgment debrief',
       exact: true,
     })
-  ).toContainText(q.review!.debrief)
+  ).toContainText(clinicalText(q.review!.debrief ?? ''))
   await review.getByText('Other options', { exact: true }).click()
   await expect(
     review

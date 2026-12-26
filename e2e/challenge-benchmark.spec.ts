@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { expect, test, type Page } from '@playwright/test'
 import {
   createRoundSession,
@@ -24,7 +25,7 @@ function completed() {
 }
 async function seed(page: Page) {
   const session = completed()
-  await page.goto('/rapid-rounds')
+  await page.goto('/case-room/encounters')
   await page.evaluate(
     ({ session, attempt }) => {
       localStorage.setItem('rr.blueprint.rounds.v1', JSON.stringify([session]))
@@ -35,7 +36,7 @@ async function seed(page: Page) {
     },
     { session, attempt: rapidRoundAttempt(session) }
   )
-  await page.goto(`/rapid-rounds?resume=${session.id}`)
+  await page.goto(`/case-room/encounters?resume=${session.id}`)
   await expect(
     page.getByRole('button', { name: 'Try a challenge question', exact: true })
   ).toBeEnabled()
@@ -96,7 +97,9 @@ for (const [width, theme] of [
     ).toHaveLength(1)
     await page
       .getByRole('radio', {
-        name: item.options.find((value) => value.id === '1')!.text,
+        name: clinicalText(
+          item.options.find((value) => value.id === '1')!.text ?? ''
+        ),
         exact: true,
       })
       .check()
@@ -126,7 +129,9 @@ for (const [width, theme] of [
     await page.reload()
     await expect(
       page.getByRole('radio', {
-        name: item.options.find((value) => value.id === '1')!.text,
+        name: clinicalText(
+          item.options.find((value) => value.id === '1')!.text ?? ''
+        ),
         exact: true,
       })
     ).toBeChecked()
@@ -154,7 +159,9 @@ for (const [width, theme] of [
       .click()
     await page
       .getByRole('radio', {
-        name: item.options.find((value) => value.id === item.correct)!.text,
+        name: clinicalText(
+          item.options.find((value) => value.id === item.correct)!.text ?? ''
+        ),
         exact: true,
       })
       .check()
@@ -226,7 +233,10 @@ test('device binding and response survive 35 checkpoints and 205 cached core com
   const original = (await journal(page)).presentations![0]!
   const item = getCurrentChallengeVersion(original.itemId)!.content
   await page
-    .getByRole('radio', { name: item.options[1]!.text, exact: true })
+    .getByRole('radio', {
+      name: clinicalText(item.options[1]!.text ?? ''),
+      exact: true,
+    })
     .check()
   await page
     .getByRole('button', { name: 'Explore the challenge', exact: true })
@@ -259,7 +269,7 @@ test('device binding and response survive 35 checkpoints and 205 cached core com
       ),
     rapidRoundAttempt(session)
   )
-  await page.goto(`/rapid-rounds?resume=${session.id}`)
+  await page.goto(`/case-room/encounters?resume=${session.id}`)
   await expect(
     page.getByRole('button', { name: 'Revisit this challenge', exact: true })
   ).toBeVisible()

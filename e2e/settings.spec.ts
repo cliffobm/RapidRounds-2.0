@@ -32,6 +32,7 @@ for (const width of [320, 390, 1440]) {
       .getByRole('link', { name: 'Start a Rapid Round', exact: true })
       .click()
     await expect(page).toHaveURL(/\/rapid-rounds$/)
+    await page.getByRole('button', { name: 'App menu', exact: true }).click()
     await page.getByRole('link', { name: 'Settings', exact: true }).click()
     await expect(
       page.getByText('Changes save automatically on this device.')
@@ -85,10 +86,21 @@ for (const width of [320, 390, 1440]) {
       animations: 'disabled',
     })
     await page.goto('/home')
-    await expect(page.getByText('Alex’s learning goal')).toBeVisible()
     await expect(
-      page.getByText('Recognize deterioration earlier')
+      page.getByRole('link', { name: 'Start 5', exact: true })
     ).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Start 10', exact: true })
+    ).toBeVisible()
+    await expect(page.locator('html')).toHaveClass(/dark/)
+    await expect(page.locator('html')).toHaveAttribute('data-rr-text', 'larger')
+    // The simplified Home keeps practice actions prominent; navigating away
+    // must still retain the learner's profile and goal in Settings.
+    await page.goto('/settings')
+    await expect(page.getByLabel('Preferred name')).toHaveValue('Alex')
+    await expect(page.getByLabel('My learning goal')).toHaveValue(
+      'Recognize deterioration earlier'
+    )
     await page.goto('/')
     await expect(
       page.getByText('Still logo · reduced motion enabled')

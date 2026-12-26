@@ -3,6 +3,13 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './e2e',
   testMatch: [
+    'glass-welcome.spec.ts',
+    'results-clarity.spec.ts',
+    'reviewed-practice-entry.spec.ts',
+    'independent-clinical-review.spec.ts',
+    'clinical-terminology.spec.ts',
+    'progress-workspace.spec.ts',
+    'header-menu.spec.ts',
     'remediation-expansion.spec.ts',
     'progress-remediation.spec.ts',
     'bloom-case-room.spec.ts',
@@ -24,6 +31,7 @@ export default defineConfig({
     'quality-questions.spec.ts',
     'question-clarity.spec.ts',
     'unified-review.spec.ts',
+    'rapid-rounds-learning-flow.spec.ts',
   ],
   workers: 1,
   reporter: 'list',

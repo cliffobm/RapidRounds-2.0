@@ -1,4 +1,6 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
+import { focusLearningHeading } from '@/lib/learning/focus-heading'
 import Link from 'next/link'
 import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
@@ -66,6 +68,10 @@ import { ContentReviewStatus } from './ContentReview'
 import { CHALLENGE_BENCHMARK_ENABLED } from '@/lib/learning/challenge-benchmark-flags'
 import ChallengeReasoningCapture from './ChallengeReasoningCapture'
 import { getRoundChallengeAtRevision } from '@/lib/learning/challenge-benchmark-catalog'
+
+// Display copy can change without rewriting a saved clinical definition.
+const encounterTitle = (round: Pick<RapidRound, 'id' | 'title'>) =>
+  round.id === 'the-temperature-can-mislead' ? 'Temperature Check' : round.title
 
 export default function BlueprintRapidRounds({
   initialRoundId = '',
@@ -256,8 +262,7 @@ function RoundExperience({
   }, [])
   useEffect(() => {
     if (focusNext.current) {
-      heading.current?.focus({ preventScroll: true })
-      heading.current?.scrollIntoView?.({ block: 'start' })
+      focusLearningHeading(heading.current)
       focusNext.current = false
     }
   }, [session?.id, session?.index, session?.complete])
@@ -358,7 +363,7 @@ function RoundExperience({
       window.history.replaceState(
         null,
         '',
-        `/rapid-rounds?resume=${selectedSaved.id}`
+        `/case-room/encounters?resume=${selectedSaved.id}`
       )
       return
     }
@@ -371,7 +376,11 @@ function RoundExperience({
     )
     commit(created)
     registerRoundStart(created)
-    window.history.replaceState(null, '', `/rapid-rounds?resume=${created.id}`)
+    window.history.replaceState(
+      null,
+      '',
+      `/case-room/encounters?resume=${created.id}`
+    )
   }
   const leave = (concept?: string | null) => {
     if (session) {
@@ -405,7 +414,7 @@ function RoundExperience({
         setVariantId(offer.variantId)
       } catch {}
     }
-    window.history.replaceState(null, '', '/rapid-rounds')
+    window.history.replaceState(null, '', '/case-room/encounters')
   }
   const itemReport = (
     prompt: RoundPrompt,
@@ -433,7 +442,7 @@ function RoundExperience({
             <ArrowLeft size={16} /> Home
           </Link>
           <div>
-            <Link href="/rr">More practice</Link>
+            <Link href="/case-room">Case Room</Link>
             <Link href="/blueprint">Learning blueprint</Link>
             <Link href="/feedback">
               <Flag size={15} /> Your feedback
@@ -443,30 +452,25 @@ function RoundExperience({
       )}
       {(!session || session.complete) && <LearningSyncStatus />}
       {!ready ? (
-        <p role="status">Preparing your saved patient and next presentation…</p>
+        <p role="status">Preparing your saved client and next presentation…</p>
       ) : !session ? (
         <>
           <section className="round-welcome">
-            <p className="eyebrow">RAPID ROUNDS · SEE MORE. MISS LESS.</p>
-            <h1>
-              Bring what you know.
-              <br />
-              <em>Make the next connection.</em>
-            </h1>
-            <p>One patient. Four focused prompts. A clearer next move.</p>
+            <p className="eyebrow">CASE ROOM</p>
+            <h1>Client encounters</h1>
+            <p>One client. Four decisions.</p>
             <div className="round-recommended">
               <span className="round-pill">
                 <Sparkles size={15} /> Start here
               </span>
-              <h2>{round.title}</h2>
-              <p>{round.focus}</p>
+              <h2>{encounterTitle(round)}</h2>
+              <details className="encounter-details">
+                <summary>About this encounter</summary>
+                <p>{clinicalText(round.focus)}</p>
+              </details>
               <p className="quiet-label">
-                {round.patient} · About 4–5 minutes plus your debrief · Your
-                pace
-              </p>
-              <p className="quiet-label">
-                Presentation {variantId.slice(1)} of 10 · Your selection stays
-                the same until this round is finished.
+                {clinicalText(round.patient ?? '')} · About 4–5 minutes plus
+                your debrief · Your pace
               </p>
               <fieldset className="round-mode">
                 <legend>How would you like to practice?</legend>
@@ -543,20 +547,21 @@ function RoundExperience({
                       window.history.replaceState(
                         null,
                         '',
-                        `/rapid-rounds?resume=${s.id}`
+                        `/case-room/encounters?resume=${s.id}`
                       )
                     }}
                   >
-                    {getRapidRound(s.roundId, s.revision, s.variantId)?.title} ·
-                    Prompt {s.index + 1}
+                    {clinicalText(
+                      getRapidRound(s.roundId, s.revision, s.variantId)
+                        ?.title ?? ''
+                    )}{' '}
+                    · Prompt {s.index + 1}
                   </button>
                 ))}
             </section>
           )}
           <details className="round-catalog">
-            <summary>
-              Explore all {rapidRounds.length} scenario families
-            </summary>
+            <summary>Choose another client</summary>
             <div className="round-catalog-grid">
               {rapidRounds.map((r) => (
                 <button
@@ -571,7 +576,7 @@ function RoundExperience({
                       window.history.replaceState(
                         null,
                         '',
-                        `/rapid-rounds?resume=${paused.id}`
+                        `/case-room/encounters?resume=${paused.id}`
                       )
                     } else {
                       const offer = reserveRoundOffer(r.id)
@@ -582,9 +587,9 @@ function RoundExperience({
                   }}
                   aria-pressed={r.id === round.id}
                 >
-                  <small>{r.patient}</small>
-                  <strong>{r.title}</strong>
-                  <span>{r.focus}</span>
+                  <small>{clinicalText(r.patient ?? '')}</small>
+                  <strong>{encounterTitle(r)}</strong>
+                  <span>{clinicalText(r.focus)}</span>
                   {saved.some((s) => s.roundId === r.id && s.complete) && (
                     <small>Encounter completed</small>
                   )}
@@ -644,7 +649,7 @@ function RoundExperience({
               clueOpen && (
                 <>
                   <fieldset className="scenario-question">
-                    <legend>{round.clue.prompt}</legend>
+                    <legend>{clinicalText(round.clue.prompt ?? '')}</legend>
                     <div className="answer-list">
                       {orderRoundOptions(
                         round.clue.options,
@@ -662,7 +667,7 @@ function RoundExperience({
                             disabled={session.clueChecked}
                             onChange={() => patch({ clueSelected: o.id })}
                           />
-                          <span>{o.text}</span>
+                          <span>{clinicalText(o.text ?? '')}</span>
                         </label>
                       ))}
                     </div>
@@ -675,21 +680,21 @@ function RoundExperience({
                           : 'Try weighing the new evidence.'}
                       </h3>
                       <p>
-                        {
+                        {clinicalText(
                           round.clue.options.find(
                             (o) => o.id === session.clueSelected
-                          )?.explanation
-                        }
+                          )?.explanation ?? ''
+                        )}
                       </p>
                       <p>
                         <strong>A fitting clue:</strong>{' '}
-                        {
+                        {clinicalText(
                           round.clue.options.find(
                             (o) => o.id === round.clue.correct
-                          )!.text
-                        }
+                          )!.text ?? ''
+                        )}
                       </p>
-                      <p>{round.clue.takeaway}</p>
+                      <p>{clinicalText(round.clue.takeaway)}</p>
                       <button
                         className="text-link"
                         onClick={() =>
@@ -746,7 +751,7 @@ function RoundExperience({
                 leave(concept)
               }}
             >
-              Meet another patient <ArrowRight size={18} />
+              Meet another client <ArrowRight size={18} />
             </button>
             <button className="rr-button-secondary" onClick={() => leave()}>
               Choose an encounter
@@ -763,7 +768,7 @@ function RoundExperience({
             {round.steps.map((p, i) => (
               <details key={p.id}>
                 <summary>
-                  {i + 1}. {p.prompt}
+                  {i + 1}. {clinicalText(p.prompt ?? '')}
                 </summary>
                 <RoundExplanation
                   item={p}
@@ -782,9 +787,9 @@ function RoundExperience({
         <>
           <header className="round-active-heading">
             <div>
-              <p className="eyebrow">{round.patient}</p>
+              <p className="eyebrow">{clinicalText(round.patient ?? '')}</p>
               <h1 ref={heading} tabIndex={-1}>
-                {round.title}
+                {encounterTitle(round)}
               </h1>
             </div>
             <button className="text-link" onClick={() => leave()}>
@@ -863,7 +868,7 @@ function RoundExperience({
                 {session.budgetMs !== null &&
                 session.elapsedMs >= session.budgetMs
                   ? 'Your time target is reached.'
-                  : 'Your patient encounter is paused.'}
+                  : 'Your client encounter is paused.'}
               </h2>
               <p>Your choices are kept. Take the time you need.</p>
               <button
@@ -890,13 +895,12 @@ function RoundExperience({
               {round.summary && (
                 <section
                   className="round-patient-summary"
-                  aria-label="Patient baseline"
+                  aria-label="Client baseline"
                 >
-                  <p>{round.summary.situation}</p>
                   <dl>
                     {round.summary.baseline.map((v) => (
                       <div key={v.label}>
-                        <dt>{v.label}</dt>
+                        <dt>{clinicalText(v.label ?? '')}</dt>
                         <dd>{v.value}</dd>
                       </div>
                     ))}
@@ -904,18 +908,18 @@ function RoundExperience({
                 </section>
               )}
               <details className="round-handoff">
-                <summary>Patient handoff</summary>
-                <p>{round.handoff}</p>
+                <summary>Client history</summary>
+                <p>{clinicalText(round.handoff ?? '')}</p>
               </details>
               <section className="round-decision">
                 <p className="eyebrow">
                   {item.skill === null
                     ? 'KNOWLEDGE WARM-UP'
                     : `DECISION ${session.index + 1}`}{' '}
-                  · {roundCategories[item.category].title}
+                  · {clinicalText(roundCategories[item.category].title ?? '')}
                 </p>
                 <div className="round-update">
-                  <p>{item.update}</p>
+                  <p>{clinicalText(item.update ?? '')}</p>
                 </div>
                 <RoundInput
                   item={item}
@@ -975,7 +979,7 @@ function RoundExperience({
                     >
                       {session.index === 3
                         ? 'Take your takeaway'
-                        : 'Next patient update'}{' '}
+                        : 'Next client update'}{' '}
                       <ArrowRight size={17} />
                     </button>
                   </>
@@ -1050,7 +1054,7 @@ function RoundInput({
 }) {
   return (
     <fieldset className="scenario-question round-question">
-      <legend>{item.prompt}</legend>
+      <legend>{clinicalText(item.prompt ?? '')}</legend>
       {item.format === 'choice' ? (
         <>
           <p>Choose one response.</p>
@@ -1070,7 +1074,7 @@ function RoundInput({
                 <span className="answer-letter" aria-hidden="true">
                   {String.fromCharCode(65 + i)}
                 </span>
-                <span>{o.text}</span>
+                <span>{clinicalText(o.text ?? '')}</span>
               </label>
             ))}
           </div>
@@ -1084,7 +1088,7 @@ function RoundInput({
           <div className="round-matrix">
             {item.rows.map((row) => (
               <fieldset key={row.id}>
-                <legend>{row.text}</legend>
+                <legend>{clinicalText(row.text ?? '')}</legend>
                 <div>
                   {(['urgent', 'monitor'] as const).map((v) => (
                     <label
@@ -1133,7 +1137,7 @@ function RoundExplanation({
   const credit = skipped ? null : gradeRoundPrompt(item, selected)
   return (
     <div className="round-explanation">
-      <p>{item.brief}</p>
+      <p>{clinicalText(item.brief)}</p>
       {item.format === 'choice' && selected.length > 0 && (
         <p className="round-selected-explanation">
           <strong>
@@ -1141,7 +1145,9 @@ function RoundExplanation({
               ? 'Your connection:'
               : 'Why your choice needs another look:'}
           </strong>{' '}
-          {item.options.find((o) => o.id === selected[0])?.explanation}
+          {clinicalText(
+            item.options.find((o) => o.id === selected[0])?.explanation ?? ''
+          )}
         </p>
       )}
       {item.format === 'matrix' && credit !== null && (
@@ -1171,13 +1177,13 @@ function RoundExplanation({
               ] as const
             ).map(([label, text]) => (
               <div key={label}>
-                <dt>{label}</dt>
-                <dd>{text}</dd>
+                <dt>{clinicalText(label ?? '')}</dt>
+                <dd>{clinicalText(text)}</dd>
               </div>
             ))}
           </dl>
         ) : (
-          <p>{item.mechanism}</p>
+          <p>{clinicalText(item.mechanism)}</p>
         )}
         {item.format === 'choice' ? (
           <ul className="round-option-review">
@@ -1189,9 +1195,9 @@ function RoundExplanation({
                     : selected.includes(o.id)
                       ? 'Your response'
                       : 'Alternative'}
-                  : {o.text}
+                  : {clinicalText(o.text ?? '')}
                 </strong>
-                <p>{o.explanation}</p>
+                <p>{clinicalText(o.explanation ?? '')}</p>
               </li>
             ))}
           </ul>
@@ -1200,16 +1206,16 @@ function RoundExplanation({
             {item.rows.map((row) => (
               <li key={row.id}>
                 <strong>
-                  {row.text} —{' '}
+                  {clinicalText(row.text ?? '')} —{' '}
                   {row.urgent ? 'Prompt follow-up' : 'No acute change'}
                 </strong>
-                <p>{row.explanation}</p>
+                <p>{clinicalText(row.explanation ?? '')}</p>
               </li>
             ))}
           </ul>
         )}
         <p>
-          <strong>Carry this forward:</strong> {item.carryForward}
+          <strong>Carry this forward:</strong> {clinicalText(item.carryForward)}
         </p>
       </details>
     </div>
@@ -1232,13 +1238,13 @@ function RoundDebrief({
       <div className="round-debrief-lead">
         <CheckCircle2 size={30} />
         <div>
-          <p className="eyebrow">{round.title}</p>
+          <p className="eyebrow">{encounterTitle(round)}</p>
           <h2>
             {revisit.length === 0
-              ? 'You connected this patient’s changing story.'
+              ? 'You connected this client’s changing story.'
               : 'You have a clear next practice target.'}
           </h2>
-          <p>{round.focus}</p>
+          <p>{clinicalText(round.focus)}</p>
         </div>
       </div>
       {connected.length > 0 && (
@@ -1254,10 +1260,10 @@ function RoundDebrief({
       {revisit.length > 0 && (
         <div className="round-next-focus">
           <h3>Your next focus</h3>
-          <p>{revisit[0]!.item.carryForward}</p>
+          <p>{clinicalText(revisit[0]!.item.carryForward)}</p>
           <p>
             Explore the explanation below, then try the idea with another
-            patient.
+            client.
           </p>
           {revisit[0]?.item.concept &&
             conceptPractice[revisit[0].item.concept] && (
@@ -1394,9 +1400,9 @@ function LegacyRoundChallengeActivity({
       </button>
       {open && challenge && (
         <div className="challenge-question">
-          <h3>{challenge.title}</h3>
+          <h3>{clinicalText(challenge.title ?? '')}</h3>
           <div className="round-update">
-            <p>{challenge.update}</p>
+            <p>{clinicalText(challenge.update ?? '')}</p>
           </div>
           <RoundInput
             item={challenge}
@@ -1501,7 +1507,7 @@ function ScenarioWorkshop({
         <strong>Working explanation:</strong> {workshop.hypothesis}
       </p>
       <fieldset disabled={session.workshopRevealed}>
-        <legend>1. Choose a different patient update</legend>
+        <legend>1. Choose a different client update</legend>
         {workshop.alternatives.map((a) => (
           <label className="workshop-choice" key={a.id}>
             <input
@@ -1510,13 +1516,13 @@ function ScenarioWorkshop({
               checked={session.workshopVariant === a.id}
               onChange={() => patch({ workshopVariant: a.id })}
             />
-            {a.label}
+            {clinicalText(a.label ?? '')}
           </label>
         ))}
       </fieldset>
       {alternative && (
         <>
-          <blockquote>{alternative.update}</blockquote>
+          <blockquote>{clinicalText(alternative.update ?? '')}</blockquote>
           <fieldset disabled={session.workshopRevealed}>
             <legend>2. How does it change the working explanation?</legend>
             {(['supports', 'challenges'] as const).map((effect) => (
@@ -1532,7 +1538,7 @@ function ScenarioWorkshop({
             ))}
           </fieldset>
           <label className="workshop-writing">
-            3. Write your own next clue for a fictional patient. Explain what it
+            3. Write your own next clue for a fictional client. Explain what it
             would change and what you would reassess.
             <textarea
               rows={4}
@@ -1565,7 +1571,7 @@ function ScenarioWorkshop({
               </p>
               <p className="quiet-label">
                 Your writing is a self-comparison, with no automatic grade or
-                predicted patient outcome. It does not change the four first
+                predicted client outcome. It does not change the four first
                 responses.
               </p>
             </section>
@@ -1623,7 +1629,7 @@ function RoundSources({
         ))}
       </ul>
       <p className="quiet-label">
-        Original fictional practice case. Local protocols and the stated patient
+        Original fictional practice case. Local protocols and the stated client
         context govern the authored decisions.
       </p>
       <ContentReviewStatus
