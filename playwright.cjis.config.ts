@@ -6,6 +6,7 @@ export default defineConfig({
     'glass-welcome.spec.ts',
     'results-clarity.spec.ts',
     'reviewed-practice-entry.spec.ts',
+    'independent-clinical-review.spec.ts',
     'clinical-terminology.spec.ts',
     'progress-workspace.spec.ts',
     'header-menu.spec.ts',

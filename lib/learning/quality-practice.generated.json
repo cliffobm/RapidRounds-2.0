@@ -5958,9 +5958,9 @@
   },
   {
     "id": "v2-ac-anaphylaxis-mods-trauma-sedation-advanced-recurrent-airway-symptoms-after-apparent-recovery",
-    "revision": "2.0:2026-12-22.1",
+    "revision": "2.0:2026-12-26.1",
     "context": "A client developed anaphylaxis during an IV antibiotic infusion. The antibiotic was stopped and has not been restarted; speech and blood pressure initially returned to baseline after emergency treatment. Forty minutes later, hoarseness and dizziness recur without a rash. Blood pressure is now 86/54 mmHg. Wheezing is minimal after an earlier bronchodilator. The emergency clinician is still available in the unit.",
-    "prompt": "Which plan best evaluates this change and anticipates the immediate risk?",
+    "prompt": "Which response should the nurse initiate immediately?",
     "options": [
       {
         "id": "A",
@@ -5970,7 +5970,7 @@
       {
         "id": "B",
         "text": "Administer the prescribed antihistamine and corticosteroid, with frequent airway and blood-pressure reassessment.",
-        "explanation": "Antihistamines mainly address skin symptoms and do not reverse shock or airway obstruction. Corticosteroids do not act quickly enough to replace epinephrine in this emergency. Reassessment and adjunct medicines must not postpone first-line treatment."
+        "explanation": "Antihistamines mainly address skin symptoms and do not reverse shock or airway obstruction. Routine corticosteroids are not recommended for anaphylaxis; selected use for refractory reactions or ongoing asthma or shock is clinician-directed after initial resuscitation. Neither drug replaces epinephrine for current airway or circulatory compromise. Reassessment and any adjunct medicines must not postpone first-line epinephrine."
       },
       {
         "id": "C",
@@ -5995,7 +5995,7 @@
       "anaphylaxis"
     ],
     "origin": "authored",
-    "skill": "evaluate_outcomes",
+    "skill": "take_action",
     "review": {
       "schemaVersion": "2.0",
       "keyCues": [
@@ -6019,6 +6019,10 @@
         {
           "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines",
           "title": "Resuscitation Council UK: 2025 special circumstances"
+        },
+        {
+          "url": "https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf",
+          "title": "Clinical reference — www.resus.org.uk"
         }
       ]
     }
@@ -23738,8 +23742,8 @@
   },
   {
     "id": "v2-legacy-ngn-acs-ischemic-injury",
-    "revision": "2.0:2026-12-22.1",
-    "context": "Ellis reports chest pressure at rest with sweating that began 90 minutes ago. A repeat ECG shows new horizontal ST depression in leads V4–V6, without ST elevation. High-sensitivity troponin rises from 18 to 76 ng/L over the laboratory’s serial-testing interval; its upper reference limit is 14 ng/L. Blood pressure is 126/78 mmHg and the pressure is still present.",
+    "revision": "2.0:2026-12-26.1",
+    "context": "Ellis reports chest pressure at rest with sweating that began 90 minutes ago. A repeat ECG shows new horizontal ST depression in leads V4–V6, without ST elevation. High-sensitivity troponin rises from 18 to 76 ng/L over the laboratory’s serial-testing interval; the assay’s 99th-percentile upper reference limit is 14 ng/L. Blood pressure is 126/78 mmHg and the pressure is still present.",
     "prompt": "Which interpretation should guide the nurse’s urgent report to the acute coronary syndrome team?",
     "options": [
       {
@@ -23802,6 +23806,10 @@
         {
           "url": "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001309",
           "title": "Clinical reference — www.ahajournals.org"
+        },
+        {
+          "url": "https://academic.oup.com/eurheartj/article/40/3/237/5079081",
+          "title": "Clinical reference — academic.oup.com"
         }
       ]
     }
@@ -23953,7 +23961,7 @@
   },
   {
     "id": "v2-legacy-ngn-heart-sound-murmur-timing",
-    "revision": "2.0:2026-12-22.1",
+    "revision": "2.0:2026-12-26.1",
     "context": "A handoff describes a murmur as diastolic because it is loudest at the cardiac apex. At the bedside, the nurse hears the first sound most clearly at the apex and confirms that it occurs just before a single carotid upstroke. The murmur begins with that sound and continues to the next heart sound. The client reports no new dyspnea or dizziness during the assessment.",
     "prompt": "Which description should the nurse use to correct the murmur’s timing in the handoff?",
     "options": [
@@ -23964,8 +23972,8 @@
       },
       {
         "id": "B",
-        "text": "A diastolic murmur, because the sound immediately before the carotid upstroke marks the completion of ventricular contraction.",
-        "explanation": "This reverses the timing of S1 and S2. S1 precedes the carotid upstroke at the beginning of systole; S2 is associated with semilunar valve closure at the end of ventricular ejection."
+        "text": "A systolic ejection murmur, beginning after S1 and ending before S2.",
+        "explanation": "A systolic ejection murmur begins after S1 and ends before S2. The described murmur instead begins with S1 and continues to S2, so the ejection timing is not supported. Describe the observed interval without inferring a specific valve lesion."
       },
       {
         "id": "C",
@@ -24011,13 +24019,17 @@
         {
           "url": "https://umedics-series1.iowa.uiowa.edu/normal/auscIntro.html",
           "title": "Clinical reference — umedics-series1.iowa.uiowa.edu"
+        },
+        {
+          "url": "https://legacy.hopkinsilc.org/modules/6_39/printer39.pdf",
+          "title": "Clinical reference — legacy.hopkinsilc.org"
         }
       ]
     }
   },
   {
     "id": "v2-legacy-ngn-ventilation-pressure-clearance",
-    "revision": "2.0:2026-12-22.1",
+    "revision": "2.0:2026-12-26.1",
     "context": "Rowan has acute respiratory distress syndrome and a predicted body weight of 70 kg, with tidal volume set at 420 mL and respiratory rate at 20/min. During a valid inspiratory-hold measurement without active breathing effort, plateau pressure is 34 cm H₂O with PEEP of 10 cm H₂O. The team has checked for obstruction, and expiratory flow returns to baseline before the next breath. An arterial blood gas shows pH 7.30 and PaCO₂ 50 mmHg. The clinician and respiratory therapist are reviewing a change to reduce ventilator-related lung injury.",
     "prompt": "Which proposal best addresses the elevated plateau pressure while checking that effective ventilation is maintained?",
     "options": [
@@ -24071,7 +24083,7 @@
         "Distinguish total minute ventilation from gas-exchanging alveolar ventilation",
         "Specify pressure, exhalation and blood-gas checks after an authorized adjustment"
       ],
-      "debrief": "Reducing lung stretch and preserving effective ventilation are related but different goals. Use the team’s protocol and the client’s measured response rather than assuming that a matched tidal-volume–rate product guarantees safety or adequate carbon dioxide removal.",
+      "debrief": "Reducing lung stretch and preserving effective ventilation are related but different goals. Use the team’s protocol and the client’s measured response rather than assuming that a matched tidal-volume–rate product guarantees safety or adequate carbon dioxide removal. The usual plateau-pressure target is below 30 cm H₂O. The clinician and respiratory therapist direct any further tidal-volume reduction under the local protocol, which may permit volumes down to 4 mL/kg predicted body weight, while the nurse continues pH, PaCO₂ and expiratory-flow reassessment.",
       "conflict": "Tidal volume is already within a lung-protective range, but plateau pressure remains elevated and further volume reduction may worsen carbon dioxide clearance.",
       "anticipation": "Reassess plateau pressure, pH, PaCO₂ and complete exhalation; revise the plan if acidosis, trapping or other intolerance develops.",
       "uncertainty": "A matched calculated minute volume does not establish equal alveolar ventilation, and the information does not determine a complete individualized ventilator prescription.",
@@ -24087,6 +24099,14 @@
         {
           "url": "https://www.merckmanuals.com/professional/critical-care-medicine/respiratory-failure-and-mechanical-ventilation/acute-hypoxemic-respiratory-failure-ahrf-ards",
           "title": "Clinical reference — www.merckmanuals.com"
+        },
+        {
+          "url": "https://www.thoracic.org/statements/resources/cc/ards-guidelines.pdf",
+          "title": "Clinical reference — www.thoracic.org"
+        },
+        {
+          "url": "https://biolincc.nhlbi.nih.gov/media/studies/factt/Protocol.pdf",
+          "title": "Clinical reference — biolincc.nhlbi.nih.gov"
         }
       ]
     }
@@ -24164,9 +24184,9 @@
   },
   {
     "id": "v2-legacy-ngn-sedation-agitation-assessment",
-    "revision": "2.0:2026-12-22.1",
-    "context": "Finley is mechanically ventilated while receiving prescribed fentanyl and midazolam infusions. During a turn, Finley grimaces, coughs against the ventilator and reaches toward the endotracheal tube. The Richmond Agitation-Sedation Scale score is +3, compared with the prescribed target of 0 to −1. A second nurse is at the bedside, and the team has not yet reassessed pain, the airway or the ventilator circuit.",
-    "prompt": "Which coordinated bedside response should the nurse initiate before requesting a routine increase in sedation?",
+    "revision": "2.0:2026-12-26.1",
+    "context": "Finley is mechanically ventilated while receiving prescribed fentanyl and midazolam infusions. During a turn, Finley grimaces, coughs against the ventilator and reaches toward the endotracheal tube. The Richmond Agitation-Sedation Scale score is +3, compared with the prescribed target of 0 to −1. A second nurse is at the bedside.",
+    "prompt": "Which coordinated bedside response should the nurse initiate now?",
     "options": [
       {
         "id": "A",
@@ -24209,13 +24229,13 @@
         "Continuous analgesic and sedative exposure",
         "New grimacing, ventilator asynchrony and reaching toward the tube during turning",
         "Agitation above the individualized prescribed target",
-        "A colleague can help while causes have not yet been reassessed"
+        "A colleague is available for immediate protection and assessment"
       ],
       "reasoning": [
         "Treat new agitation as a potential airway, ventilation, pain or other physiologic problem",
         "Coordinate immediate protection and assessment before revising an individualized medication plan"
       ],
-      "debrief": "Use analgesia and sedation as part of an assessed plan, not as a substitute for assessment. Protect the client and equipment, investigate the change and work toward the agreed target. Daily awakening and breathing trials remain important when their safety criteria are met.",
+      "debrief": "Use analgesia and sedation as part of an assessed plan, not as a substitute for assessment. Protect the client and equipment, investigate the change and work toward the agreed target. Daily awakening and breathing trials remain important when their safety criteria are met. Prefer reliable self-report for pain assessment; if this is unavailable and behavior can be observed, use a validated tool such as the Critical-Care Pain Observation Tool (CPOT) or Behavioral Pain Scale (BPS) under local protocol.",
       "references": [
         {
           "url": "https://www.apsf.org/article/monitoring-for-opioid-induced-respiratory-depression/",
@@ -24227,6 +24247,10 @@
         },
         {
           "url": "https://www.sccm.org/clinical-resources/iculiberation-home/abcdef-bundles",
+          "title": "Clinical reference — www.sccm.org"
+        },
+        {
+          "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/guidelines-for-the-prevention-and-management-of-pa",
           "title": "Clinical reference — www.sccm.org"
         }
       ]
@@ -24376,7 +24400,7 @@
   },
   {
     "id": "v2-legacy-ngn-sepsis-organ-dysfunction",
-    "revision": "2.0:2026-12-22.1",
+    "revision": "2.0:2026-12-26.1",
     "context": "Drew is receiving prescribed antibiotics for pneumonia and was fully oriented yesterday. Drew is now newly disoriented and has produced 0.3 mL/kg/hour of urine over six measured hours. Creatinine has risen from 0.9 to 1.6 mg/dL since admission. Temperature is 37.3°C and blood pressure is 112/70 mmHg, so a colleague suggests waiting for fever or hypotension before escalating.",
     "prompt": "Which concern should lead the nurse’s request for urgent clinical reassessment?",
     "options": [
@@ -24416,7 +24440,7 @@
       "aki"
     ],
     "origin": "authored",
-    "skill": "recognize_cues",
+    "skill": "analyze_cues",
     "review": {
       "schemaVersion": "2.0",
       "keyCues": [

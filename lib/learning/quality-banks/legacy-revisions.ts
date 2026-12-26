@@ -23,6 +23,7 @@ type RevisionDraft = Omit<
   'id' | 'correct' | 'options' | 'revision'
 > & {
   key: string
+  revision?: QuestionDraftV2['revision']
   choices: QuestionDraftV2['options']
 }
 
@@ -31,6 +32,7 @@ type RevisionDraft = Omit<
 const drafts: RevisionDraft[] = [
   {
     key: 'acs-ischemic-injury',
+    revision: '2026-12-26.1',
     collectionId: 'acute_mi',
     domain: 'cardiovascular',
     setting: 'Emergency department assessment',
@@ -38,7 +40,7 @@ const drafts: RevisionDraft[] = [
     level: 'challenge',
     primaryCompetency: 'prioritize_hypotheses',
     scenario:
-      'Ellis reports chest pressure at rest with sweating that began 90 minutes ago. A repeat ECG shows new horizontal ST depression in leads V4–V6, without ST elevation. High-sensitivity troponin rises from 18 to 76 ng/L over the laboratory’s serial-testing interval; its upper reference limit is 14 ng/L. Blood pressure is 126/78 mmHg and the pressure is still present.',
+      'Ellis reports chest pressure at rest with sweating that began 90 minutes ago. A repeat ECG shows new horizontal ST depression in leads V4–V6, without ST elevation. High-sensitivity troponin rises from 18 to 76 ng/L over the laboratory’s serial-testing interval; the assay’s 99th-percentile upper reference limit is 14 ng/L. Blood pressure is 126/78 mmHg and the pressure is still present.',
     cues: [
       'Persistent chest pressure with sweating',
       'New ST depression without ST elevation',
@@ -84,6 +86,7 @@ const drafts: RevisionDraft[] = [
     sources: ['acs', 'deterioration'],
     referenceUrls: [
       'https://www.ahajournals.org/doi/10.1161/CIR.0000000000001309',
+      'https://academic.oup.com/eurheartj/article/40/3/237/5079081',
     ],
   },
   {
@@ -210,6 +213,7 @@ const drafts: RevisionDraft[] = [
   },
   {
     key: 'heart-sound-murmur-timing',
+    revision: '2026-12-26.1',
     collectionId: 'heart_sounds',
     domain: 'cardiovascular',
     setting: 'Adult bedside cardiovascular assessment',
@@ -246,9 +250,9 @@ const drafts: RevisionDraft[] = [
         [1, 2]
       ),
       no(
-        'A diastolic murmur, because the sound immediately before the carotid upstroke marks the completion of ventricular contraction.',
-        'This reverses the timing of S1 and S2. S1 precedes the carotid upstroke at the beginning of systole; S2 is associated with semilunar valve closure at the end of ventricular ejection.',
-        'Both normal heart sounds are valve-closure events that can be confused when the rate is faster.',
+        'A systolic ejection murmur, beginning after S1 and ending before S2.',
+        'A systolic ejection murmur begins after S1 and ends before S2. The described murmur instead begins with S1 and continues to S2, so the ejection timing is not supported. Describe the observed interval without inferring a specific valve lesion.',
+        'Both patterns occur during systole, so identifying the phase alone can obscure their different onset and duration.',
         'cue_misinterpretation',
         [1, 2]
       ),
@@ -262,10 +266,12 @@ const drafts: RevisionDraft[] = [
     sources: ['auscultation'],
     referenceUrls: [
       'https://umedics-series1.iowa.uiowa.edu/normal/auscIntro.html',
+      'https://legacy.hopkinsilc.org/modules/6_39/printer39.pdf',
     ],
   },
   {
     key: 'ventilation-pressure-clearance',
+    revision: '2026-12-26.1',
     collectionId: 'pulm_template',
     domain: 'respiratory',
     setting: 'Intensive care ventilator review',
@@ -324,10 +330,12 @@ const drafts: RevisionDraft[] = [
     uncertainty:
       'A matched calculated minute volume does not establish equal alveolar ventilation, and the information does not determine a complete individualized ventilator prescription.',
     debrief:
-      'Reducing lung stretch and preserving effective ventilation are related but different goals. Use the team’s protocol and the client’s measured response rather than assuming that a matched tidal-volume–rate product guarantees safety or adequate carbon dioxide removal.',
+      'Reducing lung stretch and preserving effective ventilation are related but different goals. Use the team’s protocol and the client’s measured response rather than assuming that a matched tidal-volume–rate product guarantees safety or adequate carbon dioxide removal. The usual plateau-pressure target is below 30 cm H₂O. The clinician and respiratory therapist direct any further tidal-volume reduction under the local protocol, which may permit volumes down to 4 mL/kg predicted body weight, while the nurse continues pH, PaCO₂ and expiratory-flow reassessment.',
     sources: ['ventilationMechanics', 'ventilatoryFailure'],
     referenceUrls: [
       'https://www.merckmanuals.com/professional/critical-care-medicine/respiratory-failure-and-mechanical-ventilation/acute-hypoxemic-respiratory-failure-ahrf-ards',
+      'https://www.thoracic.org/statements/resources/cc/ards-guidelines.pdf',
+      'https://biolincc.nhlbi.nih.gov/media/studies/factt/Protocol.pdf',
     ],
   },
   {
@@ -394,6 +402,7 @@ const drafts: RevisionDraft[] = [
   },
   {
     key: 'sedation-agitation-assessment',
+    revision: '2026-12-26.1',
     collectionId: 'anaphylaxis_mods_trauma_sedation',
     domain: 'pharmacology',
     setting: 'Intensive care bedside assessment',
@@ -401,15 +410,15 @@ const drafts: RevisionDraft[] = [
     level: 'challenge',
     primaryCompetency: 'take_action',
     scenario:
-      'Finley is mechanically ventilated while receiving prescribed fentanyl and midazolam infusions. During a turn, Finley grimaces, coughs against the ventilator and reaches toward the endotracheal tube. The Richmond Agitation-Sedation Scale score is +3, compared with the prescribed target of 0 to −1. A second nurse is at the bedside, and the team has not yet reassessed pain, the airway or the ventilator circuit.',
+      'Finley is mechanically ventilated while receiving prescribed fentanyl and midazolam infusions. During a turn, Finley grimaces, coughs against the ventilator and reaches toward the endotracheal tube. The Richmond Agitation-Sedation Scale score is +3, compared with the prescribed target of 0 to −1. A second nurse is at the bedside.',
     cues: [
       'Continuous analgesic and sedative exposure',
       'New grimacing, ventilator asynchrony and reaching toward the tube during turning',
       'Agitation above the individualized prescribed target',
-      'A colleague can help while causes have not yet been reassessed',
+      'A colleague is available for immediate protection and assessment',
     ],
     question:
-      'Which coordinated bedside response should the nurse initiate before requesting a routine increase in sedation?',
+      'Which coordinated bedside response should the nurse initiate now?',
     choices: [
       yes(
         'Protect the airway equipment, assess breathing and pain with the team, then address identified causes within the prescribed sedation plan.',
@@ -443,10 +452,11 @@ const drafts: RevisionDraft[] = [
       'Coordinate immediate protection and assessment before revising an individualized medication plan',
     ],
     debrief:
-      'Use analgesia and sedation as part of an assessed plan, not as a substitute for assessment. Protect the client and equipment, investigate the change and work toward the agreed target. Daily awakening and breathing trials remain important when their safety criteria are met.',
+      'Use analgesia and sedation as part of an assessed plan, not as a substitute for assessment. Protect the client and equipment, investigate the change and work toward the agreed target. Daily awakening and breathing trials remain important when their safety criteria are met. Prefer reliable self-report for pain assessment; if this is unavailable and behavior can be observed, use a validated tool such as the Critical-Care Pain Observation Tool (CPOT) or Behavioral Pain Scale (BPS) under local protocol.',
     sources: ['opioidSafety', 'medicationSafety'],
     referenceUrls: [
       'https://www.sccm.org/clinical-resources/iculiberation-home/abcdef-bundles',
+      'https://www.sccm.org/clinical-resources/guidelines/guidelines/guidelines-for-the-prevention-and-management-of-pa',
     ],
   },
   {
@@ -563,12 +573,13 @@ const drafts: RevisionDraft[] = [
   },
   {
     key: 'sepsis-organ-dysfunction',
+    revision: '2026-12-26.1',
     collectionId: 'sepsis_septic_shock',
     domain: 'sepsis_infectious',
     setting: 'Adult medical unit',
     topic: 'Organ-function changes during treatment for infection',
     level: 'challenge',
-    primaryCompetency: 'recognize_cues',
+    primaryCompetency: 'analyze_cues',
     scenario:
       'Drew is receiving prescribed antibiotics for pneumonia and was fully oriented yesterday. Drew is now newly disoriented and has produced 0.3 mL/kg/hour of urine over six measured hours. Creatinine has risen from 0.9 to 1.6 mg/dL since admission. Temperature is 37.3°C and blood pressure is 112/70 mmHg, so a colleague suggests waiting for fever or hypotension before escalating.',
     cues: [
@@ -624,7 +635,7 @@ export const legacyRevisionQuestions: QuestionDraftV2[] = drafts.map(
     return {
       ...draft,
       id: `v2-legacy-ngn-${key}`,
-      revision: '2026-12-22.1',
+      revision: draft.revision ?? '2026-12-22.1',
       options: choices.map(
         (_, i) => choices[(i - correct + 4) % 4]!
       ) as QuestionDraftV2['options'],

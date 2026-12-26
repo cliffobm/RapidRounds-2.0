@@ -17,9 +17,9 @@ The ten successors comprise nine Challenge and one Advanced single-best-response
 | Critical care: agitation during fentanyl/benzodiazepine infusion  | `b7561b97-5f1f-4adc-a311-559b4e4ffd10` | `sedation-agitation-assessment`   | Challenge / Take action           |
 | Shock: “Best definition”                                          | `cacbca99-0894-4bdd-847b-1478274806bc` | `shock-preserved-pressure`        | Challenge / Analyze cues          |
 | Neurologic assessment: abbreviated aphasia vignette               | `neuro-demo-1`                         | `stroke-improving-deficit`        | Challenge / Take action           |
-| Sepsis: “Choose the best phrase”                                  | `6ed0562b-5707-48fe-a441-7ebcb16a063c` | `sepsis-organ-dysfunction`        | Challenge / Recognize cues        |
+| Sepsis: “Choose the best phrase”                                  | `6ed0562b-5707-48fe-a441-7ebcb16a063c` | `sepsis-organ-dysfunction`        | Challenge / Analyze cues          |
 
-Every successor ID begins `v2-legacy-ngn-` and has content revision `2026-12-22.1`. The `v2-` prefix follows the existing canonical schema. Correct positions vary deterministically; a reload cannot silently change the key.
+Every successor ID begins `v2-legacy-ngn-`. All ten were introduced at content revision `2026-12-22.1`. The December 26 independent-review update advances only ACS, heart sounds, ventilation, sedation and sepsis to `2026-12-26.1`; the five other successors retain their published revision. The `v2-` prefix follows the existing canonical schema. Correct positions vary deterministically and remain unchanged by this review.
 
 ## Substantive clinical and educational changes
 
@@ -36,7 +36,9 @@ Every successor ID begins `v2-legacy-ngn-` and has content revision `2026-12-22.
 
 ## Reported anaphylaxis wording and saved editions
 
-The existing advanced item about recurrent symptoms now identifies the suspected IV antibiotic and states that it was stopped and not restarted. The ambiguous phrase “infusion trigger” is removed from the current question. Its revision advances to `2026-12-22.1`; the rationale explains why recurrent hoarseness with hypotension still requires emergency anaphylaxis treatment, including IM epinephrine per protocol, despite clear skin and removal of the suspected exposure. The [RCUK 2025 special-circumstances guidance](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines) supports the emergency-treatment distinction.
+At revision `2026-12-22.1`, the advanced recurrent-anaphylaxis item clarified that the suspected IV antibiotic was stopped and not restarted, replacing the ambiguous phrase “infusion trigger.” Revision `2026-12-26.1` aligns its primary skill with Take action, asks which response to initiate immediately and clarifies the corticosteroid distractor rationale. Its C/index-2 key still prioritizes emergency response, IM epinephrine per protocol, and airway/circulatory support despite clear skin and removal of the suspected exposure. The [RCUK 2025 special-circumstances guidance](https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines) supports the emergency-treatment distinction.
+
+The exact 350-item December 24 review edition is now frozen as `archives/practice-2026-12-24.json` (`practice-1:6398c4de`), preserving its original competency tags, wording, explanations and keys. The updated six-item edition is `practice-1:d6e5a00`; the other 344 definitions remain identical. Saved sessions, grades and competency observations continue to use their recorded edition. No historical skill remapping is performed. See the [independent-review change record](INDEPENDENT-CLINICAL-REVIEW-2026-12-26.md).
 
 The previously published 340-item library is frozen as `archives/practice-2026-12-21.json` (`practice-1:3e2b6b53`). Its 320-item predecessor continues to resolve from that frozen snapshot. Earlier saved work uses its original definitions and answer keys. A narrow display clarification explains the old infusion phrase without adding a drug identity to historical content or regrading it.
 

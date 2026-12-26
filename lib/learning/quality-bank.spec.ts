@@ -43,7 +43,7 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
         original.id ===
         'v2-ac-anaphylaxis-mods-trauma-sedation-advanced-recurrent-airway-symptoms-after-apparent-recovery'
       ) {
-        expect(current.revision).toBe('2.0:2026-12-22.1')
+        expect(current.revision).toBe('2.0:2026-12-26.1')
         expect(current).not.toEqual(original)
         expect(current.context).toContain(
           'The antibiotic was stopped and has not been restarted'

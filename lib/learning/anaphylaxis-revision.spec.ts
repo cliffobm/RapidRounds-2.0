@@ -18,8 +18,8 @@ describe('clarified recurrent anaphylaxis question', () => {
     const draft = acuteCareQualityQuestions.find((item) => item.id === itemId)!
     const canonical = compileQuestionV2(draft)
     const current = getPracticeQuestion(itemId)!
-    expect(canonical.revision).toBe('2026-12-22.1')
-    expect(current.revision).toBe('2.0:2026-12-22.1')
+    expect(canonical.revision).toBe('2026-12-26.1')
+    expect(current.revision).toBe('2.0:2026-12-26.1')
     expect(current.context).toBe(canonical.scenario)
     expect(current.context).toContain('IV antibiotic infusion')
     expect(current.context).toContain('stopped and has not been restarted')

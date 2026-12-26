@@ -31,7 +31,17 @@ describe('reviewed successors to flagged legacy questions', () => {
       expect(successor.id).not.toBe(link.originalId)
       expect(successor.id).toMatch(/^v2-legacy-ngn-/)
       expect(successor.collectionId).toBe(link.bank)
-      expect(successor.revision).toBe('2026-12-22.1')
+      expect(successor.revision).toBe(
+        [
+          'acs-ischemic-injury',
+          'heart-sound-murmur-timing',
+          'ventilation-pressure-clearance',
+          'sedation-agitation-assessment',
+          'sepsis-organ-dysfunction',
+        ].some((key) => successor.id === `v2-legacy-ngn-${key}`)
+          ? '2026-12-26.1'
+          : '2026-12-22.1'
+      )
     }
   })
 

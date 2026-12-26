@@ -39,7 +39,7 @@ const primarySkills: Record<
   'Oxygen masking sedation-related hypoventilation': 'analyze_cues',
   'Traumatic respiratory collapse before imaging': 'take_action',
   'Organ dysfunction despite a falling temperature': 'evaluate_outcomes',
-  'Recurrent airway symptoms after apparent recovery': 'evaluate_outcomes',
+  'Recurrent airway symptoms after apparent recovery': 'take_action',
   'Pelvic trauma with a negative FAST': 'prioritize_hypotheses',
   'Head injury complicated by falling perfusion': 'generate_solutions',
   'Partial arousal after opioid reversal': 'evaluate_outcomes',
@@ -723,7 +723,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       'The suspected antibiotic infusion was stopped and has not been restarted',
       'Minimal wheeze after bronchodilator',
     ],
-    'Which plan best evaluates this change and anticipates the immediate risk?',
+    'Which response should the nurse initiate immediately?',
     [
       yes(
         'Reactivate the anaphylaxis response, administer intramuscular epinephrine per protocol, and support airway and circulation.',
@@ -746,7 +746,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
       ),
       no(
         'Administer the prescribed antihistamine and corticosteroid, with frequent airway and blood-pressure reassessment.',
-        'Antihistamines mainly address skin symptoms and do not reverse shock or airway obstruction. Corticosteroids do not act quickly enough to replace epinephrine in this emergency. Reassessment and adjunct medicines must not postpone first-line treatment.',
+        'Antihistamines mainly address skin symptoms and do not reverse shock or airway obstruction. Routine corticosteroids are not recommended for anaphylaxis; selected use for refractory reactions or ongoing asthma or shock is clinician-directed after initial resuscitation. Neither drug replaces epinephrine for current airway or circulatory compromise. Reassessment and any adjunct medicines must not postpone first-line epinephrine.',
         'The recurrent symptoms suggest an allergic mechanism, and adjunct allergy medicines are available.',
         'misprioritization',
         [1, 2, 5]
@@ -760,7 +760,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
     'Connect recurrent airway symptoms and falling blood pressure even when the skin is clear and the suspected antibiotic remains stopped. Removing the exposure does not end the risk of a later reaction; renewed airway or circulatory compromise requires immediate emergency treatment and close reassessment.',
     ['anaphylaxis'],
     {
-      revision: '2026-12-22.1',
+      revision: '2026-12-26.1',
       conflict:
         'Initial recovery and clear skin contrast with recurrent hoarseness and hypotension.',
       anticipation:
@@ -769,6 +769,7 @@ export const acuteCareQualityQuestions: QuestionDraftV2[] = [
         'The pattern supports recurrent anaphylaxis but does not exclude other causes of hypotension.',
       referenceUrls: [
         'https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/special-circumstances-guidelines',
+        'https://www.resus.org.uk/sites/default/files/2021-05/Emergency%20Treatment%20of%20Anaphylaxis%20May%202021_0.pdf',
       ],
     }
   ),
