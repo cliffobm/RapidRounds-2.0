@@ -1,5 +1,6 @@
 import type { ClinicalCase } from '../clinical-case-types'
 import { authorFlagship, type Scene } from './flagship-authoring'
+import { refineMayaCaseItem } from './kidney-maya-review'
 
 // Original fictional courses. Treatment is prescribed/team-directed; evolving
 // observations are supplied case evidence, not a promised treatment response.
@@ -82,8 +83,8 @@ const mayaItems = [
         'Both filtration and urine output have changed over a defined interval, supporting acute kidney injury.',
       ],
       [
-        'The potassium concentration together with the absence of peaked T waves.',
-        'These findings inform potassium risk, but neither establishes the timing of the kidney dysfunction.',
+        'The potassium of 5.6 mmol/L together with bicarbonate of 19 mmol/L.',
+        'These abnormalities inform electrolyte and acid-base assessment, but without a baseline they do not establish when kidney dysfunction began.',
       ],
       [
         'The current blood pressure together with the history of lisinopril use.',
@@ -972,7 +973,7 @@ const leonItems = [
 
 export const flagshipKidneyTrend: ClinicalCase = {
   id: 'case-challenge-kidney-trend',
-  revision: '2026-12-17.1-flagship',
+  revision: '2026-12-28.1-flagship',
   title: 'The Balance Shift',
   topic: 'Renal and metabolic deterioration',
   summary:
@@ -1020,7 +1021,7 @@ export const flagshipKidneyTrend: ClinicalCase = {
       patient: 'Maya, 61',
       handoff:
         'Maya normally manages independently and has no recorded chronic kidney disease. Three days of diarrhea and poor intake preceded this admission. Her last available creatinine was normal. She is being admitted to an acute medical unit; the nurse has the current observations and is asking the team to review renal function and medicines.',
-      items: mayaItems,
+      items: mayaItems.map(refineMayaCaseItem),
     },
     {
       id: 'v02',

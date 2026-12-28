@@ -15,6 +15,7 @@ import novemberQualityQuestions from './archives/practice-2026-11-02.json'
 import decemberQualityQuestions from './archives/practice-2026-12-06.json'
 import december21QualityQuestions from './archives/practice-2026-12-21.json'
 import december24QualityDelta from './archives/practice-2026-12-24.delta.json'
+import december26QualityDelta from './archives/practice-2026-12-26.delta.json'
 
 export type PracticeLevel = ReasoningLevel | 'unclassified'
 export type UnifiedPracticeQuestion = EvolvingQuestion & {
@@ -176,6 +177,26 @@ const december24QuestionsById = new Map(
   december24LibraryQuestions.map((question) => [question.id, question])
 )
 
+// Preserve the exact last published 350-item edition using immutable content.
+// Revisions to current drafts must not change an existing learner's answers,
+// question wording, rationales or skill observations.
+export const DECEMBER_26_PRACTICE_LIBRARY_REVISION = 'practice-1:d6e5a00'
+const december26ReplacementsById = new Map(
+  (december26QualityDelta.replacements as UnifiedPracticeQuestion[]).map(
+    (question) => [question.id, question]
+  )
+)
+const december26LibraryQuestions = december24LibraryQuestions.map(
+  (question) => december26ReplacementsById.get(question.id) ?? question
+)
+const december26LibraryUnchanged =
+  december24LibraryUnchanged &&
+  `practice-1:${contentRevision(december26LibraryQuestions)}` ===
+    DECEMBER_26_PRACTICE_LIBRARY_REVISION
+const december26QuestionsById = new Map(
+  december26LibraryQuestions.map((question) => [question.id, question])
+)
+
 export const qualityPracticeQuestions =
   generatedQualityQuestions as UnifiedPracticeQuestion[]
 // Fresh attempts use the reviewed authoring contract. Original imported items
@@ -221,6 +242,11 @@ export function getPracticeQuestion(
   revision = PRACTICE_LIBRARY_REVISION
 ) {
   if (revision === PRACTICE_LIBRARY_REVISION) return questionsById.get(id)
+  if (
+    revision === DECEMBER_26_PRACTICE_LIBRARY_REVISION &&
+    december26LibraryUnchanged
+  )
+    return december26QuestionsById.get(id)
   if (
     revision === DECEMBER_24_PRACTICE_LIBRARY_REVISION &&
     december24LibraryUnchanged

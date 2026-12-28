@@ -12,6 +12,7 @@ import { geneticsQualityQuestions } from './quality-banks/genetics'
 import { ncjmmExpansionQuestions } from './quality-banks/ncjmm-expansion'
 import { medicationToxicityQuestions } from './quality-banks/medication-toxicity'
 import { legacyRevisionQuestions } from './quality-banks/legacy-revisions'
+import { applyDecember28ClinicalReview } from './quality-banks/independent-review-dec28'
 import { practiceTopics } from './catalog'
 import { evolvingCases } from './evolving-content'
 import { materialCollections } from './material-questions'
@@ -27,7 +28,7 @@ export const qualityDrafts = [
   ...ncjmmExpansionQuestions,
   ...medicationToxicityQuestions,
   ...legacyRevisionQuestions,
-]
+].map(applyDecember28ClinicalReview)
 export const qualityCollections = [
   ...practiceTopics.map((q) => ({
     id: q.key,

@@ -7,6 +7,15 @@ import type { AttemptRecord } from '@/lib/learning/attempt-history'
 import type { ResumeActivity } from '@/lib/learning/progress'
 import { learningEvidence } from '@/lib/learning/learning-evidence'
 import {
+  practiceCoverage,
+  topicProgressLabel,
+  triedPracticeQuestions,
+} from '@/lib/learning/practice-coverage'
+import {
+  PRACTICE_LIBRARY_REVISION,
+  practiceLibrary,
+} from '@/lib/learning/practice-library'
+import {
   recentPracticeAttempts,
   practicePercentage,
 } from '@/lib/learning/progress-view'
@@ -27,12 +36,10 @@ import {
 } from '@/lib/learning/storage'
 import { useAuth } from '@/store/useAuth'
 
-const trendLabels = {
-  insufficient: 'Not enough evidence',
-  improving: 'Improving',
-  maintaining: 'Maintaining',
-  'possible-decline': 'Possible decline',
-} as const
+const currentCoverage = practiceCoverage(
+  practiceLibrary,
+  PRACTICE_LIBRARY_REVISION
+)
 const trendPriority = {
   'possible-decline': 0,
   improving: 1,
@@ -138,6 +145,16 @@ export default function ProgressOverview({
         a.title.localeCompare(b.title)
     )
     .slice(0, 3)
+    .map((topic) => {
+      const coverage = currentCoverage.topics.find(
+        (entry) => entry.topicId === topic.topicId
+      )
+      return {
+        ...topic,
+        coverage,
+        tried: coverage ? triedPracticeQuestions(attempts, coverage) : null,
+      }
+    })
   const recent = recentPracticeAttempts(attempts)
     .filter(
       (attempt) =>
@@ -208,7 +225,11 @@ export default function ProgressOverview({
                     className="learning-pattern-status"
                     data-pattern={topic.status}
                   >
-                    {trendLabels[topic.status]}
+                    {topic.status === 'insufficient' &&
+                    !topic.comparison &&
+                    topic.coverage
+                      ? `${topic.tried} of ${topic.coverage.questionIds.length} tried`
+                      : topicProgressLabel(topic, topic.coverage)}
                   </span>
                 </Link>
               </li>
@@ -216,12 +237,12 @@ export default function ProgressOverview({
           </ul>
         ) : (
           <p className="progress-overview-empty">
-            Finish a new question set or case to begin seeing topic patterns.
+            Finish a question set or case to begin your practice history.
           </p>
         )}
         <p className="progress-overview-note">
-          Patterns describe comparable recorded practice. Open a topic for its
-          evidence.
+          See questions tried, results and next steps. Growth comparisons are
+          available only when the question bank and your records support them.
         </p>
       </section>
 

@@ -134,7 +134,7 @@ for (const [width, dark] of [
     ).toBeVisible()
     await expect(page.locator('.learning-topic').first()).toBeVisible()
     await expect(
-      page.getByText('Not enough evidence', { exact: true }).first()
+      page.getByText('Practice recorded', { exact: true }).first()
     ).toBeVisible()
     await expect(
       page.getByRole('heading', { name: 'Focused review', exact: true })

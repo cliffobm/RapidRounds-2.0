@@ -1,159 +1,179 @@
 import Link from 'next/link'
-import { practiceTopics } from '@/lib/learning/catalog'
-import { guidedCases } from '@/lib/learning/cases'
+import LearningDataNotice from '@/components/learning/LearningDataNotice'
+import { currentContentInventory as inventory } from '@/lib/learning/content-inventory'
 import { studyUnits } from '@/lib/learning/study'
-import { caseRevision } from '@/lib/learning/case-coaching'
-import { authoredQuestions } from '@/lib/learning/authored-questions'
 import { glossaryEntries, valueExamples } from '@/lib/learning/glossary'
-import { expansionRevision } from '@/lib/learning/sources'
-import {
-  evolvingCases,
-  reasoningQuestions,
-} from '@/lib/learning/evolving-content'
-import { evolvingRevision } from '@/lib/learning/evolving-types'
+
 export default function ContentReviewPage() {
+  const coverage = inventory.practiceCoverage
   return (
     <div className="rr-experience pathway-layout page-enter">
       <Link className="back-link" href="/home">
         ← Your learning
       </Link>
-      <p className="eyebrow">CONTENT COVERAGE & REVIEW STATUS</p>
-      <h1>
-        Know what is
-        <br />
-        <em>behind the learning.</em>
-      </h1>
+      <p className="eyebrow">CONTENT & REVIEW STATUS</p>
+      <h1>Behind the learning</h1>
       <p>
-        Rapid Rounds is an educational review edition. Its initial pathway
-        focuses on recognizing and communicating adult patient deterioration. No
-        activity currently has clinical signoff or a validated passing standard.
+        RapidRounds is a draft educational review. Practice supports learning;
+        no activity has a validated passing standard or establishes clinical
+        competence. Named clinical approval remains pending.
       </p>
-      <section className="pathway-section">
-        <h2>Current coverage</h2>
+
+      <section
+        className="pathway-section"
+        aria-labelledby="current-coverage-heading"
+      >
+        <h2 id="current-coverage-heading">Current learning content</h2>
         <ul>
           <li>
-            {evolvingCases.length} evolving case families, each with two
-            authored clinical paths and three support levels (
-            {evolvingCases.reduce(
-              (sum, story) =>
-                sum +
-                story.paths.reduce((n, path) => n + path.frames.length, 0),
-              0
-            )}{' '}
-            scripted checkpoints). Advanced feedback follows the debrief. Paths
-            and formats are not independent case samples.
+            <strong>{inventory.questionCount} practice questions</strong> in{' '}
+            {inventory.collections.length} collections, used by mixed Rapid
+            Rounds and focused Practice.
           </li>
           <li>
-            {reasoningQuestions.length} additional case-linked draft questions
-            in six new collections, available in 5- or 10-question checks.
-            Together with the existing practice catalog:{' '}
-            {reasoningQuestions.length +
-              practiceTopics.reduce((sum, topic) => sum + topic.items, 0)}{' '}
-            questions. Questions and case decisions sharing a family are not
-            independent transfer evidence. Evolving revision: {evolvingRevision}
-            .
+            <strong>{inventory.cases.length} Case Room families</strong> with{' '}
+            {inventory.courseCount} authored courses and{' '}
+            {inventory.caseDecisionCount} decisions across those courses.
+            Courses share teaching concepts; these are not independent
+            assessment samples.
           </li>
           <li>
-            {studyUnits.length} foundational reasoning units, each with a worked
-            example and two checks.
-          </li>
-          <li>
-            {guidedCases.length} guided fictional cases, with{' '}
-            {guidedCases.reduce((sum, story) => sum + story.stages.length, 0)}{' '}
-            decisions and option-by-option explanations.
-          </li>
-          <li>
-            One new-patient application exercise with three decisions and
-            feedback after submission.
-          </li>
-          <li>
-            {practiceTopics.reduce((sum, topic) => sum + topic.legacyItems, 0)}{' '}
-            inherited questions across {practiceTopics.length} collections;
-            these are unmapped draft practice.
-          </li>
-          <li>
-            {authoredQuestions.length} new authored draft questions, each with
-            option explanations, a reflection prompt and source context. These
-            have editorial skill tags, not validated mappings.
-          </li>
-          <li>
-            {glossaryEntries.length} glossary entries and {valueExamples.length}{' '}
-            educational value examples. Human clinical review pending; expansion
-            revision {expansionRevision}.
+            {studyUnits.length} study units, {glossaryEntries.length} glossary
+            entries and {valueExamples.length} educational value examples.
           </li>
         </ul>
         <p>
-          Case and application revision: {caseRevision}. Clinical reviewer: not
-          assigned. Next review date: not assigned. The date identifies an
-          editorial revision, not clinical approval.
+          Cases unfold through authored updates. Answers affect feedback and
+          scores, rather than selecting a simulated physiologic response.
+          Earlier formats and saved historical editions remain separate from
+          this active catalog.
         </p>
-        <ul className="coverage-list">
-          {practiceTopics.map((topic) => (
-            <li key={topic.key}>
-              <Link href={`/practice?collection=${topic.key}`}>
-                {topic.title}
-              </Link>
-              <span>
-                {topic.items} items ({topic.legacyItems} imported +{' '}
-                {topic.authoredItems} authored) ·{' '}
-                {topic.items < 5 ? 'Limited preview' : 'Draft collection'}
-              </span>
-            </li>
+        <details>
+          <summary>Practice collections and edition</summary>
+          <p>
+            Current question edition: <code>{inventory.practiceRevision}</code>.
+            Saved sessions retain their original edition.
+          </p>
+          <ul className="coverage-list">
+            {inventory.collections.map((collection) => (
+              <li key={collection.id}>
+                <Link
+                  href={`/practice?collection=${encodeURIComponent(collection.id)}`}
+                >
+                  {collection.title}
+                </Link>
+                <span>{collection.count} questions · Draft</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+        <details>
+          <summary>Case editions and sources</summary>
+          {inventory.cases.map((story) => (
+            <div key={story.id}>
+              <h3>
+                <Link href={story.href}>{story.title}</Link>
+              </h3>
+              <p>
+                {story.courses} courses · {story.decisionsPerCourse.join(' / ')}{' '}
+                decisions per course · Revision {story.revision}
+              </p>
+              <ul>
+                {story.references.map((reference) => (
+                  <li key={reference.url}>
+                    <a href={reference.url} target="_blank" rel="noreferrer">
+                      {reference.title} ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </details>
       </section>
-      <section className="pathway-section">
-        <h2>What the results mean</h2>
+
+      <section
+        className="pathway-section"
+        aria-labelledby="results-meaning-heading"
+      >
+        <h2 id="results-meaning-heading">What results can tell you</h2>
         <p>
-          Completion records participation. Correct answers and paired checks
-          provide formative feedback. The six-skill framework, question schema
-          and eligibility checks do not validate the content or establish
-          clinical competence. No app result should be used for employment,
-          licensure or unit competency signoff.
+          Scores describe the decisions in that activity. Your history keeps
+          results, repeated practice and supported learning visible. They are
+          not licensure predictions, employment assessments or unit competency
+          signoff.
         </p>
-        <p>
-          Study, activity and session records stay in this browser. They are not
-          synced to an account. Browser deletion or a different website address
-          can remove access to the saved record.
-        </p>
+        <details>
+          <summary>Practice coverage and trends</summary>
+          <p>
+            An earlier-to-recent comparison needs at least{' '}
+            {coverage.minimumDistinctQuestions} distinct comparable questions
+            across {coverage.minimumSessions} sessions. Repeated or supported
+            questions cannot replace independent decisions. Bloom stages do not
+            establish measured difficulty.
+          </p>
+          <p>
+            {coverage.trendEligibleContextCount === 0
+              ? 'The current question bank has no topic, level and decision-skill group large enough for that comparison. Progress therefore emphasizes practice coverage and recorded results. Repeating the same questions will not unlock a new independent trend.'
+              : `${coverage.trendEligibleContextCount} current question groups meet the content-count requirement. A comparison still needs eligible recorded sessions; adequate content does not validate the score or establish improvement.`}
+          </p>
+          <p>
+            Coverage counts use the active question edition; related case
+            decisions and archived question editions are not added to inflate
+            availability.
+          </p>
+        </details>
       </section>
-      <section className="pathway-section">
-        <h2>Before clinical publication</h2>
-        <ol>
-          <li>
-            Assign an educator content owner and an independent clinical
-            reviewer.
-          </li>
-          <li>
-            Check objectives, answer keys, distractors, rationales, source
-            sections and local-policy boundaries.
-          </li>
-          <li>
-            Resolve disagreements and document reviewer decisions against the
-            exact content revision.
-          </li>
-          <li>Complete editorial, accessibility and learner pilot review.</li>
-          <li>
-            Publish an approved revision with a review date and correction
-            process. Retire or revise content when sources change.
-          </li>
-        </ol>
-        <p>
-          Drug doses, emergency protocol summaries and clinical calculators are
-          withheld pending this review. The glossary offers a small set of
-          sourced adult value examples, with units and limits; these are draft
-          educational references, not patient-specific targets. Permissions for
-          reproduced third-party models and media also need resolution before
-          commercial release.
-        </p>
+
+      <section
+        className="pathway-section"
+        aria-labelledby="learning-data-heading"
+      >
+        <h2 id="learning-data-heading">Where your progress is saved</h2>
+        <LearningDataNotice />
       </section>
-      <section className="pathway-section">
-        <h2>Contribute the source material</h2>
+
+      <section
+        className="pathway-section"
+        aria-labelledby="clinical-review-heading"
+      >
+        <h2 id="clinical-review-heading">Clinical review</h2>
         <p>
-          Start with three priority topics, existing teaching documents, the
-          original question bank and three fictional composite cases with your
-          reasoning. Include version dates and permission to use the material.
-          Do not include identifiable patient records.
+          Sources inform the drafts. A named educator and independent clinical
+          reviewer still need to approve exact revisions, keys, distractors,
+          rationales and scope boundaries. Intended difficulty and
+          decision-skill tags are editorial; they are not calibrated
+          measurements.
+        </p>
+        <details>
+          <summary>Before a wider pilot</summary>
+          <ol>
+            <li>
+              Resolve clinical disagreements and record revision-specific
+              approval.
+            </li>
+            <li>
+              Check source sections, permissions and correction/review dates.
+            </li>
+            <li>
+              Complete learner, physical-device, accessibility and
+              account-saving acceptance checks.
+            </li>
+            <li>Confirm retention and deletion handling with the organizer.</li>
+          </ol>
+          <p>
+            No app result replaces local policy, professional judgment or
+            clinical supervision.
+          </p>
+        </details>
+      </section>
+
+      <section className="pathway-section">
+        <h2>Contribute material</h2>
+        <p>
+          Use fictional composite cases and material you have permission to
+          share. Include source versions and your reasoning. Do not include
+          identifiable client records.
         </p>
         <div className="continue-links">
           <a
@@ -172,29 +192,8 @@ export default function ContentReviewPage() {
           </a>
         </div>
         <p>
-          These downloads are authoring templates. The review website has no
-          patient-record or content-upload feature.
-        </p>
-      </section>
-      <section className="pathway-section">
-        <h2>Case source context</h2>
-        {guidedCases.map((story) => (
-          <div key={story.id}>
-            <h3>{story.subtitle}</h3>
-            <ul>
-              {story.sources.map((source) => (
-                <li key={source.url}>
-                  <a href={source.url} target="_blank" rel="noreferrer">
-                    {source.title} ↗
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        <p>
-          Publisher sources inform the drafts; a clinical reviewer still needs
-          to verify applicability and exact supporting sections.
+          These are authoring downloads. This review has no client-record upload
+          feature.
         </p>
       </section>
     </div>

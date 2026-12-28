@@ -5,6 +5,7 @@ import { bloomLithiumCase } from './clinical-cases/case-room-lithium-toxicity'
 import { bloomInsulinCase } from './clinical-cases/case-room-insulin-safety'
 import { bloomStrokeCase } from './clinical-cases/case-room-stroke-uncertainty'
 import publishedBloom from './clinical-cases/archive/bloom-2026-12-07.json'
+import publishedKidneyFlagship from './clinical-cases/archive/flagship-kidney-2026-12-17.json'
 import type { ClinicalCase } from './clinical-case-types'
 import { infectionPerfusionCases } from './clinical-cases/case-room-infection-perfusion-pack'
 import { assessmentSafetyCases } from './clinical-cases/case-room-assessment-safety-pack'
@@ -31,7 +32,10 @@ export const caseRoomCases = [
 ]
 export const allClinicalCases = [...clinicalCases, ...caseRoomCases]
 /** Frozen published definitions keep old saved answers and grading interpretable. */
-export const archivedClinicalCases = publishedBloom as ClinicalCase[]
+export const archivedClinicalCases = [
+  ...(publishedBloom as ClinicalCase[]),
+  publishedKidneyFlagship as ClinicalCase,
+]
 export const allClinicalCaseVersions = [
   ...allClinicalCases,
   ...archivedClinicalCases,

@@ -24,6 +24,7 @@ import {
 } from './practice-session'
 import { materialQuestions } from './material-questions'
 import { reasoningQuestions } from './evolving-content'
+import { december28ClinicalQuestionIds } from './quality-banks/independent-review-dec28'
 
 describe('CJIS v2 bank and saved attempt compatibility', () => {
   it('preserves the exact published 300-item library and restores its completed attempts after expansion', () => {
@@ -39,7 +40,18 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
         getPracticeQuestion(original.id, DECEMBER_PRACTICE_LIBRARY_REVISION)
       ).toEqual(original)
       const current = getPracticeQuestion(original.id)!
-      if (
+      if (december28ClinicalQuestionIds.includes(original.id)) {
+        // Current editorial revisions may improve the question while the
+        // exact published definition above remains available to old sessions.
+        expect(current.revision).toBe('2.0:2026-12-28.1')
+        expect(current).not.toEqual(original)
+        expect(current.correct).toEqual(original.correct)
+        expect(current.options.map((option) => option.id)).toEqual(
+          original.options.map((option) => option.id)
+        )
+        expect(current.level).toBe(original.level)
+        expect(current.collectionId).toBe(original.collectionId)
+      } else if (
         original.id ===
         'v2-ac-anaphylaxis-mods-trauma-sedation-advanced-recurrent-airway-symptoms-after-apparent-recovery'
       ) {

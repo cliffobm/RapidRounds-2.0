@@ -100,9 +100,7 @@ describe('the compact Progress overview', () => {
     })
     expect(within(topics).getAllByRole('listitem')).toHaveLength(3)
     expect(within(recent).getAllByRole('listitem')).toHaveLength(3)
-    expect(
-      within(topics).getAllByText('Not enough evidence', { exact: true })
-    ).toHaveLength(3)
+    expect(within(topics).getAllByText(/^1 of \d+ tried$/)).toHaveLength(3)
     expect(
       within(topics).queryByText('Improving', { exact: true })
     ).not.toBeInTheDocument()

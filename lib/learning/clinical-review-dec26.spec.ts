@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import published from './archives/practice-2026-12-24.json'
-import type { UnifiedPracticeQuestion } from './practice-library'
+import {
+  DECEMBER_26_PRACTICE_LIBRARY_REVISION,
+  getPracticeQuestion,
+  type UnifiedPracticeQuestion,
+} from './practice-library'
 import { compileQualityBank, qualityDrafts } from './quality-bank-authoring'
 
 const revisedKeys = {
@@ -22,19 +26,23 @@ const archivedItem = (id: string) => archived.find((item) => item.id === id)!
 // evidence about empirical item difficulty or distractor performance.
 describe('December 26 independent clinical review revisions', () => {
   it('advances exactly the six edited items and preserves all 344 other runtime definitions', () => {
-    expect(bank.runtime).toHaveLength(350)
-    expect(bank.runtime.map((item) => item.id)).toEqual(
+    // Pin this historical review assertion to the edition it published. Later
+    // current reviews must not rewrite December 26's six-item change record.
+    const december26 = archived.map(
+      (item) =>
+        getPracticeQuestion(item.id, DECEMBER_26_PRACTICE_LIBRARY_REVISION)!
+    )
+    expect(december26).toHaveLength(350)
+    expect(december26.map((item) => item.id)).toEqual(
       archived.map((item) => item.id)
     )
     expect(
-      bank.runtime
+      december26
         .filter((item) => item.revision === '2.0:2026-12-26.1')
         .map((item) => item.id)
         .sort()
     ).toEqual([...revisedIds].sort())
-    const unchanged = bank.runtime.filter(
-      (item) => !revisedIds.includes(item.id)
-    )
+    const unchanged = december26.filter((item) => !revisedIds.includes(item.id))
     expect(unchanged).toHaveLength(344)
     for (const item of unchanged) {
       expect(item, item.id).toEqual(archivedItem(item.id))

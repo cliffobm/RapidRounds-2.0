@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { LearningSyncStatus, useLearningSync } from './LearnerDataProvider'
 import { useProgressRecords } from './ProgressRecordsContext'
+import LearningDataNotice from './LearningDataNotice'
 
 export default function ProgressDataTools() {
   const { owner, loaded, exportProgress, exportNotice } = useProgressRecords()
@@ -19,6 +20,7 @@ export default function ProgressDataTools() {
       >
         <h2 id="progress-data-saving-heading">Saving & recovery</h2>
         <LearningSyncStatus />
+        <LearningDataNotice linkToData={false} announceStatus={false} />
       </section>
 
       {sync.importAvailable && (

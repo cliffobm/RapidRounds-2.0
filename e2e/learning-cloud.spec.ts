@@ -231,6 +231,38 @@ async function phoneFits(page: Page) {
   expect(layout.width, JSON.stringify(layout, null, 2)).toBeLessThanOrEqual(layout.viewport)
 }
 
+test('saving explanations follow the actual account provider through disconnection and recovery', async ({ browser }) => {
+  const server = new FakeAccount()
+  const client = await device(browser, server)
+  try {
+    await client.page.goto(origin + '/content-review')
+    const disclosure = client.page.getByRole('region', {
+      name: 'Where your progress is saved', exact: true,
+    })
+    await expect(disclosure.getByRole('status')).toContainText(
+      'checkpoints and focused reviews are saved to your account'
+    )
+    client.state.offline = true
+    await client.page.reload()
+    await expect(disclosure.getByRole('status')).toContainText(
+      'Pending changes are kept on this device'
+    )
+    await expect(disclosure.getByRole('status')).not.toContainText(
+      'are saved to your account'
+    )
+    client.state.offline = false
+    await client.page.goto(origin + '/settings/data')
+    await client.page.reload()
+    await expect(client.page.locator('.learning-data-notice > p').first()).toContainText(
+      'checkpoints and focused reviews are saved to your account'
+    )
+    await phoneFits(client.page)
+    expect(server.violations).toEqual([])
+  } finally {
+    await client.context.close()
+  }
+})
+
 test('completed case feedback and review actions fit narrow phone layouts', async ({ browser }) => {
   const server = new FakeAccount()
   const story = resolveClinicalCase('case-room-kidney-trend')!

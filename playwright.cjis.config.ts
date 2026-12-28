@@ -9,6 +9,7 @@ export default defineConfig({
     'independent-clinical-review.spec.ts',
     'clinical-terminology.spec.ts',
     'progress-workspace.spec.ts',
+    'product-improvements.spec.ts',
     'header-menu.spec.ts',
     'remediation-expansion.spec.ts',
     'progress-remediation.spec.ts',

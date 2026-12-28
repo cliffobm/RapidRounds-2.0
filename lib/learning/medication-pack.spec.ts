@@ -9,11 +9,14 @@ import {
 import { validateQuestionV2Json } from '@/lib/cjis/question-v2-json'
 import { questionV2ToPractice } from '@/lib/cjis/question-v2-runtime'
 import { medicationToxicityQuestions } from './quality-banks/medication-toxicity'
+import { qualityDrafts } from './quality-bank-authoring'
+import { december28ClinicalQuestionIds } from './quality-banks/independent-review-dec28'
 import { contentSources } from './sources'
 import { contentRevision } from './sessions'
 import publishedPractice from './archives/practice-2026-12-21.json'
 import {
   getPracticeQuestion,
+  DECEMBER_26_PRACTICE_LIBRARY_REVISION,
   NCJMM_PRACTICE_LIBRARY_REVISION,
   PRACTICE_LIBRARY_REVISION,
   practiceCollections,
@@ -185,19 +188,34 @@ describe('medication-toxicity authored practice pack', () => {
     expect(correctPositions).toEqual([5, 5, 5, 5])
   })
 
-  it('ships exactly the authored medication records with deeper rationale metadata in the generated learner bank', () => {
+  it('preserves the original medication pack and ships its explicitly revised current authoring records', () => {
     const collection = practiceCollections.find(
       (c) => c.id === 'medications-safety'
     )!
     const runtime = practiceLibrary.filter((q) => packIds.has(q.id))
     expect(runtime).toHaveLength(20)
     for (const draft of medicationToxicityQuestions) {
-      const expected = questionV2ToPractice(
+      const original = questionV2ToPractice(
         compileQuestionV2(draft),
         draft.sources,
         collection
       )
+      expect(
+        getPracticeQuestion(draft.id, DECEMBER_26_PRACTICE_LIBRARY_REVISION),
+        draft.id
+      ).toEqual(original)
+      const currentDraft = qualityDrafts.find((q) => q.id === draft.id)!
+      const expected = questionV2ToPractice(
+        compileQuestionV2(currentDraft),
+        currentDraft.sources,
+        collection
+      )
       expect(getPracticeQuestion(draft.id), draft.id).toEqual(expected)
+      if (december28ClinicalQuestionIds.includes(draft.id)) {
+        expect(expected.revision).toBe('2.0:2026-12-28.1')
+        expect(expected).not.toEqual(original)
+        expect(expected.correct).toEqual(original.correct)
+      } else expect(expected).toEqual(original)
       expect(expected.options.every((o) => o.explanation.length > 50)).toBe(
         true
       )

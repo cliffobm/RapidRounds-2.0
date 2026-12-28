@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
+import ReviewDataDetails from '@/components/learning/ReviewDataDetails'
 import { Eye, EyeOff, UserRoundPlus } from 'lucide-react'
 import { supabaseClient } from '@/lib/supabase-client'
 import { safeTesterDestination } from '@/lib/tester-access'
@@ -189,6 +190,11 @@ export default function TesterRegistration({
                 ? 'Create your account to join the review.'
                 : 'Sign in with your existing account to join the review.'}
             </p>
+            <p className="rr-auth-help">
+              Practice short clinical rounds, review the reasoning and focus on
+              your next learning need. This is an educational pilot.
+            </p>
+            <ReviewDataDetails />
             {notice && (
               <p role="status" className="rr-auth-notice">
                 {notice}
