@@ -98,15 +98,18 @@ for (const width of [320, 390]) {
     await page
       .getByRole('button', { name: 'Start 5 questions', exact: true })
       .click()
+    await expect(page).toHaveURL(/\/practice\?session=[a-zA-Z0-9_-]+$/)
     const sessionId = new URL(page.url()).searchParams.get('session')!
-    for (let index = 0; index < 5; index++) {
+    const currentSession = async () => {
       const raw = await page.evaluate(
         (key) => localStorage.getItem(key),
         PRACTICE_SESSIONS_KEY
       )
-      const session = readPracticeSessions(raw).find(
-        (item) => item.id === sessionId
-      )!
+      return readPracticeSessions(raw).find((item) => item.id === sessionId)
+    }
+    await expect.poll(async () => (await currentSession())?.index).toBe(0)
+    for (let index = 0; index < 5; index++) {
+      const session = (await currentSession())!
       expect(session.level).toBe('challenge')
       expect(session.skill).toBe('analyze_cues')
       const question = getPracticeQuestion(
@@ -129,6 +132,20 @@ for (const width of [320, 390]) {
           exact: true,
         })
         .click()
+      await expect
+        .poll(async () => {
+          const saved = await currentSession()
+          return {
+            index: saved?.index,
+            complete: saved?.complete,
+            answers: saved?.answers.length,
+          }
+        })
+        .toEqual({
+          index: Math.min(index + 1, 4),
+          complete: index === 4,
+          answers: index + 1,
+        })
       if (index === 0) {
         await page.reload()
         expect(new URL(page.url()).searchParams.get('session')).toBe(sessionId)
