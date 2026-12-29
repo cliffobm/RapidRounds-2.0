@@ -1,5 +1,6 @@
 import type { AttemptRecord, ItemOutcome } from './attempt-history'
 import { pillars, type PillarId } from './pillars'
+import { practiceExposureId } from './practice-exposure'
 
 export function topicForCollection(id: string, title: string) {
   return [
@@ -86,7 +87,10 @@ function exposureKey(attempt: AttemptRecord, item: ItemOutcome) {
       item.skill,
     ])
   // A revised wording is not proof of an unfamiliar question.
-  return JSON.stringify([attempt.kind, item.itemId])
+  return JSON.stringify([
+    attempt.kind,
+    attempt.kind === 'practice' ? practiceExposureId(item.itemId) : item.itemId,
+  ])
 }
 
 function percentage(earned: number, possible: number) {
@@ -221,6 +225,7 @@ export function learningEvidence(
     }
   for (const attempt of dated) {
     const seenHere = new Set<string>()
+    const practiceFamiliesHere = new Set<string>()
     for (const item of attempt.itemOutcomes ?? []) {
       if (seenHere.has(item.itemId)) continue
       seenHere.add(item.itemId)
@@ -235,9 +240,14 @@ export function learningEvidence(
       topics.set(item.topicId, topic)
       topic.sessions.add(attempt.id)
       topic.lastPracticedAt = attempt.completedAt
+      const family = exposureKey(attempt, item)
+      const relatedHere =
+        attempt.kind === 'practice' && practiceFamiliesHere.has(family)
+      if (attempt.kind === 'practice') practiceFamiliesHere.add(family)
       if (item.skipped) continue
       if (attempt.mode !== 'check' || item.assisted) topic.guided += 1
       else if (
+        relatedHere ||
         exposed.has(exposureKey(attempt, item)) ||
         // Equal timestamps cannot establish which attempt came first. A UUID
         // tie-breaker must never create independent evidence from that guess.

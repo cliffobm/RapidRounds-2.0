@@ -129,9 +129,12 @@ describe('clinical review preserves the published 350-question edition', () => {
       DECEMBER_24_PRACTICE_LIBRARY_REVISION
     )
     expect(new Set(published.map((q) => q.id)).size).toBe(350)
-    expect(practiceLibrary.map((q) => q.id).sort()).toEqual(
-      published.map((q) => q.id).sort()
-    )
+    expect(
+      practiceLibrary
+        .slice(0, published.length)
+        .map((q) => q.id)
+        .sort()
+    ).toEqual(published.map((q) => q.id).sort())
     for (const original of published) {
       const restored = getPracticeQuestion(
         original.id,

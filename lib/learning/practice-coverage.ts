@@ -5,6 +5,7 @@ import {
   type LearningTopicEvidence,
 } from './learning-evidence'
 import type { PillarId } from './pillars'
+import { practiceExposureId } from './practice-exposure'
 
 export type PracticeCoverageQuestion = {
   id: string
@@ -19,6 +20,7 @@ export type PracticeTrendContext = {
   skill: PillarId
   revision: string
   questionIds: string[]
+  distinctProblemCount: number
   eligible: boolean
 }
 export type PracticeTopicCoverage = {
@@ -80,6 +82,7 @@ export function practiceCoverage(
         skill: question.skill,
         revision: libraryRevision,
         questionIds: [],
+        distinctProblemCount: 0,
         eligible: false,
       }
       groups.set(key, context)
@@ -89,7 +92,10 @@ export function practiceCoverage(
   }
   const contexts = [...groups.values()]
   for (const context of contexts) {
-    context.eligible = context.questionIds.length >= minimumDistinctQuestions
+    context.distinctProblemCount = new Set(
+      context.questionIds.map(practiceExposureId)
+    ).size
+    context.eligible = context.distinctProblemCount >= minimumDistinctQuestions
     if (context.eligible) topics.get(context.topicId)!.trendAvailable = true
   }
   return {
@@ -101,7 +107,7 @@ export function practiceCoverage(
       .length,
     largestContextSize: Math.max(
       0,
-      ...contexts.map((c) => c.questionIds.length)
+      ...contexts.map((c) => c.distinctProblemCount)
     ),
     minimumDistinctQuestions,
     minimumSessions,

@@ -213,7 +213,7 @@ test('phone topic choices lead to focused practice, brief guided feedback and a 
         page.getByRole('textbox', { name: 'Search practice topics' })
       ).toBeVisible()
       await expect(
-        page.getByRole('button', { name: /Mixed topics 350 questions/ })
+        page.getByRole('button', { name: /Mixed topics 475 questions/ })
       ).toHaveAttribute('aria-pressed', 'true')
       await page
         .getByRole('button', {
@@ -229,7 +229,13 @@ test('phone topic choices lead to focused practice, brief guided feedback and a 
   await page
     .getByRole('textbox', { name: 'Search practice topics' })
     .fill('respiratory')
-  await expect(page.locator('.practice-topic-card')).toHaveCount(2)
+  // Mixed topics plus the existing respiratory bank and the new deterioration bank.
+  await expect(page.locator('.practice-topic-card')).toHaveCount(3)
+  await expect(
+    page.getByRole('button', {
+      name: /Cardiorespiratory deterioration 45 questions/,
+    })
+  ).toBeVisible()
   await page
     .getByRole('button', { name: /Respiratory assessment 16 questions/ })
     .click()

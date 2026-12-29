@@ -4,6 +4,8 @@ import { learningEvidence } from './learning-evidence'
 // Explicit editorial mapping. The focused pack covers opioid/sedative breathing
 // harm, not every medication misconception (e.g. insulin or lithium safety).
 const opioidItems = new Set([
+  'v2-progress-med-gabapentin-opioid-supplemental-oxygen',
+  'v2-progress-med-opioid-osa-wake-sleep-response',
   'v2-med-f2',
   'v2-med-c3',
   'v2-med-a1',

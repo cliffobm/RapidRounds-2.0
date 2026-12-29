@@ -64,6 +64,72 @@ const scopes = [
 ] as const
 
 describe('focused review recommendation scope and recency', () => {
+  it.each([
+    [
+      'medication-safety',
+      'v2-progress-med-gabapentin-opioid-supplemental-oxygen',
+      'v2-progress-med-opioid-osa-wake-sleep-response',
+    ],
+    [
+      'renal-metabolic',
+      'v2-progress-renal-congested-kidney',
+      'v2-progress-renal-ongoing-stoma-replacement',
+    ],
+    [
+      'cardiorespiratory-deterioration',
+      'v2-progress-cr-rib-trauma-fatigue',
+      'v2-progress-cr-positive-pressure-hypotension',
+    ],
+  ] as const)(
+    'connects relevant new %s misses to the existing focused pathway',
+    (packId, firstId, secondId) => {
+      const first = attempt(
+        'expanded-first',
+        [outcome(firstId)],
+        '2026-12-10T12:00:00.000Z'
+      )
+      const second = attempt('expanded-second', [outcome(secondId)])
+      expect(
+        getRemediationRecommendation(packId, [first, second], now)
+          ?.recommendationEligible
+      ).toBe(true)
+      expect(
+        getRemediationRecommendation(
+          packId,
+          [first, { ...second, mode: 'guided' }],
+          now
+        )?.recommendationEligible
+      ).toBe(false)
+    }
+  )
+
+  it('does not label new unrelated medication or metabolic misses as a narrow review need', () => {
+    const unrelated = [
+      attempt(
+        'expanded-unrelated-first',
+        [
+          outcome('v2-progress-med-heparin-platelet-relative-fall'),
+          outcome('v2-progress-renal-hypercalcemia-water-loss'),
+        ],
+        '2026-12-10T12:00:00.000Z'
+      ),
+      attempt('expanded-unrelated-second', [
+        outcome('v2-progress-med-methotrexate-daily-label'),
+        outcome('v2-progress-renal-refeeding-shift'),
+      ]),
+    ]
+    expect(
+      getRemediationRecommendation('medication-safety', unrelated, now)
+        ?.recommendationEligible ?? false
+    ).toBe(false)
+    expect(
+      getRemediationRecommendation('renal-metabolic', unrelated, now)
+        ?.recommendationEligible ?? false
+    ).toBe(false)
+    expect(applicableReviewPacks('cardiorespiratory-deterioration')).toEqual([
+      'cardiorespiratory-deterioration',
+    ])
+  })
   it.each(scopes)(
     'requires distinct independent misses in separate sessions for %s',
     (packId, firstId, secondId) => {

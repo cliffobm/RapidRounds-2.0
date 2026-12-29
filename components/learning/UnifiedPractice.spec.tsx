@@ -174,7 +174,7 @@ describe('UnifiedPractice', () => {
     ).not.toBeInTheDocument()
     fireEvent.click(screen.getByText('Customize reasoning level'))
     fireEvent.click(
-      screen.getByRole('button', { name: 'Advanced', exact: true })
+      screen.getByRole('button', { name: 'Foundation', exact: true })
     )
     expect(
       screen.getByRole('button', { name: '10 questions', exact: true })
@@ -184,7 +184,7 @@ describe('UnifiedPractice', () => {
     ).toHaveAttribute('aria-pressed', 'true')
     expect(
       screen.getByText(
-        `${practicePool('renal-metabolic', 'advanced').length} questions available at this level.`
+        `${practicePool('renal-metabolic', 'foundation').length} questions available at this level.`
       )
     ).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: 'Change topic' }))
@@ -197,14 +197,14 @@ describe('UnifiedPractice', () => {
       screen.getByText('Questions from across all clinical areas.')
     ).toBeVisible()
     expect(
-      screen.getByRole('button', { name: 'Advanced', exact: true })
+      screen.getByRole('button', { name: 'Foundation', exact: true })
     ).toHaveAttribute('aria-pressed', 'true')
     expect(
       screen.getByRole('button', { name: '10 questions', exact: true })
     ).toBeEnabled()
     fireEvent.click(screen.getByRole('button', { name: 'Start 5 questions' }))
     expect(savedSession().collectionId).toBe('all')
-    expect(savedSession().level).toBe('advanced')
+    expect(savedSession().level).toBe('foundation')
   })
 
   it('holds all check feedback until the final submission and records one completed attempt', async () => {

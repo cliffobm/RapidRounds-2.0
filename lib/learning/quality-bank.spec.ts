@@ -97,7 +97,7 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
         getPracticeQuestion(q.id, DECEMBER_PRACTICE_LIBRARY_REVISION)
       ).toBeUndefined()
   })
-  it('exports exactly the validated source records used by the app, with complete coverage across all 20 topics', () => {
+  it('exports exactly the validated source records used by the app, with complete coverage across all 21 topics', () => {
     const result = compileQualityBank()
     expect(result.runtime).toEqual(generated)
     expect(examples).toEqual(
@@ -105,8 +105,8 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
         examples.some((example) => example.id === q.id)
       )
     )
-    expect(result.canonical).toHaveLength(350)
-    expect(qualityCollections).toHaveLength(20)
+    expect(result.canonical).toHaveLength(475)
+    expect(qualityCollections).toHaveLength(21)
     expect(
       result.audits.every(
         (q) => q.errors.length === 0 && q.requiresClinicalReview
@@ -122,14 +122,14 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
     }
     expect(
       new Set(qualityDrafts.map((q) => `${q.scenario}|${q.question}`)).size
-    ).toBe(350)
+    ).toBe(475)
     expect(
       new Set(
         qualityDrafts.map((q) =>
           JSON.stringify(q.options.map((o) => o.text).sort())
         )
       ).size
-    ).toBe(350)
+    ).toBe(475)
   })
   it('holds flagged wording out of the curated learner bank without automatically changing its reasoning level', () => {
     const draft = qualityDrafts[0]!
@@ -219,7 +219,7 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
       answered: 5,
       revision: PREVIOUS_PRACTICE_LIBRARY_REVISION,
     })
-    expect(practiceLibrary).toHaveLength(350)
+    expect(practiceLibrary).toHaveLength(475)
     expect(practiceLibrary.every((q) => !ids.includes(q.id))).toBe(true)
   })
 })

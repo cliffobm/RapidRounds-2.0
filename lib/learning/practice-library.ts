@@ -16,6 +16,8 @@ import decemberQualityQuestions from './archives/practice-2026-12-06.json'
 import december21QualityQuestions from './archives/practice-2026-12-21.json'
 import december24QualityDelta from './archives/practice-2026-12-24.delta.json'
 import december26QualityDelta from './archives/practice-2026-12-26.delta.json'
+import december28QualityDelta from './archives/practice-2026-12-28.delta.json'
+import { progressBankCollections } from './progress-bank-catalog'
 
 export type PracticeLevel = ReasoningLevel | 'unclassified'
 export type UnifiedPracticeQuestion = EvolvingQuestion & {
@@ -197,6 +199,25 @@ const december26QuestionsById = new Map(
   december26LibraryQuestions.map((question) => [question.id, question])
 )
 
+// Freeze the last shared review edition before adding independent transfer
+// situations. An expanded bank must never reinterpret a retained response.
+export const DECEMBER_28_PRACTICE_LIBRARY_REVISION = 'practice-1:c9297f82'
+const december28ReplacementsById = new Map(
+  (december28QualityDelta.replacements as UnifiedPracticeQuestion[]).map(
+    (question) => [question.id, question]
+  )
+)
+const december28LibraryQuestions = december26LibraryQuestions.map(
+  (question) => december28ReplacementsById.get(question.id) ?? question
+)
+const december28LibraryUnchanged =
+  december26LibraryUnchanged &&
+  `practice-1:${contentRevision(december28LibraryQuestions)}` ===
+    DECEMBER_28_PRACTICE_LIBRARY_REVISION
+const december28QuestionsById = new Map(
+  december28LibraryQuestions.map((question) => [question.id, question])
+)
+
 export const qualityPracticeQuestions =
   generatedQualityQuestions as UnifiedPracticeQuestion[]
 // Fresh attempts use the reviewed authoring contract. Original imported items
@@ -235,6 +256,12 @@ export const practiceCollections: PracticeCollection[] = [
       (question) => question.collectionId === collection.id
     ).length,
   })),
+  ...progressBankCollections.map((collection) => ({
+    ...collection,
+    count: practiceLibrary.filter(
+      (question) => question.collectionId === collection.id
+    ).length,
+  })),
 ]
 
 export function getPracticeQuestion(
@@ -242,6 +269,11 @@ export function getPracticeQuestion(
   revision = PRACTICE_LIBRARY_REVISION
 ) {
   if (revision === PRACTICE_LIBRARY_REVISION) return questionsById.get(id)
+  if (
+    revision === DECEMBER_28_PRACTICE_LIBRARY_REVISION &&
+    december28LibraryUnchanged
+  )
+    return december28QuestionsById.get(id)
   if (
     revision === DECEMBER_26_PRACTICE_LIBRARY_REVISION &&
     december26LibraryUnchanged

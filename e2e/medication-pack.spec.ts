@@ -21,7 +21,7 @@ for (const level of ['challenge', 'advanced'] as const) {
       `/practice?collection=medications-safety&level=${level}&mode=check&count=10`
     )
     await expect(
-      page.getByText('15 questions available at this level.', { exact: true })
+      page.getByText('35 questions available at this level.', { exact: true })
     ).toBeVisible()
     await expect(
       page.getByRole('button', { name: '10 questions', exact: true })

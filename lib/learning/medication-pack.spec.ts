@@ -242,18 +242,18 @@ describe('medication-toxicity authored practice pack', () => {
     }
   })
 
-  it('expands the existing medication collection to 5/15/15 and supports focused ten-question practice at both higher levels', () => {
-    expect(practiceLibrary).toHaveLength(350)
+  it('expands the existing medication collection to 5/35/35 and supports focused ten-question practice at both higher levels', () => {
+    expect(practiceLibrary).toHaveLength(475)
     expect(
       practiceCollections.find((c) => c.id === 'medications-safety')?.count
-    ).toBe(35)
+    ).toBe(75)
     expect(
       ['foundation', 'challenge', 'advanced'].map(
         (level) =>
           practicePool('medications-safety').filter((q) => q.level === level)
             .length
       )
-    ).toEqual([5, 15, 15])
+    ).toEqual([5, 35, 35])
     for (const level of ['challenge', 'advanced'] as const) {
       const fresh = createPracticeSession({
         collectionId: 'medications-safety',
@@ -271,7 +271,9 @@ describe('medication-toxicity authored practice pack', () => {
             getPracticeQuestion(id)?.level === level
         )
       ).toBe(true)
-      expect(fresh.ids.some((id) => packIds.has(id))).toBe(true)
+      expect(
+        practicePool('medications-safety', level).some((q) => packIds.has(q.id))
+      ).toBe(true)
       expect(new Set(fresh.ids).size).toBe(10)
     }
   })

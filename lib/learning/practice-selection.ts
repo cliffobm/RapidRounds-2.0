@@ -1,4 +1,5 @@
 import type { UnifiedPracticeQuestion } from './practice-library'
+import { practiceExposureId } from './practice-exposure'
 
 export type PracticeExposure = { ids: readonly string[]; at: string }
 
@@ -12,7 +13,13 @@ export function selectPracticeQuestions(
   const seen = new Map<string, number>()
   for (const exposure of previous)
     for (const id of exposure.ids)
-      seen.set(id, Math.max(seen.get(id) ?? 0, Date.parse(exposure.at) || 1))
+      seen.set(
+        practiceExposureId(id),
+        Math.max(
+          seen.get(practiceExposureId(id)) ?? 0,
+          Date.parse(exposure.at) || 1
+        )
+      )
   const random = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
     return seed
@@ -25,15 +32,17 @@ export function selectPracticeQuestions(
   const topics = new Map<string, number>()
   const skills = new Map<string, number>()
   const contexts = new Map<string, number>()
+  const families = new Map<string, number>()
   const selected: string[] = []
   const context = (q: UnifiedPracticeQuestion) =>
     `${q.collectionId}:${q.context.replace(/\s+/g, ' ').trim()}`
   const score = (q: UnifiedPracticeQuestion) => [
-    Number(seen.has(q.id)),
+    Number(seen.has(practiceExposureId(q.id))),
+    families.get(practiceExposureId(q.id)) ?? 0,
     contexts.get(context(q)) ?? 0,
     skills.get(q.skill ?? '') ?? 0,
     topics.get(q.collectionId) ?? 0,
-    seen.get(q.id) ?? 0,
+    seen.get(practiceExposureId(q.id)) ?? 0,
   ]
   const before = (a: number[], b: number[]) => {
     for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i]! < b[i]!
@@ -45,6 +54,10 @@ export function selectPracticeQuestions(
       if (before(score(remaining[i]!), score(remaining[best]!))) best = i
     const q = remaining.splice(best, 1)[0]!
     selected.push(q.id)
+    families.set(
+      practiceExposureId(q.id),
+      (families.get(practiceExposureId(q.id)) ?? 0) + 1
+    )
     topics.set(q.collectionId, (topics.get(q.collectionId) ?? 0) + 1)
     skills.set(q.skill ?? '', (skills.get(q.skill ?? '') ?? 0) + 1)
     contexts.set(context(q), (contexts.get(context(q)) ?? 0) + 1)

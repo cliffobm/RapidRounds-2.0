@@ -4,6 +4,7 @@ import {
   learningEvidence,
   learningEvidenceRules,
 } from '@/lib/learning/learning-evidence'
+import { pillars } from '@/lib/learning/pillars'
 import {
   PRACTICE_LIBRARY_REVISION,
   practiceLibrary,
@@ -20,6 +21,15 @@ const currentCoverage = practiceCoverage(
   PRACTICE_LIBRARY_REVISION
 )
 const credit = (value: number) => Number(value.toFixed(1))
+const comparisonSets = currentCoverage.topics.flatMap((topic) =>
+  topic.contexts
+    .filter((context) => context.eligible)
+    .map((context) => ({
+      ...context,
+      title: topic.title,
+      href: `/practice?collection=${topic.topicId === 'medication-safety' ? 'medications-safety' : encodeURIComponent(topic.topicId)}&mode=check&count=5&level=${context.level}&skill=${context.skill}`,
+    }))
+)
 
 export default function LearningEvidenceOverview({
   attempts,
@@ -192,6 +202,39 @@ export default function LearningEvidenceOverview({
           trends.
         </p>
       )}
+
+      {comparisonSets.length > 0 ? (
+        <details className="progress-history-method">
+          <summary>Compare practice over time</summary>
+          <p>
+            Choose a five-question set below and return for separate sessions.
+            Four completed sessions can provide an earlier and recent comparison
+            when enough answers are new and unassisted. Questions you have
+            already seen, including in guided practice, stay separate.
+          </p>
+          <ul>
+            {comparisonSets.map((set) => (
+              <li key={`${set.topicId}:${set.level}:${set.skill}`}>
+                <Link href={set.href}>
+                  {set.title} ·{' '}
+                  {set.level === 'challenge'
+                    ? 'Challenge'
+                    : set.level === 'advanced'
+                      ? 'Advanced'
+                      : 'Foundation'}
+                  {' · '}
+                  {pillars.find((pillar) => pillar.id === set.skill)!.title} →
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p>
+            A comparison describes these practice decisions, not readiness for
+            independent clinical care. New question editions are kept separate
+            from earlier results.
+          </p>
+        </details>
+      ) : null}
 
       <details className="progress-history-method">
         <summary>About coverage and growth comparisons</summary>

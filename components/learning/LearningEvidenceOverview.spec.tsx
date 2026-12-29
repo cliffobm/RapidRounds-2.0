@@ -20,6 +20,23 @@ beforeEach(() => {
   setLearnerScope(null)
 })
 describe('topics and skills', () => {
+  it('offers six focused five-question comparison sets without promising a competency grade', () => {
+    render(<LearningEvidenceOverview attempts={[]} />)
+    const details = screen
+      .getByText('Compare practice over time')
+      .closest('details')!
+    expect(details.open).toBe(false)
+    const links = within(details).getAllByRole('link')
+    expect(links).toHaveLength(6)
+    expect(
+      links.every((link) =>
+        link.getAttribute('href')?.includes('mode=check&count=5&level=')
+      )
+    ).toBe(true)
+    expect(
+      within(details).getByText(/not readiness for independent clinical care/)
+    ).toBeInTheDocument()
+  })
   it('shows current question coverage and an explicit bank limit instead of an unattainable growth label', () => {
     const questions = practiceLibrary
       .filter((q) => q.collectionId === practiceLibrary[0]!.collectionId)

@@ -69,7 +69,9 @@ describe('bounded December 28 clinical quality revision', () => {
   it('changes exactly the ten sampled items while retaining IDs, key positions, intended levels and draft status', () => {
     const bank = compileQualityBank()
     const changed = bank.runtime.filter(
-      (q) => JSON.stringify(q) !== JSON.stringify(old(q.id))
+      (q) =>
+        published.some((item) => item.id === q.id) &&
+        JSON.stringify(q) !== JSON.stringify(old(q.id))
     )
     expect(changed.map((q) => q.id).sort()).toEqual(
       [...december28ClinicalQuestionIds].sort()
