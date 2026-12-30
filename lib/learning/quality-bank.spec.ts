@@ -15,6 +15,7 @@ import {
   LEGACY_PRACTICE_LIBRARY_REVISION,
   PRACTICE_LIBRARY_REVISION,
   DECEMBER_PRACTICE_LIBRARY_REVISION,
+  DECEMBER_29_PRACTICE_LIBRARY_REVISION,
   practiceLibrary,
 } from './practice-library'
 import {
@@ -39,7 +40,12 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
       expect(
         getPracticeQuestion(original.id, DECEMBER_PRACTICE_LIBRARY_REVISION)
       ).toEqual(original)
-      const current = getPracticeQuestion(original.id)!
+      // Pin the assertions about earlier editorial releases to the last
+      // published edition; newer wording is checked in its own bounded suite.
+      const current = getPracticeQuestion(
+        original.id,
+        DECEMBER_29_PRACTICE_LIBRARY_REVISION
+      )!
       if (december28ClinicalQuestionIds.includes(original.id)) {
         // Current editorial revisions may improve the question while the
         // exact published definition above remains available to old sessions.

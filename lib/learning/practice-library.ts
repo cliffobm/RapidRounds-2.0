@@ -17,6 +17,7 @@ import december21QualityQuestions from './archives/practice-2026-12-21.json'
 import december24QualityDelta from './archives/practice-2026-12-24.delta.json'
 import december26QualityDelta from './archives/practice-2026-12-26.delta.json'
 import december28QualityDelta from './archives/practice-2026-12-28.delta.json'
+import december29QualityDelta from './archives/practice-2026-12-29.delta.json'
 import { progressBankCollections } from './progress-bank-catalog'
 
 export type PracticeLevel = ReasoningLevel | 'unclassified'
@@ -218,6 +219,21 @@ const december28QuestionsById = new Map(
   december28LibraryQuestions.map((question) => [question.id, question])
 )
 
+// Retain the complete published 475-item edition before the terminology review.
+// Historical sessions must keep their own wording, rationales and answer keys.
+export const DECEMBER_29_PRACTICE_LIBRARY_REVISION = 'practice-1:486ed7fc'
+const december29LibraryQuestions: UnifiedPracticeQuestion[] = [
+  ...december28LibraryQuestions,
+  ...(december29QualityDelta.additions as UnifiedPracticeQuestion[]),
+]
+const december29LibraryUnchanged =
+  december28LibraryUnchanged &&
+  `practice-1:${contentRevision(december29LibraryQuestions)}` ===
+    DECEMBER_29_PRACTICE_LIBRARY_REVISION
+const december29QuestionsById = new Map(
+  december29LibraryQuestions.map((question) => [question.id, question])
+)
+
 export const qualityPracticeQuestions =
   generatedQualityQuestions as UnifiedPracticeQuestion[]
 // Fresh attempts use the reviewed authoring contract. Original imported items
@@ -269,6 +285,11 @@ export function getPracticeQuestion(
   revision = PRACTICE_LIBRARY_REVISION
 ) {
   if (revision === PRACTICE_LIBRARY_REVISION) return questionsById.get(id)
+  if (
+    revision === DECEMBER_29_PRACTICE_LIBRARY_REVISION &&
+    december29LibraryUnchanged
+  )
+    return december29QuestionsById.get(id)
   if (
     revision === DECEMBER_28_PRACTICE_LIBRARY_REVISION &&
     december28LibraryUnchanged

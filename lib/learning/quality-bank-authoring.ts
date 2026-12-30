@@ -13,6 +13,8 @@ import { ncjmmExpansionQuestions } from './quality-banks/ncjmm-expansion'
 import { medicationToxicityQuestions } from './quality-banks/medication-toxicity'
 import { legacyRevisionQuestions } from './quality-banks/legacy-revisions'
 import { applyDecember28ClinicalReview } from './quality-banks/independent-review-dec28'
+import { applyDecember30LanguageReview } from './quality-banks/terminology-dec30'
+import { applyDecember30BankTerminologyReview } from './quality-banks/terminology-bank-dec30'
 import { progressMedicationQuestions } from './quality-banks/progress-medication-dec29'
 import { progressRenalQuestions } from './quality-banks/progress-renal-dec29'
 import { progressCardiorespiratoryQuestions } from './quality-banks/progress-cardiorespiratory-dec29'
@@ -38,7 +40,10 @@ export const qualityDrafts = [
   ...medicationToxicityQuestions,
   ...legacyRevisionQuestions,
   ...progressExpansionQuestions,
-].map(applyDecember28ClinicalReview)
+]
+  .map(applyDecember28ClinicalReview)
+  .map(applyDecember30LanguageReview)
+  .map(applyDecember30BankTerminologyReview)
 export const qualityCollections = [
   ...practiceTopics.map((q) => ({
     id: q.key,

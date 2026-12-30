@@ -495,6 +495,10 @@
   line-height: 1.7;
   margin-top: 12px;
 }
+.item-feedback-panel .question-actions {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
 .feedback-received {
   display: flex;
   gap: 8px;
@@ -596,7 +600,7 @@
     display: none;
   }
   .blueprint-rounds-active {
-    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+    padding-bottom: var(--rr-mobile-bottom-clearance);
   }
   .round-toplinks {
     gap: 12px;
@@ -882,7 +886,9 @@
 
 @media (max-width: 760px) {
   [data-learning-active='true'] {
-    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+    /* Hiding our app navigation must not remove the space needed to scroll
+       the last answer, feedback action or notice above browser controls. */
+    padding-bottom: var(--rr-mobile-bottom-clearance);
   }
 }
 

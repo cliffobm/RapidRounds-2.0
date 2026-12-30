@@ -11,6 +11,28 @@ import { geneticsQualityQuestions } from '@/lib/learning/quality-banks/genetics'
 import { clinicalText } from '@/lib/learning/clinical-language'
 
 describe('layered answer feedback', () => {
+  it('explains what the ECG assesses and its limits in the actual learner feedback', () => {
+    const question = getPracticeQuestion('v2-cv-ami-f1')!
+    const { container, rerender } = render(
+      <QuestionExplanation
+        question={question}
+        selected={question.correct}
+        variant="brief"
+      />
+    )
+    expect(container).toHaveTextContent('ST-segment and T-wave changes')
+    expect(container).toHaveTextContent(
+      'A normal first ECG does not exclude ACS'
+    )
+    expect(container).not.toHaveTextContent('needs early electrical assessment')
+    const wrong = question.options.find(
+      (o) => !question.correct.includes(o.id)
+    )!
+    rerender(<QuestionExplanation question={question} selected={[wrong.id]} />)
+    expect(
+      screen.getByRole('region', { name: 'Why your answer was incorrect' })
+    ).toHaveTextContent(wrong.explanation)
+  })
   it('keeps CJIS authoring evidence out of brief feedback and provides the complete debrief after submission', () => {
     const draft = geneticsQualityQuestions.find(
       (q) => q.id === 'v2-genetics-a-vus'

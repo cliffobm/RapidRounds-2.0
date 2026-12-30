@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import './experience.css'
 import './debrief.css'
@@ -16,6 +16,13 @@ import BrowserPage from '@/components/layout/BrowserPage'
 import { rapidRoundsBrand as brand } from '@/lib/brand'
 
 export const dynamic = 'force-dynamic'
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
+}
 
 export const metadata: Metadata = {
   title: brand.title,

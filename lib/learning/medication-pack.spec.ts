@@ -11,6 +11,7 @@ import { questionV2ToPractice } from '@/lib/cjis/question-v2-runtime'
 import { medicationToxicityQuestions } from './quality-banks/medication-toxicity'
 import { qualityDrafts } from './quality-bank-authoring'
 import { december28ClinicalQuestionIds } from './quality-banks/independent-review-dec28'
+import { december30BankTerminologyIds } from './quality-banks/terminology-bank-dec30'
 import { contentSources } from './sources'
 import { contentRevision } from './sessions'
 import publishedPractice from './archives/practice-2026-12-21.json'
@@ -211,8 +212,15 @@ describe('medication-toxicity authored practice pack', () => {
         collection
       )
       expect(getPracticeQuestion(draft.id), draft.id).toEqual(expected)
-      if (december28ClinicalQuestionIds.includes(draft.id)) {
-        expect(expected.revision).toBe('2.0:2026-12-28.1')
+      if (
+        december28ClinicalQuestionIds.includes(draft.id) ||
+        december30BankTerminologyIds.includes(draft.id)
+      ) {
+        expect(expected.revision).toBe(
+          december30BankTerminologyIds.includes(draft.id)
+            ? '2.0:2026-12-30.1'
+            : '2.0:2026-12-28.1'
+        )
         expect(expected).not.toEqual(original)
         expect(expected.correct).toEqual(original.correct)
       } else expect(expected).toEqual(original)

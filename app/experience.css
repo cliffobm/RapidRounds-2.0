@@ -9,6 +9,7 @@
   background: var(--rr-bg);
   color: var(--rr-ink);
   min-height: 100vh;
+  min-height: 100dvh;
 }
 .focus-only {
   display: none;
@@ -2029,9 +2030,13 @@ html[data-rr-interface='focus'] .rr-app .case-card-copy > p:not(.eyebrow) {
   }
 }
 @media (max-width: 760px) {
+  .rr-topbar {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
   .rr-topbar-inner {
     min-height: 72px;
-    padding: 10px 20px;
+    padding: 10px calc(20px + env(safe-area-inset-right, 0px)) 10px
+      calc(20px + env(safe-area-inset-left, 0px));
   }
   .rr-desktop-nav {
     display: none;
@@ -2040,8 +2045,8 @@ html[data-rr-interface='focus'] .rr-app .case-card-copy > p:not(.eyebrow) {
     display: flex;
     position: fixed;
     bottom: 12px;
-    left: 16px;
-    right: 16px;
+    left: calc(16px + env(safe-area-inset-left, 0px));
+    right: calc(16px + env(safe-area-inset-right, 0px));
     max-width: 520px;
     margin: 0 auto;
     background: #112235f5;
@@ -2075,7 +2080,12 @@ html[data-rr-interface='focus'] .rr-app .case-card-copy > p:not(.eyebrow) {
     display: none;
   }
   .rr-experience {
-    padding: 23px 20px calc(110px + env(safe-area-inset-bottom));
+    padding: 23px calc(20px + env(safe-area-inset-right, 0px))
+      var(--rr-mobile-bottom-clearance)
+      calc(20px + env(safe-area-inset-left, 0px));
+  }
+  .rr-experience :where(button, a, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-block: 12px;
   }
   .rr-experience > section {
     margin-bottom: 32px;

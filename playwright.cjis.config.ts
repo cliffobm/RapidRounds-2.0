@@ -8,6 +8,8 @@ export default defineConfig({
     'reviewed-practice-entry.spec.ts',
     'independent-clinical-review.spec.ts',
     'clinical-terminology.spec.ts',
+    'mobile-scroll-clearance.spec.ts',
+    'terminology-dec30.spec.ts',
     'progress-workspace.spec.ts',
     'product-improvements.spec.ts',
     'progress-bank.spec.ts',

@@ -1,29 +1,29 @@
 [
   {
     "id": "v2-cv-ami-f1",
-    "revision": "2.0:2026-12-06.1",
-    "context": "Morgan arrives after developing nausea and jaw pressure while climbing stairs. The discomfort persists at rest. Their skin is cool and sweaty. They describe the sensation as indigestion.",
-    "prompt": "Which first assessment is most appropriate for possible myocardial ischemia presenting without chest pain?",
+    "revision": "2.0:2026-12-30.1",
+    "context": "Morgan presents to the emergency department after nausea and jaw pressure began while climbing stairs. The discomfort persists at rest. Morgan's skin is cool and sweaty. Morgan describes the sensation as indigestion and reports no chest pain.",
+    "prompt": "Which initial assessment should the nurse prioritize for possible myocardial ischemia?",
     "options": [
       {
         "id": "A",
-        "text": "Obtain a prompt 12-lead ECG.",
-        "explanation": "The symptom cluster can represent myocardial ischemia and needs early electrical assessment."
+        "text": "Obtain a prompt 12-lead electrocardiogram (ECG).",
+        "explanation": "Exertional jaw pressure with nausea and sweating can signal myocardial ischemia without chest pain, so obtain a 12-lead ECG promptly. An ECG records the heart's electrical activity from 12 leads; ST-segment and T-wave changes can help identify ischemia and guide urgent treatment. In emergency assessment for suspected acute coronary syndrome (ACS), obtain and arrange qualified interpretation of the ECG within 10 minutes of presentation. A normal first ECG does not exclude ACS: persistent symptoms require continued assessment, serial ECGs and high-sensitivity cardiac troponin testing through the clinical pathway."
       },
       {
         "id": "B",
-        "text": "Perform a focused abdominal assessment.",
-        "explanation": "Abdominal assessment may contribute later, but does not address possible time-sensitive ischemia."
+        "text": "Perform a focused abdominal assessment for indigestion.",
+        "explanation": "Nausea and a description of indigestion can suggest gastrointestinal disease, but the exertional onset, ongoing jaw pressure and sweating also fit myocardial ischemia. An abdominal assessment may contribute to the evaluation; it should not delay the ECG."
       },
       {
         "id": "C",
-        "text": "Assess jaw movement and dental tenderness.",
-        "explanation": "Exertional symptoms and sweating are poorly explained by an isolated dental problem."
+        "text": "Assess jaw movement and check for dental tenderness.",
+        "explanation": "A jaw or dental disorder may cause localized discomfort, but it does not adequately explain the exertional onset with nausea and sweating. Prioritize an ECG before pursuing a localized jaw explanation for the full symptom pattern."
       },
       {
         "id": "D",
-        "text": "Complete an orthostatic blood pressure assessment.",
-        "explanation": "Standing the patient does not evaluate the principal ischemic concern and may provoke symptoms."
+        "text": "Obtain lying and standing blood pressure measurements.",
+        "explanation": "Orthostatic measurements investigate symptoms linked to standing, such as postural dizziness or syncope; neither is described here. A routine blood pressure is part of the initial assessment, but standing measurements do not address the time-sensitive ischemic concern."
       }
     ],
     "correct": [
@@ -43,13 +43,13 @@
     "review": {
       "schemaVersion": "2.0",
       "keyCues": [
-        "Exertional jaw pressure persisting at rest",
-        "Nausea with diaphoresis"
+        "Jaw pressure began with exertion and persists at rest",
+        "Nausea and cool, sweaty skin despite no chest pain"
       ],
       "reasoning": [
-        "Recognize an ischemic symptom equivalent."
+        "Recognize an ischemic symptom pattern and prioritize a prompt 12-lead ECG"
       ],
-      "debrief": "Recognize ischemic equivalents before assigning a gastrointestinal or musculoskeletal explanation.",
+      "debrief": "Assess the whole symptom pattern rather than the client's label of indigestion. Myocardial ischemia can occur without chest pain; the ECG looks for electrical changes, while serial assessment and troponin testing help evaluate ACS when the first tracing is nondiagnostic.",
       "references": [
         {
           "url": "https://professional.heart.org/en/science-news/patient-resources/key-patient-messages-2025-acute-coronary-syndromes-guideline",
@@ -58,6 +58,14 @@
         {
           "url": "https://www.nice.org.uk/guidance/cg50/chapter/recommendations",
           "title": "NICE CG50: recognising deterioration"
+        },
+        {
+          "url": "https://www.heart.org/en/health-topics/heart-attack/diagnosing-a-heart-attack/electrocardiogram",
+          "title": "Clinical reference — www.heart.org"
+        },
+        {
+          "url": "https://www.heartfoundation.org.au/for-professionals/acs-guideline?tab=2",
+          "title": "Clinical reference — www.heartfoundation.org.au"
         }
       ]
     }
@@ -320,14 +328,14 @@
   },
   {
     "id": "v2-cv-ami-c1",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "Quinn had a nondiagnostic ECG on arrival with chest discomfort. Thirty minutes later the pressure returns during rest. They are newly diaphoretic and their blood pressure has fallen from 138/82 to 106/68 mmHg. The scheduled repeat troponin is not yet due.",
     "prompt": "What should recurrent chest pressure change about the plan after initially nondiagnostic coronary tests?",
     "options": [
       {
         "id": "A",
         "text": "Bring the repeat troponin forward as the first reassessment.",
-        "explanation": "Blood sampling contributes, but must not displace immediate reassessment of active electrical ischemia."
+        "explanation": "A repeat troponin contributes to assessment, but blood sampling should not delay a repeat 12-lead ECG during recurrent chest pressure. New ECG changes may identify evolving ischemia while symptoms are present."
       },
       {
         "id": "B",
@@ -869,9 +877,9 @@
   },
   {
     "id": "v2-cv-ami-a4",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "Riley returns after coronary reperfusion with reduced ST elevation. They report less chest pressure but remain lightheaded. During the next hour they become cool and confused, urine output is 10 mL, and blood pressure falls to 86/56 mmHg. Lung crackles increase and the pulse pressure narrows. The catheterization report documented a patent treated artery.",
-    "prompt": "Which reassessment priority best evaluates Riley’s worsening perfusion despite reduced pressure and improved ST elevation?",
+    "prompt": "Which reassessment takes priority as Riley's perfusion worsens despite less chest discomfort and improved ST elevation?",
     "options": [
       {
         "id": "A",
@@ -4790,14 +4798,14 @@
   },
   {
     "id": "v2-cv-sepsis-c4",
-    "revision": "2.0:2026-12-06.1",
-    "context": "A patient with abdominal sepsis remains tachycardic after initial resuscitation and antimicrobials. Imaging now identifies an obstructed infected collecting system. Blood pressure requires continuing support. The fever has fallen slightly. The nurse is preparing a focused escalation.",
+    "revision": "2.0:2026-12-30.1",
+    "context": "A client with sepsis remains tachycardic after initial resuscitation and antimicrobials. Imaging now identifies an obstructed, infected urinary collecting system. Treatment is still needed to maintain blood pressure. The fever has fallen slightly. The nurse is preparing an urgent handoff.",
     "prompt": "Which unresolved need should lead escalation after imaging identifies an infected urinary obstruction?",
     "options": [
       {
         "id": "A",
-        "text": "Urgent specialist evaluation of drainage or other source control.",
-        "explanation": "An obstructed infected system can sustain severe illness despite antimicrobial exposure. The anatomical finding and persistent support requirement make source-control coordination time-sensitive."
+        "text": "Urgent urology assessment for drainage of the infected urinary obstruction.",
+        "explanation": "An infected urinary collecting system that cannot drain can sustain sepsis despite antimicrobials. The obstruction and continuing need for blood-pressure treatment make urgent urology assessment for drainage a priority. A lower temperature does not show that the obstruction has been relieved."
       },
       {
         "id": "B",
@@ -4834,13 +4842,13 @@
       "schemaVersion": "2.0",
       "keyCues": [
         "Persistent illness after initial antimicrobial treatment",
-        "Obstructed infected collecting system on imaging",
-        "Continuing hemodynamic support",
+        "Obstructed, infected urinary collecting system on imaging",
+        "Treatment is still needed to maintain blood pressure",
         "Slightly improved fever"
       ],
       "reasoning": [
-        "Connect persistent support needs with the newly identified anatomical source.",
-        "Prioritize source-control assessment rather than waiting for a partial symptom response."
+        "Connect the continuing need for blood-pressure treatment with the newly identified infected obstruction.",
+        "Prioritize assessment for drainage rather than waiting for fever to improve further."
       ],
       "debrief": "Reassess whether the treatment addresses the source. A small improvement in fever does not establish control of an infected obstruction.",
       "references": [
@@ -4859,6 +4867,10 @@
         {
           "url": "https://sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
           "title": "Clinical reference — sccm.org"
+        },
+        {
+          "url": "https://uroweb.org/guidelines/urolithiasis/chapter/guidelines",
+          "title": "Clinical reference — uroweb.org"
         }
       ]
     }
@@ -4941,9 +4953,9 @@
   },
   {
     "id": "v2-cv-sepsis-a1",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "An adult with septic shock receives initial fluid and prescribed vasopressor support. Lactate decreases on the repeat sample and the pressure target is reached. Over the next hour urine output falls and the patient becomes more confused. Their extremities become mottled. Oxygen requirement rises after a positive fluid balance. The team is reviewing whether resuscitation can be reduced.",
-    "prompt": "Which evaluation best resolves falling lactate and target pressure alongside worsening organ perfusion and oxygen needs?",
+    "prompt": "How should the nurse interpret falling lactate and a target blood pressure when urine output, alertness and breathing are worsening?",
     "options": [
       {
         "id": "A",
@@ -4957,8 +4969,8 @@
       },
       {
         "id": "C",
-        "text": "Reassess organ perfusion, fluid tolerance and the source while reviewing the ongoing support requirement.",
-        "explanation": "Improved pressure and lactate are useful but do not establish adequate whole-patient perfusion. New organ and respiratory findings require evaluation of unresolved shock, treatment effects and source control before de-escalation."
+        "text": "Reassess organ perfusion, fluid tolerance and the infection source while reviewing the vasopressor and oxygen needs.",
+        "explanation": "The blood-pressure target is being reached with a vasopressor, while new confusion, mottling and low urine output raise concern for inadequate organ perfusion. Rising oxygen needs after a positive fluid balance also require assessment for fluid intolerance. Review these changes together before reducing treatment or giving more fluid; the lower lactate alone does not establish recovery."
       },
       {
         "id": "D",
@@ -4986,7 +4998,7 @@
       "keyCues": [
         "Septic shock under active treatment",
         "Falling lactate",
-        "Pressure target reached on support",
+        "Blood-pressure target reached while receiving a vasopressor",
         "Falling urine output",
         "Increasing confusion and mottling",
         "Rising oxygen requirement",
@@ -5022,7 +5034,7 @@
   },
   {
     "id": "v2-cv-sepsis-a2",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "A patient with postoperative sepsis remains dependent on increasing vasopressor support. The first antimicrobial was administered promptly and the temperature has decreased. New imaging shows an infected abdominal collection that a specialist considers drainable. Lactate has not fallen and urine output is low. A prior operative note described adequate source control. The team is deciding which problem to address next.",
     "prompt": "What should the new drainable collection change about the plan despite an earlier note of adequate source control?",
     "options": [
@@ -5044,7 +5056,7 @@
       {
         "id": "D",
         "text": "Use the temperature improvement to allow another antimicrobial interval before deciding whether the collection matters.",
-        "explanation": "Temperature relief does not establish source control or adequate perfusion when support and organ findings remain concerning."
+        "explanation": "A lower temperature does not establish control of the infection when the vasopressor dose is rising and urine output remains low. The new collection needs urgent reassessment even though one symptom has improved."
       }
     ],
     "correct": [
@@ -5065,8 +5077,8 @@
     "review": {
       "schemaVersion": "2.0",
       "keyCues": [
-        "Escalating support requirement after surgery",
-        "Prompt antimicrobial exposure",
+        "Increasing vasopressor requirement after surgery",
+        "Prompt antimicrobial administration",
         "Falling temperature",
         "New drainable infected collection",
         "Persistent lactate elevation",
@@ -7826,9 +7838,9 @@
   },
   {
     "id": "v2-ac-pulm-template-challenge-improved-saturation-at-greater-oxygen-support",
-    "revision": "2.0:2026-12-06.1",
-    "context": "A patient with pneumonia had a saturation of 91% on low-flow oxygen. Two hours later saturation is 95%, but the oxygen device now delivers substantially more support. Respiratory rate has risen and the patient cannot finish a sentence. A handover describes oxygenation as improved.",
-    "prompt": "Which correction should the nurse make to the handover?",
+    "revision": "2.0:2026-12-30.1",
+    "context": "A client with pneumonia had an oxygen saturation of 91% on low-flow oxygen. Two hours later saturation is 95%, but oxygen delivery has been increased substantially. Respiratory rate has risen and the client cannot finish a sentence. A handoff describes the breathing as improved.",
+    "prompt": "Which correction should the nurse make to the handoff?",
     "options": [
       {
         "id": "A",
@@ -7843,7 +7855,7 @@
       {
         "id": "C",
         "text": "Oxygen needs and respiratory effort have worsened despite the higher saturation",
-        "explanation": "The amount of support and functional deterioration change the meaning of the saturation increase."
+        "explanation": "The higher saturation was achieved by giving more oxygen while respiratory rate and speech worsened. That combination indicates worsening respiratory function, rather than recovery, and warrants prompt clinical reassessment."
       },
       {
         "id": "D",
@@ -7868,16 +7880,16 @@
     "review": {
       "schemaVersion": "2.0",
       "keyCues": [
-        "Higher displayed saturation",
-        "Substantially increased oxygen support",
+        "Higher oxygen-saturation reading",
+        "Substantially increased oxygen delivery",
         "Rising respiratory rate",
-        "Reduced speech capacity"
+        "Cannot finish a sentence"
       ],
       "reasoning": [
         "Account for treatment intensity when interpreting observations",
         "Prioritize increased respiratory support needs"
       ],
-      "debrief": "A response is assessed in context: a better number can conceal worsening disease when support has increased.",
+      "debrief": "Report the saturation together with the oxygen device, setting and change in breathing. A better reading on substantially more oxygen can conceal deterioration.",
       "references": [
         {
           "url": "https://www.nice.org.uk/guidance/cg50/chapter/recommendations",
@@ -8189,8 +8201,8 @@
   },
   {
     "id": "v2-ac-pulm-template-advanced-new-pleuritic-pain-during-pneumonia-treatment",
-    "revision": "2.0:2026-12-06.1",
-    "context": "A patient being treated for pneumonia had gradually improving fever and cough. Today the patient develops abrupt pleuritic pain and a new oxygen requirement. Heart rate rises to 126 and the patient nearly faints while transferring. The chest radiograph has not substantially changed. The patient has been bedbound and one calf is newly swollen.",
+    "revision": "2.0:2026-12-30.1",
+    "context": "A client being treated for pneumonia had gradually improving fever and cough. Today the client develops abrupt chest pain that worsens with breathing and a new oxygen requirement. Heart rate rises to 126 beats/min and the client nearly faints while transferring. The chest radiograph has not substantially changed. The client has limited mobility and has remained in bed; one calf is newly swollen.",
     "prompt": "Which plan best addresses the new pattern?",
     "options": [
       {
@@ -11202,13 +11214,13 @@
   },
   {
     "id": "v2-cr-fever-a3",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "A patient with a febrile headache receives a prescribed opioid for pain. Thirty minutes later they are difficult to wake, with shallow breathing at eight per minute. Saturation is 97% on supplemental oxygen. A new left-sided weakness is also observed and was absent earlier. Bedside glucose is within range. The nurse is deciding whether the decline is explained by the medicine.",
     "prompt": "What should the nurse initiate for reduced responsiveness, shallow breathing and new unilateral weakness?",
     "options": [
       {
         "id": "A",
-        "text": "Support ventilation and escalate the focal neurological change while initiating the local opioid-rescue pathway as indicated.",
+        "text": "Support ventilation and urgently report the new unilateral weakness while following the local protocol for suspected opioid-induced respiratory depression.",
         "explanation": "Opioid-related hypoventilation is plausible and needs immediate support, but it does not sufficiently explain a new unilateral deficit. Supplemental oxygen can preserve saturation despite inadequate ventilation."
       },
       {
@@ -11283,8 +11295,8 @@
   },
   {
     "id": "v2-cr-fever-a4",
-    "revision": "2.0:2026-12-06.1",
-    "context": "A patient with suspected meningococcal illness is awaiting a lumbar puncture. A purpuric rash is spreading rapidly and systolic pressure has fallen from 112 to 84 mmHg. The patient is increasingly confused with cool limbs. Platelet and coagulation results are pending. Blood samples have already been obtained. The procedure team asks whether preparation can continue.",
+    "revision": "2.0:2026-12-30.1",
+    "context": "A client with suspected meningococcal illness is awaiting a lumbar puncture. A purpuric rash is spreading rapidly and systolic blood pressure has fallen from 112 to 84 mmHg. The client is increasingly confused with cool limbs. Platelet and coagulation results are pending. Blood samples have already been obtained. The clinician preparing to perform the lumbar puncture asks whether preparation can continue.",
     "prompt": "What should the nurse do when purpura spreads and perfusion worsens during lumbar-puncture preparation?",
     "options": [
       {
@@ -11435,8 +11447,8 @@
   },
   {
     "id": "v2-cr-pancreas-f1",
-    "revision": "2.0:2026-12-06.1",
-    "context": "A patient with acute pancreatitis has vomited repeatedly. Their mouth is dry and they feel thirsty. Prescribed fluid assessment is beginning. The nurse is identifying the most direct history of external loss.",
+    "revision": "2.0:2026-12-30.1",
+    "context": "A client with acute pancreatitis has vomited repeatedly. Their mouth is dry and they feel thirsty. The nurse begins a fluid-balance assessment. They ask about the amount lost through vomiting.",
     "prompt": "Which history best estimates the current fluid loss through vomiting?",
     "options": [
       {
@@ -11639,7 +11651,7 @@
   },
   {
     "id": "v2-cr-pancreas-f4",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "A patient with pancreatitis was breathing comfortably on room air. They now report breathlessness and require supplemental oxygen to maintain the prescribed target. The nurse is reviewing the change. A clinical review can be requested immediately.",
     "prompt": "Which change should lead the escalation?",
     "options": [
@@ -11686,9 +11698,9 @@
         "New supplemental oxygen requirement"
       ],
       "reasoning": [
-        "Recognize a new requirement for physiologic support."
+        "Recognize new breathlessness and a new need for supplemental oxygen."
       ],
-      "debrief": "Improvement in a supported measurement is different from recovery of the underlying function. Report new support requirements as changes from baseline.",
+      "debrief": "Reaching the oxygen-saturation target after oxygen is added does not explain the new breathlessness. Report that the client now needs supplemental oxygen, how much is being delivered and how breathing has changed from baseline.",
       "references": [
         {
           "url": "https://www.nice.org.uk/guidance/ng104/chapter/recommendations",
@@ -12208,7 +12220,7 @@
   },
   {
     "id": "v2-cr-pancreas-a2",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "A patient with pancreatitis reports less pain after analgesia. Over two hours the abdomen becomes more distended and firm. Respiratory effort increases, urine output falls and pressure begins to decline. Fluid balance is markedly positive. The last examination described a soft abdomen. The nurse is preparing an urgent handover.",
     "prompt": "How should the nurse respond to new abdominal distension with worsening breathing and urine output?",
     "options": [
@@ -12219,7 +12231,7 @@
       },
       {
         "id": "B",
-        "text": "Urgent assessment of the evolving abdominal findings and associated organ dysfunction, including pressure-related complications.",
+        "text": "Request urgent assessment of the new abdominal findings and organ dysfunction, including possible complications from increased pressure inside the abdomen.",
         "explanation": "The combination of a newly tense abdomen and respiratory, renal and circulatory changes raises concern for a significant complication. Pain relief does not exclude it; the team should assess current abdominal and systemic physiology."
       },
       {
@@ -12440,7 +12452,7 @@
   },
   {
     "id": "v2-cr-pancreas-a5",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "A patient recovering from pancreatitis wants discharge because pain and lipase have decreased. They still need oxygen above baseline and become dizzy when walking to the bathroom. Oral intake remains poor and creatinine has not returned toward baseline. At rest the blood pressure is acceptable. The last fluid plan was written before the mobilization attempt. The nurse is preparing the readiness review.",
     "prompt": "Which review best evaluates readiness for a lower level of care?",
     "options": [
@@ -12456,7 +12468,7 @@
       },
       {
         "id": "C",
-        "text": "Assess respiratory and renal trajectory, functional perfusion and oral intake against baseline before revising the care level.",
+        "text": "Compare breathing and oxygen needs, kidney-function trends, dizziness during activity and oral intake with baseline before changing the level of care.",
         "explanation": "Recovery requires adequate and sustainable function, not just lower pain and enzymes. Current support needs, mobility symptoms, intake and renal trends should determine the review and updated plan."
       },
       {
@@ -12927,7 +12939,7 @@
   },
   {
     "id": "v2-cr-skin-c2",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "A patient with cellulitis starts an intravenous antibiotic. Within minutes, new wheeze and a hoarse voice develop. A raised itchy rash appears away from the infected leg. The patient previously had no breathing symptoms. Emergency treatment resources are at the bedside.",
     "prompt": "How should the nurse respond to new wheeze, hoarseness and a generalized rash during the antibiotic infusion?",
     "options": [
@@ -12943,7 +12955,7 @@
       },
       {
         "id": "C",
-        "text": "The emergency anaphylaxis pathway while stopping the suspected exposure",
+        "text": "Activate the emergency response for suspected anaphylaxis and stop the antibiotic infusion.",
         "explanation": "The timing and new airway/breathing involvement with generalized skin symptoms support suspected anaphylaxis requiring immediate emergency care."
       },
       {
@@ -13292,7 +13304,7 @@
   },
   {
     "id": "v2-cr-skin-a2",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "A patient with a painful swollen thigh has relatively modest inflammatory laboratory results. Imaging reports edema without visible gas. Over two hours the pain becomes deep and severe, tenderness extends farther and the patient becomes tachypneic. They are taking an immunosuppressive medicine. Pressure has not fallen. The first note favored uncomplicated cellulitis.",
     "prompt": "How should progressive pain and tachypnea affect the review plan despite the reassuring imaging and laboratory results?",
     "options": [
@@ -13308,8 +13320,8 @@
       },
       {
         "id": "C",
-        "text": "The no-gas report supports completing the uncomplicated cellulitis pathway before requesting further review.",
-        "explanation": "No gas is not a definitive exclusion of a deeper aggressive process and does not resolve the current progression."
+        "text": "The absence of gas on imaging supports completing the uncomplicated cellulitis pathway before requesting further review.",
+        "explanation": "The absence of gas on imaging does not rule out a deeper, rapidly progressing infection. It does not explain the increasing pain, spreading tenderness and tachypnea."
       },
       {
         "id": "D",
@@ -13520,7 +13532,7 @@
   },
   {
     "id": "v2-cr-skin-a5",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "A patient has a lower-leg injury in a cast and a small nearby abrasion. Pain increases markedly and is worse when the toes are passively moved. The calf feels tense and the patient reports new tingling. The foot remains warm with a palpable pulse. Temperature is normal and the abrasion has only mild surrounding redness. The nurse is deciding which urgent concern should guide review.",
     "prompt": "Which assessment pathway should take priority?",
     "options": [
@@ -13536,7 +13548,7 @@
       },
       {
         "id": "C",
-        "text": "Urgent review for a pressure-related limb complication, including assessment of the cast and neurovascular function.",
+        "text": "Arrange urgent assessment for possible acute compartment syndrome, including review of the cast and neurovascular findings.",
         "explanation": "Escalating pain with passive movement, tense swelling and sensory change after injury raise concern for compartment syndrome. A pulse can remain present; mild skin redness should not anchor the assessment on cellulitis."
       },
       {
@@ -13873,14 +13885,14 @@
   },
   {
     "id": "v2-cr-leg-f5",
-    "revision": "2.0:2026-12-06.1",
-    "context": "A patient develops sudden pleuritic chest pain and breathlessness. Pulse oximetry reads 97% on room air. The patient asks whether the number excludes a lung clot. The nurse is explaining the ongoing assessment.",
-    "prompt": "Which explanation best interprets the saturation?",
+    "revision": "2.0:2026-12-30.1",
+    "context": "A client develops sudden chest pain that worsens with breathing and new breathlessness. The pulse oximeter reads 97% while the client is breathing room air, without supplemental oxygen. The client asks whether that reading rules out a blood clot in the lung. The nurse is explaining the ongoing assessment.",
+    "prompt": "What should the nurse explain about this oxygen-saturation reading?",
     "options": [
       {
         "id": "A",
         "text": "A normal saturation does not by itself exclude pulmonary embolism.",
-        "explanation": "Oxygen saturation is one observation and is not a standalone exclusion test for PE."
+        "explanation": "A pulse oximeter estimates how much hemoglobin in the blood is carrying oxygen. A normal reading can occur with pulmonary embolism, so it does not rule out a clot. The sudden symptoms still need assessment using the clinical findings, risk factors and appropriate diagnostic pathway."
       },
       {
         "id": "B",
@@ -13916,13 +13928,13 @@
     "review": {
       "schemaVersion": "2.0",
       "keyCues": [
-        "Sudden pleuritic pain with breathlessness",
-        "Room-air saturation 97%"
+        "Sudden pain with breathing and new breathlessness",
+        "Oxygen saturation 97% without supplemental oxygen"
       ],
       "reasoning": [
         "Interpret the limited exclusion value of a normal physiologic measurement."
       ],
-      "debrief": "A measurement can describe present oxygenation without answering the diagnostic question.",
+      "debrief": "Oxygen saturation describes one part of the current assessment. It does not show whether blood flow through the lungs is blocked, so a normal value cannot rule out pulmonary embolism.",
       "references": [
         {
           "url": "https://www.nice.org.uk/guidance/ng158/chapter/Recommendations",
@@ -14448,13 +14460,13 @@
   },
   {
     "id": "v2-cr-leg-a3",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "A patient with confirmed PE has a systolic pressure above 100 mmHg. Over an hour they become more tachycardic and require more oxygen. They are now cool and intermittently confused, with less urine output. The first assessment had categorized them as stable. The patient is taking a beta blocker at home. The nurse is deciding whether the care level remains appropriate.",
     "prompt": "How should the nurse respond to worsening perfusion and rising oxygen needs while systolic pressure remains above 100 mmHg?",
     "options": [
       {
         "id": "A",
-        "text": "Escalate possible worsening cardiopulmonary compromise using perfusion and support trends, rather than waiting for hypotension.",
+        "text": "Escalate the worsening perfusion and rising oxygen requirement without waiting for hypotension.",
         "explanation": "New organ hypoperfusion and escalating oxygen needs indicate a changed trajectory despite maintained pressure. The previous risk assessment must be revisited by the team."
       },
       {
@@ -14469,8 +14481,8 @@
       },
       {
         "id": "D",
-        "text": "Increase oxygen support and use the next saturation value as the principal measure of recovery.",
-        "explanation": "Supported oxygenation alone does not evaluate perfusion, right-heart strain or overall clinical trajectory."
+        "text": "Increase supplemental oxygen and use the next saturation value as the principal measure of recovery.",
+        "explanation": "A better saturation after more oxygen does not establish improved circulation. Increasing tachycardia, confusion, cool skin and low urine output still need urgent reassessment for worsening cardiopulmonary compromise."
       }
     ],
     "correct": [
@@ -15605,7 +15617,7 @@
   },
   {
     "id": "v2-cr-abdomen-a4",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "An older patient receives prescribed opioid analgesia for acute abdominal pain. Pain decreases, but they become difficult to arouse and breathe shallowly at seven per minute. Saturation reads 98% on supplemental oxygen. A partner says they were fully awake before treatment. The abdominal examination still needs review. The nurse is deciding what to prioritize.",
     "prompt": "Which sequence best addresses the immediate risk while preserving the abdominal assessment?",
     "options": [
@@ -15626,7 +15638,7 @@
       },
       {
         "id": "D",
-        "text": "Support airway and ventilation, summon help and follow the local opioid-rescue pathway, then continue reassessment of the abdomen.",
+        "text": "Support airway and ventilation, call for help and follow the opioid-induced respiratory depression protocol; reassess the abdomen after stabilizing breathing.",
         "explanation": "Ventilatory impairment requires immediate support despite the normal saturation on oxygen. The medicine may contribute, but stabilizing breathing does not end the unresolved abdominal assessment."
       }
     ],
@@ -16686,14 +16698,14 @@
   },
   {
     "id": "v2-cr-nutrition-a4",
-    "revision": "2.0:2026-12-06.1",
-    "context": "A competent adult with a prolonged illness has inadequate oral intake. The team proposes temporary tube feeding, but the patient wants to discuss burdens and alternatives first. Their family asks the nurse to proceed today because they fear further weakness. The patient accurately explains the likely benefits and risks and is not in an immediate emergency. There are several clinically reasonable support options. The nurse is planning the next conversation.",
+    "revision": "2.0:2026-12-30.1",
+    "context": "An adult with capacity to make decisions about nutrition support has inadequate oral intake during a prolonged illness. The team proposes temporary tube feeding, but the client wants to discuss burdens and alternatives first. Their family asks the nurse to proceed today because they fear further weakness. The client accurately explains the likely benefits and risks and is not in an immediate emergency. There are several clinically reasonable options for nutrition support. The nurse is planning the next conversation.",
     "prompt": "Which plan best supports an informed and clinically useful decision?",
     "options": [
       {
         "id": "A",
         "text": "Use the family’s urgency to authorize tube placement, then obtain the patient’s preference before feeding begins.",
-        "explanation": "Consent is needed for the intervention; family concern does not authorize proceeding for a competent adult who requests discussion."
+        "explanation": "Family concern does not authorize proceeding with an intervention when the adult has capacity to make this decision and requests further discussion. Informed consent must be obtained before the intervention."
       },
       {
         "id": "B",
@@ -17458,8 +17470,8 @@
   },
   {
     "id": "v2-med-a1",
-    "revision": "2.0:2026-12-06.1",
-    "context": "A postoperative adult receives an opioid after another sedating medicine. The patient is on supplemental oxygen and saturation remains within the prescribed range. Over thirty minutes the patient becomes harder to arouse, with shallow slow breaths and pauses. The oxygen waveform remains reliable. The last pain score was improved. The nurse is deciding whether the saturation supports the current plan.",
+    "revision": "2.0:2026-12-30.1",
+    "context": "A postoperative adult receives an opioid after another sedating medicine. The client is on supplemental oxygen and saturation remains within the prescribed range. Over thirty minutes the client becomes harder to arouse, with shallow, slow breaths and pauses. The pulse oximeter shows a clear, consistent waveform. The last pain score was improved. The nurse is deciding whether the saturation supports the current plan.",
     "prompt": "Which action is most appropriate as arousal and breathing worsen despite target-range oxygen saturation?",
     "options": [
       {
@@ -17480,7 +17492,7 @@
       {
         "id": "D",
         "text": "Verify saturation at a second site and use agreement to decide whether respiratory support is needed.",
-        "explanation": "The waveform is reliable and independent breathing and consciousness findings already indicate risk. Saturation verification cannot exclude hypoventilation and should not postpone support."
+        "explanation": "The pulse-oximeter signal is reliable, and the worsening breathing and responsiveness already indicate risk. Checking saturation at another site cannot exclude hypoventilation and should not postpone airway and breathing support."
       }
     ],
     "correct": [
@@ -17748,7 +17760,7 @@
   },
   {
     "id": "v2-med-a5",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "An older adult is discharged after an admission involving several medication changes. The patient can name each medicine from a printed list but uses a different home organizer. Two discontinued medicines remain in that organizer. A relative offers to manage it but is available only twice a week. During teach-back the patient describes taking an additional dose when symptoms recur. The pharmacy has not yet received the final stop instructions.",
     "prompt": "Which finding best demonstrates that the medication plan can be used safely after discharge?",
     "options": [
@@ -17801,7 +17813,7 @@
         "Distinguish recall of information from the ability to implement the actual regimen.",
         "Evaluate the person, tools and receiving-service communication as one transition process."
       ],
-      "debrief": "Evaluate medication education through safe implementation. A coherent written list is useful only when the patient’s actions, available medicines and receiving team use the same plan.",
+      "debrief": "Evaluate medication education by how the plan will work at home. The client or support person must be able to follow the schedule, the home organizer must reflect the current medicines, and the community pharmacy must have the same start-and-stop instructions.",
       "conflict": "The patient performs well on medicine-name recall but describes unsafe implementation using outdated supplies and incompletely informed services.",
       "anticipation": "Prevent early duplicate or extra doses by correcting supplies, practical support and cross-setting communication before the first home administration.",
       "uncertainty": "The amount of support required should be determined with the patient; age or one teach-back error does not establish incapacity.",
@@ -18836,8 +18848,8 @@
   },
   {
     "id": "v2-assess-f-heel",
-    "revision": "2.0:2026-12-06.1",
-    "context": "A bedbound adult with dark skin reports a newly sore heel. The heel feels warmer and firmer than the opposite side. The skin is intact and there is no obvious bright redness. The nurse is performing the scheduled skin assessment.",
+    "revision": "2.0:2026-12-30.1",
+    "context": "An adult with dark skin has limited mobility and has remained in bed. They report a newly sore heel. The heel feels warmer and firmer than the opposite side. The skin is intact and there is no obvious bright redness. The nurse is performing the scheduled skin assessment.",
     "prompt": "Which finding most supports concern for early pressure-related tissue damage?",
     "options": [
       {
@@ -19325,7 +19337,7 @@
   },
   {
     "id": "v2-assess-c-skin",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "An incontinent patient has diffuse superficial irritation across skin exposed to urine. A separate painful area over the sacrum remains discolored after pressure is relieved. The patient has spent most of the day in bed. Barrier care was documented this morning. The nurse is deciding how to reassess the two areas.",
     "prompt": "How should the nurse reassess the two skin areas before revising the prevention plan?",
     "options": [
@@ -19369,7 +19381,7 @@
         "Diffuse irritation follows moisture exposure.",
         "A distinct painful area lies over the sacrum.",
         "The sacral change persists after pressure relief.",
-        "The patient is mostly bedbound despite barrier care."
+        "The client has spent most of the day in bed despite receiving barrier skin care."
       ],
       "reasoning": [
         "Use location, tissue findings and exposure to distinguish potentially coexisting mechanisms.",
@@ -19386,7 +19398,7 @@
   },
   {
     "id": "v2-assess-c-transfusion",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "A patient receiving red cells develops new breathlessness after 45 minutes. Oxygen saturation falls from 96% to 89% on the same oxygen setting. The patient has chronic heart failure and says this feels like a previous fluid episode. There is no rash or recorded fever. The transfusion is still running when the nurse arrives.",
     "prompt": "Which response best prioritizes the new respiratory change?",
     "options": [
@@ -19407,8 +19419,8 @@
       },
       {
         "id": "D",
-        "text": "Stop the transfusion, support and assess breathing, and activate the urgent reaction-review pathway.",
-        "explanation": "A serious transfusion-associated complication is possible. Interrupt exposure and assess severity before assuming fluid overload or excluding a reaction because rash and fever are absent."
+        "text": "Stop the transfusion, assess and support breathing, and call for urgent clinical review under the suspected transfusion reaction protocol.",
+        "explanation": "New breathlessness and falling oxygen saturation during transfusion may signal a serious reaction. Stop the transfusion and assess and support airway, breathing and circulation within scope of practice. Obtain urgent clinical assistance, activating the rapid response team according to the client's condition and local criteria, and follow the suspected transfusion reaction protocol. Heart failure may suggest fluid overload, but absent rash or fever does not exclude other serious reactions."
       }
     ],
     "correct": [
@@ -19447,8 +19459,8 @@
   },
   {
     "id": "v2-assess-a-fast",
-    "revision": "2.0:2026-12-06.1",
-    "context": "A patient is reassessed after a road collision. Initial focused ultrasound showed no free intraperitoneal fluid. Over 30 minutes heart rate rises and blood pressure falls despite initial resuscitation. The patient develops pelvic and lower-back pain, while external bleeding is controlled. An early hemoglobin result is near baseline. The trauma team is returning to the bedside.",
+    "revision": "2.0:2026-12-30.1",
+    "context": "A client is reassessed after a road collision. The initial focused assessment with sonography for trauma (FAST) showed no free intraperitoneal fluid. Over 30 minutes heart rate rises and blood pressure falls despite initial resuscitation. The client develops pelvic and lower-back pain, while external bleeding is controlled. An early hemoglobin result is near baseline. The trauma team is returning to the bedside.",
     "prompt": "How should the nurse respond to worsening circulation despite a negative FAST and near-baseline early hemoglobin?",
     "options": [
       {
@@ -19972,8 +19984,8 @@
   },
   {
     "id": "v2-genetics-f-consent",
-    "revision": "2.0:2026-12-06.1",
-    "context": "A competent adult attends a genetic-testing appointment. The patient says a relative booked the test and expects it to be completed today. The patient says they do not understand what the result could mean. A sample kit is ready on the desk.",
+    "revision": "2.0:2026-12-30.1",
+    "context": "An adult with capacity to decide about genetic testing attends an appointment. The client says a relative booked the test and expects it to be completed today. The client says they do not understand what the result could mean. A sample kit is ready on the desk.",
     "prompt": "What is the nurse’s best next step before collecting the sample?",
     "options": [
       {
@@ -19994,7 +20006,7 @@
       {
         "id": "D",
         "text": "Ask the relative to explain the expected benefit and confirm the patient’s testing plan.",
-        "explanation": "Family input may be helpful with permission, but the competent adult’s understanding and preferences must direct consent. A relative cannot supply these on the patient’s behalf."
+        "explanation": "Family input may be helpful with permission, but consent must reflect the adult's own understanding and voluntary choice. A relative cannot provide that consent on behalf of an adult who has capacity to make the testing decision."
       }
     ],
     "correct": [
@@ -20154,7 +20166,7 @@
   },
   {
     "id": "v2-genetics-c-privacy",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "An adult arrives for predictive testing with a parent. The parent answers most questions and says testing must happen before a family event next week. The patient quietly tells the nurse that they want time to consider the result’s implications. The sample has not been collected. The patient has decision-making capacity.",
     "prompt": "How should the nurse proceed when the patient wants more time but the parent expects testing today?",
     "options": [
@@ -20176,7 +20188,7 @@
       {
         "id": "D",
         "text": "Complete counseling with both people and ask the parent to confirm that the patient is ready for testing.",
-        "explanation": "A family discussion can be useful, but parent confirmation does not establish the competent adult’s voluntary consent and may reinforce the pressure already described."
+        "explanation": "A family discussion can be useful, but the parent's confirmation does not establish the adult's voluntary consent and may reinforce the pressure already described. The adult has capacity to make this testing decision."
       }
     ],
     "correct": [
@@ -20413,8 +20425,8 @@
   },
   {
     "id": "v2-genetics-a-negative",
-    "revision": "2.0:2026-12-06.1",
-    "context": "A 42-year-old has a negative hereditary cancer panel without an established familial variant. Their sibling developed colorectal cancer at 38. Over six weeks the patient has developed intermittent rectal bleeding, changed bowel habits and unintentional weight loss. Hemoglobin has fallen from 13.1 to 10.2 g/dL, although blood pressure is stable and there is no brisk current bleeding. A stool FIT obtained last month was below the local referral threshold. A genetics appointment is six weeks away, and the patient asks to postpone further assessment until that visit.",
+    "revision": "2.0:2026-12-30.1",
+    "context": "A 42-year-old has a negative hereditary cancer panel without an established familial variant. Their sibling developed colorectal cancer at 38. Over six weeks the client has developed intermittent rectal bleeding, changed bowel habits and unintentional weight loss. Hemoglobin has fallen from 13.1 to 10.2 g/dL, although blood pressure is stable and there is no brisk current bleeding. A fecal immunochemical test (FIT) obtained last month was below the local referral threshold. A genetics appointment is six weeks away, and the client asks to postpone further assessment until that visit.",
     "prompt": "How should the new symptoms change the timing and purpose of follow-up while inherited risk remains unresolved?",
     "options": [
       {
@@ -21109,8 +21121,8 @@
   },
   {
     "id": "v2-ncjmm-neuro-advanced-perfusion-after-osmotherapy",
-    "revision": "2.0:2026-12-06.1",
-    "context": "A ventilated patient with severe traumatic brain injury has an ordered intracranial pressure and perfusion management plan. Before prescribed osmotherapy, mean arterial pressure was 86 mm Hg and intracranial pressure was 24 mm Hg. Afterwards intracranial pressure falls to 21, but mean arterial pressure falls to 65 and urine output rises sharply. Oxygenation and ventilator settings are unchanged, and no new sedative was given. Another osmotherapy dose is listed as available if intracranial pressure rises again.",
+    "revision": "2.0:2026-12-30.1",
+    "context": "A ventilated client with severe traumatic brain injury has an ordered intracranial pressure and perfusion management plan. Before prescribed osmotherapy, mean arterial pressure was 86 mmHg and intracranial pressure was 24 mmHg. Afterwards intracranial pressure falls to 21 mmHg, but mean arterial pressure falls to 65 mmHg and urine output rises sharply. Oxygenation and ventilator settings are unchanged, and no new sedative was given. Another osmotherapy dose is listed as available if intracranial pressure rises again.",
     "prompt": "Which reassessment and contingency should the nurse prioritize?",
     "options": [
       {
@@ -21120,7 +21132,7 @@
       },
       {
         "id": "B",
-        "text": "Review the worsening cerebral perfusion gradient before giving further osmotherapy",
+        "text": "Reassess the fall in estimated cerebral perfusion pressure before giving further osmotherapy.",
         "explanation": "Cerebral perfusion pressure is approximated by MAP minus ICP. The small ICP reduction is outweighed by the systemic pressure fall, so estimated perfusion pressure has worsened rather than improved. Report the paired pressures and diuresis, verify measurements and obtain immediate clinician-directed hemodynamic and osmotherapy review; treating the ICP number alone may compound hypoperfusion."
       },
       {
@@ -21645,13 +21657,13 @@
   },
   {
     "id": "v2-ncjmm-sepsis-challenge-source-control",
-    "revision": "2.0:2026-12-06.1",
-    "context": "Jordan has received antimicrobials for an intra-abdominal infection. CT now identifies a drainable abscess and the medical team requests a procedural consultation. Over the next hour abdominal tenderness persists, urine output falls and the heart rate increases. Blood pressure remains 108/66 and the next antimicrobial dose is due later in the shift.",
+    "revision": "2.0:2026-12-30.1",
+    "context": "Jordan has received antimicrobials for an intra-abdominal infection. CT now identifies a drainable abscess and the medical team requests a consultation to assess drainage of the abscess. Over the next hour abdominal tenderness persists, urine output falls and heart rate increases. Blood pressure remains 108/66 mmHg and the next antimicrobial dose is due later in the shift.",
     "prompt": "Which plan best addresses the emerging trajectory?",
     "options": [
       {
         "id": "A",
-        "text": "Escalate the organ trend and expedite the pending source-control consultation",
+        "text": "Report the falling urine output and rising heart rate and expedite the consultation to assess drainage.",
         "explanation": "An anatomical focus may continue driving infection despite antimicrobial exposure. The output and heart-rate trend make passive waiting unsafe. Communicate the imaging, pending consultation and changing physiology so the team can expedite source control and ongoing resuscitation; the nurse does not independently select the procedure."
       },
       {
@@ -21661,7 +21673,7 @@
       },
       {
         "id": "C",
-        "text": "Expedite analgesia and fluid-balance review; retain the procedural schedule",
+        "text": "Expedite analgesia and fluid-balance review while keeping the planned consultation timing.",
         "explanation": "Analgesia and fluid-balance assessment are appropriate concurrent tasks, but they do not resolve the known drainable focus. Increasing heart rate and falling output make expedited source-control review a higher priority than retaining the original consultation schedule."
       },
       {
@@ -21787,8 +21799,8 @@
   },
   {
     "id": "v2-ncjmm-sepsis-challenge-screening-limit",
-    "revision": "2.0:2026-12-06.1",
-    "context": "Alex is admitted with a probable kidney infection and normally manages independently. Alex is now confused, with a respiratory rate of 20 and systolic pressure of 108. The documented qSOFA score is one. During the same hour, urine output falls to 10 mL and lactate is 3.6 mmol/L.",
+    "revision": "2.0:2026-12-30.1",
+    "context": "Alex is admitted with a probable kidney infection and normally manages independently. Alex is now confused, with a respiratory rate of 20 breaths/min and systolic blood pressure of 108 mmHg. The documented quick Sequential Organ Failure Assessment (qSOFA) score is one. During the same hour, urine output falls to 10 mL and lactate is 3.6 mmol/L.",
     "prompt": "How should the nurse use the screening result?",
     "options": [
       {
@@ -22021,29 +22033,29 @@
   },
   {
     "id": "v2-ncjmm-sepsis-advanced-source-after-pressure",
-    "revision": "2.0:2026-12-06.1",
-    "context": "Pat has septic shock associated with an obstructed infected urinary system and is awaiting a source-control procedure. MAP is now 67, compared with 55 earlier, but the norepinephrine dose has doubled over the last hour to maintain it. Lactate decreases modestly from 4.9 to 4.2 mmol/L and the temperature is lower. Flank pain persists, urine output remains low and mentation is less attentive. The procedural team has not yet received the new support requirement.",
-    "prompt": "Which handover and action best reflect the current response?",
+    "revision": "2.0:2026-12-30.1",
+    "context": "Pat has septic shock from infection behind a urinary obstruction and is awaiting urgent drainage of the affected kidney. Mean arterial pressure (MAP) is now 67 mmHg, compared with 55 mmHg earlier, but the norepinephrine infusion dose has doubled over the last hour to maintain it. Lactate falls from 4.9 to 4.2 mmol/L and the temperature is lower. Flank pain persists, urine output remains low and Pat is less attentive. The urology and critical-care teams have not yet been told about the increased norepinephrine dose or the change in attention.",
+    "prompt": "Which update and request should the nurse prioritize when contacting the urology and critical-care teams?",
     "options": [
       {
         "id": "A",
-        "text": "Escalate analgesia and antipyretic planning to reduce physiologic stress during ongoing observation",
-        "explanation": "Comfort measures matter but do not address obstruction, increasing vasopressor needs or organ changes. Source-control reassessment and hemodynamic management should proceed while symptoms are treated."
+        "text": "Report persistent flank pain and the lower temperature; request a revised comfort plan while continuing the scheduled preparation for drainage.",
+        "explanation": "Pain relief matters, but it does not address the increasing norepinephrine requirement or reduced attention. Ongoing infection behind an obstruction needs urgent team reassessment and drainage planning while comfort measures continue."
       },
       {
         "id": "B",
-        "text": "Escalate the support and organ trends to the source-control and critical-care teams",
-        "explanation": "A pressure achieved with substantially more vasopressor is not equivalent to spontaneous hemodynamic recovery. The unresolved anatomical source and worsening attention/output mean the team needs the new trajectory now. Continue authorized resuscitation and communicate promptly with the critical-care and source-control teams rather than interpreting a lower temperature or modest lactate decline as sufficient recovery."
+        "text": "Report the doubled norepinephrine dose, low urine output and reduced attention; request immediate reassessment and coordinated urgent drainage of the infected kidney.",
+        "explanation": "A MAP of 67 mmHg achieved with twice the norepinephrine dose does not establish recovery when urine output remains low and attention worsens. Norepinephrine raises vascular tone and can improve the measured pressure while the underlying infection and organ dysfunction persist. Here, source control means urgently draining urine trapped behind the obstruction, in addition to antimicrobial treatment. Communicate the infusion-dose trend, MAP, urine output and mental status to both teams now, continue prescribed resuscitation and monitoring, and prepare for their coordinated drainage plan within nursing scope."
       },
       {
         "id": "C",
-        "text": "Retain procedural timing while requesting review of the pressure target and vasopressor titration",
-        "explanation": "Pressure-target and titration review is appropriate, but retaining procedural timing without communicating the increased support and organ changes misses the larger deterioration. The unresolved source needs coordinated reassessment now, not after a separate pressure-target discussion."
+        "text": "Report that MAP reached 67 mmHg; request review of the blood pressure target and infusion orders before reconsidering the scheduled timing of drainage.",
+        "explanation": "Checking the prescribed pressure target and infusion orders is appropriate, but the current MAP conceals the increase in medication needed to maintain it. Low urine output and reduced attention already justify urgent reassessment of the whole trajectory and drainage plan; that communication should not wait for a separate target review."
       },
       {
         "id": "D",
-        "text": "Retain procedural timing while repeating lactate to evaluate the early antimicrobial response",
-        "explanation": "A repeat lactate may help follow response, but it does not justify retaining procedural timing while support rises and organ findings worsen. The known obstructed source and current trajectory already warrant coordinated review."
+        "text": "Report the falling lactate and temperature; request another lactate measurement before reconsidering the scheduled timing of drainage of the infected kidney.",
+        "explanation": "A repeat lactate can help follow the response, but a modest fall does not outweigh the higher norepinephrine dose, low urine output and reduced attention. Antimicrobials do not relieve the obstruction; waiting for another isolated laboratory result would delay communication needed for urgent drainage planning."
       }
     ],
     "correct": [
@@ -22064,22 +22076,22 @@
     "review": {
       "schemaVersion": "2.0",
       "keyCues": [
-        "Known obstructed infected urinary source awaiting intervention",
-        "MAP rises to 67 with doubled norepinephrine",
-        "Lactate falls modestly but remains elevated",
-        "Temperature decreases",
-        "Persistent pain and low output",
-        "Worsening attention and uncommunicated support escalation"
+        "Infected urinary obstruction awaiting urgent kidney drainage",
+        "MAP 67 mmHg now requires twice the earlier norepinephrine infusion dose",
+        "Lactate decreases from 4.9 to 4.2 mmol/L but remains elevated",
+        "Temperature is lower",
+        "Persistent flank pain and low urine output",
+        "Reduced attention and no update to the urology or critical-care team"
       ],
       "reasoning": [
-        "Interpret a pressure trend in relation to the treatment required to produce it",
-        "Integrate the unresolved source and organ findings",
-        "Escalate source-control coordination without waiting for another isolated marker"
+        "Interpret MAP alongside the norepinephrine dose needed to maintain it",
+        "Integrate persistent low urine output and worsening attention with the unresolved infected obstruction",
+        "Communicate deterioration and coordinate urgent team reassessment without waiting for another isolated marker"
       ],
-      "debrief": "Always attach the support requirement to the result. The same pressure can mean recovery on less treatment or worsening shock masked by more treatment.",
-      "conflict": "Pressure, temperature and lactate appear somewhat improved while treatment intensity and organ concerns worsen.",
-      "anticipation": "Communicate dose trajectory and monitor for further instability during preparation, transfer and source intervention.",
-      "uncertainty": "Current data do not establish whether obstruction is the sole driver or which intervention approach is appropriate.",
+      "debrief": "Report the blood pressure together with the norepinephrine dose required to maintain it. A better pressure does not by itself mean better perfusion; integrate urine output, attention and the infected obstruction, then seek timely reassessment and coordinated drainage.",
+      "conflict": "MAP, lactate and temperature improve while the norepinephrine requirement rises and organ-function findings worsen.",
+      "anticipation": "Report the full trend now and continue prescribed monitoring and resuscitation while urology and critical care coordinate urgent drainage and safe transfer.",
+      "uncertainty": "These findings do not prove that obstruction is the sole cause of worsening shock or determine which drainage technique is appropriate.",
       "references": [
         {
           "url": "https://www.nice.org.uk/guidance/ng253/chapter/Managing-suspected-sepsis",
@@ -22092,6 +22104,14 @@
         {
           "url": "https://www.nice.org.uk/guidance/ng148/chapter/Recommendations",
           "title": "NICE NG148: acute kidney injury"
+        },
+        {
+          "url": "https://sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+          "title": "Clinical reference — sccm.org"
+        },
+        {
+          "url": "https://uroweb.org/guidelines/urolithiasis/chapter/guidelines",
+          "title": "Clinical reference — uroweb.org"
         }
       ]
     }
@@ -22407,7 +22427,7 @@
   },
   {
     "id": "v2-medtox-lithium-illness-plan",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "An adult taking lithium plans several long outdoor work shifts during hot weather. The person usually drinks little during work and recently started a strict low-salt diet without discussing it with the prescriber. Kidney function and the latest correctly timed lithium concentration are currently stable. The nurse is arranging anticipatory teaching rather than responding to current toxicity.",
     "prompt": "Which plan best addresses the foreseeable exposure risk?",
     "options": [
@@ -22428,7 +22448,7 @@
       },
       {
         "id": "D",
-        "text": "Agree a hydration, sodium-consistency and illness-contact plan with the clinical team",
+        "text": "Agree on fluids, consistent salt intake and when to contact the clinical team during illness.",
         "explanation": "Fluid and sodium depletion can alter lithium handling. Build a realistic plan for intake during work, avoid abrupt unsupervised dietary sodium changes, and specify whom to contact for prolonged sweating, vomiting, diarrhea or neurologic symptoms. Individual intake and medication instructions require the treating team, particularly if other conditions restrict fluid or sodium."
       }
     ],
@@ -22713,8 +22733,8 @@
   },
   {
     "id": "v2-medtox-opioid-benzodiazepine-exposure",
-    "revision": "2.0:2026-12-06.1",
-    "context": "An adult is scheduled to receive an opioid for a painful bedside procedure. The admission record lists no sedatives, but the patient now reports taking a usual home clonazepam dose two hours earlier. The patient is alert with respirations of 16/min and has no current hypoxemia. The procedure team is reviewing medication exposure before administration.",
+    "revision": "2.0:2026-12-30.1",
+    "context": "An adult is scheduled to receive an opioid for a painful bedside procedure. The admission record lists no sedatives, but the client now reports taking a usual home clonazepam dose two hours earlier. The client is alert with respirations of 16 breaths/min and has no current hypoxemia. The team performing the bedside procedure is reviewing medication exposure before administration.",
     "prompt": "What does the newly reported dose change about the risk assessment?",
     "options": [
       {
@@ -25825,29 +25845,29 @@
   },
   {
     "id": "v2-progress-med-opioid-osa-wake-sleep-response",
-    "revision": "2.0:2.0:2026-12-29.1",
-    "context": "A postoperative client with known obstructive sleep apnea became unusually sedated after opioid analgesia. The team reduces opioid exposure and uses a regional analgesic technique, with pain now acceptable and awake respirations 16/min. While awake, room-air saturation is 96% and conversation is normal. When the client falls asleep, repeated obstructed breaths and brief desaturations recur until the client arouses. The prescribed home positive-airway-pressure device has not yet been re-established, and monitored care continues while the anesthesia team reviews the response.",
-    "prompt": "Which evaluation best reflects whether the revised analgesic plan has restored respiratory safety?",
+    "revision": "2.0:2026-12-30.1",
+    "context": "A postoperative client with obstructive sleep apnea became unusually sedated after opioid analgesia. Opioid exposure is reduced and a regional analgesic technique now provides acceptable pain relief. While awake, the client converses normally, breathes 16 times/min and has an oxygen saturation (SpO2) of 96% without supplemental oxygen. During sleep, loud snoring alternates with pauses in airflow despite continued chest and abdominal effort, and SpO2 briefly falls until the client awakens. The client's prescribed home continuous positive airway pressure (CPAP) device is not yet in use. The client remains in a monitored area while the anesthesia team reviews the breathing pattern and pain-management plan.",
+    "prompt": "How should the nurse interpret the client's response to the revised pain-management plan?",
     "options": [
       {
         "id": "A",
-        "text": "Awake recovery and pain control improved, but recurring sleep-related obstruction means the respiratory safety problem remains unresolved.",
-        "explanation": "Wakefulness can temporarily restore airway tone and mask sleep-related vulnerability. Opioid reduction is beneficial but does not establish safe unmonitored sleep; ongoing observation and the authorized airway-pressure and analgesic plan need reassessment before de-escalation."
+        "text": "Pain control and awake breathing improved, but recurring obstruction during sleep still requires close monitoring and review of prescribed CPAP.",
+        "explanation": "Normal awake breathing does not establish respiratory safety because airway obstruction and falling oxygen saturation continue during sleep. Sleep reduces upper-airway muscle tone, while residual opioid effects may impair breathing and arousal. CPAP uses continuous pressure to help keep the upper airway open. Continue close respiratory assessment and prescribed monitoring, report the sleep-related events, and clarify the anesthesia team's CPAP and analgesic plan before reducing observation."
       },
       {
         "id": "B",
-        "text": "Normal awake breathing and acceptable pain show the medication problem is resolved, so routine observation is now sufficient.",
-        "explanation": "The observed sleep-related events are current evidence against complete respiratory recovery. Assessing after waking the client can repeatedly miss the vulnerable state."
+        "text": "Pain control and awake breathing improved, so normal awake observations can determine when routine postoperative monitoring is appropriate.",
+        "explanation": "The awake assessment shows improvement, but it does not capture the recurring airway obstruction during sleep. Normal SpO2 during conversation cannot establish that less intensive observation is appropriate when the client falls asleep again."
       },
       {
         "id": "C",
-        "text": "The ability to arouse confirms that each obstruction is self-correcting and has little importance for monitoring decisions.",
-        "explanation": "Arousal can terminate an episode without establishing safety during future sleep. Repeated events after sedative exposure require a deliberate monitoring and treatment plan."
+        "text": "Breathing resumes with arousal, so the ease of awakening is more useful than sleep-related SpO2 drops when deciding respiratory monitoring needs.",
+        "explanation": "Awakening can reopen the airway without resolving the tendency to obstruct during the next period of sleep. Ease of arousal is useful, but the repeated pauses in airflow and oxygen drops remain important evidence of unresolved risk."
       },
       {
         "id": "D",
-        "text": "The regional technique eliminates respiratory risk, so the sleep events should be managed separately from analgesic review.",
-        "explanation": "An opioid-sparing technique reduces exposure but does not erase residual drug effects or baseline sleep apnea. The airway, monitoring and pain plans remain connected."
+        "text": "Regional analgesia reduced opioid exposure, so focus on the CPAP plan and assess sleep-related events separately from the revised analgesic plan.",
+        "explanation": "Regional analgesia can reduce systemic opioid requirements, but it does not show that effects of earlier opioid doses have ended. Review the sleep-related events alongside both the CPAP plan and continuing analgesic needs rather than separating the airway and medication assessments."
       }
     ],
     "correct": [
@@ -25867,21 +25887,21 @@
     "review": {
       "schemaVersion": "2.0",
       "keyCues": [
-        "Known sleep apnea with recent opioid-related sedation",
-        "Reduced opioid exposure and regional analgesia with acceptable pain",
-        "Normal conversation and respiratory rate while awake",
-        "Recurrent obstructed breaths and desaturation during sleep",
-        "Home positive-airway-pressure therapy not yet re-established"
+        "Obstructive sleep apnea with recent opioid-related sedation",
+        "Reduced opioid exposure and regional analgesia with acceptable pain relief",
+        "Normal conversation, respiratory rate 16/min and SpO2 96% while awake without supplemental oxygen",
+        "Snoring, pauses in airflow despite breathing effort and falling SpO2 during sleep",
+        "Prescribed home CPAP not yet in use"
       ],
       "reasoning": [
-        "Compare the intended opioid-sparing response in awake and sleeping states",
-        "Recognize that an aroused assessment can miss persistent airway vulnerability",
-        "Anticipate recurrent obstruction when evaluating monitoring and airway-pressure needs"
+        "Compare the response to the pain-management changes while awake and during sleep",
+        "Integrate continuing airway obstruction with recent opioid exposure and untreated sleep apnea",
+        "Anticipate recurrence during sleep before reducing respiratory observation"
       ],
-      "debrief": "Reassess in the state where the risk occurs. Improvement during conversation does not demonstrate safe sleep after a respiratory-depressant exposure.",
-      "conflict": "Comfort and awake observations improve while obstruction recurs during sleep.",
-      "anticipation": "Report observed sleep events and verify the anesthesia-directed monitoring, positive-airway-pressure and analgesic plan before reducing observation.",
-      "uncertainty": "The pattern does not quantify residual opioid concentration or prove that every event has a single cause.",
+      "debrief": "Evaluate breathing in the state where the problem occurs. Better pain control and a reassuring awake assessment do not establish safe sleep when airflow pauses and oxygen drops continue; connect those observations to the monitoring, CPAP and medication plans.",
+      "conflict": "Pain relief and awake observations improve while airway obstruction and oxygen drops recur during sleep.",
+      "anticipation": "Continue prescribed monitoring and obtain anesthesia review of the observed events, CPAP use and analgesic plan before reducing observation.",
+      "uncertainty": "These observations do not determine how much residual opioid effect remains or whether sleep apnea explains every respiratory event.",
       "references": [
         {
           "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
@@ -25892,12 +25912,8 @@
           "title": "APSF: monitoring opioid-induced ventilatory impairment"
         },
         {
-          "url": "https://www.apsf.org/article/opioid-induced-respiratory-depression-beyond-sleep-disordered-breathing/",
-          "title": "Clinical reference — www.apsf.org"
-        },
-        {
-          "url": "https://www.apsf.org/podcast/225-collaborative-guidelines-for-safe-anesthesia-in-osa/",
-          "title": "Clinical reference — www.apsf.org"
+          "url": "https://www.asahq.org/~/media/sites/asahq/files/public/resources/standards-guidelines/practice-guidelines-for-the-perioperative-management-of-patients-with-obstructive-sleep-apnea.pdf",
+          "title": "Clinical reference — www.asahq.org"
         }
       ]
     }
@@ -26785,7 +26801,7 @@
   },
   {
     "id": "v2-progress-med-amiodarone-withdrawal-persistence",
-    "revision": "2.0:2.0:2026-12-29.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "A client on long-term amiodarone develops a dry cough, exertional dyspnea and new interstitial changes on chest imaging. The specialist team suspects pulmonary toxicity, stops amiodarone and arranges further evaluation. Three days later the cough and oxygen requirement remain unchanged. Heart rhythm remains controlled and there is no new fever. The client worries that the lack of rapid improvement means the team selected the wrong explanation.",
     "prompt": "Which evaluation best interprets the early follow-up?",
     "options": [
@@ -26837,7 +26853,7 @@
         "Separate persistence from evidence that disproves the working explanation",
         "Maintain monitoring and competing-cause assessment during uncertain recovery"
       ],
-      "debrief": "The medicine’s time course changes what a dechallenge can show. Avoid both premature exclusion and premature certainty when effects outlast dosing.",
+      "debrief": "When a medicine leaves the body slowly, symptoms may persist after it is stopped. Lack of rapid improvement neither rules out a medication effect nor proves it is the cause; follow the respiratory findings and assess other possible causes.",
       "conflict": "Dosing has stopped while both intended and suspected harmful effects persist.",
       "anticipation": "Follow respiratory symptoms, oxygen requirement and specialist investigations over an appropriate course, with escalation for deterioration.",
       "uncertainty": "Exposure and imaging do not by themselves prove amiodarone is the cause or predict the recovery time.",
@@ -31704,8 +31720,8 @@
   },
   {
     "id": "v2-progress-cr-high-flow-hidden-work",
-    "revision": "2.0:2.0:2026-12-29.1",
-    "context": "A client with pneumonia is receiving high-flow nasal oxygen. Over an hour, the inspired oxygen setting rises from 0.40 to 0.70 to maintain the prescribed saturation target. Saturation is now 94%, but respiratory rate increases from 26 to 38 per minute. The client uses neck muscles, appears exhausted and can speak a few words at a time. Blood pressure remains near baseline while the critical care team reviews the response.",
+    "revision": "2.0:2026-12-30.1",
+    "context": "A client with pneumonia is receiving high-flow nasal oxygen. Over an hour, the fraction of inspired oxygen (FiO2) is increased from 0.40 (40%) to 0.70 (70%) to maintain the prescribed oxygen-saturation target. Saturation is now 94%, but respiratory rate increases from 26 to 38 breaths/min. The client uses neck muscles to breathe, appears exhausted and can speak only a few words at a time. Blood pressure remains near baseline while the critical care team reviews the response.",
     "prompt": "Which assessment of the current strategy is best supported?",
     "options": [
       {
@@ -31715,7 +31731,7 @@
       },
       {
         "id": "B",
-        "text": "Support requirements and breathing effort are worsening, so the maintained saturation does not demonstrate success.",
+        "text": "The client needs more oxygen and is working harder to breathe, so the maintained saturation does not demonstrate recovery.",
         "explanation": "The same saturation now requires substantially greater oxygen support while effort and function worsen. This pattern suggests diminishing reserve and requires urgent expert reassessment for escalation, not continued reassurance from the displayed target alone."
       },
       {
@@ -32736,7 +32752,7 @@
   },
   {
     "id": "v2-progress-cr-aspiration-evolving-support",
-    "revision": "2.0:2.0:2026-12-29.1",
+    "revision": "2.0:2026-12-30.1",
     "context": "A client has a witnessed aspiration during vomiting and receives immediate airway clearance and oxygen support. Saturation initially improves from 86% to 95% on two liters per minute. Four hours later, maintaining the same target requires six liters per minute and respiratory rate rises to 32. New bilateral crackles and increasing fatigue appear without recurrent vomiting. The team is deciding whether the early response represents a resolved event.",
     "prompt": "Which evaluation best guides the current reassessment?",
     "options": [
@@ -32790,7 +32806,7 @@
         "Recognize delayed deterioration without prematurely naming its mechanism."
       ],
       "debrief": "Stopping an exposure does not guarantee that its consequences have stopped evolving. Use repeated clinical and support measurements to judge whether improvement is sustained.",
-      "conflict": "The initial improvement follows source control, but respiratory support needs subsequently rise without re-exposure.",
+      "conflict": "Oxygen saturation initially improves after airway clearance, but oxygen requirements and breathing effort subsequently rise without another aspiration event.",
       "anticipation": "Escalate assessment before fatigue progresses to respiratory failure and investigate the cause of the evolving lung findings.",
       "uncertainty": "These observations do not establish bacterial infection or distinguish all causes of the evolving lung injury.",
       "references": [

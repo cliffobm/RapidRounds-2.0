@@ -5,6 +5,7 @@ import {
   practiceLibrary,
   PRACTICE_LIBRARY_REVISION,
   DECEMBER_28_PRACTICE_LIBRARY_REVISION,
+  DECEMBER_29_PRACTICE_LIBRARY_REVISION,
   getPracticeQuestion,
 } from './practice-library'
 import {
@@ -196,7 +197,9 @@ describe('December29 progress-bank acceptance', () => {
       expect(
         getPracticeQuestion(item.id, DECEMBER_28_PRACTICE_LIBRARY_REVISION)
       ).toEqual(item)
-      expect(getPracticeQuestion(item.id)).toEqual(item)
+      expect(
+        getPracticeQuestion(item.id, DECEMBER_29_PRACTICE_LIBRARY_REVISION)
+      ).toEqual(item)
     }
     for (const item of practiceLibrary.slice(350))
       expect(

@@ -2,83 +2,88 @@
   {
     "schema_version": "2.0",
     "id": "v2-cv-ami-f1",
-    "revision": "2026-12-06.1",
+    "revision": "2026-12-30.1",
     "collection_id": "acute_mi",
-    "topic": "Possible ischemia without chest pain",
+    "topic": "Possible myocardial ischemia without chest pain",
     "clinical_domain": "cardiovascular",
     "reasoning_level": "foundation",
     "primary_competency": "take_action",
     "difficulty_score": 0.3,
     "difficulty_kind": "editorial_load_not_calibrated",
     "learner_context": {
-      "setting": "Adult acute care",
+      "setting": "Adult emergency department",
       "audience": "Nursing learners practising formative clinical judgment"
     },
-    "scenario": "Morgan arrives after developing nausea and jaw pressure while climbing stairs. The discomfort persists at rest. Their skin is cool and sweaty. They describe the sensation as indigestion.",
+    "scenario": "Morgan presents to the emergency department after nausea and jaw pressure began while climbing stairs. The discomfort persists at rest. Morgan's skin is cool and sweaty. Morgan describes the sensation as indigestion and reports no chest pain.",
     "key_cues": [
-      "Exertional jaw pressure persisting at rest",
-      "Nausea with diaphoresis"
+      "Jaw pressure began with exertion and persists at rest",
+      "Nausea and cool, sweaty skin despite no chest pain"
     ],
-    "question": "Which first assessment is most appropriate for possible myocardial ischemia presenting without chest pain?",
+    "question": "Which initial assessment should the nurse prioritize for possible myocardial ischemia?",
     "options": {
-      "A": "Obtain a prompt 12-lead ECG.",
-      "B": "Perform a focused abdominal assessment.",
-      "C": "Assess jaw movement and dental tenderness.",
-      "D": "Complete an orthostatic blood pressure assessment."
+      "A": "Obtain a prompt 12-lead electrocardiogram (ECG).",
+      "B": "Perform a focused abdominal assessment for indigestion.",
+      "C": "Assess jaw movement and check for dental tenderness.",
+      "D": "Obtain lying and standing blood pressure measurements."
     },
     "correct_answer": "A",
-    "rationale": "The symptom cluster can represent myocardial ischemia and needs early electrical assessment.",
+    "rationale": "Exertional jaw pressure with nausea and sweating can signal myocardial ischemia without chest pain, so obtain a 12-lead ECG promptly. An ECG records the heart's electrical activity from 12 leads; ST-segment and T-wave changes can help identify ischemia and guide urgent treatment. In emergency assessment for suspected acute coronary syndrome (ACS), obtain and arrange qualified interpretation of the ECG within 10 minutes of presentation. A normal first ECG does not exclude ACS: persistent symptoms require continued assessment, serial ECGs and high-sensitivity cardiac troponin testing through the clinical pathway.",
     "distractor_analysis": {
-      "A": "The symptom cluster can represent myocardial ischemia and needs early electrical assessment.",
-      "B": "Abdominal assessment may contribute later, but does not address possible time-sensitive ischemia.",
-      "C": "Exertional symptoms and sweating are poorly explained by an isolated dental problem.",
-      "D": "Standing the patient does not evaluate the principal ischemic concern and may provoke symptoms."
+      "A": "Exertional jaw pressure with nausea and sweating can signal myocardial ischemia without chest pain, so obtain a 12-lead ECG promptly. An ECG records the heart's electrical activity from 12 leads; ST-segment and T-wave changes can help identify ischemia and guide urgent treatment. In emergency assessment for suspected acute coronary syndrome (ACS), obtain and arrange qualified interpretation of the ECG within 10 minutes of presentation. A normal first ECG does not exclude ACS: persistent symptoms require continued assessment, serial ECGs and high-sensitivity cardiac troponin testing through the clinical pathway.",
+      "B": "Nausea and a description of indigestion can suggest gastrointestinal disease, but the exertional onset, ongoing jaw pressure and sweating also fit myocardial ischemia. An abdominal assessment may contribute to the evaluation; it should not delay the ECG.",
+      "C": "A jaw or dental disorder may cause localized discomfort, but it does not adequately explain the exertional onset with nausea and sweating. Prioritize an ECG before pursuing a localized jaw explanation for the full symptom pattern.",
+      "D": "Orthostatic measurements investigate symptoms linked to standing, such as postural dizziness or syncope; neither is described here. A routine blood pressure is part of the initial assessment, but standing measurements do not address the time-sensitive ischemic concern."
     },
-    "debrief": "Recognize ischemic equivalents before assigning a gastrointestinal or musculoskeletal explanation.",
+    "debrief": "Assess the whole symptom pattern rather than the client's label of indigestion. Myocardial ischemia can occur without chest pain; the ECG looks for electrical changes, while serial assessment and troponin testing help evaluate ACS when the first tracing is nondiagnostic.",
     "reasoning_evidence": {
       "cue_load": "sparse",
       "distractor_demand": "plausible",
       "operations": [
-        "Recognize an ischemic symptom equivalent."
+        "Recognize an ischemic symptom pattern and prioritize a prompt 12-lead ECG"
       ],
       "decisive_cue_ids": [
         "C1",
         "C2"
       ],
-      "single_best_justification": "The symptom cluster can represent myocardial ischemia and needs early electrical assessment."
+      "single_best_justification": "Exertional jaw pressure with nausea and sweating can signal myocardial ischemia without chest pain, so obtain a 12-lead ECG promptly. An ECG records the heart's electrical activity from 12 leads; ST-segment and T-wave changes can help identify ischemia and guide urgent treatment. In emergency assessment for suspected acute coronary syndrome (ACS), obtain and arrange qualified interpretation of the ECG within 10 minutes of presentation. A normal first ECG does not exclude ACS: persistent symptoms require continued assessment, serial ECGs and high-sensitivity cardiac troponin testing through the clinical pathway."
     },
     "distractor_evidence": [
       {
         "option_id": "B",
         "intended_error": "misprioritization",
-        "why_plausible": "Nausea suggests a gastrointestinal source.",
-        "why_not_best": "Abdominal assessment may contribute later, but does not address possible time-sensitive ischemia.",
+        "why_plausible": "The client describes nausea and indigestion rather than chest pain.",
+        "why_not_best": "Nausea and a description of indigestion can suggest gastrointestinal disease, but the exertional onset, ongoing jaw pressure and sweating also fit myocardial ischemia. An abdominal assessment may contribute to the evaluation; it should not delay the ECG.",
         "cue_ids": [
+          "C1",
           "C2"
         ]
       },
       {
         "option_id": "C",
         "intended_error": "cue_misinterpretation",
-        "why_plausible": "Jaw pressure can arise from teeth.",
-        "why_not_best": "Exertional symptoms and sweating are poorly explained by an isolated dental problem.",
+        "why_plausible": "Jaw pressure can arise from a dental or temporomandibular disorder.",
+        "why_not_best": "A jaw or dental disorder may cause localized discomfort, but it does not adequately explain the exertional onset with nausea and sweating. Prioritize an ECG before pursuing a localized jaw explanation for the full symptom pattern.",
         "cue_ids": [
-          "C1"
+          "C1",
+          "C2"
         ]
       },
       {
         "option_id": "D",
         "intended_error": "misprioritization",
-        "why_plausible": "Cool skin can suggest volume depletion.",
-        "why_not_best": "Standing the patient does not evaluate the principal ischemic concern and may provoke symptoms.",
+        "why_plausible": "Cool, sweaty skin can prompt an assessment for reduced circulating volume.",
+        "why_not_best": "Orthostatic measurements investigate symptoms linked to standing, such as postural dizziness or syncope; neither is described here. A routine blood pressure is part of the initial assessment, but standing measurements do not address the time-sensitive ischemic concern.",
         "cue_ids": [
+          "C1",
           "C2"
         ]
       }
     ],
     "references": [
       "https://professional.heart.org/en/science-news/patient-resources/key-patient-messages-2025-acute-coronary-syndromes-guideline",
-      "https://www.nice.org.uk/guidance/cg50/chapter/recommendations"
+      "https://www.nice.org.uk/guidance/cg50/chapter/recommendations",
+      "https://www.heart.org/en/health-topics/heart-attack/diagnosing-a-heart-attack/electrocardiogram",
+      "https://www.heartfoundation.org.au/for-professionals/acs-guideline?tab=2"
     ],
     "review_status": "draft",
     "clinical_review": null,
@@ -87,7 +92,7 @@
   {
     "schema_version": "2.0",
     "id": "v2-cv-ami-c1",
-    "revision": "2026-12-06.1",
+    "revision": "2026-12-30.1",
     "collection_id": "acute_mi",
     "topic": "Recurrent pain after nondiagnostic testing",
     "clinical_domain": "cardiovascular",
@@ -116,7 +121,7 @@
     "correct_answer": "D",
     "rationale": "New symptoms and deterioration can reveal evolving ischemic changes before the scheduled blood sample.",
     "distractor_analysis": {
-      "A": "Blood sampling contributes, but must not displace immediate reassessment of active electrical ischemia.",
+      "A": "A repeat troponin contributes to assessment, but blood sampling should not delay a repeat 12-lead ECG during recurrent chest pressure. New ECG changes may identify evolving ischemia while symptoms are present.",
       "B": "Prior reflux does not adequately account for diaphoresis and falling pressure during recurrent pain.",
       "C": "Provoking posture changes delays assessment of an unstable ischemic symptom pattern.",
       "D": "New symptoms and deterioration can reveal evolving ischemic changes before the scheduled blood sample."
@@ -142,7 +147,7 @@
         "option_id": "A",
         "intended_error": "misprioritization",
         "why_plausible": "A biomarker trend helps diagnose infarction.",
-        "why_not_best": "Blood sampling contributes, but must not displace immediate reassessment of active electrical ischemia.",
+        "why_not_best": "A repeat troponin contributes to assessment, but blood sampling should not delay a repeat 12-lead ECG during recurrent chest pressure. New ECG changes may identify evolving ischemia while symptoms are present.",
         "cue_ids": [
           "C1",
           "C4"
@@ -180,7 +185,7 @@
   {
     "schema_version": "2.0",
     "id": "v2-cv-ami-a4",
-    "revision": "2026-12-06.1",
+    "revision": "2026-12-30.1",
     "collection_id": "acute_mi",
     "topic": "Deterioration despite successful reperfusion",
     "clinical_domain": "cardiovascular",
@@ -202,7 +207,7 @@
       "Increasing crackles",
       "Patent treated artery"
     ],
-    "question": "Which reassessment priority best evaluates Riley’s worsening perfusion despite reduced pressure and improved ST elevation?",
+    "question": "Which reassessment takes priority as Riley's perfusion worsens despite less chest discomfort and improved ST elevation?",
     "options": {
       "A": "Prioritize repeat coronary biomarkers and ECG trends to assess residual myocardial injury.",
       "B": "Prioritize renal-function testing and contrast-exposure review to explain the new low output.",
