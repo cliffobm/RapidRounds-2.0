@@ -13,6 +13,8 @@ type WordingPatch = Partial<
     | 'reasoning'
     | 'debrief'
     | 'conflict'
+    | 'anticipation'
+    | 'uncertainty'
     | 'referenceUrls'
   >
 > & {
@@ -23,6 +25,12 @@ type WordingPatch = Partial<
 
 const revisions: Record<string, WordingPatch> = {
   'v2-cv-ami-c1': {
+    cues: [
+      'Recurrent chest pressure at rest',
+      'New diaphoresis',
+      'Falling blood pressure',
+      'Earlier nondiagnostic ECG',
+    ],
     choices: {
       0: {
         explanation:
@@ -33,6 +41,72 @@ const revisions: Record<string, WordingPatch> = {
   'v2-cv-ami-a4': {
     question:
       "Which reassessment takes priority as Riley's perfusion worsens despite less chest discomfort and improved ST elevation?",
+    cues: [
+      'Improved ST elevation after reperfusion',
+      'Minimal chest discomfort',
+      'Cool skin and new confusion',
+      'Urine output 10 mL in an hour',
+      'Blood pressure 86/56 mmHg with narrow pulse pressure',
+      'Increasing crackles',
+      'Patent treated artery',
+    ],
+  },
+  'v2-cv-ami-a5': {
+    cues: [
+      'Recent intervention with antithrombotic exposure',
+      'Falling blood pressure with tachycardia',
+      'New abdominal fullness',
+      'New flank pain',
+      'Dry dressing',
+      'Initially little hemoglobin change',
+      'Recurrent chest pressure without a new ECG change',
+    ],
+  },
+  'v2-cv-htn-f4': {
+    reasoning: [
+      'Identify the last-known-well time needed for urgent stroke assessment.',
+    ],
+  },
+  'v2-cv-sound-a2': {
+    conflict:
+      'The murmur is difficult to time during tachycardia and the earlier echocardiogram was reassuring, but new shock and crackles during bacteremia require reassessment.',
+  },
+  'v2-cv-shock-c3': {
+    cues: [
+      'Recent central venous catheter insertion',
+      'Abrupt hypotension and dyspnea',
+      'Rising oxygen requirement',
+      'Unilateral reduction in breath sounds',
+      'Image pending',
+    ],
+  },
+  'v2-cv-shock-a1': {
+    cues: [
+      'Pelvic trauma',
+      'Pressure temporarily improves',
+      'Cool skin and increasing restlessness persist',
+      'Very low urine output',
+      'Rising lactate',
+      'Early hemoglobin near reference range without visible loss',
+      'Pain relief without perfusion improvement',
+    ],
+  },
+  'v2-ac-neuro-template-advanced-focal-deficit-with-anticoagulation-uncertainty':
+    {
+      cues: [
+        'New aphasia and hemiparesis',
+        'Anticoagulant listed',
+        'Last dose unknown',
+        'Glucose corrected',
+        'Alertness improved but focal deficit persists',
+        'Family reports no prior weakness',
+      ],
+    },
+  'v2-ac-scenario-vignettes-advanced-a-reassuring-pain-score-after-trauma': {
+    conflict:
+      'Pain improves and alertness is preserved while circulation, abdominal findings and urine output worsen.',
+    anticipation:
+      'Obtain urgent trauma reassessment for the current deterioration, avoid unassessed exertion and prepare for further circulatory decline.',
   },
   'v2-cv-sepsis-c4': {
     scenario:
@@ -96,6 +170,8 @@ const revisions: Record<string, WordingPatch> = {
     },
   },
   'v2-cr-pancreas-f4': {
+    question:
+      'Which change should the nurse report first when requesting urgent clinical review?',
     debrief:
       'Reaching the oxygen-saturation target after oxygen is added does not explain the new breathlessness. Report that the client now needs supplemental oxygen, how much is being delivered and how breathing has changed from baseline.',
     reasoning: [
@@ -112,17 +188,39 @@ const revisions: Record<string, WordingPatch> = {
   'v2-cr-fever-a4': {
     scenario:
       'A client with suspected meningococcal illness is awaiting a lumbar puncture. A purpuric rash is spreading rapidly and systolic blood pressure has fallen from 112 to 84 mmHg. The client is increasingly confused with cool limbs. Platelet and coagulation results are pending. Blood samples have already been obtained. The clinician preparing to perform the lumbar puncture asks whether preparation can continue.',
+    cues: [
+      'Rapidly spreading purpura',
+      'Falling systolic pressure',
+      'Increasing confusion',
+      'Cool limbs',
+      'Bleeding-risk results pending',
+      'Blood samples obtained before the planned lumbar puncture',
+    ],
   },
   'v2-cr-pancreas-f1': {
     scenario:
       'A client with acute pancreatitis has vomited repeatedly. Their mouth is dry and they feel thirsty. The nurse begins a fluid-balance assessment. They ask about the amount lost through vomiting.',
   },
   'v2-cr-pancreas-a2': {
+    uncertainty:
+      'A complication from increased pressure inside the abdomen is a concern, not a confirmed diagnosis; further clinical assessment and appropriate measurements are needed.',
     choices: {
       1: {
         text: 'Request urgent assessment of the new abdominal findings and organ dysfunction, including possible complications from increased pressure inside the abdomen.',
       },
     },
+  },
+  'v2-cr-pancreas-a3': {
+    cues: [
+      'Initial improvement followed by new fever',
+      'New confusion',
+      'Increasing oxygen requirement',
+      'Lower urine output',
+      'Pancreatic collection on prior imaging without confirmed infection',
+      'Tender intravenous line site without microbiology confirmation',
+    ],
+    conflict:
+      'Earlier imaging did not establish infection in the collection, but new organ dysfunction and line tenderness require reassessment.',
   },
   'v2-cr-pancreas-a5': {
     choices: {
@@ -164,12 +262,48 @@ const revisions: Record<string, WordingPatch> = {
   'v2-cr-nutrition-a4': {
     scenario:
       'An adult with capacity to make decisions about nutrition support has inadequate oral intake during a prolonged illness. The team proposes temporary tube feeding, but the client wants to discuss burdens and alternatives first. Their family asks the nurse to proceed today because they fear further weakness. The client accurately explains the likely benefits and risks and is not in an immediate emergency. There are several clinically reasonable options for nutrition support. The nurse is planning the next conversation.',
+    cues: [
+      'Inadequate oral intake with a proposed temporary tube',
+      'The client has capacity to make this nutrition-support decision and wants further discussion',
+      'Family pressure to proceed today',
+      'Accurate understanding of benefits and risks',
+      'No immediate emergency',
+      'Several clinically reasonable options',
+    ],
     choices: {
       0: {
         explanation:
           'Family concern does not authorize proceeding with an intervention when the adult has capacity to make this decision and requests further discussion. Informed consent must be obtained before the intervention.',
       },
     },
+  },
+  'v2-cr-nutrition-c5': {
+    choices: {
+      3: {
+        text: 'Request a refeeding-risk plan from the nutrition-support team, including feeding progression, supplementation and monitoring.',
+      },
+    },
+  },
+  'v2-med-f5': {
+    reasoning: [
+      'Recognize the confirmed history of throat swelling after the same medicine as a barrier to routine administration.',
+    ],
+    debrief:
+      'Resolve a serious same-medicine reaction history before exposure. Safety equipment, a slower rate and a new prescription do not by themselves establish that re-exposure is appropriate.',
+  },
+  'v2-med-c3': {
+    reasoning: [
+      'Connect reduced kidney clearance to drug accumulation and prolonged effects despite an unchanged dose.',
+      'Retain competing causes while prioritizing current safety review.',
+    ],
+  },
+  'v2-renal-a-euglycemic': {
+    conflict:
+      'Glucose is not markedly elevated, but substantial ketonemia, acidemia and deep rapid breathing remain concerning for DKA.',
+  },
+  'v2-renal-a-diuresis': {
+    anticipation:
+      'Watch for hypovolemia and electrolyte depletion during ongoing diuresis and communicate the trend before further deterioration.',
   },
   'v2-med-a1': {
     scenario:
@@ -184,6 +318,35 @@ const revisions: Record<string, WordingPatch> = {
   'v2-assess-a-fast': {
     scenario:
       'A client is reassessed after a road collision. The initial focused assessment with sonography for trauma (FAST) showed no free intraperitoneal fluid. Over 30 minutes heart rate rises and blood pressure falls despite initial resuscitation. The client develops pelvic and lower-back pain, while external bleeding is controlled. An early hemoglobin result is near baseline. The trauma team is returning to the bedside.',
+    cues: [
+      'Road collision',
+      'Negative initial FAST examination',
+      'Worsening hemodynamic trend despite initial resuscitation',
+      'New pelvic and lower-back pain',
+      'Controlled visible bleeding',
+      'Early hemoglobin near baseline',
+    ],
+  },
+  'v2-assess-c-confusion': {
+    choices: {
+      1: {
+        text: "Assess possible delirium and contributors using the daughter's report of yesterday's attention and function.",
+      },
+    },
+    reasoning: [
+      "Compare current attention and function with the family's description of the client's usual abilities.",
+      'Keep acute medical causes open despite a chronic label and reassuring temperature.',
+    ],
+  },
+  'v2-genetics-f-history': {
+    reasoning: [
+      'Identify the missing family-history details that help assess a possible inherited pattern.',
+    ],
+  },
+  'v2-genetics-f-tumor': {
+    reasoning: [
+      'Distinguish a treatment-relevant tumor-sequencing finding from an established inherited variant.',
+    ],
   },
   'v2-genetics-a-negative': {
     scenario:
@@ -200,6 +363,12 @@ const revisions: Record<string, WordingPatch> = {
     },
   },
   'v2-genetics-c-privacy': {
+    cues: [
+      'The parent is directing the conversation.',
+      'A family event creates pressure to test this week.',
+      'The client has decision-making capacity and wants more time.',
+      'No sample has been collected.',
+    ],
     choices: {
       3: {
         explanation:
@@ -217,6 +386,10 @@ const revisions: Record<string, WordingPatch> = {
   'v2-medtox-opioid-benzodiazepine-exposure': {
     scenario:
       'An adult is scheduled to receive an opioid for a painful bedside procedure. The admission record lists no sedatives, but the client now reports taking a usual home clonazepam dose two hours earlier. The client is alert with respirations of 16 breaths/min and has no current hypoxemia. The team performing the bedside procedure is reviewing medication exposure before administration.',
+  },
+  'v2-medtox-insulin-steroid-renal-change': {
+    conflict:
+      "Yesterday's afternoon hyperglycemia may encourage continuing the added insulin, while today's lower steroid dose, reduced intake and kidney dysfunction raise concern for hypoglycemia.",
   },
   'v2-ncjmm-neuro-advanced-perfusion-after-osmotherapy': {
     scenario:
@@ -242,6 +415,48 @@ const revisions: Record<string, WordingPatch> = {
   'v2-ncjmm-sepsis-challenge-screening-limit': {
     scenario:
       'Alex is admitted with a probable kidney infection and normally manages independently. Alex is now confused, with a respiratory rate of 20 breaths/min and systolic blood pressure of 108 mmHg. The documented quick Sequential Organ Failure Assessment (qSOFA) score is one. During the same hour, urine output falls to 10 mL and lactate is 3.6 mmol/L.',
+  },
+  'v2-ncjmm-sepsis-challenge-peripheral-vasopressor': {
+    scenario:
+      "A client with septic shock remains hypotensive after initial prescribed fluid resuscitation. Mean arterial pressure (MAP) is 54 mmHg and mentation has worsened. The clinician prescribes norepinephrine through the unit's approved monitored peripheral-infusion pathway, and a suitable patent line has been assessed. Central venous access is being arranged but is not immediately available.",
+    cues: [
+      'Persistent hypotension after initial prescribed resuscitation',
+      'MAP 54 mmHg with worsening mentation',
+      'Authorized norepinephrine and an approved peripheral pathway',
+      'Assessed suitable peripheral line while central access is pending',
+    ],
+  },
+  'v2-ncjmm-sepsis-advanced-fluid-tolerance': {
+    scenario:
+      'A client with septic shock, chronic kidney disease and reduced left ventricular function has received the initial prescribed crystalloid resuscitation. Mean arterial pressure (MAP) remains 57 mmHg, capillary refill is five seconds and urine output is 8 mL over the last hour. Oxygen needs increase from 2 to 6 L/min and new bilateral crackles are heard. During a correctly performed passive leg raise, measured stroke volume changes by 2% and returns to baseline. The critical-care team is at the bedside and vasopressor treatment is available.',
+    cues: [
+      'Persistent MAP 57 mmHg after initial resuscitation',
+      'Prolonged refill and very low urine output',
+      'Increasing oxygen requirement with new crackles',
+      'CKD and reduced ventricular function',
+      'Measured stroke-volume change 2% during a technically adequate leg raise',
+      'Immediate critical-care and vasopressor support available',
+    ],
+    choices: {
+      1: {
+        explanation:
+          'Congestion matters, but MAP 57 mmHg with prolonged refill and oliguria indicates ongoing impaired perfusion. A congestion-first sequence can worsen circulation or delay needed pressure support; respiratory and hemodynamic risks need coordinated treatment.',
+      },
+    },
+  },
+  'v2-ncjmm-sepsis-advanced-lactate-context': {
+    scenario:
+      "After initial sepsis treatment, Cameron's lactate falls from 6.2 to 3.7 mmol/L over two hours. Mean arterial pressure (MAP) is 70 mmHg, capillary refill is now two seconds and attention has returned to baseline. Urine output increases from 10 to 40 mL in the last hour. Oxygen requirement has also increased and new basal crackles are present. A handover suggestion is to keep giving fluid until lactate enters the reference range.",
+    cues: [
+      'Lactate decreases but remains elevated',
+      'MAP 70 mmHg with refill improved to two seconds',
+      'Attention returns to baseline',
+      'Urine output improves',
+      'Oxygen requirement and crackles increase',
+      'Additional fluid proposed to normalize lactate',
+    ],
+    anticipation:
+      'Trend perfusion and oxygen needs, assess persistent lactate elevation and respond promptly to recurrent instability. Guide further fluid by current perfusion, response and respiratory tolerance.',
   },
   'v2-cr-leg-f5': {
     scenario:
@@ -332,6 +547,22 @@ const revisions: Record<string, WordingPatch> = {
     conflict:
       'Oxygen saturation initially improves after airway clearance, but oxygen requirements and breathing effort subsequently rise without another aspiration event.',
   },
+  'v2-progress-cr-transfusion-lung-injury-perfusion': {
+    cues: [
+      'Acute fever and hypoxemia during plasma transfusion',
+      'New bilateral lung opacities',
+      'Transfusion stopped with reaction investigation underway',
+      'No preceding positive balance or venous distension',
+      'Hypotension before diuresis',
+      'Further blood-pressure decline with persistently low urine output after diuresis',
+    ],
+    reasoning: [
+      'Test the hydrostatic explanation against congestion and perfusion findings.',
+      'Use worsening blood pressure and persistently low urine output after diuresis to reassess treatment before the reaction type is confirmed.',
+    ],
+    conflict:
+      'New bilateral lung opacities suggest edema, but no preceding positive fluid balance or venous distension was reported and blood pressure worsens after diuresis.',
+  },
   'v2-med-a5': {
     debrief:
       'Evaluate medication education by how the plan will work at home. The client or support person must be able to follow the schedule, the home organizer must reflect the current medicines, and the community pharmacy must have the same start-and-stop instructions.',
@@ -342,7 +573,7 @@ const revisions: Record<string, WordingPatch> = {
   },
 }
 
-export const DECEMBER_30_BANK_TERMINOLOGY_REVISION = '2026-12-30.1'
+export const DECEMBER_30_BANK_TERMINOLOGY_REVISION = '2026-12-30.2'
 export const december30BankTerminologyIds = Object.keys(revisions)
 
 export function applyDecember30BankTerminologyReview(

@@ -92,7 +92,7 @@
   {
     "schema_version": "2.0",
     "id": "v2-cv-ami-c1",
-    "revision": "2026-12-30.1",
+    "revision": "2026-12-30.2",
     "collection_id": "acute_mi",
     "topic": "Recurrent pain after nondiagnostic testing",
     "clinical_domain": "cardiovascular",
@@ -106,7 +106,7 @@
     },
     "scenario": "Quinn had a nondiagnostic ECG on arrival with chest discomfort. Thirty minutes later the pressure returns during rest. They are newly diaphoretic and their blood pressure has fallen from 138/82 to 106/68 mmHg. The scheduled repeat troponin is not yet due.",
     "key_cues": [
-      "Recurrent pressure at rest",
+      "Recurrent chest pressure at rest",
       "New diaphoresis",
       "Falling blood pressure",
       "Earlier nondiagnostic ECG"
@@ -185,7 +185,7 @@
   {
     "schema_version": "2.0",
     "id": "v2-cv-ami-a4",
-    "revision": "2026-12-30.1",
+    "revision": "2026-12-30.2",
     "collection_id": "acute_mi",
     "topic": "Deterioration despite successful reperfusion",
     "clinical_domain": "cardiovascular",
@@ -201,7 +201,7 @@
     "key_cues": [
       "Improved ST elevation after reperfusion",
       "Minimal chest discomfort",
-      "Cool confusion",
+      "Cool skin and new confusion",
       "Urine output 10 mL in an hour",
       "Blood pressure 86/56 mmHg with narrow pulse pressure",
       "Increasing crackles",

@@ -7,8 +7,14 @@ import {
   practiceLibrary,
 } from './practice-library'
 import december29 from './archives/practice-2026-12-29.delta.json'
-import { december30LanguageQuestionIds } from './quality-banks/terminology-dec30'
-import { december30BankTerminologyIds } from './quality-banks/terminology-bank-dec30'
+import {
+  december30LanguageQuestionIds,
+  DECEMBER_30_LANGUAGE_REVISION,
+} from './quality-banks/terminology-dec30'
+import {
+  december30BankTerminologyIds,
+  DECEMBER_30_BANK_TERMINOLOGY_REVISION,
+} from './quality-banks/terminology-bank-dec30'
 import { contentRevision } from './sessions'
 import {
   practiceAttemptRecord,
@@ -44,7 +50,13 @@ describe('December 30 terminology revision and historical continuity', () => {
         q.id,
         DECEMBER_29_PRACTICE_LIBRARY_REVISION
       )!
-      expect(q.revision).toBe('2.0:2026-12-30.1')
+      expect(q.revision).toBe(
+        `2.0:${
+          december30BankTerminologyIds.includes(q.id)
+            ? DECEMBER_30_BANK_TERMINOLOGY_REVISION
+            : DECEMBER_30_LANGUAGE_REVISION
+        }`
+      )
       expect(q.correct).toEqual(old.correct)
       expect(q.options.map((o) => o.id)).toEqual(old.options.map((o) => o.id))
       expect([q.level, q.skill, q.collectionId]).toEqual([

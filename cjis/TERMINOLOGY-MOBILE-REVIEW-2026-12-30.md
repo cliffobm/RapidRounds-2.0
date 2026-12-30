@@ -6,15 +6,18 @@ The learner screenshots identify obstructed bottom controls, unclear observation
 in a postoperative sleep-apnea question, an uninformative ECG rationale and an
 unspecified team in a septic-shock handoff. This release addresses those defects
 and related wording findings in the existing 475-question Practice/Rapid Rounds
-bank. Forty existing items are revised. It adds no questions and changes no answer keys, intended difficulty
+bank. Sixty-one existing items are revised in their questions or teaching notes.
+It adds no questions and changes no answer keys, intended difficulty
 levels, competency tags or scoring rules.
 
 All 475 active stems, prompts, answer choices and option explanations received
 a contextual terminology review in three disjoint batches (159, 158, 158).
-An additional lexical screen covered the whole bank; selected cues, reasoning
-steps and debriefs received closer review. This does not mean every clinical
-claim, reference, alternate interpretation or Case Room item received a full
-independent clinical review. Items remain draft and uncalibrated.
+A second complete pass covered their cues, reasoning steps, debriefs,
+reflections and all present conflict, anticipation and uncertainty notes.
+The review includes a whole-bank lexical screen. It does not establish that
+every clinical claim, reference or alternate interpretation received full
+independent clinical review. Case Room findings are recorded separately;
+its definitions are unchanged. Items remain draft and uncalibrated.
 
 ## Changes
 
@@ -30,6 +33,9 @@ independent clinical review. Items remain draft and uncalibrated.
 - Replace ambiguous treatment/team labels, expand selected acronyms and units,
   and fix a sepsis item's inconsistent abdominal-versus-urinary source label.
   Retain accepted clinical terminology when context already supports it.
+- Align teaching notes with the actual scenario: unconfirmed infection is not
+  confirmed absence of infection; reduced drug clearance can increase exposure;
+  cue summaries must not invent mechanisms or treatment-response findings.
 - Preserve the December 29 edition (`practice-1:486ed7fc`) using immutable
   prior content plus 125 frozen additions. Historical sessions retain their
   original wording, rationales, keys and grades; new attempts use the new edition.

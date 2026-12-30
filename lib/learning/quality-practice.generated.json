@@ -328,7 +328,7 @@
   },
   {
     "id": "v2-cv-ami-c1",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "Quinn had a nondiagnostic ECG on arrival with chest discomfort. Thirty minutes later the pressure returns during rest. They are newly diaphoretic and their blood pressure has fallen from 138/82 to 106/68 mmHg. The scheduled repeat troponin is not yet due.",
     "prompt": "What should recurrent chest pressure change about the plan after initially nondiagnostic coronary tests?",
     "options": [
@@ -370,7 +370,7 @@
     "review": {
       "schemaVersion": "2.0",
       "keyCues": [
-        "Recurrent pressure at rest",
+        "Recurrent chest pressure at rest",
         "New diaphoresis",
         "Falling blood pressure",
         "Earlier nondiagnostic ECG"
@@ -877,7 +877,7 @@
   },
   {
     "id": "v2-cv-ami-a4",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "Riley returns after coronary reperfusion with reduced ST elevation. They report less chest pressure but remain lightheaded. During the next hour they become cool and confused, urine output is 10 mL, and blood pressure falls to 86/56 mmHg. Lung crackles increase and the pulse pressure narrows. The catheterization report documented a patent treated artery.",
     "prompt": "Which reassessment takes priority as Riley's perfusion worsens despite less chest discomfort and improved ST elevation?",
     "options": [
@@ -921,7 +921,7 @@
       "keyCues": [
         "Improved ST elevation after reperfusion",
         "Minimal chest discomfort",
-        "Cool confusion",
+        "Cool skin and new confusion",
         "Urine output 10 mL in an hour",
         "Blood pressure 86/56 mmHg with narrow pulse pressure",
         "Increasing crackles",
@@ -949,7 +949,7 @@
   },
   {
     "id": "v2-cv-ami-a5",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "Chris is receiving antithrombotic treatment after coronary intervention. Six hours later blood pressure is 92/58 mmHg, down from 124/74, with a pulse of 108/min. They have new abdominal fullness and flank pain, but the access dressing is dry. Hemoglobin is nearly unchanged from the immediate postprocedure sample. Chest pressure has also recurred without a new ECG change.",
     "prompt": "Which interpretation best integrates recurrent chest pressure with new flank pain and falling pressure after intervention?",
     "options": [
@@ -997,7 +997,7 @@
         "New flank pain",
         "Dry dressing",
         "Initially little hemoglobin change",
-        "Recurrent pressure without new ECG change"
+        "Recurrent chest pressure without a new ECG change"
       ],
       "reasoning": [
         "Reconcile early laboratory reassurance with a concealed-loss pattern.",
@@ -1243,7 +1243,7 @@
   },
   {
     "id": "v2-cv-htn-f4",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "Cameron has a blood pressure of 206/110 mmHg. New right-arm weakness began while eating breakfast. Their speech is now slurred. The exact last-known-well time has not been recorded.",
     "prompt": "Which time point must be established immediately to guide the assessment of the new focal neurologic deficit?",
     "options": [
@@ -1292,7 +1292,7 @@
         "Last-known-well not recorded"
       ],
       "reasoning": [
-        "Identify the time datum required by a stroke pathway."
+        "Identify the last-known-well time needed for urgent stroke assessment."
       ],
       "debrief": "Record a clinically meaningful neurologic timeline while the emergency assessment proceeds.",
       "references": [
@@ -2903,7 +2903,7 @@
   },
   {
     "id": "v2-cv-sound-a2",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "Jordan has bacteremia and a newly documented murmur. During the evening, breathing becomes labored and pulse rises to 132/min. Blood pressure falls and crackles develop, but the murmur is now difficult to time. An echocardiogram two weeks earlier showed no major valve lesion. The patient is receiving antimicrobials and fluid therapy.",
     "prompt": "Which action is most appropriate for new shock and pulmonary findings when tachycardia obscures the murmur?",
     "options": [
@@ -2958,7 +2958,7 @@
         "Anticipate acute valve failure and seek assessment without delaying support."
       ],
       "debrief": "An unreliable examination during tachycardia increases the need for complementary assessment rather than lowering concern.",
-      "conflict": "A difficult current murmur and an earlier normal echo conflict with new bacteremia-associated cardiac findings.",
+      "conflict": "The murmur is difficult to time during tachycardia and the earlier echocardiogram was reassuring, but new shock and crackles during bacteremia require reassessment.",
       "anticipation": "Prepare for worsening pulmonary edema and a potentially urgent structural cardiac problem.",
       "uncertainty": "Auscultation and prior imaging cannot establish the current lesion or exclude mixed shock.",
       "references": [
@@ -3642,7 +3642,7 @@
   },
   {
     "id": "v2-cv-shock-c3",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "Soon after central venous catheter insertion, a patient becomes acutely breathless. Blood pressure falls and the oxygen requirement rises. Breath sounds are markedly reduced on the procedure side. The postprocedure chest image has not yet been obtained.",
     "prompt": "Which complication should lead reassessment of abrupt deterioration after central venous access?",
     "options": [
@@ -3684,7 +3684,7 @@
     "review": {
       "schemaVersion": "2.0",
       "keyCues": [
-        "Recent thoracic vascular procedure",
+        "Recent central venous catheter insertion",
         "Abrupt hypotension and dyspnea",
         "Rising oxygen requirement",
         "Unilateral reduction in breath sounds",
@@ -3843,7 +3843,7 @@
   },
   {
     "id": "v2-cv-shock-a1",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "An adult with pelvic trauma receives initial resuscitation and the blood pressure rises to 110/68 mmHg. They are still cool and increasingly restless. Urine output remains very low and lactate rises on the next sample. Initial hemoglobin is near the reference range, and no external bleeding is obvious. Pain medication reduces reported pain without improving the perfusion findings.",
     "prompt": "Which reassessment best evaluates continuing concealed blood loss after the pressure temporarily improves?",
     "options": [
@@ -3887,7 +3887,7 @@
       "keyCues": [
         "Pelvic trauma",
         "Pressure temporarily improves",
-        "Cool restlessness persists",
+        "Cool skin and increasing restlessness persist",
         "Very low urine output",
         "Rising lactate",
         "Early hemoglobin near reference range without visible loss",
@@ -4798,7 +4798,7 @@
   },
   {
     "id": "v2-cv-sepsis-c4",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A client with sepsis remains tachycardic after initial resuscitation and antimicrobials. Imaging now identifies an obstructed, infected urinary collecting system. Treatment is still needed to maintain blood pressure. The fever has fallen slightly. The nurse is preparing an urgent handoff.",
     "prompt": "Which unresolved need should lead escalation after imaging identifies an infected urinary obstruction?",
     "options": [
@@ -4953,7 +4953,7 @@
   },
   {
     "id": "v2-cv-sepsis-a1",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "An adult with septic shock receives initial fluid and prescribed vasopressor support. Lactate decreases on the repeat sample and the pressure target is reached. Over the next hour urine output falls and the patient becomes more confused. Their extremities become mottled. Oxygen requirement rises after a positive fluid balance. The team is reviewing whether resuscitation can be reduced.",
     "prompt": "How should the nurse interpret falling lactate and a target blood pressure when urine output, alertness and breathing are worsening?",
     "options": [
@@ -5034,7 +5034,7 @@
   },
   {
     "id": "v2-cv-sepsis-a2",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient with postoperative sepsis remains dependent on increasing vasopressor support. The first antimicrobial was administered promptly and the temperature has decreased. New imaging shows an infected abdominal collection that a specialist considers drainable. Lactate has not fallen and urine output is low. A prior operative note described adequate source control. The team is deciding which problem to address next.",
     "prompt": "What should the new drainable collection change about the plan despite an earlier note of adequate source control?",
     "options": [
@@ -7025,7 +7025,7 @@
   },
   {
     "id": "v2-ac-neuro-template-advanced-focal-deficit-with-anticoagulation-uncertainty",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient develops aphasia and hemiparesis shortly after admission. The medication list includes an anticoagulant, but the last dose is uncertain. Glucose is low and is corrected promptly. Alertness improves while the focal deficit remains. The family reports no prior weakness, and urgent brain imaging is being arranged.",
     "prompt": "Which action best supports time-sensitive stroke evaluation while the anticoagulant history remains uncertain?",
     "options": [
@@ -7073,7 +7073,7 @@
         "Last dose unknown",
         "Glucose corrected",
         "Alertness improved but focal deficit persists",
-        "No prior focal baseline"
+        "Family reports no prior weakness"
       ],
       "reasoning": [
         "Reassess a treated mimic",
@@ -7838,7 +7838,7 @@
   },
   {
     "id": "v2-ac-pulm-template-challenge-improved-saturation-at-greater-oxygen-support",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A client with pneumonia had an oxygen saturation of 91% on low-flow oxygen. Two hours later saturation is 95%, but oxygen delivery has been increased substantially. Respiratory rate has risen and the client cannot finish a sentence. A handoff describes the breathing as improved.",
     "prompt": "Which correction should the nurse make to the handoff?",
     "options": [
@@ -8201,7 +8201,7 @@
   },
   {
     "id": "v2-ac-pulm-template-advanced-new-pleuritic-pain-during-pneumonia-treatment",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A client being treated for pneumonia had gradually improving fever and cough. Today the client develops abrupt chest pain that worsens with breathing and a new oxygen requirement. Heart rate rises to 126 beats/min and the client nearly faints while transferring. The chest radiograph has not substantially changed. The client has limited mobility and has remained in bed; one calf is newly swollen.",
     "prompt": "Which plan best addresses the new pattern?",
     "options": [
@@ -9210,7 +9210,7 @@
   },
   {
     "id": "v2-ac-scenario-vignettes-advanced-a-reassuring-pain-score-after-trauma",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient with blunt abdominal trauma reports less pain after analgesia. The initial hemoglobin was near baseline and the abdominal examination was limited by guarding. Ninety minutes later the heart rate rises and pressure trends downward. The abdomen appears more distended and urine output has decreased. The patient remains awake and asks to walk to the bathroom. No repeat imaging or blood count has yet been reviewed.",
     "prompt": "Which plan best evaluates whether apparent comfort represents recovery?",
     "options": [
@@ -9266,8 +9266,8 @@
         "Anticipate positional or exertional deterioration"
       ],
       "debrief": "Comfort is one outcome of care, while recovery requires a coherent improvement in the underlying physiologic pattern.",
-      "conflict": "Comfort and alertness improve while circulation, abdominal findings and urine output worsen.",
-      "anticipation": "Avoid unassessed exertion and prepare for urgent trauma reassessment if the trajectory continues.",
+      "conflict": "Pain improves and alertness is preserved while circulation, abdominal findings and urine output worsen.",
+      "anticipation": "Obtain urgent trauma reassessment for the current deterioration, avoid unassessed exertion and prepare for further circulatory decline.",
       "uncertainty": "The site and volume of any concealed bleeding are not established by the available observations.",
       "references": [
         {
@@ -11214,7 +11214,7 @@
   },
   {
     "id": "v2-cr-fever-a3",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient with a febrile headache receives a prescribed opioid for pain. Thirty minutes later they are difficult to wake, with shallow breathing at eight per minute. Saturation is 97% on supplemental oxygen. A new left-sided weakness is also observed and was absent earlier. Bedside glucose is within range. The nurse is deciding whether the decline is explained by the medicine.",
     "prompt": "What should the nurse initiate for reduced responsiveness, shallow breathing and new unilateral weakness?",
     "options": [
@@ -11295,7 +11295,7 @@
   },
   {
     "id": "v2-cr-fever-a4",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A client with suspected meningococcal illness is awaiting a lumbar puncture. A purpuric rash is spreading rapidly and systolic blood pressure has fallen from 112 to 84 mmHg. The client is increasingly confused with cool limbs. Platelet and coagulation results are pending. Blood samples have already been obtained. The clinician preparing to perform the lumbar puncture asks whether preparation can continue.",
     "prompt": "What should the nurse do when purpura spreads and perfusion worsens during lumbar-puncture preparation?",
     "options": [
@@ -11341,7 +11341,7 @@
         "Rapidly spreading purpura",
         "Falling systolic pressure",
         "Increasing confusion",
-        "Cool peripheral perfusion",
+        "Cool limbs",
         "Bleeding-risk results pending",
         "Blood samples obtained before the planned lumbar puncture"
       ],
@@ -11447,7 +11447,7 @@
   },
   {
     "id": "v2-cr-pancreas-f1",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A client with acute pancreatitis has vomited repeatedly. Their mouth is dry and they feel thirsty. The nurse begins a fluid-balance assessment. They ask about the amount lost through vomiting.",
     "prompt": "Which history best estimates the current fluid loss through vomiting?",
     "options": [
@@ -11651,9 +11651,9 @@
   },
   {
     "id": "v2-cr-pancreas-f4",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient with pancreatitis was breathing comfortably on room air. They now report breathlessness and require supplemental oxygen to maintain the prescribed target. The nurse is reviewing the change. A clinical review can be requested immediately.",
-    "prompt": "Which change should lead the escalation?",
+    "prompt": "Which change should the nurse report first when requesting urgent clinical review?",
     "options": [
       {
         "id": "A",
@@ -12220,7 +12220,7 @@
   },
   {
     "id": "v2-cr-pancreas-a2",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient with pancreatitis reports less pain after analgesia. Over two hours the abdomen becomes more distended and firm. Respiratory effort increases, urine output falls and pressure begins to decline. Fluid balance is markedly positive. The last examination described a soft abdomen. The nurse is preparing an urgent handover.",
     "prompt": "How should the nurse respond to new abdominal distension with worsening breathing and urine output?",
     "options": [
@@ -12277,7 +12277,7 @@
       "debrief": "Pain intensity is not a reliable stand-in for abdominal physiology. A changing examination plus organ dysfunction requires a fresh assessment of the mechanism.",
       "conflict": "Reported pain relief appears reassuring while abdominal firmness and respiratory, renal and circulatory findings worsen.",
       "anticipation": "Prepare for rapid escalation if respiratory effort, output or circulation deteriorates further while the team evaluates the complication.",
-      "uncertainty": "A pressure-related complication is a concern, not a confirmed diagnosis; further clinical assessment and appropriate measurements are needed.",
+      "uncertainty": "A complication from increased pressure inside the abdomen is a concern, not a confirmed diagnosis; further clinical assessment and appropriate measurements are needed.",
       "references": [
         {
           "url": "https://www.nice.org.uk/guidance/ng104/chapter/recommendations",
@@ -12300,7 +12300,7 @@
   },
   {
     "id": "v2-cr-pancreas-a3",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient with severe pancreatitis has begun to improve after several days. New fever and confusion develop, with a rising oxygen requirement and lower urine output. A prior scan showed a pancreatic collection without established infection. The intravenous line site is also tender. There is no microbiology result yet. The nurse is preparing a deterioration review.",
     "prompt": "How should the nurse coordinate review of systemic deterioration when pancreatic and nonpancreatic infection sources are possible?",
     "options": [
@@ -12347,7 +12347,7 @@
         "New confusion",
         "Increasing oxygen requirement",
         "Lower urine output",
-        "Previously noninfected pancreatic collection",
+        "Pancreatic collection on prior imaging without confirmed infection",
         "Tender intravenous line site without microbiology confirmation"
       ],
       "reasoning": [
@@ -12355,7 +12355,7 @@
         "Maintain source uncertainty while arranging urgent organ assessment and timely care."
       ],
       "debrief": "A known abnormality can attract attention without explaining a new decline. Evaluate multiple sources and current organ function rather than inheriting an old source label.",
-      "conflict": "A previously noninfected collection offers reassurance, while new systemic dysfunction and a tender line suggest a changed situation.",
+      "conflict": "Earlier imaging did not establish infection in the collection, but new organ dysfunction and line tenderness require reassessment.",
       "anticipation": "Monitor for further circulatory or respiratory decline and revise source-control planning as new evidence becomes available.",
       "uncertainty": "The source and presence of infected necrosis are not established from fever or prior imaging alone.",
       "references": [
@@ -12452,7 +12452,7 @@
   },
   {
     "id": "v2-cr-pancreas-a5",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient recovering from pancreatitis wants discharge because pain and lipase have decreased. They still need oxygen above baseline and become dizzy when walking to the bathroom. Oral intake remains poor and creatinine has not returned toward baseline. At rest the blood pressure is acceptable. The last fluid plan was written before the mobilization attempt. The nurse is preparing the readiness review.",
     "prompt": "Which review best evaluates readiness for a lower level of care?",
     "options": [
@@ -12939,7 +12939,7 @@
   },
   {
     "id": "v2-cr-skin-c2",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient with cellulitis starts an intravenous antibiotic. Within minutes, new wheeze and a hoarse voice develop. A raised itchy rash appears away from the infected leg. The patient previously had no breathing symptoms. Emergency treatment resources are at the bedside.",
     "prompt": "How should the nurse respond to new wheeze, hoarseness and a generalized rash during the antibiotic infusion?",
     "options": [
@@ -13304,7 +13304,7 @@
   },
   {
     "id": "v2-cr-skin-a2",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient with a painful swollen thigh has relatively modest inflammatory laboratory results. Imaging reports edema without visible gas. Over two hours the pain becomes deep and severe, tenderness extends farther and the patient becomes tachypneic. They are taking an immunosuppressive medicine. Pressure has not fallen. The first note favored uncomplicated cellulitis.",
     "prompt": "How should progressive pain and tachypnea affect the review plan despite the reassuring imaging and laboratory results?",
     "options": [
@@ -13532,7 +13532,7 @@
   },
   {
     "id": "v2-cr-skin-a5",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient has a lower-leg injury in a cast and a small nearby abrasion. Pain increases markedly and is worse when the toes are passively moved. The calf feels tense and the patient reports new tingling. The foot remains warm with a palpable pulse. Temperature is normal and the abrasion has only mild surrounding redness. The nurse is deciding which urgent concern should guide review.",
     "prompt": "Which assessment pathway should take priority?",
     "options": [
@@ -13885,7 +13885,7 @@
   },
   {
     "id": "v2-cr-leg-f5",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A client develops sudden chest pain that worsens with breathing and new breathlessness. The pulse oximeter reads 97% while the client is breathing room air, without supplemental oxygen. The client asks whether that reading rules out a blood clot in the lung. The nurse is explaining the ongoing assessment.",
     "prompt": "What should the nurse explain about this oxygen-saturation reading?",
     "options": [
@@ -14460,7 +14460,7 @@
   },
   {
     "id": "v2-cr-leg-a3",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient with confirmed PE has a systolic pressure above 100 mmHg. Over an hour they become more tachycardic and require more oxygen. They are now cool and intermittently confused, with less urine output. The first assessment had categorized them as stable. The patient is taking a beta blocker at home. The nurse is deciding whether the care level remains appropriate.",
     "prompt": "How should the nurse respond to worsening perfusion and rising oxygen needs while systolic pressure remains above 100 mmHg?",
     "options": [
@@ -15617,7 +15617,7 @@
   },
   {
     "id": "v2-cr-abdomen-a4",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "An older patient receives prescribed opioid analgesia for acute abdominal pain. Pain decreases, but they become difficult to arouse and breathe shallowly at seven per minute. Saturation reads 98% on supplemental oxygen. A partner says they were fully awake before treatment. The abdominal examination still needs review. The nurse is deciding what to prioritize.",
     "prompt": "Which sequence best addresses the immediate risk while preserving the abdominal assessment?",
     "options": [
@@ -16399,7 +16399,7 @@
   },
   {
     "id": "v2-cr-nutrition-c5",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient has eaten almost nothing for more than ten days. Weight has fallen markedly and baseline phosphate is below range. Nutrition support is being planned for today. The patient is eager to receive a large meal. The nurse is checking what preparation is needed.",
     "prompt": "Which action should be prioritized before implementing the feeding plan?",
     "options": [
@@ -16420,7 +16420,7 @@
       },
       {
         "id": "D",
-        "text": "Request an expert refeeding-risk plan with appropriate nutrition progression, supplementation and monitoring.",
+        "text": "Request a refeeding-risk plan from the nutrition-support team, including feeding progression, supplementation and monitoring.",
         "explanation": "The duration, loss and low phosphate identify high risk for refeeding problems. The patient needs a coordinated plan rather than an unrestricted catch-up approach."
       }
     ],
@@ -16698,7 +16698,7 @@
   },
   {
     "id": "v2-cr-nutrition-a4",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "An adult with capacity to make decisions about nutrition support has inadequate oral intake during a prolonged illness. The team proposes temporary tube feeding, but the client wants to discuss burdens and alternatives first. Their family asks the nurse to proceed today because they fear further weakness. The client accurately explains the likely benefits and risks and is not in an immediate emergency. There are several clinically reasonable options for nutrition support. The nurse is planning the next conversation.",
     "prompt": "Which plan best supports an informed and clinically useful decision?",
     "options": [
@@ -16742,7 +16742,7 @@
       "schemaVersion": "2.0",
       "keyCues": [
         "Inadequate oral intake with a proposed temporary tube",
-        "The competent patient wants further discussion",
+        "The client has capacity to make this nutrition-support decision and wants further discussion",
         "Family pressure to proceed today",
         "Accurate understanding of benefits and risks",
         "No immediate emergency",
@@ -17083,7 +17083,7 @@
   },
   {
     "id": "v2-med-f5",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient is prescribed an antibiotic. The record lists previous throat swelling after that same medicine. The patient confirms the history. The first dose has not been administered.",
     "prompt": "What should happen before the first dose?",
     "options": [
@@ -17129,9 +17129,9 @@
         "The patient confirms the same-medicine reaction"
       ],
       "reasoning": [
-        "Recognize a confirmed severe same-medicine allergy as a barrier to routine administration."
+        "Recognize the confirmed history of throat swelling after the same medicine as a barrier to routine administration."
       ],
-      "debrief": "Resolve a serious allergy conflict before exposure. Safety equipment, a slower rate and a new prescription do not by themselves establish that re-exposure is appropriate.",
+      "debrief": "Resolve a serious same-medicine reaction history before exposure. Safety equipment, a slower rate and a new prescription do not by themselves establish that re-exposure is appropriate.",
       "references": [
         {
           "url": "https://www.nice.org.uk/guidance/ng5/chapter/Recommendations",
@@ -17270,7 +17270,7 @@
   },
   {
     "id": "v2-med-c3",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient taking a renally cleared sedating medicine develops an acute illness. Kidney function has worsened since admission. Over the next day the patient becomes progressively sleepier. The medicine has continued at the home dose. There has been no recent dose increase.",
     "prompt": "Which interpretation best explains new sleepiness without a dose increase?",
     "options": [
@@ -17318,7 +17318,7 @@
         "Unchanged home dose"
       ],
       "reasoning": [
-        "Connect changing clearance to delayed exposure despite an unchanged dose.",
+        "Connect reduced kidney clearance to drug accumulation and prolonged effects despite an unchanged dose.",
         "Retain competing causes while prioritizing current safety review."
       ],
       "debrief": "Medication exposure depends on the current patient, not just the prescription. Review established medicines when organ function changes.",
@@ -17470,7 +17470,7 @@
   },
   {
     "id": "v2-med-a1",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A postoperative adult receives an opioid after another sedating medicine. The client is on supplemental oxygen and saturation remains within the prescribed range. Over thirty minutes the client becomes harder to arouse, with shallow, slow breaths and pauses. The pulse oximeter shows a clear, consistent waveform. The last pain score was improved. The nurse is deciding whether the saturation supports the current plan.",
     "prompt": "Which action is most appropriate as arousal and breathing worsen despite target-range oxygen saturation?",
     "options": [
@@ -17760,7 +17760,7 @@
   },
   {
     "id": "v2-med-a5",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "An older adult is discharged after an admission involving several medication changes. The patient can name each medicine from a printed list but uses a different home organizer. Two discontinued medicines remain in that organizer. A relative offers to manage it but is available only twice a week. During teach-back the patient describes taking an additional dose when symptoms recur. The pharmacy has not yet received the final stop instructions.",
     "prompt": "Which finding best demonstrates that the medication plan can be used safely after discharge?",
     "options": [
@@ -18466,7 +18466,7 @@
   },
   {
     "id": "v2-renal-a-euglycemic",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient with diabetes takes an SGLT2 inhibitor and has eaten little during a recent illness. They now have nausea, abdominal discomfort and deep rapid breathing. Glucose is 178 mg/dL, which appears reassuring to the patient. Blood beta-hydroxybutyrate is 4.2 mmol/L and venous pH is 7.24. Bicarbonate is reduced and lactate does not explain the acidosis. The nurse is organizing urgent metabolic review.",
     "prompt": "Which interpretation should guide the urgent handover?",
     "options": [
@@ -18520,7 +18520,7 @@
         "Integrate medication and intake context to prioritize a time-sensitive diagnosis and review."
       ],
       "debrief": "An atypical value can conceal a familiar emergency. Use the measurements that define the mechanism and account for medication effects that change the expected presentation.",
-      "conflict": "A glucose below the usual hyperglycemic range conflicts with substantial ketonemia, acidemia and compensatory breathing.",
+      "conflict": "Glucose is not markedly elevated, but substantial ketonemia, acidemia and deep rapid breathing remain concerning for DKA.",
       "anticipation": "Continue close metabolic and clinical monitoring while the team directs fluids, insulin, glucose and electrolyte management under the appropriate pathway.",
       "uncertainty": "The findings require urgent DKA assessment but do not determine the exact treatment regimen or exclude additional illness triggers.",
       "references": [
@@ -18693,7 +18693,7 @@
   },
   {
     "id": "v2-renal-a-diuresis",
-    "revision": "2.0:2026-12-28.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient with obstructive acute kidney injury has a urinary obstruction relieved under the urology plan. Urine output then rises sharply for several hours. Creatinine begins to fall, and the patient says this means the kidney problem is over. During the same period weight falls, thirst increases and pressure declines from baseline. Potassium is falling on serial samples. The nurse is reviewing monitoring and fluid balance.",
     "prompt": "Which plan best evaluates whether the improving creatinine represents safe recovery?",
     "options": [
@@ -18748,7 +18748,7 @@
       ],
       "debrief": "Separate recovery of filtration from recovery of fluid and electrolyte control. After obstruction relief, brisk output can be beneficial and hazardous at the same time. Base replacement and surveillance on the evolving balance and clinical response.",
       "conflict": "Creatinine improves while high urine output, thirst, falling weight and pressure indicate a new treatment-phase risk.",
-      "anticipation": "Watch for hypovolemia and electrolyte depletion during ongoing diuresis and communicate the trajectory before symptomatic deterioration.",
+      "anticipation": "Watch for hypovolemia and electrolyte depletion during ongoing diuresis and communicate the trend before further deterioration.",
       "uncertainty": "The appropriate replacement fraction and duration require the patient’s current clinical and laboratory assessment.",
       "references": [
         {
@@ -18848,7 +18848,7 @@
   },
   {
     "id": "v2-assess-f-heel",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "An adult with dark skin has limited mobility and has remained in bed. They report a newly sore heel. The heel feels warmer and firmer than the opposite side. The skin is intact and there is no obvious bright redness. The nurse is performing the scheduled skin assessment.",
     "prompt": "Which finding most supports concern for early pressure-related tissue damage?",
     "options": [
@@ -19272,7 +19272,7 @@
   },
   {
     "id": "v2-assess-c-confusion",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient is unusually quiet and loses track of a conversation this afternoon. Their daughter says they were attentive and managing their own medicines yesterday. The admission note mentions chronic memory difficulty. The patient’s temperature is within the reference range. The nurse is reviewing whether this represents a change from baseline.",
     "prompt": "Which assessment approach is needed for the acute change in attention despite a history of memory difficulty?",
     "options": [
@@ -19283,7 +19283,7 @@
       },
       {
         "id": "B",
-        "text": "Treat the recent change as possible delirium and assess contributors using the collateral baseline.",
+        "text": "Assess possible delirium and contributors using the daughter's report of yesterday's attention and function.",
         "explanation": "A chronic memory label and absence of fever do not explain away an acute change in attention and function. Use the local delirium assessment process and evaluate underlying causes and deterioration."
       },
       {
@@ -19319,7 +19319,7 @@
         "There is no measured fever."
       ],
       "reasoning": [
-        "Compare current attention and function with a recent collateral baseline.",
+        "Compare current attention and function with the family's description of the client's usual abilities.",
         "Keep acute medical causes open despite a chronic label and reassuring temperature."
       ],
       "debrief": "A historical diagnosis is not a substitute for a current baseline comparison. Recognize acute changes in attention and behavior, including quiet presentations, and investigate their causes.",
@@ -19337,7 +19337,7 @@
   },
   {
     "id": "v2-assess-c-skin",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "An incontinent patient has diffuse superficial irritation across skin exposed to urine. A separate painful area over the sacrum remains discolored after pressure is relieved. The patient has spent most of the day in bed. Barrier care was documented this morning. The nurse is deciding how to reassess the two areas.",
     "prompt": "How should the nurse reassess the two skin areas before revising the prevention plan?",
     "options": [
@@ -19398,7 +19398,7 @@
   },
   {
     "id": "v2-assess-c-transfusion",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient receiving red cells develops new breathlessness after 45 minutes. Oxygen saturation falls from 96% to 89% on the same oxygen setting. The patient has chronic heart failure and says this feels like a previous fluid episode. There is no rash or recorded fever. The transfusion is still running when the nurse arrives.",
     "prompt": "Which response best prioritizes the new respiratory change?",
     "options": [
@@ -19459,7 +19459,7 @@
   },
   {
     "id": "v2-assess-a-fast",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A client is reassessed after a road collision. The initial focused assessment with sonography for trauma (FAST) showed no free intraperitoneal fluid. Over 30 minutes heart rate rises and blood pressure falls despite initial resuscitation. The client develops pelvic and lower-back pain, while external bleeding is controlled. An early hemoglobin result is near baseline. The trauma team is returning to the bedside.",
     "prompt": "How should the nurse respond to worsening circulation despite a negative FAST and near-baseline early hemoglobin?",
     "options": [
@@ -19500,7 +19500,7 @@
     "review": {
       "schemaVersion": "2.0",
       "keyCues": [
-        "High-energy collision",
+        "Road collision",
         "Negative initial FAST examination",
         "Worsening hemodynamic trend despite initial resuscitation",
         "New pelvic and lower-back pain",
@@ -19867,7 +19867,7 @@
   },
   {
     "id": "v2-genetics-f-history",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient says several relatives have had cancer. The intake form contains names but no cancer diagnoses. The ages at diagnosis have not been recorded. The nurse has time for one focused clarification before the consultation.",
     "prompt": "Which clarification provides the most useful information for hereditary-risk assessment?",
     "options": [
@@ -19912,7 +19912,7 @@
         "Ages at diagnosis are missing."
       ],
       "reasoning": [
-        "Identify the missing history elements that determine an inherited pattern."
+        "Identify the missing family-history details that help assess a possible inherited pattern."
       ],
       "debrief": "A useful family history connects the diagnosis to a biological relationship and timing. Collect those basic elements before drawing conclusions about inheritance.",
       "references": [
@@ -19925,7 +19925,7 @@
   },
   {
     "id": "v2-genetics-f-tumor",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A patient brings a report from sequencing of a removed tumor. The report identifies a change that may guide cancer treatment. No blood or saliva testing for inherited variants has been performed. The patient asks whether the tumor result proves that a sibling has the same change.",
     "prompt": "How should the nurse explain what the tumor-sequencing result means for the patient’s sibling?",
     "options": [
@@ -19971,7 +19971,7 @@
         "The patient wants to infer a sibling’s result."
       ],
       "reasoning": [
-        "Distinguish a tumor-specific treatment finding from an established inherited variant."
+        "Distinguish a treatment-relevant tumor-sequencing finding from an established inherited variant."
       ],
       "debrief": "Identify what sample was tested and what the test was designed to answer. A report that guides one patient’s treatment may raise a family question without answering it.",
       "references": [
@@ -19984,7 +19984,7 @@
   },
   {
     "id": "v2-genetics-f-consent",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "An adult with capacity to decide about genetic testing attends an appointment. The client says a relative booked the test and expects it to be completed today. The client says they do not understand what the result could mean. A sample kit is ready on the desk.",
     "prompt": "What is the nurse’s best next step before collecting the sample?",
     "options": [
@@ -20166,7 +20166,7 @@
   },
   {
     "id": "v2-genetics-c-privacy",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "An adult arrives for predictive testing with a parent. The parent answers most questions and says testing must happen before a family event next week. The patient quietly tells the nurse that they want time to consider the result’s implications. The sample has not been collected. The patient has decision-making capacity.",
     "prompt": "How should the nurse proceed when the patient wants more time but the parent expects testing today?",
     "options": [
@@ -20210,7 +20210,7 @@
       "keyCues": [
         "The parent is directing the conversation.",
         "A family event creates pressure to test this week.",
-        "The competent patient wants more time.",
+        "The client has decision-making capacity and wants more time.",
         "No sample has been collected."
       ],
       "reasoning": [
@@ -20425,7 +20425,7 @@
   },
   {
     "id": "v2-genetics-a-negative",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A 42-year-old has a negative hereditary cancer panel without an established familial variant. Their sibling developed colorectal cancer at 38. Over six weeks the client has developed intermittent rectal bleeding, changed bowel habits and unintentional weight loss. Hemoglobin has fallen from 13.1 to 10.2 g/dL, although blood pressure is stable and there is no brisk current bleeding. A fecal immunochemical test (FIT) obtained last month was below the local referral threshold. A genetics appointment is six weeks away, and the client asks to postpone further assessment until that visit.",
     "prompt": "How should the new symptoms change the timing and purpose of follow-up while inherited risk remains unresolved?",
     "options": [
@@ -21121,7 +21121,7 @@
   },
   {
     "id": "v2-ncjmm-neuro-advanced-perfusion-after-osmotherapy",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A ventilated client with severe traumatic brain injury has an ordered intracranial pressure and perfusion management plan. Before prescribed osmotherapy, mean arterial pressure was 86 mmHg and intracranial pressure was 24 mmHg. Afterwards intracranial pressure falls to 21 mmHg, but mean arterial pressure falls to 65 mmHg and urine output rises sharply. Oxygenation and ventilator settings are unchanged, and no new sedative was given. Another osmotherapy dose is listed as available if intracranial pressure rises again.",
     "prompt": "Which reassessment and contingency should the nurse prioritize?",
     "options": [
@@ -21657,7 +21657,7 @@
   },
   {
     "id": "v2-ncjmm-sepsis-challenge-source-control",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "Jordan has received antimicrobials for an intra-abdominal infection. CT now identifies a drainable abscess and the medical team requests a consultation to assess drainage of the abscess. Over the next hour abdominal tenderness persists, urine output falls and heart rate increases. Blood pressure remains 108/66 mmHg and the next antimicrobial dose is due later in the shift.",
     "prompt": "Which plan best addresses the emerging trajectory?",
     "options": [
@@ -21728,8 +21728,8 @@
   },
   {
     "id": "v2-ncjmm-sepsis-challenge-peripheral-vasopressor",
-    "revision": "2.0:2026-12-06.1",
-    "context": "A patient with septic shock remains hypotensive after initial prescribed fluid resuscitation. Mean arterial pressure is 54 and mentation has worsened. The clinician prescribes norepinephrine through the unit’s approved monitored peripheral-infusion pathway, and a suitable patent line has been assessed. Central venous access is being arranged but is not immediately available.",
+    "revision": "2.0:2026-12-30.2",
+    "context": "A client with septic shock remains hypotensive after initial prescribed fluid resuscitation. Mean arterial pressure (MAP) is 54 mmHg and mentation has worsened. The clinician prescribes norepinephrine through the unit's approved monitored peripheral-infusion pathway, and a suitable patent line has been assessed. Central venous access is being arranged but is not immediately available.",
     "prompt": "Which action should the nurse prioritize?",
     "options": [
       {
@@ -21772,7 +21772,7 @@
       "schemaVersion": "2.0",
       "keyCues": [
         "Persistent hypotension after initial prescribed resuscitation",
-        "MAP 54 with worsening mentation",
+        "MAP 54 mmHg with worsening mentation",
         "Authorized norepinephrine and an approved peripheral pathway",
         "Assessed suitable peripheral line while central access is pending"
       ],
@@ -21799,7 +21799,7 @@
   },
   {
     "id": "v2-ncjmm-sepsis-challenge-screening-limit",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "Alex is admitted with a probable kidney infection and normally manages independently. Alex is now confused, with a respiratory rate of 20 breaths/min and systolic blood pressure of 108 mmHg. The documented quick Sequential Organ Failure Assessment (qSOFA) score is one. During the same hour, urine output falls to 10 mL and lactate is 3.6 mmol/L.",
     "prompt": "How should the nurse use the screening result?",
     "options": [
@@ -21870,8 +21870,8 @@
   },
   {
     "id": "v2-ncjmm-sepsis-advanced-fluid-tolerance",
-    "revision": "2.0:2026-12-28.1",
-    "context": "A patient with septic shock, chronic kidney disease and reduced left ventricular function has received the initial prescribed crystalloid resuscitation. MAP remains 57, capillary refill is five seconds and urine output is 8 mL over the last hour. Oxygen needs increase from 2 to 6 L/min and new bilateral crackles are heard. During a correctly performed passive leg raise, measured stroke volume changes by 2% and returns to baseline. The critical-care team is at the bedside and vasopressor treatment is available.",
+    "revision": "2.0:2026-12-30.2",
+    "context": "A client with septic shock, chronic kidney disease and reduced left ventricular function has received the initial prescribed crystalloid resuscitation. Mean arterial pressure (MAP) remains 57 mmHg, capillary refill is five seconds and urine output is 8 mL over the last hour. Oxygen needs increase from 2 to 6 L/min and new bilateral crackles are heard. During a correctly performed passive leg raise, measured stroke volume changes by 2% and returns to baseline. The critical-care team is at the bedside and vasopressor treatment is available.",
     "prompt": "Which plan best balances perfusion and treatment-related risk?",
     "options": [
       {
@@ -21882,7 +21882,7 @@
       {
         "id": "B",
         "text": "Lead with treatment of pulmonary congestion, then reassess whether the low pressure still needs support.",
-        "explanation": "Congestion matters, but MAP 57 with prolonged refill and oliguria indicates ongoing impaired perfusion. A congestion-first sequence can worsen circulation or delay needed pressure support; respiratory and hemodynamic risks need coordinated treatment."
+        "explanation": "Congestion matters, but MAP 57 mmHg with prolonged refill and oliguria indicates ongoing impaired perfusion. A congestion-first sequence can worsen circulation or delay needed pressure support; respiratory and hemodynamic risks need coordinated treatment."
       },
       {
         "id": "C",
@@ -21914,7 +21914,7 @@
     "review": {
       "schemaVersion": "2.0",
       "keyCues": [
-        "Persistent MAP 57 after initial resuscitation",
+        "Persistent MAP 57 mmHg after initial resuscitation",
         "Prolonged refill and very low urine output",
         "Increasing oxygen requirement with new crackles",
         "CKD and reduced ventricular function",
@@ -21956,8 +21956,8 @@
   },
   {
     "id": "v2-ncjmm-sepsis-advanced-lactate-context",
-    "revision": "2.0:2026-12-06.1",
-    "context": "After initial sepsis treatment, Cameron’s lactate falls from 6.2 to 3.7 mmol/L over two hours. MAP is 70, capillary refill is now two seconds and attention has returned to baseline. Urine output increases from 10 to 40 mL in the last hour. Oxygen requirement has also increased and new basal crackles are present. A handover suggestion is to keep giving fluid until lactate enters the reference range.",
+    "revision": "2.0:2026-12-30.2",
+    "context": "After initial sepsis treatment, Cameron's lactate falls from 6.2 to 3.7 mmol/L over two hours. Mean arterial pressure (MAP) is 70 mmHg, capillary refill is now two seconds and attention has returned to baseline. Urine output increases from 10 to 40 mL in the last hour. Oxygen requirement has also increased and new basal crackles are present. A handover suggestion is to keep giving fluid until lactate enters the reference range.",
     "prompt": "Which evaluation best guides the next resuscitation decision?",
     "options": [
       {
@@ -22000,7 +22000,7 @@
       "schemaVersion": "2.0",
       "keyCues": [
         "Lactate decreases but remains elevated",
-        "MAP 70 with refill improved to two seconds",
+        "MAP 70 mmHg with refill improved to two seconds",
         "Attention returns to baseline",
         "Urine output improves",
         "Oxygen requirement and crackles increase",
@@ -22013,7 +22013,7 @@
       ],
       "debrief": "Evaluate direction and clinical context. A remaining abnormal value deserves attention, but it is not automatically an instruction to repeat the treatment associated with it.",
       "conflict": "Lactate remains abnormal despite improved refill, attention and output, while breathing support has increased.",
-      "anticipation": "Trend perfusion and oxygen needs and investigate persistent lactate elevation or recurrent instability before additional treatment.",
+      "anticipation": "Trend perfusion and oxygen needs, assess persistent lactate elevation and respond promptly to recurrent instability. Guide further fluid by current perfusion, response and respiratory tolerance.",
       "uncertainty": "The trend does not prove full recovery, identify every cause of lactate elevation or establish the cause of crackles.",
       "references": [
         {
@@ -22427,7 +22427,7 @@
   },
   {
     "id": "v2-medtox-lithium-illness-plan",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "An adult taking lithium plans several long outdoor work shifts during hot weather. The person usually drinks little during work and recently started a strict low-salt diet without discussing it with the prescriber. Kidney function and the latest correctly timed lithium concentration are currently stable. The nurse is arranging anticipatory teaching rather than responding to current toxicity.",
     "prompt": "Which plan best addresses the foreseeable exposure risk?",
     "options": [
@@ -22733,7 +22733,7 @@
   },
   {
     "id": "v2-medtox-opioid-benzodiazepine-exposure",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "An adult is scheduled to receive an opioid for a painful bedside procedure. The admission record lists no sedatives, but the client now reports taking a usual home clonazepam dose two hours earlier. The client is alert with respirations of 16 breaths/min and has no current hypoxemia. The team performing the bedside procedure is reviewing medication exposure before administration.",
     "prompt": "What does the newly reported dose change about the risk assessment?",
     "options": [
@@ -23179,7 +23179,7 @@
   },
   {
     "id": "v2-medtox-insulin-steroid-renal-change",
-    "revision": "2.0:2026-12-06.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "An adult with type 2 diabetes received morning NPH added to cover prednisone-associated afternoon hyperglycemia. Prednisone is reduced from 40 to 10 mg today, but the added NPH order is unchanged. Intake has also fallen and creatinine has increased from 1.0 to 2.1 mg/dL over forty-eight hours. Fasting glucose is 106 mg/dL after an overnight value of 72. The morning insulin dose is due, and yesterday’s afternoon glucose was 248 mg/dL on the higher steroid dose.",
     "prompt": "Which review is most important before implementing the morning insulin plan?",
     "options": [
@@ -23235,7 +23235,7 @@
         "Request a component-specific authorized plan and monitoring"
       ],
       "debrief": "A treatment added for a temporary driver should be reviewed when that driver changes. Reassess the indication and individual components before reusing yesterday’s regimen.",
-      "conflict": "Yesterday’s afternoon hyperglycemia favors more insulin, while today’s lower steroid, intake and clearance favor reduced exposure.",
+      "conflict": "Yesterday's afternoon hyperglycemia may encourage continuing the added insulin, while today's lower steroid dose, reduced intake and kidney dysfunction raise concern for hypoglycemia.",
       "anticipation": "Monitor for hypoglycemia and reassess the afternoon pattern after the revised plan rather than assuming the prior dose remains appropriate.",
       "uncertainty": "The facts do not establish an exact replacement dose or whether all scheduled components need the same adjustment.",
       "references": [
@@ -26801,7 +26801,7 @@
   },
   {
     "id": "v2-progress-med-amiodarone-withdrawal-persistence",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A client on long-term amiodarone develops a dry cough, exertional dyspnea and new interstitial changes on chest imaging. The specialist team suspects pulmonary toxicity, stops amiodarone and arranges further evaluation. Three days later the cough and oxygen requirement remain unchanged. Heart rhythm remains controlled and there is no new fever. The client worries that the lack of rapid improvement means the team selected the wrong explanation.",
     "prompt": "Which evaluation best interprets the early follow-up?",
     "options": [
@@ -31720,7 +31720,7 @@
   },
   {
     "id": "v2-progress-cr-high-flow-hidden-work",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A client with pneumonia is receiving high-flow nasal oxygen. Over an hour, the fraction of inspired oxygen (FiO2) is increased from 0.40 (40%) to 0.70 (70%) to maintain the prescribed oxygen-saturation target. Saturation is now 94%, but respiratory rate increases from 26 to 38 breaths/min. The client uses neck muscles to breathe, appears exhausted and can speak only a few words at a time. Blood pressure remains near baseline while the critical care team reviews the response.",
     "prompt": "Which assessment of the current strategy is best supported?",
     "options": [
@@ -32026,7 +32026,7 @@
   },
   {
     "id": "v2-progress-cr-transfusion-lung-injury-perfusion",
-    "revision": "2.0:2.0:2026-12-29.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "During a plasma transfusion, a client develops fever, hypoxemia and new bilateral pulmonary opacities. The transfusion is stopped and the reaction pathway is activated. There is no preceding positive fluid balance or venous distension, and blood pressure is 86/50 mmHg. After an initial prescribed diuretic dose given while the cause was uncertain, blood pressure falls further and urine output remains low. The respiratory and transfusion teams are at the bedside.",
     "prompt": "Which evaluation best supports revising the current treatment plan?",
     "options": [
@@ -32073,14 +32073,14 @@
         "Transfusion stopped with reaction investigation underway",
         "No preceding positive balance or venous distension",
         "Hypotension before diuresis",
-        "Further pressure decline without respiratory benefit after diuresis"
+        "Further blood-pressure decline with persistently low urine output after diuresis"
       ],
       "reasoning": [
         "Test the hydrostatic explanation against congestion and perfusion findings.",
-        "Evaluate harm and lack of benefit to revise treatment before diagnostic confirmation."
+        "Use worsening blood pressure and persistently low urine output after diuresis to reassess treatment before the reaction type is confirmed."
       ],
       "debrief": "The appearance of edema does not by itself establish fluid excess. Reassess the proposed mechanism when the treatment response and perfusion findings do not fit.",
-      "conflict": "Pulmonary opacities suggest edema, but the circulatory pattern lacks overload and worsens after fluid removal.",
+      "conflict": "New bilateral lung opacities suggest edema, but no preceding positive fluid balance or venous distension was reported and blood pressure worsens after diuresis.",
       "anticipation": "The team must prevent worsening shock while providing oxygenation or ventilatory support and investigating the reaction.",
       "uncertainty": "The supplied findings suggest lung injury but do not definitively distinguish all transfusion reactions or exclude overlap.",
       "references": [
@@ -32752,7 +32752,7 @@
   },
   {
     "id": "v2-progress-cr-aspiration-evolving-support",
-    "revision": "2.0:2026-12-30.1",
+    "revision": "2.0:2026-12-30.2",
     "context": "A client has a witnessed aspiration during vomiting and receives immediate airway clearance and oxygen support. Saturation initially improves from 86% to 95% on two liters per minute. Four hours later, maintaining the same target requires six liters per minute and respiratory rate rises to 32. New bilateral crackles and increasing fatigue appear without recurrent vomiting. The team is deciding whether the early response represents a resolved event.",
     "prompt": "Which evaluation best guides the current reassessment?",
     "options": [
