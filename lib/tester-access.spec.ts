@@ -10,8 +10,15 @@ describe('tester destination validation', () => {
     for (const value of [
       '/',
       '/home',
+      '/case-room',
+      '/case-room/encounters',
+      '/case-room/encounters?case=a-change-in-breathing&variant=v01',
       '/account',
       '/settings',
+      '/settings/data',
+      '/progress/topics',
+      '/progress/history#unfinished',
+      '/practice/review',
       '/practice?topic=cardiac&count=10',
       '/rapid-response?case=wide-complex-collapse&session=saved-attempt',
       '/evolving/headache?level=advanced',
@@ -71,6 +78,9 @@ describe('tester destination validation', () => {
       '/review/unknown-pack',
       '/review/renal-metabolic/extra',
       '/practice.json',
+      '/settings/data/extra',
+      '/progress/unknown',
+      '/practice/review/extra',
       '/%2f%2fattacker.example',
       '/%5c%5cattacker.example',
       '/%252f%252fattacker.example',
@@ -127,6 +137,7 @@ describe('public tester resources', () => {
       '/_next/static/css/styles.css',
       '/brand/rapidrounds-metallic.png',
       '/brand/rapidrounds-logo.svg',
+      '/brand/rapidrounds-intro-clean.png',
       '/favicon.ico',
     ]) {
       expect(isPublicTesterResource(path, '')).toBe(true)

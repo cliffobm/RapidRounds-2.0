@@ -168,7 +168,7 @@ function FeedbackForm({
               />
               <p className="quiet-label">
                 Private to you and designated reviewers. Please leave out real
-                patient information.
+                client information.
               </p>
               {!storageAvailable && (
                 <p role="status">

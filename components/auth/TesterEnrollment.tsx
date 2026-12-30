@@ -3,6 +3,8 @@
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { safeTesterDestination } from '@/lib/tester-access'
+import { supabaseClient } from '@/lib/supabase-client'
+import { isVerifiedTesterIdentity } from '@/lib/tester-enrollment'
 
 const navigateTo = (destination: string) => window.location.assign(destination)
 const enrollmentMessages = [
@@ -37,11 +39,15 @@ export default function TesterEnrollment({
     setError('')
     setSessionRecovery(false)
     try {
+      const identity = await supabaseClient.auth.getUser()
+      if (identity.error || !isVerifiedTesterIdentity(identity.data.user))
+        throw new Error(enrollmentMessages[0])
+      const expectedOwner = identity.data.user.id
       const response = await fetch('/api/tester-enroll', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ redirectTo: destination }),
+        body: JSON.stringify({ redirectTo: destination, expectedOwner }),
       })
       if (!response.ok) {
         if (response.status === 401)
@@ -82,9 +88,18 @@ export default function TesterEnrollment({
         !('status' in result) ||
         !['enrolled', 'already-admitted'].includes(String(result.status)) ||
         !('redirectTo' in result) ||
-        typeof result.redirectTo !== 'string'
+        typeof result.redirectTo !== 'string' ||
+        !('owner' in result) ||
+        result.owner !== expectedOwner
       )
         throw new Error('We could not confirm enrollment. Try again.')
+      const current = await supabaseClient.auth.getUser()
+      if (
+        current.error ||
+        !isVerifiedTesterIdentity(current.data.user) ||
+        current.data.user.id !== expectedOwner
+      )
+        throw new Error(enrollmentMessages[0])
       navigate(safeTesterDestination(result.redirectTo))
     } catch (failure) {
       setError(

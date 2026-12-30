@@ -240,10 +240,13 @@ describe('evolving reasoning practice', () => {
       expect(submit).toBeDisabled()
       for (const id of question.correct)
         fireEvent.click(
-          screen.getByRole(question.correct.length === 1 ? 'radio' : 'checkbox', {
-            name: question.options.find((option) => option.id === id)!.text,
-            exact: true,
-          })
+          screen.getByRole(
+            question.correct.length === 1 ? 'radio' : 'checkbox',
+            {
+              name: question.options.find((option) => option.id === id)!.text,
+              exact: true,
+            }
+          )
         )
       expect(submit).toBeEnabled()
       fireEvent.click(submit)
@@ -260,10 +263,8 @@ describe('evolving reasoning practice', () => {
         <QuickCheck initialCount={10} />
       </PreferencesProvider>
     )
-    await screen.findByRole('button', { name: 'Start 10-question check' })
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Start 10-question check' })
-    )
+    await screen.findByRole('button', { name: 'Start 10 questions' })
+    fireEvent.click(screen.getByRole('button', { name: 'Start 10 questions' }))
     const key = 'rapidrounds-quick-v1:10:'
     for (let index = 0; index < 10; index++) {
       const saved = JSON.parse(localStorage.getItem(key)!)
@@ -292,7 +293,7 @@ describe('evolving reasoning practice', () => {
       ).not.toBeInTheDocument()
       fireEvent.click(
         screen.getByRole('button', {
-          name: index === 9 ? 'Submit check' : 'Save and continue',
+          name: index === 9 ? 'Finish and review' : 'Save and continue',
         })
       )
     }

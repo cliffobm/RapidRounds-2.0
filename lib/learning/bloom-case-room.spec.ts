@@ -208,9 +208,9 @@ describe('Bloom clinical case-room authoring contract', () => {
       'lithium-toxicity',
       'insulin-safety',
     ])
-    expect(caseRoomCases).toHaveLength(17)
-    expect(allClinicalCases).toHaveLength(21)
-    expect(new Set(allClinicalCases.map((c) => c.id)).size).toBe(21)
+    expect(caseRoomCases).toHaveLength(19)
+    expect(allClinicalCases).toHaveLength(23)
+    expect(new Set(allClinicalCases.map((c) => c.id)).size).toBe(23)
     expect(
       caseRoomCases
         .map((c) => c.sourceCaseId)
@@ -242,7 +242,12 @@ describe('Bloom clinical case-room authoring contract', () => {
         expect(story.revision).not.toBe(
           clinicalCases.find((c) => c.id === story.sourceCaseId)?.revision
         )
-      } else expect(story.id).toBe('case-room-stroke-uncertainty')
+      } else
+        expect([
+          'case-room-stroke-uncertainty',
+          'case-challenge-kidney-trend',
+          'case-challenge-breathing-change',
+        ]).toContain(story.id)
       expect(story.progression).toBe('blooms')
       expect(story.reviewStatus).toBe('draft')
       expect(allClinicalCases.find((c) => c.id === story.id)).toBe(story)
@@ -327,16 +332,16 @@ describe('Bloom clinical case-room authoring contract', () => {
         }
       }
     }
-    expect(count).toBe(408)
-    expect(ids.size).toBe(408)
-    expect(stems.size).toBe(408)
+    expect(count).toBe(456)
+    expect(ids.size).toBe(456)
+    expect(stems.size).toBe(456)
   })
 
   it('makes every Create item construct a coherent artifact with multiple valid examples and patient-specific rubric checks', () => {
     const plans = caseRoomCases
       .flatMap((s) => s.variants.flatMap((v) => v.items))
       .filter((item): item is PlanCaseItem => item.format === 'plan')
-    expect(plans).toHaveLength(68)
+    expect(plans).toHaveLength(76)
     for (const item of plans) {
       expect(item.slots.length, item.id).toBeGreaterThanOrEqual(3)
       expect(new Set(item.slots.map((s) => s.id)).size).toBe(item.slots.length)
@@ -453,7 +458,7 @@ describe('supported plan construction scoring and selection', () => {
         `${story.id}: always choosing the first option must not solve every plan`
       ).toBe(false)
     }
-    expect(plans).toHaveLength(68)
+    expect(plans).toHaveLength(76)
     expect(patterns.size).toBeGreaterThan(1)
     expect(examplePositions.size).toBeGreaterThan(1)
   })
@@ -588,16 +593,20 @@ describe('twelve-question case sessions and Progress', () => {
         expect(recordAttempt(result)).toBe(true)
         learningStorage.setItem(keyFor(story), envelope(story, session))
       }
-    expect(readAttempts(learningStorage.getItem(historyKey))).toHaveLength(34)
+    expect(readAttempts(learningStorage.getItem(historyKey))).toHaveLength(
+      caseRoomCases.length * 2
+    )
     expect(
       readProgress().attempts.filter((a) =>
         caseRoomCases.some((c) => c.id === a.contentId)
       )
-    ).toHaveLength(34)
+    ).toHaveLength(caseRoomCases.length * 2)
   })
 
   it('counts guided assistance for all twelve decisions and retains partial plan credit rather than marking the whole plan correct', () => {
-    const story = caseRoomCases[0]!
+    const story = caseRoomCases.find(
+      (story) => story.id === 'case-room-neuro-deterioration'
+    )!
     const session = completed(story, 'v01', 'guided')
     const path = story.variants[0]!
     const plan = path.items[11]! as PlanCaseItem

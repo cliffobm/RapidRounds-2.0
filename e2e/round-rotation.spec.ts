@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { expect, test, type Page } from '@playwright/test'
 import {
   getRapidRound,
@@ -19,14 +20,16 @@ async function choose(page: Page, prompt: RoundPrompt) {
   if (prompt.format === 'choice')
     await page
       .getByRole('radio', {
-        name: prompt.options.find((o) => o.id === prompt.correct)!.text,
+        name: clinicalText(
+          prompt.options.find((o) => o.id === prompt.correct)!.text ?? ''
+        ),
         exact: true,
       })
       .check()
   else
     for (const row of prompt.rows)
       await page
-        .getByRole('group', { name: row.text, exact: true })
+        .getByRole('group', { name: clinicalText(row.text ?? ''), exact: true })
         .getByRole('radio', {
           name: row.urgent ? 'Prompt follow-up' : 'No acute change',
           exact: true,
@@ -53,12 +56,11 @@ async function complete(page: Page, round: RapidRound) {
   ).toHaveCount(1)
 }
 
-test('automatic patient survives Home, refresh and backgrounding; completion advances the saved shuffle', async ({
+test('automatic encounter survives Home, refresh and backgrounding; completion advances the saved shuffle', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 393, height: 800 })
-  await page.goto('/home')
-  await page.getByRole('link', { name: /Meet your next patient/ }).click()
+  await page.goto('/case-room/encounters')
   await page.getByRole('radio', { name: /Independent round/ }).check()
   await page
     .getByRole('button', { name: 'Start independent round', exact: true })
@@ -69,7 +71,10 @@ test('automatic patient survives Home, refresh and backgrounding; completion adv
   if (first.format === 'choice') await choose(page, first)
   else
     await page
-      .getByRole('group', { name: first.rows[0]!.text, exact: true })
+      .getByRole('group', {
+        name: clinicalText(first.rows[0]!.text ?? ''),
+        exact: true,
+      })
       .getByRole('radio', { name: 'Prompt follow-up', exact: true })
       .check()
   const draft = (await current(page)).selected
@@ -77,9 +82,9 @@ test('automatic patient survives Home, refresh and backgrounding; completion adv
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')))
   await expect(page.getByRole('region', { name: 'Round paused' })).toBeVisible()
   await page.goto('/home')
-  await page.getByRole('link', { name: /Continue your round/ }).click()
+  await page.getByRole('link', { name: /^Continue:/ }).click()
   await expect(page).toHaveURL(
-    new RegExp(`/rapid-rounds\\?resume=${initial.id}$`)
+    new RegExp(`/case-room/encounters\\?resume=${initial.id}$`)
   )
   await expect(page.getByRole('region', { name: 'Round paused' })).toBeVisible()
   await page.reload()
@@ -93,17 +98,11 @@ test('automatic patient survives Home, refresh and backgrounding; completion adv
     .locator('.round-toplinks')
     .getByRole('link', { name: 'Home', exact: true })
     .click()
-  const next = page.getByRole('link', { name: /Meet your next patient/ })
-  await expect(next).not.toHaveAttribute(
-    'href',
-    `/rapid-rounds?case=${round.id}`
-  )
-  const href = await next.getAttribute('href')
+  await page.goto('/case-room/encounters')
+  const nextTitle = page.locator('.round-recommended h2')
+  const offer = await nextTitle.textContent()
   await page.reload()
-  await expect(
-    page.getByRole('link', { name: /Meet your next patient/ })
-  ).toHaveAttribute('href', href!)
-  await page.getByRole('link', { name: /Meet your next patient/ }).click()
+  await expect(nextTitle).toHaveText(offer!)
   await page
     .getByRole('button', { name: 'Start guided round', exact: true })
     .click()
@@ -119,7 +118,9 @@ for (const [index, family] of rapidRounds.entries()) {
     await page.setViewportSize({ width: 393, height: 800 })
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
-    await page.goto(`/rapid-rounds?case=${family.id}&variant=${variantId}`)
+    await page.goto(
+      `/case-room/encounters?case=${family.id}&variant=${variantId}`
+    )
     await page.getByRole('radio', { name: /Independent round/ }).check()
     await page
       .getByRole('button', { name: 'Start independent round', exact: true })
@@ -148,7 +149,7 @@ test('optional challenge stays reachable on a phone and preserves its first answ
   await page.setViewportSize({ width: 320, height: 740 })
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
   const story = getRapidRound(rapidRounds[0]!.id, rapidRoundRevision, 'v04')!
-  await page.goto(`/rapid-rounds?case=${story.id}&variant=v04`)
+  await page.goto(`/case-room/encounters?case=${story.id}&variant=v04`)
   await page.getByRole('radio', { name: /Independent round/ }).check()
   await page
     .getByRole('button', { name: 'Start independent round', exact: true })
@@ -163,10 +164,15 @@ test('optional challenge stays reachable on a phone and preserves its first answ
   await expect(
     page.getByRole('navigation', { name: 'Mobile navigation' })
   ).toBeHidden()
-  await page.getByRole('radio', { name: wrong.text, exact: true }).check()
+  await page
+    .getByRole('radio', { name: clinicalText(wrong.text ?? ''), exact: true })
+    .check()
   await page.reload()
   await expect(
-    page.getByRole('radio', { name: wrong.text, exact: true })
+    page.getByRole('radio', {
+      name: clinicalText(wrong.text ?? ''),
+      exact: true,
+    })
   ).toBeChecked()
   const submit = page.getByRole('button', {
     name: 'Explore the challenge',
@@ -187,7 +193,9 @@ test('optional challenge stays reachable on a phone and preserves its first answ
     .click()
   await page
     .getByRole('radio', {
-      name: challenge.options.find((o) => o.id === challenge.correct)!.text,
+      name: clinicalText(
+        challenge.options.find((o) => o.id === challenge.correct)!.text ?? ''
+      ),
       exact: true,
     })
     .check()

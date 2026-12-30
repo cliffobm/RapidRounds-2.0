@@ -1,8 +1,10 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { expect, test, type Page } from '@playwright/test'
 import {
   caseRoomCases,
   archivedClinicalCases,
   clinicalCaseHref,
+  resolveClinicalCase,
 } from '../lib/learning/case-room'
 import { clinicalCases } from '../lib/learning/clinical-cases'
 import { bloomStages } from '../lib/learning/blooms-taxonomy'
@@ -39,8 +41,11 @@ async function choose(
         answer.includes(`${slot.id}:${o.id}`)
       )!
       await page
-        .getByRole('group', { name: slot.label, exact: true })
-        .getByRole('radio', { name: option.text, exact: true })
+        .getByRole('group', { name: clinicalText(slot.label), exact: true })
+        .getByRole('radio', {
+          name: clinicalText(option.text ?? ''),
+          exact: true,
+        })
         .check()
       if (reloadPlan && index === 0) {
         await page.reload()
@@ -52,7 +57,7 @@ async function choose(
                 : 'Your assembled plan',
             exact: true,
           })
-        ).toContainText(option.text)
+        ).toContainText(clinicalText(option.text ?? ''))
         await expect(
           page.getByRole('button', { name: 'Confirm decision', exact: true })
         ).toBeDisabled()
@@ -64,15 +69,18 @@ async function choose(
         answer.includes(`${row.id}:${c.id}`)
       )!
       await page
-        .getByRole('group', { name: row.text, exact: true })
-        .getByRole('radio', { name: column.text, exact: true })
+        .getByRole('group', { name: clinicalText(row.text ?? ''), exact: true })
+        .getByRole('radio', {
+          name: clinicalText(column.text ?? ''),
+          exact: true,
+        })
         .check()
     }
   } else {
     for (const id of answer)
       await page
         .getByRole(item.format === 'single' ? 'radio' : 'checkbox', {
-          name: item.options.find((o) => o.id === id)!.text,
+          name: clinicalText(item.options.find((o) => o.id === id)!.text ?? ''),
           exact: true,
         })
         .check()
@@ -136,14 +144,17 @@ for (const [storyIndex, story] of caseRoomCases.entries())
       answers[0] = [first.options.find((o) => o.id !== first.correct)!.id]
       for (const [index, item] of variant.items.entries()) {
         await expect(
-          page.getByRole('heading', { name: item.prompt, exact: true })
+          page.getByRole('heading', {
+            name: clinicalText(item.prompt ?? ''),
+            exact: true,
+          })
         ).toBeVisible()
         await expect(page.locator('[data-bloom-level]')).toHaveAttribute(
           'data-bloom-level',
           item.bloomLevel!
         )
         await expect(
-          page.getByText(item.reasoning, { exact: true })
+          page.getByText(clinicalText(item.reasoning ?? ''), { exact: true })
         ).toHaveCount(0)
         const nextUpdate = variant.items[index + 1]?.update
         if (
@@ -152,13 +163,16 @@ for (const [storyIndex, story] of caseRoomCases.entries())
             .slice(0, index + 1)
             .some((previous) => previous.update === nextUpdate)
         )
-          await expect(page.getByText(nextUpdate, { exact: true })).toHaveCount(
-            0
-          )
+          await expect(
+            page.getByText(clinicalText(nextUpdate), { exact: true })
+          ).toHaveCount(0)
         if (index === 4) {
           await page.reload()
           await expect(
-            page.getByRole('heading', { name: item.prompt, exact: true })
+            page.getByRole('heading', {
+              name: clinicalText(item.prompt ?? ''),
+              exact: true,
+            })
           ).toBeVisible()
         }
         await choose(page, item, answers[index]!, index === 10)
@@ -191,17 +205,21 @@ for (const [storyIndex, story] of caseRoomCases.entries())
           exact: true,
         })
       ).toBeVisible()
+      await page.getByText('Score details', { exact: true }).click()
       await expect(
-        page.getByText('Each decision counts equally.', { exact: false })
+        page.getByText(
+          'Each decision is worth one point. Multi-part answers can earn partial credit.',
+          { exact: true }
+        )
       ).toBeVisible()
       await page
-        .getByText('View your thinking progression', { exact: true })
+        .getByText('Skills & thinking progression', { exact: true })
         .click()
       const stages = page.getByRole('list', {
         name: 'Bloom learning progression',
       })
       for (const stage of bloomStages)
-        await expect(stages).toContainText(stage.title)
+        await expect(stages).toContainText(clinicalText(stage.title ?? ''))
       await expect(stages.getByText('Answered', { exact: true })).toHaveCount(6)
       if (narrow || dark)
         await page.screenshot({
@@ -244,9 +262,16 @@ for (const [storyIndex, story] of caseRoomCases.entries())
             .getByText('Handoff meets this case’s criteria', { exact: true })
         ).toBeVisible()
         await expect(
-          page.getByText(last.reasoning, { exact: true })
+          page.getByText(clinicalText(last.reasoning ?? ''), { exact: true })
         ).toBeVisible()
       }
+      await page.getByText('More learning options', { exact: true }).click()
+      await expect(
+        page.getByRole('link', { name: /^Practice this topic/ })
+      ).toHaveAttribute(
+        'href',
+        `/practice?collection=${encodeURIComponent(variant.practiceCollectionId ?? story.practiceCollectionId)}&level=challenge`
+      )
       await page
         .getByRole('link', { name: 'Study the reasoning', exact: true })
         .click()
@@ -265,7 +290,7 @@ test('Bloom guided mode keeps feedback and the assembled plan through reload wit
   await page.goto(`/evolving/${story.id}`)
   await page
     .getByRole('radio', {
-      name: 'Guided · Explanation after each decision',
+      name: 'Explain each answer · Feedback after each decision',
       exact: true,
     })
     .check()
@@ -275,11 +300,13 @@ test('Bloom guided mode keeps feedback and the assembled plan through reload wit
     await page
       .getByRole('button', { name: 'Confirm decision', exact: true })
       .click()
-    await expect(page.getByText(item.reasoning, { exact: true })).toBeVisible()
+    await expect(
+      page.getByText(clinicalText(item.reasoning ?? ''), { exact: true })
+    ).toBeVisible()
     if (index === 10) {
       await page.reload()
       await expect(
-        page.getByText(item.reasoning, { exact: true })
+        page.getByText(clinicalText(item.reasoning ?? ''), { exact: true })
       ).toBeVisible()
       for (const radio of await page.getByRole('radio').all())
         await expect(radio).toBeDisabled()
@@ -303,16 +330,19 @@ test('Bloom guided mode keeps feedback and the assembled plan through reload wit
   expect(attempts[0]).toMatchObject({ assisted: 12, answered: 12 })
 })
 
-test('Clinical Case Room presents all learning series and preserves focused versions', async ({
+test('Case Room presents all learning series and preserves focused versions', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/rr')
+  await page.goto('/case-room')
   await expect(
-    page.getByRole('heading', { name: 'Clinical Case Room', exact: true })
+    page.getByRole('heading', { name: 'Case Room', exact: true })
   ).toBeVisible()
+  await page.getByText('More cases', { exact: true }).click()
   for (const story of caseRoomCases)
-    await expect(page.locator(`a[href="/evolving/${story.id}"]`)).toBeVisible()
+    await expect(
+      page.locator(`a[href="${clinicalCaseHref(story)}"]`)
+    ).toBeVisible()
   await axe(page)
   expect(
     await page.evaluate(
@@ -323,7 +353,9 @@ test('Clinical Case Room presents all learning series and preserves focused vers
     path: 'test-results/bloom-room-390.png',
     fullPage: true,
   })
-  await page.getByText('Focused six-decision cases', { exact: true }).click()
+  await page
+    .getByText('Earlier cases and other formats', { exact: true })
+    .click()
   for (const story of clinicalCases)
     await expect(page.locator(`a[href="/evolving/${story.id}"]`)).toBeVisible()
   await page.setViewportSize({ width: 1440, height: 1000 })
@@ -367,7 +399,7 @@ test('Saved published work opens its original questions and scoring, while the u
       index,
     }
   )
-  await page.goto('/progress')
+  await page.goto('/progress/history')
   await page
     .locator(`a[href="${clinicalCaseHref(old)}"]`)
     .first()
@@ -376,7 +408,10 @@ test('Saved published work opens its original questions and scoring, while the u
     page.getByRole('note', { name: 'Saved case version' })
   ).toBeVisible()
   await expect(
-    page.getByRole('heading', { name: path.items[index]!.prompt, exact: true })
+    page.getByRole('heading', {
+      name: clinicalText(path.items[index]!.prompt ?? ''),
+      exact: true,
+    })
   ).toBeVisible()
   await page
     .getByRole('link', { name: 'Start the updated case', exact: false })
@@ -398,14 +433,17 @@ test('Saved published work opens its original questions and scoring, while the u
     page.getByRole('button', { name: 'Start case', exact: true })
   ).toHaveCount(0)
   await expect(
-    page.getByRole('heading', { name: path.items[index]!.prompt, exact: true })
+    page.getByRole('heading', {
+      name: clinicalText(path.items[index]!.prompt ?? ''),
+      exact: true,
+    })
   ).toHaveCount(0)
 })
 
 test('Case search narrows the expanded library without hiding saved activity access', async ({
   page,
 }) => {
-  await page.goto('/rr')
+  await page.goto('/case-room')
   const search = page.getByRole('searchbox', { name: 'Search cases' })
   await search.fill('lithium')
   await expect(page.locator('.case-room-card')).toHaveCount(1)
@@ -461,7 +499,7 @@ test('A malformed twelve-question case cannot create a completed result', async 
 test('A high overall score still calls out an incompatible constructed plan', async ({
   page,
 }) => {
-  const story = caseRoomCases[0]!,
+  const story = resolveClinicalCase('case-room-neuro-deterioration')!,
     variant = story.variants[0]!
   const answers = variant.items.map(fullAnswer)
   const planIndex = variant.items.findIndex((item) => item.format === 'plan')
@@ -524,7 +562,10 @@ test('A high overall score still calls out an incompatible constructed plan', as
       exact: true,
     })
     .click()
-  await page.locator(`#case-decision-${planIndex + 1} > summary`).click()
+  await expect(page.locator(`#case-decision-${planIndex + 1}`)).toHaveAttribute(
+    'open',
+    ''
+  )
   await expect(
     page.getByText('Plan needs revision', { exact: true })
   ).toBeVisible()

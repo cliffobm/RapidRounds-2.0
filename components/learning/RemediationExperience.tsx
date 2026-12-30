@@ -23,6 +23,7 @@ import {
   type RemediationSession,
 } from '@/lib/learning/remediation-pathway'
 import { getRemediationPack } from '@/lib/learning/remediation-packs'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import type {
   RemediationPack,
   RemediationPackId,
@@ -30,6 +31,16 @@ import type {
 import { pillars } from '@/lib/learning/pillars'
 import InlineReferenceText from './InlineReferenceText'
 import { LearningSyncStatus } from './LearnerDataProvider'
+import {
+  historyKey,
+  readAttempts,
+  type AttemptRecord,
+} from '@/lib/learning/attempt-history'
+import {
+  reviewCaseHref,
+  reviewResponseOutcomes,
+} from '@/lib/learning/case-review-journey'
+import CaseReviewRecords from './CaseReviewRecords'
 
 const phaseNames = {
   diagnostic: 'Find the gap',
@@ -63,6 +74,7 @@ function RemediationWorkspace({
   pack: RemediationPack
 }) {
   const [session, setSession] = useState<RemediationSession | null>(null)
+  const [attempts, setAttempts] = useState<AttemptRecord[]>([])
   const [loaded, setLoaded] = useState(false)
   const [selected, setSelected] = useState('')
   const [feedbackIndex, setFeedbackIndex] = useState<number | null>(null)
@@ -70,13 +82,18 @@ function RemediationWorkspace({
   const [now, setNow] = useState(() => new Date().toISOString())
   const heading = useRef<HTMLHeadingElement>(null)
   const savedRaw = useRef<string | null | undefined>(undefined)
-  const owns = () => currentLearnerScope() === owner &&
+  const owns = () =>
+    currentLearnerScope() === owner &&
     (useAuth.getState().user?.id ?? null) === owner
   useEffect(() => {
     const refresh = () => {
-      if (currentLearnerScope() !== owner ||
-          (useAuth.getState().user?.id ?? null) !== owner) return
+      if (
+        currentLearnerScope() !== owner ||
+        (useAuth.getState().user?.id ?? null) !== owner
+      )
+        return
       const raw = learnerStorage(owner).getItem(remediationRecordKey(pack.id))
+      setAttempts(readAttempts(learnerStorage(owner).getItem(historyKey)))
       setNow(new Date().toISOString())
       // Account hydration can also update an archive or acknowledge the same
       // prefix. Neither event should erase an unsubmitted radio selection.
@@ -90,27 +107,42 @@ function RemediationWorkspace({
     }
     refresh()
     const tick = window.setInterval(() => {
-      if (currentLearnerScope() === owner &&
-          (useAuth.getState().user?.id ?? null) === owner)
+      if (
+        currentLearnerScope() === owner &&
+        (useAuth.getState().user?.id ?? null) === owner
+      )
         setNow(new Date().toISOString())
     }, 30_000)
     const stored = (event: StorageEvent) => {
       const key = learningStorageEventKey(event, owner)
-      if (key === '' || key === remediationRecordKey(pack.id)) refresh()
+      if (
+        key === '' ||
+        key === remediationRecordKey(pack.id) ||
+        key === historyKey
+      )
+        refresh()
     }
     const hydrated = (event: Event) => {
       const change = learningEventChange(event, owner)
-      if (change?.source === 'cloud' && change.key === remediationRecordKey(pack.id)) refresh()
+      if (
+        change?.source === 'cloud' &&
+        (change.key === remediationRecordKey(pack.id) ||
+          change.key === historyKey)
+      )
+        refresh()
     }
     window.addEventListener('storage', stored)
     window.addEventListener(learningDataEvent, hydrated)
+    window.addEventListener('rapidrounds-progress', refresh)
     return () => {
       window.clearInterval(tick)
       window.removeEventListener('storage', stored)
       window.removeEventListener(learningDataEvent, hydrated)
+      window.removeEventListener('rapidrounds-progress', refresh)
     }
   }, [owner, pack.id])
   const summary = session ? remediationSummary(pack.id, session, now) : null
+  const outcomes = session ? reviewResponseOutcomes(pack, session) : null
   const step = session ? nextRemediationStep(pack.id, session, now) : null
   const feedback = feedbackIndex === null ? null : pack.steps[feedbackIndex]
   const missedSkill = pillars
@@ -136,7 +168,9 @@ function RemediationWorkspace({
       )
       return
     }
-    savedRaw.current = learnerStorage(owner).getItem(remediationRecordKey(pack.id))
+    savedRaw.current = learnerStorage(owner).getItem(
+      remediationRecordKey(pack.id)
+    )
     setSession(next)
     setNotice('')
     focus()
@@ -151,7 +185,9 @@ function RemediationWorkspace({
       return
     }
     setFeedbackIndex(session.answers.length)
-    savedRaw.current = learnerStorage(owner).getItem(remediationRecordKey(pack.id))
+    savedRaw.current = learnerStorage(owner).getItem(
+      remediationRecordKey(pack.id)
+    )
     setSession(next)
     setSelected('')
     setNotice('')
@@ -167,15 +203,16 @@ function RemediationWorkspace({
       )
       return
     }
-    savedRaw.current = learnerStorage(owner).getItem(remediationRecordKey(pack.id))
+    savedRaw.current = learnerStorage(owner).getItem(
+      remediationRecordKey(pack.id)
+    )
     setSession(next)
     setNotice(
       'Your previous review was preserved. Check the saving status above; you can export all saved copies from Progress.'
     )
     focus()
   }
-  if (!owns())
-    return <p role="status">Loading your saved review…</p>
+  if (!owns()) return <p role="status">Loading your saved review…</p>
   return (
     <div
       className={`rr-experience pathway-layout remediation-experience page-enter${session ? 'remediation-active' : ''}`}
@@ -184,10 +221,27 @@ function RemediationWorkspace({
         ← Progress
       </a>
       <p className="eyebrow">FOCUSED REVIEW</p>
-      <h1>{pack.title}</h1>
-      <p className="eyebrow">{pack.subtitle}</p>
-      {!session ? <p className="progress-lead">{pack.description}</p> : null}
+      <h1>{clinicalText(pack.title)}</h1>
+      <p className="eyebrow">{clinicalText(pack.subtitle)}</p>
+      {!session ? (
+        <p className="progress-lead">{clinicalText(pack.description)}</p>
+      ) : null}
       <LearningSyncStatus reviewOnly />
+      {session ? (
+        <p className="quiet-label">
+          Saved review started{' '}
+          <time dateTime={session.startedAt}>
+            {new Date(session.startedAt).toLocaleString()}
+          </time>
+          . This saved review may predate your latest case; its committed
+          answers are kept.
+        </p>
+      ) : null}
+      <CaseReviewRecords
+        packId={pack.id}
+        attempts={attempts}
+        session={session}
+      />
       {notice ? (
         <p className="storage-notice" role="alert">
           {notice}
@@ -203,8 +257,8 @@ function RemediationWorkspace({
           <h2 id="review-start-heading">A clearer next step</h2>
           <p>
             Start with the basics, work through competing priorities, then apply
-            the reasoning to a different patient. A final question opens the
-            next day.
+            the reasoning to a different client. A final question opens the next
+            day.
           </p>
           <ul className="review-route">
             <li>8 decisions now</li>
@@ -257,32 +311,32 @@ function RemediationWorkspace({
                   : 'Review this decision'}
               </h2>
               <p className="remediation-takeaway">
-                <InlineReferenceText text={feedback.takeaway} />
+                <InlineReferenceText text={clinicalText(feedback.takeaway)} />
               </p>
               <p>
                 <strong>Your choice:</strong>{' '}
-                {
+                {clinicalText(
                   feedback.options.find(
                     (option) =>
                       option.id === session.answers[feedbackIndex!]!.selected
-                  )?.text
-                }
+                  )?.text ?? ''
+                )}
               </p>
               <p>
                 <strong>Best response:</strong>{' '}
-                {
+                {clinicalText(
                   feedback.options.find(
                     (option) => option.id === feedback.correct
-                  )?.text
-                }
+                  )?.text ?? ''
+                )}
               </p>
               <details>
                 <summary>Why each option fits or falls short</summary>
                 <ul className="remediation-rationales">
                   {feedback.options.map((option) => (
                     <li key={option.id}>
-                      <strong>{option.text}</strong>
-                      <p>{option.explanation}</p>
+                      <strong>{clinicalText(option.text)}</strong>
+                      <p>{clinicalText(option.explanation)}</p>
                     </li>
                   ))}
                 </ul>
@@ -307,11 +361,18 @@ function RemediationWorkspace({
               aria-labelledby="review-question-heading"
             >
               <p className="eyebrow">{phaseNames[step.phase]}</p>
+              {step.phase === 'recheck' ? (
+                <p>
+                  A recheck with a different client. Commit your response before
+                  seeing the explanation. This outcome is kept separate from the
+                  guided review.
+                </p>
+              ) : null}
               <p className="remediation-context">
-                <InlineReferenceText text={step.context} />
+                <InlineReferenceText text={clinicalText(step.context)} />
               </p>
               <h2 id="review-question-heading" ref={heading} tabIndex={-1}>
-                {step.prompt}
+                {clinicalText(step.prompt)}
               </h2>
               <fieldset className="remediation-options">
                 <legend className="sr-only">Choose one response</legend>
@@ -327,7 +388,7 @@ function RemediationWorkspace({
                       checked={selected === option.id}
                       onChange={() => setSelected(option.id)}
                     />
-                    <span>{option.text}</span>
+                    <span>{clinicalText(option.text)}</span>
                   </label>
                 ))}
               </fieldset>
@@ -349,13 +410,32 @@ function RemediationWorkspace({
                   ? 'Your review results'
                   : 'Come back for a fresh check'}
               </h2>
-              <p className="remediation-score">
-                {summary?.earned} / {summary?.possible}{' '}
-                <span>answered decisions correct</span>
+              <dl className="learning-evidence-counts">
+                <div>
+                  <dt>Guided review</dt>
+                  <dd>
+                    {outcomes?.guidedCorrect} of {outcomes?.guidedAnswered}{' '}
+                    correct
+                  </dd>
+                </div>
+                <div>
+                  <dt>Delayed recheck</dt>
+                  <dd>
+                    {outcomes?.recheck === 'correct'
+                      ? 'Correct'
+                      : outcomes?.recheck === 'incorrect'
+                        ? 'Needs review'
+                        : 'Not answered yet'}
+                  </dd>
+                </div>
+              </dl>
+              <p>
+                The guided review and delayed recheck describe separate
+                responses. Neither replaces your original case result.
               </p>
               {summary?.waiting && summary.dueAt ? (
                 <p>
-                  The different-patient recheck opens{' '}
+                  The recheck with a different client opens{' '}
                   <time dateTime={summary.dueAt}>
                     {new Date(summary.dueAt).toLocaleString()}
                   </time>
@@ -375,7 +455,7 @@ function RemediationWorkspace({
                 <div className="review-next-target">
                   <h3>One skill to revisit</h3>
                   <p>
-                    {missedSkill.title}: {missedSkill.missed}{' '}
+                    {clinicalText(missedSkill.title)}: {missedSkill.missed}{' '}
                     {missedSkill.missed === 1 ? 'decision' : 'decisions'} to
                     review in this pathway.
                   </p>
@@ -383,7 +463,7 @@ function RemediationWorkspace({
                     href={`/study?pillar=${missedSkill.id}`}
                     className="text-link"
                   >
-                    Study {missedSkill.title.toLowerCase()} →
+                    Study {clinicalText(missedSkill.title.toLowerCase())} →
                   </Link>
                 </div>
               ) : null}
@@ -412,16 +492,7 @@ function RemediationWorkspace({
               </div>
               {summary?.complete ? (
                 <p>
-                  <Link
-                    href={
-                      pack.id === 'renal-metabolic'
-                        ? '/evolving/case-room-kidney-trend'
-                        : pack.id === 'cardiorespiratory-deterioration'
-                          ? '/evolving/case-room-respiratory-change'
-                          : '/evolving/case-room-medication-shift'
-                    }
-                    className="text-link"
-                  >
+                  <Link href={reviewCaseHref(pack.id)} className="text-link">
                     Apply this reasoning in a case →
                   </Link>
                 </p>
@@ -436,29 +507,30 @@ function RemediationWorkspace({
                 return (
                   <div className="remediation-history-item" key={item.id}>
                     <h3>
-                      {index + 1}. {item.prompt}
+                      {index + 1}. {clinicalText(item.prompt)}
                     </h3>
                     <p>
                       <strong>Your choice:</strong>{' '}
-                      {
+                      {clinicalText(
                         item.options.find(
                           (option) => option.id === answer.selected
-                        )?.text
-                      }
+                        )?.text ?? ''
+                      )}
                     </p>
                     <p>
                       <strong>Best response:</strong>{' '}
-                      {
+                      {clinicalText(
                         item.options.find(
                           (option) => option.id === item.correct
-                        )?.text
-                      }
+                        )?.text ?? ''
+                      )}
                     </p>
-                    <p>{item.takeaway}</p>
+                    <p>{clinicalText(item.takeaway)}</p>
                     <ul>
                       {item.options.map((option) => (
                         <li key={option.id}>
-                          <strong>{option.text}</strong> — {option.explanation}
+                          <strong>{clinicalText(option.text)}</strong> —{' '}
+                          {clinicalText(option.explanation)}
                         </li>
                       ))}
                     </ul>

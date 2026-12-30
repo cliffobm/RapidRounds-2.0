@@ -37,8 +37,14 @@ test('anonymous access remains gated and durable challenge requests are disabled
     '/home',
     '/practice',
     '/rapid-rounds',
+    '/case-room',
+    '/case-room/encounters',
     '/feedback',
     '/progress',
+    '/progress/topics',
+    '/progress/history',
+    '/practice/review',
+    '/settings/data',
   ]) {
     const response = await request.get(path, { maxRedirects: 0 })
     expect([302, 303, 307, 308]).toContain(response.status())
@@ -62,4 +68,19 @@ test('anonymous access remains gated and durable challenge requests are disabled
   )
   expect(image.status()).toBe(200)
   expect(image.headers()['content-type']).toMatch(/^image\//)
+})
+
+// This public brand plate must not require an Auth/membership round trip.
+// Learning pages and cloud challenge endpoints remain gated above.
+test('the approved welcome logo is publicly readable without changing review admission', async ({
+  request,
+}) => {
+  for (const method of ['GET', 'HEAD']) {
+    const response = await request.fetch('/brand/rapidrounds-intro-clean.png', {
+      method,
+      maxRedirects: 0,
+    })
+    expect(response.status()).toBe(200)
+    expect(response.headers()['content-type']).toMatch(/^image\/png/)
+  }
 })

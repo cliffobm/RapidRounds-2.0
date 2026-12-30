@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import TesterRegistration from './TesterRegistration'
 
@@ -8,12 +8,19 @@ const auth = vi.hoisted(() => ({
   signInWithOAuth: vi.fn(),
   from: vi.fn(),
   navigate: vi.fn(),
+  fetch: vi.fn(),
 }))
 vi.mock('@/lib/supabase-client', () => ({
   supabaseClient: { auth, from: auth.from },
 }))
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.stubGlobal('fetch', auth.fetch)
+  auth.fetch.mockResolvedValue(
+    new Response(JSON.stringify({ status: 'confirmation-required' }), {
+      status: 200,
+    })
+  )
   auth.signUp.mockResolvedValue({
     data: { session: null, user: { id: 'new-student' } },
     error: null,
@@ -27,6 +34,7 @@ beforeEach(() => {
     error: null,
   })
 })
+afterEach(() => vi.unstubAllGlobals())
 const fill = () => {
   fireEvent.change(screen.getByLabelText('Email'), {
     target: { value: ' student@example.com ' },
@@ -58,26 +66,44 @@ describe('private invitation registration', () => {
     ).not.toBeInTheDocument()
   })
   it.each([
-    { configured: false, validInvitation: false },
-    { configured: true, validInvitation: false },
+    {
+      configured: false,
+      validInvitation: false,
+      notice:
+        'Registration is not open yet. Existing testers can sign in below.',
+    },
+    {
+      configured: false,
+      validInvitation: true,
+      notice:
+        'Registration is not open yet. Existing testers can sign in below.',
+    },
+    {
+      configured: true,
+      validInvitation: false,
+      notice:
+        'Open your invitation link to join the private review. If it has expired, ask your review organizer for a new link.',
+    },
   ])(
-    'keeps registration closed without active setup and invitation: %o',
-    (props) => {
+    'keeps registration closed with the correct next step: %o',
+    ({ notice, ...props }) => {
       render(
         <TesterRegistration {...props} googleEnabled navigate={auth.navigate} />
       )
-      expect(screen.getByRole('status')).toHaveTextContent(
-        'Open your invitation link'
-      )
+      expect(screen.getByRole('status')).toHaveTextContent(notice)
+      expect(
+        screen.getByRole('link', { name: 'Already enrolled? Sign in →' })
+      ).toHaveAttribute('href', '/tester-login')
       expect(screen.queryByLabelText('Email')).not.toBeInTheDocument()
       expect(
         screen.queryByRole('button', { name: 'Continue with Google' })
       ).not.toBeInTheDocument()
+      expect(auth.fetch).not.toHaveBeenCalled()
       expect(auth.signUp).not.toHaveBeenCalled()
       expect(auth.signInWithOAuth).not.toHaveBeenCalled()
     }
   )
-  it('sends only identity metadata to Auth and waits for confirmation without granting access', async () => {
+  it('posts identity fields to the invitation registration API and waits for confirmation without granting access', async () => {
     render(
       <TesterRegistration
         configured
@@ -92,21 +118,27 @@ describe('private invitation registration', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
     await screen.findByText('Check your email')
-    expect(auth.signUp).toHaveBeenCalledWith({
+    expect(auth.fetch).toHaveBeenCalledOnce()
+    const [url, options] = auth.fetch.mock.calls[0]!
+    expect(url).toBe('/api/tester-register')
+    expect(options).toMatchObject({
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+    })
+    expect(JSON.parse(options.body)).toEqual({
       email: 'student@example.com',
       password: 'long-student-password',
-      options: {
-        data: { display_name: 'Student Nurse' },
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(enroll)}`,
-      },
+      name: 'Student Nurse',
+      redirectTo: '/evolving/case-room-lithium-toxicity',
     })
+    expect(auth.signUp).not.toHaveBeenCalled()
     expect(auth.from).not.toHaveBeenCalled()
     expect(auth.navigate).not.toHaveBeenCalled()
     expect(screen.getByLabelText('Password')).toHaveValue('')
     expect(screen.queryByLabelText(/role/i)).not.toBeInTheDocument()
   })
   it('does not send an empty name or trust an external destination', async () => {
-    auth.signUp.mockResolvedValue({ data: { session: {} }, error: null })
     render(
       <TesterRegistration
         configured
@@ -117,12 +149,12 @@ describe('private invitation registration', () => {
     )
     fill()
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
-    await waitFor(() =>
-      expect(auth.navigate).toHaveBeenCalledWith(
-        '/tester-enroll?redirectTo=%2Fhome'
-      )
-    )
-    expect(auth.signUp.mock.calls[0]![0].options).not.toHaveProperty('data')
+    await screen.findByText('Check your email')
+    const body = JSON.parse(auth.fetch.mock.calls[0]![1].body)
+    expect(body.redirectTo).toBe('/home')
+    expect(body).not.toHaveProperty('name')
+    expect(auth.signUp).not.toHaveBeenCalled()
+    expect(auth.navigate).not.toHaveBeenCalled()
   })
   it('lets an existing account sign in and proceeds only to server enrollment', async () => {
     render(
@@ -177,7 +209,7 @@ describe('private invitation registration', () => {
   })
   it('prevents duplicate registration while the request is pending', async () => {
     let resolve!: (value: unknown) => void
-    auth.signUp.mockImplementation(
+    auth.fetch.mockImplementation(
       () =>
         new Promise((done) => {
           resolve = done
@@ -189,11 +221,64 @@ describe('private invitation registration', () => {
     fill()
     fireEvent.submit(view.container.querySelector('form')!)
     fireEvent.submit(view.container.querySelector('form')!)
-    expect(auth.signUp).toHaveBeenCalledOnce()
+    expect(auth.fetch).toHaveBeenCalledOnce()
+    expect(auth.signUp).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'Please wait…' })).toBeDisabled()
-    resolve({ data: { session: null }, error: null })
+    resolve(
+      new Response(JSON.stringify({ status: 'confirmation-required' }), {
+        status: 200,
+      })
+    )
     await screen.findByText('Check your email')
   })
+  it.each([
+    {
+      status: 429,
+      body: {
+        code: 'over_request_rate_limit',
+        error: 'private backend detail',
+      },
+      message: /Too many attempts/,
+    },
+    {
+      status: 503,
+      body: { error: 'private backend detail' },
+      message: /Registration is not available yet/,
+    },
+    {
+      status: 403,
+      body: { error: 'private backend detail' },
+      message: /invitation is no longer valid/,
+    },
+    {
+      status: 200,
+      body: { session: { access_token: 'unexpected-token' } },
+      message: /could not complete/,
+    },
+  ])(
+    'keeps server signup failures or unexpected responses from granting access: $status',
+    async ({ status, body, message }) => {
+      auth.fetch.mockResolvedValue(
+        new Response(JSON.stringify(body), { status })
+      )
+      render(
+        <TesterRegistration
+          configured
+          validInvitation
+          navigate={auth.navigate}
+        />
+      )
+      fill()
+      fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
+      expect(await screen.findByRole('alert')).toHaveTextContent(message)
+      expect(
+        screen.queryByText('private backend detail')
+      ).not.toBeInTheDocument()
+      expect(screen.queryByText('Check your email')).not.toBeInTheDocument()
+      expect(auth.signUp).not.toHaveBeenCalled()
+      expect(auth.navigate).not.toHaveBeenCalled()
+    }
+  )
   it('keeps Google hidden by default and supports a password manager and visibility toggle', () => {
     render(
       <TesterRegistration configured validInvitation navigate={auth.navigate} />

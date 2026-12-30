@@ -1,3 +1,4 @@
+import { clinicalText } from './clinical-language'
 // Presentation-only cleanup retains historical case definitions and answer hashes.
 // Simulation scope remains in case information and review notes.
 const teachingSentences = [
@@ -6,8 +7,10 @@ const teachingSentences = [
   'This is the guided story’s next stage, rather than a prediction of treatment response.',
 ]
 export function clinicalNarrative(value: string) {
-  return teachingSentences
-    .reduce((text, sentence) => text.replace(sentence, ''), value)
-    .replace(/\s{2,}/g, ' ')
-    .trim()
+  return clinicalText(
+    teachingSentences
+      .reduce((text, sentence) => text.replace(sentence, ''), value)
+      .replace(/\s{2,}/g, ' ')
+      .trim()
+  )
 }

@@ -20,6 +20,7 @@ import { learningStoragePrefix, contentRevision } from './sessions'
 import { learningStorage, setLearnerScope } from './storage'
 import { readProgress } from './progress'
 import { attemptRecordSchema, historyKey } from './attempt-history'
+import publishedDecember7 from './clinical-cases/archive/bloom-2026-12-07.json'
 
 const perfect = (item: CaseItem): string[] =>
   item.format === 'plan'
@@ -35,8 +36,18 @@ beforeEach(() => {
 })
 describe('published revisions and transparent case scores', () => {
   it('freezes every December 7 definition and exact session key', () => {
-    expect(contentRevision(archivedClinicalCases)).toBe('52d020ef')
-    expect(archivedClinicalCases.map(clinicalCaseSessionId)).toEqual([
+    // Later archives extend the resolver; they must not change this frozen
+    // edition or its original storage keys. Resolve each original identity.
+    const december7 = publishedDecember7.map(
+      (original) =>
+        archivedClinicalCases.find(
+          (story) =>
+            story.id === original.id && story.revision === original.revision
+        )!
+    )
+    expect(december7).toEqual(publishedDecember7)
+    expect(contentRevision(december7)).toBe('52d020ef')
+    expect(december7.map(clinicalCaseSessionId)).toEqual([
       'ncjmm:case-room-neuro-deterioration:2f3cc1d3',
       'ncjmm:case-room-sepsis-reassessment:e34b8086',
       'ncjmm:case-room-lithium-toxicity:eb65fd5e',
@@ -161,9 +172,11 @@ describe('published revisions and transparent case scores', () => {
     }
   })
   it('uses the requested analytical cue roles with the clinically limited meaning of a normal glucose and earlier CT', () => {
-    const item = caseRoomCases[0]!.variants[0]!.items.find(
-      (i) => i.id === 'bloom-neuro-v01-analyze-evidence'
-    )!
+    const item = caseRoomCases
+      .find((story) => story.id === 'case-room-neuro-deterioration')!
+      .variants[0]!.items.find(
+        (i) => i.id === 'bloom-neuro-v01-analyze-evidence'
+      )!
     expect(item.prompt).toBe(
       'Determine how each finding contributes to clinical judgment regarding an acute neurologic change.'
     )

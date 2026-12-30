@@ -11,10 +11,23 @@ import { assessmentQualityQuestions } from './quality-banks/assessment'
 import { geneticsQualityQuestions } from './quality-banks/genetics'
 import { ncjmmExpansionQuestions } from './quality-banks/ncjmm-expansion'
 import { medicationToxicityQuestions } from './quality-banks/medication-toxicity'
+import { legacyRevisionQuestions } from './quality-banks/legacy-revisions'
+import { applyDecember28ClinicalReview } from './quality-banks/independent-review-dec28'
+import { applyDecember30LanguageReview } from './quality-banks/terminology-dec30'
+import { applyDecember30BankTerminologyReview } from './quality-banks/terminology-bank-dec30'
+import { progressMedicationQuestions } from './quality-banks/progress-medication-dec29'
+import { progressRenalQuestions } from './quality-banks/progress-renal-dec29'
+import { progressCardiorespiratoryQuestions } from './quality-banks/progress-cardiorespiratory-dec29'
+import { progressBankCollections } from './progress-bank-catalog'
 import { practiceTopics } from './catalog'
 import { evolvingCases } from './evolving-content'
 import { materialCollections } from './material-questions'
 
+export const progressExpansionQuestions = [
+  ...progressMedicationQuestions,
+  ...progressRenalQuestions,
+  ...progressCardiorespiratoryQuestions,
+]
 export const qualityDrafts = [
   ...cardiovascularQualityQuestions,
   ...acuteCareQualityQuestions,
@@ -25,7 +38,12 @@ export const qualityDrafts = [
   ...geneticsQualityQuestions,
   ...ncjmmExpansionQuestions,
   ...medicationToxicityQuestions,
+  ...legacyRevisionQuestions,
+  ...progressExpansionQuestions,
 ]
+  .map(applyDecember28ClinicalReview)
+  .map(applyDecember30LanguageReview)
+  .map(applyDecember30BankTerminologyReview)
 export const qualityCollections = [
   ...practiceTopics.map((q) => ({
     id: q.key,
@@ -42,29 +60,39 @@ export const qualityCollections = [
       category: 'Clinical reasoning',
     })),
   ...materialCollections,
+  ...progressBankCollections,
 ]
 export function compileQualityBank() {
   if (
-    qualityDrafts.length !== 340 ||
-    new Set(qualityDrafts.map((q) => q.id)).size !== 340
+    qualityDrafts.length !== 475 ||
+    new Set(qualityDrafts.map((q) => q.id)).size !== 475
   )
     throw new Error(
-      'CJIS v2 medication expansion requires 340 unique authored items.'
+      'The draft bank requires 475 unique authored items, including 125 progress-bank additions.'
     )
-  if (qualityCollections.length !== 20)
-    throw new Error('Expected all 20 topic collections.')
+  if (qualityCollections.length !== 21)
+    throw new Error('Expected all 21 topic collections.')
   for (const collection of qualityCollections)
     for (const level of ['foundation', 'challenge', 'advanced'])
       if (
         qualityDrafts.filter(
           (q) => q.collectionId === collection.id && q.level === level
         ).length !==
-        (collection.id === 'medications-safety' && level !== 'foundation'
-          ? 15
-          : ['neuro_template', 'sepsis_septic_shock'].includes(collection.id) &&
-              level !== 'foundation'
-            ? 10
-            : 5)
+        (collection.id === 'cardiorespiratory-deterioration'
+          ? 0
+          : collection.id === 'medications-safety' && level !== 'foundation'
+            ? 15
+            : ['neuro_template', 'sepsis_septic_shock'].includes(
+                  collection.id
+                ) && level !== 'foundation'
+              ? 10
+              : 5) +
+          legacyRevisionQuestions.filter(
+            (q) => q.collectionId === collection.id && q.level === level
+          ).length +
+          progressExpansionQuestions.filter(
+            (q) => q.collectionId === collection.id && q.level === level
+          ).length
       )
         throw new Error(`${collection.id}: unexpected coverage for ${level}.`)
   const canonical = qualityDrafts.map(compileQuestionV2)

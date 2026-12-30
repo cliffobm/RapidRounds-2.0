@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { learningStorage as localStorage } from '@/lib/learning/storage'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
@@ -68,9 +69,9 @@ export default function ClinicalStudy({ topic }: { topic: ClinicalTopic }) {
       </Link>
       <p className="eyebrow">CLINICAL STUDY · {topic.minutes} MINUTES</p>
       <h1 ref={heading} tabIndex={-1}>
-        {topic.title}
+        {clinicalText(topic.title ?? '')}
       </h1>
-      <p>{topic.objective}</p>
+      <p>{clinicalText(topic.objective ?? '')}</p>
       <p className="review-note">
         Original fictional teaching material · Clinical review pending
       </p>
@@ -90,20 +91,28 @@ export default function ClinicalStudy({ topic }: { topic: ClinicalTopic }) {
           {topic.sections.map((entry, index) => (
             <details key={entry.heading} className="decision-review">
               <summary>
-                {index + 1}. {entry.heading} ·{' '}
+                {index + 1}. {clinicalText(entry.heading)} ·{' '}
                 {session.answers[index] === entry.check.correct
                   ? 'Correct'
                   : 'Incorrect'}
               </summary>
-              <p>{entry.check.prompt}</p>
-              <p>Your answer: {entry.check.options[session.answers[index]!]}</p>
-              <p>Correct answer: {entry.check.options[entry.check.correct]}</p>
-              <p>{entry.check.rationale}</p>
+              <p>{clinicalText(entry.check.prompt ?? '')}</p>
+              <p>
+                Your answer:{' '}
+                {clinicalText(
+                  entry.check.options[session.answers[index]!] ?? ''
+                )}
+              </p>
+              <p>
+                Correct answer:{' '}
+                {clinicalText(entry.check.options[entry.check.correct] ?? '')}
+              </p>
+              <p>{clinicalText(entry.check.rationale ?? '')}</p>
             </details>
           ))}
           <div className="question-actions">
             <Link
-            className="rr-button rr-button-mint"
+              className="rr-button rr-button-mint"
               href={`/practice?collection=${topic.practiceCollectionId}`}
             >
               Practice this topic
@@ -137,18 +146,18 @@ export default function ClinicalStudy({ topic }: { topic: ClinicalTopic }) {
               save on this device
             </p>
             <section className="lesson-reading">
-              <h2>{section.heading}</h2>
+              <h2>{clinicalText(section.heading)}</h2>
               <p>
                 <InlineReferenceText text={section.body} />
               </p>
               <article className="worked-example">
                 <h3>Worked example</h3>
-                <p>{section.example}</p>
+                <p>{clinicalText(section.example)}</p>
               </article>
             </section>
             <div className="decision-card">
-              <fieldset aria-label={section.check.prompt}>
-                <legend>{section.check.prompt}</legend>
+              <fieldset aria-label={clinicalText(section.check.prompt)}>
+                <legend>{clinicalText(section.check.prompt ?? '')}</legend>
                 <p className="question-instruction">Select one answer</p>
                 <div className="answer-list">
                   {section.check.options.map((text, index) => (
@@ -163,7 +172,7 @@ export default function ClinicalStudy({ topic }: { topic: ClinicalTopic }) {
                         disabled={submitted !== undefined}
                         onChange={() => update({ ...session, draft: index })}
                       />
-                      <span>{text}</span>
+                      <span>{clinicalText(text)}</span>
                     </label>
                   ))}
                 </div>
@@ -177,9 +186,11 @@ export default function ClinicalStudy({ topic }: { topic: ClinicalTopic }) {
                   </h3>
                   <p>
                     Correct answer:{' '}
-                    {section.check.options[section.check.correct]}
+                    {clinicalText(
+                      section.check.options[section.check.correct] ?? ''
+                    )}
                   </p>
-                  <p>{section.check.rationale}</p>
+                  <p>{clinicalText(section.check.rationale ?? '')}</p>
                 </div>
               )}
               <div className="question-actions">

@@ -12,16 +12,59 @@ const invitationSecret =
   'test-only-browser-invitation-secret-not-a-real-credential'
 const cohort = 'browser-registration-pilot'
 const invitationCookie = 'rr_tester_invitation'
+const authCookie = 'sb-ztjudfbsvwqnmqqgkknn-auth-token'
+const verifiedOwner = '7ea72f23-942c-4ac4-bb4a-5ac6e1fe0294'
+
+function confirmedSession() {
+  const user = {
+    id: verifiedOwner,
+    aud: 'authenticated',
+    role: 'authenticated',
+    email: 'student@example.test',
+    email_confirmed_at: '2026-01-01T00:00:00.000Z',
+    is_anonymous: false,
+    app_metadata: { provider: 'email', providers: ['email'] },
+    user_metadata: { display_name: 'Student Nurse' },
+    identities: [],
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z',
+  }
+  const encode = (value: unknown) =>
+    Buffer.from(JSON.stringify(value)).toString('base64url')
+  const token =
+    encode({ alg: 'HS256', typ: 'JWT' }) +
+    '.' +
+    encode({
+      sub: user.id,
+      aud: 'authenticated',
+      role: 'authenticated',
+      email: user.email,
+      iss: authOrigin + '/auth/v1',
+      iat: 1767225600,
+      exp: 4102444800,
+    }) +
+    '.synthetic-signature'
+  return {
+    access_token: token,
+    refresh_token: 'synthetic-confirmed-user-refresh',
+    token_type: 'bearer',
+    expires_in: 3600,
+    expires_at: 4102444800,
+    user,
+  }
+}
 
 type SignupRequest = {
   email?: string
   password?: string
-  data?: unknown
+  name?: string
+  redirectTo?: string
   [key: string]: unknown
 }
 type NetworkGuard = {
   signup: boolean
   signupRequests: SignupRequest[]
+  verifiedUser: ReturnType<typeof confirmedSession>['user'] | null
   unexpected: string[]
 }
 
@@ -31,48 +74,57 @@ const test = base.extend<{ cloud: NetworkGuard }>({
       const state: NetworkGuard = {
         signup: false,
         signupRequests: [],
+        verifiedUser: null,
         unexpected: [],
       }
+      // Intercept the broker before it reaches the local server: even this
+      // feature-on fixture must never send its fake admin key to hosted Auth.
+      await context.route(
+        (url) =>
+          url.origin === origin && url.pathname === '/api/tester-register',
+        async (route) => {
+          if (state.signup && route.request().method() === 'POST') {
+            state.signupRequests.push(
+              route.request().postDataJSON() as SignupRequest
+            )
+            await route.fulfill({
+              status: 200,
+              json: { status: 'confirmation-required' },
+            })
+            return
+          }
+          state.unexpected.push(
+            `${route.request().method()} /api/tester-register`
+          )
+          await route.abort('blockedbyclient')
+        }
+      )
       await context.route(
         /^https?:\/\/[^/]+\.supabase\.(?:co|in)(?:\/|$)/,
         async (route) => {
           const request = route.request(),
             url = new URL(request.url())
-          const allowedSignup =
-            state.signup &&
+          const allowedIdentity =
+            state.verifiedUser &&
             url.origin === authOrigin &&
-            url.pathname === '/auth/v1/signup'
+            url.pathname === '/auth/v1/user'
           const cors = {
             'Access-Control-Allow-Origin': origin,
-            'Access-Control-Allow-Methods': 'POST, OPTIONS',
+            'Access-Control-Allow-Methods': 'GET, OPTIONS',
             'Access-Control-Allow-Headers':
               'apikey, authorization, content-type, x-client-info, x-supabase-api-version',
             'Access-Control-Allow-Credentials': 'true',
           }
-          if (allowedSignup && request.method() === 'OPTIONS') {
+          if (allowedIdentity && request.method() === 'OPTIONS') {
             await route.fulfill({ status: 204, headers: cors })
             return
           }
-          if (allowedSignup && request.method() === 'POST') {
-            state.signupRequests.push(request.postDataJSON() as SignupRequest)
-            // No session or tokens: this represents confirmation-required signup,
-            // and never creates a browser session that a server could validate.
+          if (allowedIdentity && request.method() === 'GET') {
             await route.fulfill({
               status: 200,
               contentType: 'application/json',
               headers: cors,
-              body: JSON.stringify({
-                id: '7ea72f23-942c-4ac4-bb4a-5ac6e1fe0294',
-                aud: 'authenticated',
-                role: 'authenticated',
-                email: 'student@example.test',
-                email_confirmed_at: null,
-                app_metadata: { provider: 'email', providers: ['email'] },
-                user_metadata: { display_name: 'Student Nurse' },
-                identities: [],
-                created_at: new Date().toISOString(),
-                updated_at: new Date().toISOString(),
-              }),
+              body: JSON.stringify(state.verifiedUser),
             })
             return
           }
@@ -91,6 +143,23 @@ const test = base.extend<{ cloud: NetworkGuard }>({
     { auto: true },
   ],
 })
+
+async function useConfirmedIdentity(
+  context: BrowserContext,
+  cloud: NetworkGuard
+) {
+  const session = confirmedSession()
+  cloud.verifiedUser = session.user
+  await context.addCookies([
+    {
+      name: authCookie,
+      value:
+        'base64-' + Buffer.from(JSON.stringify(session)).toString('base64url'),
+      url: origin,
+      sameSite: 'Lax',
+    },
+  ])
+}
 
 /** Sign independently of application helpers so the route checks a protocol fixture. */
 function invitation({
@@ -224,8 +293,9 @@ test('a signed private invitation becomes an HttpOnly cookie and leaves a clean 
   })
 })
 
-test('invited email signup uses Auth identity metadata and waits for email confirmation', async ({
+test('invited email registration uses the same-origin broker and waits for email confirmation', async ({
   page,
+  context,
   cloud,
 }) => {
   cloud.signup = true
@@ -246,14 +316,17 @@ test('invited email signup uses Auth identity metadata and waits for email confi
   expect(cloud.signupRequests).toHaveLength(1)
   expect(cloud.signupRequests[0]).toMatchObject({
     email: 'student@example.test',
-    data: { display_name: 'Student Nurse' },
+    password: 'test-only-student-password',
+    name: 'Student Nurse',
+    redirectTo: '/evolving/case-room-kidney-trend',
   })
-  expect(cloud.signupRequests[0]!.data).toEqual({
-    display_name: 'Student Nurse',
-  })
+  expect(cloud.signupRequests[0]).not.toHaveProperty('data')
   expect(cloud.signupRequests[0]).not.toHaveProperty('role')
   expect(cloud.signupRequests[0]).not.toHaveProperty('app_metadata')
   expect(new URL(page.url()).pathname).toBe('/tester-register')
+  expect(
+    (await context.cookies(origin)).some((cookie) => cookie.name === authCookie)
+  ).toBe(false)
   await expect(page.getByLabel('Password', { exact: true })).toHaveValue('')
   await expect(
     page.getByRole('button', { name: 'Join review', exact: true })
@@ -280,9 +353,11 @@ test('invited email signup uses Auth identity metadata and waits for email confi
 
 test('Join review uses a same-origin enrollment POST and navigates only after a successful mocked response', async ({
   page,
+  context,
   cloud,
 }) => {
   await openInvitation(page)
+  await useConfirmedIdentity(context, cloud)
   await page.goto('/tester-enroll?redirectTo=%2Fpractice')
   let posted: unknown
   await page.route(
@@ -293,7 +368,11 @@ test('Join review uses a same-origin enrollment POST and navigates only after a 
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ status: 'enrolled', redirectTo: '/practice' }),
+        body: JSON.stringify({
+          status: 'enrolled',
+          redirectTo: '/practice',
+          owner: verifiedOwner,
+        }),
       })
     }
   )
@@ -318,15 +397,21 @@ test('Join review uses a same-origin enrollment POST and navigates only after a 
   await expect(
     page.getByRole('heading', { name: 'Local review destination' })
   ).toBeVisible()
-  expect(posted).toEqual({ redirectTo: '/practice' })
+  expect(posted).toEqual({
+    redirectTo: '/practice',
+    expectedOwner: verifiedOwner,
+  })
   expect(cloud.signupRequests).toEqual([])
 })
 
 for (const status of [401, 403]) {
   test(`denied enrollment ${status} keeps the tester on the confirmation page`, async ({
     page,
+    context,
+    cloud,
   }) => {
     await openInvitation(page)
+    await useConfirmedIdentity(context, cloud)
     await page.goto('/tester-enroll')
     await page.route(
       (url) => url.origin === origin && url.pathname === '/api/tester-enroll',
@@ -357,8 +442,11 @@ for (const status of [401, 403]) {
 
 test('session refresh recovery offers sign-in without claiming a successful navigation', async ({
   page,
+  context,
+  cloud,
 }) => {
   await openInvitation(page, '/evolving/case-room-kidney-trend')
+  await useConfirmedIdentity(context, cloud)
   await page.goto(
     '/tester-enroll?redirectTo=%2Fevolving%2Fcase-room-kidney-trend'
   )

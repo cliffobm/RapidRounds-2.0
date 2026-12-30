@@ -1,51 +1,43 @@
 # Private tester registration
 
-This candidate is separate from the published case-room release. Registration is **off by default** and has not been activated on the hosted review. No real tester account, email confirmation or Google login has been exercised by these mocked tests.
+Registration remains closed until the hosted hook and confirmation-email checks in [the release instructions](INVITATION-LEARNING-RELEASE.md) are complete. Local mocked tests do not establish email delivery or successful fresh-user enrollment.
 
-## Joining the review
+## Joining and learning
 
-An organizer shares one reusable, signed invitation. The link establishes an HttpOnly invitation cookie and redirects to a token-free registration page. The invited user creates an email account or uses a configured Google provider, verifies identity and selects Join review. The server validates the invitation and current Auth identity before adding a trusted cohort entitlement. Existing accounts can join through the same invitation; existing UUID-listed testers keep their original access.
+The organizer privately shares a signed, expiring cohort invitation. Anyone with that link may register during its validity period. It establishes an HttpOnly cookie and redirects to a token-free registration page. A same-origin server endpoint verifies the invitation and issues a five-minute, email-bound, single-use signup ticket. The Auth Before User Created hook rejects account creation without that ticket. Google registration is off.
 
-This grants bundled learning content and account-scoped device progress. It does not grant a paid subscription, administrative or clinical-review permissions, feedback membership or durable learning/challenge storage. Feedback/cloud services still require their separately provisioned membership and policies. No application table is written by this enrollment code.
+The learner creates an email/password account, confirms the email, signs in, and selects Join review. The server verifies the current identity and invitation, then atomically adds a trusted tester entitlement and cloud learning membership. Existing accounts can join through the same link. The six existing manual memberships retain their original access.
 
-## Configuration before activation
+Cloud progress includes ordinary learning attempts, checkpoints and focused-review responses for that account. Case feedback links missed decisions to relevant remediation; eight guided decisions lead to a separate different-patient recheck after 24 hours. Guided review, recheck and independent case results remain distinct. Their scores describe recorded responses, not validated clinical competence.
 
-Use only the isolated `ztjudfbsvwqnmqqgkknn` review Auth project and the Preview environment for `feature/cjis-foundation`. Do not configure this candidate against the legacy or production project. The implementation rejects any other Auth origin.
+Enrollment grants no feedback, clinical-review, administrator, billing or subscription permissions. Challenge/benchmark storage stays disabled. Main and the production database are outside this release.
 
-Required server configuration:
+## Configuration
 
-| Variable                       | Purpose                                                                                                    |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `RR_TESTER_ENROLLMENT_ENABLED` | Set to `true` only after preflight; missing/default is closed.                                             |
-| `RR_TESTER_COHORT`             | A bounded cohort identifier, such as `review-pilot-2026-12`.                                               |
-| `RR_TESTER_INVITE_SECRET`      | A private cryptographically random signing secret of at least 32 characters; use at least 32 random bytes. |
-| `RR_REVIEW_AUTH_ADMIN_KEY`     | The isolated project's secret/service-role Auth administration key. Server only.                           |
-| `RR_TESTER_GOOGLE_ENABLED`     | Optional UI switch after Google provider configuration; default is off.                                    |
+Use only Supabase project `ztjudfbsvwqnmqqgkknn` and branch-specific Preview configuration for `codex/invitation-learning-flow` in `rapidrounds-cjis-review`. The implementation rejects other Auth origins. The release instructions contain the full configuration and migration sequence.
 
-The existing Auth URL and publishable/anon key must also be configured. Never place either new server secret in a `NEXT_PUBLIC_` variable, commit it, paste it into chat, or print it to logs. The privileged key itself has broad project authority; the application restricts its use to GET/PUT of the verified user's isolated Auth endpoint and refuses redirects. This is a code boundary, not a claim that the credential has narrowly scoped privileges. Modern `sb_secret_` keys are sent only in `apikey`; the legacy service-role JWT also uses a Bearer header, following [Supabase's Auth admin key guidance](https://supabase.com/kb/troubleshooting/auth-error-401-unauthorized_missing_api_key-on-admin-endpoints-ac2afd).
+Keep the private `RR_REVIEW_AUTH_ADMIN_KEY` and `RR_TESTER_INVITE_SECRET` server-only. The project key has broad authority; the application limits its use to the two isolated provisioning RPCs, not general database access. A publishable key plus the verified user's session performs ordinary reads under RLS. Never commit credentials, include them in public variables, or print them to logs.
 
-Before enabling email registration, confirm sign-ups and email confirmation are enabled and configure a working SMTP sender for tester addresses. Supabase's built-in mail service is intended for testing with authorized team addresses, not a tester cohort. Confirmation and password-recovery emails and their templates should be verified against actual tester addresses before rollout. Existing Auth hooks/triggers must be reviewed for side effects; mocked application tests do not establish what hosted hooks do.
+Activation requires the restricted `rr_learning_private.before_tester_user_created` hook, email confirmation, a working custom SMTP sender, correct review-site callback URLs, matching application/database cohort, and both enrollment gates. Do not disable confirmation to work around delivery problems. Keep Google and anonymous signup disabled.
 
-For Google, configure an OAuth web client using only basic identity scopes (`openid`, email and profile). Add the shared review origin to the client, use `https://ztjudfbsvwqnmqqgkknn.supabase.co/auth/v1/callback` as Google's authorized redirect URI, and configure the provider privately in the isolated Supabase dashboard. Configure the app's `/auth/callback` return at the shared review origin in Supabase. Check query-bearing enrollment returns, cancellation and a fresh user's first login before switching on the button. These credentials and provider settings have not been created or changed by this candidate.
+Keep `NEXT_PUBLIC_REVIEW_AUTH_ONLY=true`, both learning-sync flags enabled, and `RR_CHALLENGE_BENCHMARK=false` plus `NEXT_PUBLIC_RR_CHALLENGE_BENCHMARK=false`.
 
-Keep `NEXT_PUBLIC_REVIEW_AUTH_ONLY=true`, `RR_CHALLENGE_BENCHMARK=false` and `NEXT_PUBLIC_RR_CHALLENGE_BENCHMARK=false`. No production database or schema activation is part of registration.
+## Invitations and revocation
 
-## Issuing and revoking invitations
-
-With the same review server configuration loaded into a private operator terminal, run:
+In a private operator terminal with the review configuration, run:
 
 ```text
 npm run tester:invite -- --days 14 --redirectTo /rr
 ```
 
-The command prints a private invitation URL for the existing shared review host. Do not run it in public CI logs or commit its output. Duration is bounded to 1–30 days. Anyone who obtains the link can use it during its validity window; this is the chosen cohort policy, not a single-use or individual invitation.
+This prints a bearer link for the existing shared review host. Share it privately; never include its output in CI, public reports or repository files. Invitations last 1–30 days and are reusable within the cohort. Admission lasts up to 30 days after joining; invitation expiry alone stops new joins.
 
-Admission lasts 30 days after joining. Invitation expiry stops new joins but does not revoke already-admitted testers. Changing the active cohort or disabling enrollment in a new deployment blocks cohort admissions; explicit legacy UUID admissions remain in force. Removing an individual's trusted Auth entitlement revokes that admission, but a person holding a still-valid invitation can join again. Permanent individual exclusion would need separately stored policy. The implementation reads server-verified Auth identity rather than trusting user-editable metadata or a client role selector.
+The database checks current cohort state, account entitlement, membership expiry and `revoked_at`. Private page admission also checks live invited membership. Cohort rotation or disabling the database gate blocks invited access without waiting for JWT expiry. Setting `revoked_at` prevents rejoining with a still-valid link. Removing only the Auth entitlement denies current access but a valid invitation can grant it again. Explicit legacy/manual admissions are preserved.
 
-## Activation verification
+## Confirmation and verification
 
-Code tests cover tampering, expiry, wrong cohorts, missing configuration, unverified/anonymous identities, editable-metadata escalation, same-origin requests, bounded streams, authoritative identity rechecks, idempotency, session recovery and no profile/role writes. Feature-on browser fixtures intercept Auth, enrollment and successful navigation; they test the UI without creating hosted users or proving real email/Google behavior.
+The email confirmation uses PKCE, which expects the original registration browser. If confirmation opens on another device or the verifier was replaced by another signup, return to the invitation and sign in with the confirmed email/password. A callback failure never grants access.
 
-Activation still requires a fresh invited user's invitation → confirmation/Google → enrollment → refresh/reopen → logout test, plus denied access without an invitation and role/account isolation checks. Confirm that existing testers continue working and disabled cloud endpoints stay disabled. Record actual results before calling registration live.
+Before declaring signup active, verify a fresh invited account through confirmation, enrollment, refresh/reopen and logout, then verify a second device restores only that account's work. Test uninvited signup denial, expired invitations, revocation, owner switches and cloud isolation. The rollback SQL acceptance checks exercise the hosted database without sending email or retaining synthetic users; they do not replace real email acceptance.
 
-Primary configuration references: [email/password](https://supabase.com/docs/guides/auth/passwords), [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp), [Google provider](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
+Sources: [Supabase password signup](https://supabase.com/docs/guides/auth/passwords), [SMTP](https://supabase.com/docs/guides/auth/auth-smtp), [PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow).

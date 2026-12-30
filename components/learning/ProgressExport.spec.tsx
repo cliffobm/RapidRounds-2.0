@@ -9,6 +9,11 @@ import {
   saveRemediationSession,
 } from '@/lib/learning/remediation-pathway'
 
+const objectUrlDescriptors = {
+  createObjectURL: Object.getOwnPropertyDescriptor(URL, 'createObjectURL'),
+  revokeObjectURL: Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL'),
+}
+
 const state = vi.hoisted(() => ({ user: { id: 'a' } as { id: string } | null }))
 vi.mock('@/store/useAuth', () => ({
   useAuth: Object.assign(
@@ -52,11 +57,28 @@ beforeEach(() => {
   setLearnerScope('a')
   configureCloudCapture('a', true)
 })
-afterEach(() => {
-  setLearnerScope(null)
-  configureCloudCapture(null, false)
-  vi.unstubAllGlobals()
-  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockRestore()
+afterEach(async () => {
+  try {
+    const create = URL.createObjectURL
+    if (vi.isMockFunction(create) && create.mock.calls.length) {
+      // Export releases each URL after its download has started. Keep the
+      // fixture installed until that real timer finishes, including on failure.
+      await waitFor(
+        () => expect(URL.revokeObjectURL).toHaveBeenCalledTimes(create.mock.calls.length),
+        { timeout: 3000 }
+      )
+    }
+  } finally {
+    setLearnerScope(null)
+    configureCloudCapture(null, false)
+    vi.unstubAllGlobals()
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockRestore()
+    for (const name of ['createObjectURL', 'revokeObjectURL'] as const) {
+      const descriptor = objectUrlDescriptors[name]
+      if (descriptor) Object.defineProperty(URL, name, descriptor)
+      else Reflect.deleteProperty(URL, name)
+    }
+  }
 })
 describe('owner-bound progress exports', () => {
   it('includes all three exact pathway copies for the initiating account', async () => {
@@ -91,7 +113,7 @@ describe('owner-bound progress exports', () => {
       value: vi.fn(),
     })
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-    render(<ProgressExperience />)
+    render(<ProgressExperience view="data" />)
     fireEvent.click(screen.getByRole('button', { name: 'Export progress' }))
     await waitFor(() => expect(blob).toBeDefined())
     const text = await new Promise<string>((resolve) => {
@@ -116,8 +138,6 @@ describe('owner-bound progress exports', () => {
       )
     ).toBe(true)
     expect(output.browserOnlyReview.ownerId).toBe('a')
-    Reflect.deleteProperty(URL, 'createObjectURL')
-    Reflect.deleteProperty(URL, 'revokeObjectURL')
   })
   it.each(['b', null])(
     'cancels when account changes to %s while a response is in flight',
@@ -140,7 +160,7 @@ describe('owner-bound progress exports', () => {
       const click = vi
         .spyOn(HTMLAnchorElement.prototype, 'click')
         .mockImplementation(() => {})
-      render(<ProgressExperience />)
+      render(<ProgressExperience view="data" />)
       fireEvent.click(screen.getByRole('button', { name: 'Export progress' }))
       state.user = owner ? { id: owner } : null
       setLearnerScope(owner)
@@ -156,7 +176,6 @@ describe('owner-bound progress exports', () => {
       expect(create).not.toHaveBeenCalled()
       expect(click).not.toHaveBeenCalled()
       expect(document.querySelector('a[download]')).toBeNull()
-      Reflect.deleteProperty(URL, 'createObjectURL')
     }
   )
   it('checks current Auth even before the learner scope catches up with logout', async () => {
@@ -173,7 +192,7 @@ describe('owner-bound progress exports', () => {
     const click = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(() => {})
-    render(<ProgressExperience />)
+    render(<ProgressExperience view="data" />)
     fireEvent.click(screen.getByRole('button', { name: 'Export progress' }))
     state.user = null
     await act(async () =>
@@ -204,7 +223,7 @@ describe('owner-bound progress exports', () => {
       value: vi.fn((value: Blob) => { blob = value; return 'blob:offline-progress' }) })
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() })
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
-    render(<ProgressExperience />)
+    render(<ProgressExperience view="data" />)
     fireEvent.click(screen.getByRole('button', { name: 'Export progress' }))
     await waitFor(() => expect(blob).toBeDefined())
     const raw = await new Promise<string>((resolve) => {
@@ -219,8 +238,6 @@ describe('owner-bound progress exports', () => {
     expect(output.rawPendingWrites.find((entry: { key: string }) => entry.key === damagedKey).raw).toBe('{exact unreadable pending text')
     expect(output.pendingDataUnreadable).toBe(true)
     expect(output.accountExportComplete).toBe(false)
-    Reflect.deleteProperty(URL, 'createObjectURL')
-    Reflect.deleteProperty(URL, 'revokeObjectURL')
   })
 
 })

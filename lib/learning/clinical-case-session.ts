@@ -146,7 +146,10 @@ export function clinicalCaseAttempt(
     itemOutcomes: variant.items.map((item, i) => ({
       itemId: item.id,
       revision: story.revision,
-      ...topicForCollection(story.practiceCollectionId, story.topic),
+      ...topicForCollection(
+        variant.practiceCollectionId ?? story.practiceCollectionId,
+        variant.topic ?? story.topic
+      ),
       skill: item.skill,
       // Bloom's cognitive process is recorded separately. It is not an
       // empirical difficulty calibration and must not create a false trend.

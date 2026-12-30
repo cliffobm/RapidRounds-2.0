@@ -15,6 +15,7 @@ import {
   LEGACY_PRACTICE_LIBRARY_REVISION,
   PRACTICE_LIBRARY_REVISION,
   DECEMBER_PRACTICE_LIBRARY_REVISION,
+  DECEMBER_29_PRACTICE_LIBRARY_REVISION,
   practiceLibrary,
 } from './practice-library'
 import {
@@ -24,6 +25,7 @@ import {
 } from './practice-session'
 import { materialQuestions } from './material-questions'
 import { reasoningQuestions } from './evolving-content'
+import { december28ClinicalQuestionIds } from './quality-banks/independent-review-dec28'
 
 describe('CJIS v2 bank and saved attempt compatibility', () => {
   it('preserves the exact published 300-item library and restores its completed attempts after expansion', () => {
@@ -38,7 +40,34 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
       expect(
         getPracticeQuestion(original.id, DECEMBER_PRACTICE_LIBRARY_REVISION)
       ).toEqual(original)
-      expect(getPracticeQuestion(original.id)).toEqual(original)
+      // Pin the assertions about earlier editorial releases to the last
+      // published edition; newer wording is checked in its own bounded suite.
+      const current = getPracticeQuestion(
+        original.id,
+        DECEMBER_29_PRACTICE_LIBRARY_REVISION
+      )!
+      if (december28ClinicalQuestionIds.includes(original.id)) {
+        // Current editorial revisions may improve the question while the
+        // exact published definition above remains available to old sessions.
+        expect(current.revision).toBe('2.0:2026-12-28.1')
+        expect(current).not.toEqual(original)
+        expect(current.correct).toEqual(original.correct)
+        expect(current.options.map((option) => option.id)).toEqual(
+          original.options.map((option) => option.id)
+        )
+        expect(current.level).toBe(original.level)
+        expect(current.collectionId).toBe(original.collectionId)
+      } else if (
+        original.id ===
+        'v2-ac-anaphylaxis-mods-trauma-sedation-advanced-recurrent-airway-symptoms-after-apparent-recovery'
+      ) {
+        expect(current.revision).toBe('2.0:2026-12-26.1')
+        expect(current).not.toEqual(original)
+        expect(current.context).toContain(
+          'The antibiotic was stopped and has not been restarted'
+        )
+        expect(current.correct).toEqual(original.correct)
+      } else expect(current).toEqual(original)
     }
     const originals = publishedDecember.filter(
       (q) => q.collectionId === 'neuro_template' && q.level === 'advanced'
@@ -74,7 +103,7 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
         getPracticeQuestion(q.id, DECEMBER_PRACTICE_LIBRARY_REVISION)
       ).toBeUndefined()
   })
-  it('exports exactly the validated source records used by the app, with complete coverage across all 20 topics', () => {
+  it('exports exactly the validated source records used by the app, with complete coverage across all 21 topics', () => {
     const result = compileQualityBank()
     expect(result.runtime).toEqual(generated)
     expect(examples).toEqual(
@@ -82,8 +111,8 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
         examples.some((example) => example.id === q.id)
       )
     )
-    expect(result.canonical).toHaveLength(340)
-    expect(qualityCollections).toHaveLength(20)
+    expect(result.canonical).toHaveLength(475)
+    expect(qualityCollections).toHaveLength(21)
     expect(
       result.audits.every(
         (q) => q.errors.length === 0 && q.requiresClinicalReview
@@ -99,14 +128,14 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
     }
     expect(
       new Set(qualityDrafts.map((q) => `${q.scenario}|${q.question}`)).size
-    ).toBe(340)
+    ).toBe(475)
     expect(
       new Set(
         qualityDrafts.map((q) =>
           JSON.stringify(q.options.map((o) => o.text).sort())
         )
       ).size
-    ).toBe(340)
+    ).toBe(475)
   })
   it('holds flagged wording out of the curated learner bank without automatically changing its reasoning level', () => {
     const draft = qualityDrafts[0]!
@@ -196,7 +225,7 @@ describe('CJIS v2 bank and saved attempt compatibility', () => {
       answered: 5,
       revision: PREVIOUS_PRACTICE_LIBRARY_REVISION,
     })
-    expect(practiceLibrary).toHaveLength(340)
+    expect(practiceLibrary).toHaveLength(475)
     expect(practiceLibrary.every((q) => !ids.includes(q.id))).toBe(true)
   })
 })

@@ -2,7 +2,7 @@
 export const TESTER_REVIEW_HOST =
   'rapidrounds-cjis-review-git-aee10c-benjamin-cliffords-projects.vercel.app'
 const destinations =
-  /^\/(?:home|account|profile|settings|progress|achievements|leaderboard|practice|quiz|quick-check|glossary|ecg|rapid-response|rapid-rounds|feedback|blueprint|rr(?:\/[a-z0-9-]+)?|evolving\/[a-z0-9-]+|study(?:\/(?:topics\/[a-z0-9-]+|cardiac-fundamentals|wound-care))?|pathway(?:\/transfer)?|review(?:\/(?:medication-safety|renal-metabolic|cardiorespiratory-deterioration))?|review-guide|content-review|scenario-library|scenarios?\/[a-z0-9-]+|test(?:\/[a-z0-9-]+)?|reference\/[a-z0-9-]+)$/
+  /^\/(?:home|account|profile|settings(?:\/data)?|progress(?:\/(?:topics|history))?|achievements|leaderboard|practice(?:\/review)?|quiz|quick-check|glossary|ecg|rapid-response|rapid-rounds|case-room(?:\/encounters)?|feedback|blueprint|rr(?:\/[a-z0-9-]+)?|evolving\/[a-z0-9-]+|study(?:\/(?:topics\/[a-z0-9-]+|cardiac-fundamentals|wound-care))?|pathway(?:\/transfer)?|review(?:\/(?:medication-safety|renal-metabolic|cardiorespiratory-deterioration))?|review-guide|content-review|scenario-library|scenarios?\/[a-z0-9-]+|test(?:\/[a-z0-9-]+)?|reference\/[a-z0-9-]+)$/
 
 export function safeTesterDestination(value: unknown): string {
   if (
@@ -36,6 +36,7 @@ export function isPublicTesterResource(
     [
       '/brand/rapidrounds-metallic.png',
       '/brand/rapidrounds-logo.svg',
+      '/brand/rapidrounds-intro-clean.png',
       '/favicon.ico',
     ].includes(pathname)
   )

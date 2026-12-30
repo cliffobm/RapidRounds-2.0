@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useId, useRef, useState } from 'react'
 import * as Popover from '@radix-ui/react-popover'
 import { X } from 'lucide-react'
@@ -57,7 +58,7 @@ export function ReferenceCard({
           aria-describedby={descriptionId}
         >
           <div className="inline-reference-heading">
-            <h3 id={titleId}>{entry.title}</h3>
+            <h3 id={titleId}>{clinicalText(entry.title ?? '')}</h3>
             <Popover.Close
               className="inline-reference-close"
               aria-label="Close reference"
@@ -69,10 +70,10 @@ export function ReferenceCard({
           {entry.kind === 'value' && (
             <p className="inline-reference-example">{entry.example}</p>
           )}
-          <p id={descriptionId}>{entry.definition}</p>
+          <p id={descriptionId}>{clinicalText(entry.definition ?? '')}</p>
           {entry.kind === 'value' && (
             <p className="inline-reference-limit">
-              Educational adult example, not a patient-specific target or
+              Educational adult example, not a client-specific target or
               critical-value threshold.
             </p>
           )}
@@ -103,14 +104,14 @@ export default function InlineReferenceText({
 }) {
   return (
     <>
-      {referenceParts(text).map((part, index) =>
+      {referenceParts(clinicalText(text)).map((part, index) =>
         part.reference ? (
           <ReferenceCard
             key={`${part.reference.kind}:${part.reference.id}:${index}`}
             reference={part.reference}
             onLookup={onLookup}
           >
-            {part.text}
+            {clinicalText(part.text ?? '')}
           </ReferenceCard>
         ) : (
           part.text

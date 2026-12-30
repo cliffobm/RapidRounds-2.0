@@ -5,6 +5,23 @@ import { getRemediationPack } from './remediation-packs'
 import type { RemediationPackId } from './remediation-types'
 
 const renalItems = new Set([
+  ...[
+    'stoma-normal-sodium',
+    'creatinine-low-muscle',
+    'hemolyzed-potassium',
+    'congested-kidney',
+    'hemodynamic-exposures',
+    'unmeasured-urine',
+    'calcium-ecg-potassium',
+    'potassium-rebound',
+    'post-insulin-sweating',
+    'decongestion-creatinine',
+    'fluid-challenge-no-benefit',
+    'dilution-creatinine',
+    'output-recovers-before-creatinine',
+    'ongoing-stoma-replacement',
+    'aki-discharge-plan',
+  ].map((key) => `v2-progress-renal-${key}`),
   'v2-renal-f-creatinine',
   'v2-renal-f-output',
   'v2-renal-f-potassium',
@@ -16,6 +33,18 @@ const renalItems = new Set([
   'v2-renal-a-volume',
 ])
 const cardiorespiratoryItems = new Set([
+  ...[
+    'ventilator-delivered-volume',
+    'neuromuscular-respiratory-reserve',
+    'rib-trauma-fatigue',
+    'niv-partial-response',
+    'high-flow-hidden-work',
+    'breathing-trial-fatigue',
+    'decongestion-and-perfusion',
+    'positive-pressure-hypotension',
+    'bleeding-normal-saturation',
+    'foundation-oxygen-target',
+  ].map((key) => `v2-progress-cr-${key}`),
   'v2-ac-pulm-template-foundation-oximetry-versus-ventilation',
   'v2-ac-pulm-template-foundation-speech-limitation-in-asthma',
   'v2-ac-pulm-template-challenge-a-quieter-chest-during-worsening-asthma',
@@ -38,8 +67,14 @@ const cardiorespiratoryItems = new Set([
 ])
 const caseFamilies: Record<RemediationPackId, ReadonlySet<string>> = {
   'medication-safety': new Set(['case-room-medication-shift']),
-  'renal-metabolic': new Set(['case-room-kidney-trend']),
-  'cardiorespiratory-deterioration': new Set(['case-room-respiratory-change']),
+  'renal-metabolic': new Set([
+    'case-room-kidney-trend',
+    'case-challenge-kidney-trend',
+  ]),
+  'cardiorespiratory-deterioration': new Set([
+    'case-room-respiratory-change',
+    'case-challenge-breathing-change',
+  ]),
 }
 
 // This is an editorial scope map, not a keyword classifier. A DKA, withdrawal,
@@ -137,8 +172,9 @@ export function applicableReviewPacks(
     const normalized = caseId.startsWith('case-room-')
       ? caseId
       : `case-room-${caseId}`
-    return (Object.keys(caseFamilies) as RemediationPackId[]).filter((packId) =>
-      caseFamilies[packId].has(normalized)
+    return (Object.keys(caseFamilies) as RemediationPackId[]).filter(
+      (packId) =>
+        caseFamilies[packId].has(caseId) || caseFamilies[packId].has(normalized)
     )
   }
   if (
@@ -154,9 +190,11 @@ export function applicableReviewPacks(
   )
     return ['renal-metabolic']
   if (
-    ['pulm_template', 'reasoning:respiratory-change'].includes(
-      collectionId ?? ''
-    )
+    [
+      'pulm_template',
+      'reasoning:respiratory-change',
+      'cardiorespiratory-deterioration',
+    ].includes(collectionId ?? '')
   )
     return ['cardiorespiratory-deterioration']
   return []

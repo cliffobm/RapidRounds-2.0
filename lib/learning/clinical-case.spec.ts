@@ -509,7 +509,7 @@ describe('case attempts and learner history', () => {
     expect(recordAttempt(clinicalCaseAttempt(story, state, completedAt))).toBe(
       true
     )
-    const view = render(createElement(ProgressExperience))
+    const view = render(createElement(ProgressExperience, { view: 'history' }))
     const card = screen
       .getByRole('link', { name: story.title })
       .closest('article')!
@@ -550,7 +550,7 @@ describe('case resume and result recovery in Progress', () => {
       title: story.title,
       href: '/evolving/sepsis-reassessment',
       kind: 'evolving-case',
-      detail: 'Guided case · Decision 2 of 6',
+      detail: 'Explain each answer · Decision 2 of 6',
       updatedAt: completedAt,
     })
     expect(
@@ -683,7 +683,7 @@ describe('case-player feedback and accessible controls', () => {
     let view = render(createElement(ClinicalCaseExperience, { story }))
     fireEvent.click(
       screen.getByRole('radio', {
-        name: 'Guided · Explanation after each decision',
+        name: 'Explain each answer · Feedback after each decision',
       })
     )
     fireEvent.click(screen.getByRole('button', { name: 'Start case' }))
@@ -739,15 +739,17 @@ describe('case-player feedback and accessible controls', () => {
     expect(
       screen.getByRole('heading', { name: '100% · Case score' })
     ).toBeInTheDocument()
-    expect(
-      screen.getByText('12 of 12 points · Independent practice')
-    ).toBeInTheDocument()
+    expect(screen.getByText('12 of 12 points')).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Practice this topic →' })
     ).toHaveAttribute(
       'href',
       '/practice?collection=sepsis_septic_shock&level=challenge'
     )
+    expect(
+      screen.getByText('Review at the end', { exact: true })
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByText('More learning options', { exact: true }))
     expect(
       screen.getByRole('link', { name: 'Study the reasoning' })
     ).toHaveAttribute('href', '/study/topics/sepsis-reassessment')

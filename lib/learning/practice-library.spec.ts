@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { loadPractice } from '@/lib/cjis/practice'
 import { practiceTopics } from './catalog'
 import { reasoningQuestions } from './evolving-content'
+import { legacyRevisionQuestions } from './quality-banks/legacy-revisions'
 import {
   findPracticeCollection,
   getPracticeQuestion,
@@ -12,27 +13,36 @@ import {
 } from './practice-library'
 
 describe('unified practice library', () => {
-  it('contains 340 unique v2 questions in 20 complete collections', () => {
-    expect(practiceLibrary).toHaveLength(340)
+  it('contains 475 unique v2 questions in 21 complete collections', () => {
+    expect(practiceLibrary).toHaveLength(475)
     expect(new Set(practiceLibrary.map((question) => question.id)).size).toBe(
-      340
+      475
     )
-    expect(practiceCollections).toHaveLength(20)
+    expect(practiceCollections).toHaveLength(21)
     expect(
       practiceCollections.reduce(
         (total, collection) => total + collection.count,
         0
       )
-    ).toBe(340)
+    ).toBe(475)
     expect(
       practiceCollections.every(
         (collection) =>
           collection.count ===
-          (collection.id === 'medications-safety'
-            ? 35
-            : ['neuro_template', 'sepsis_septic_shock'].includes(collection.id)
-              ? 25
-              : 15)
+          (collection.id === 'cardiorespiratory-deterioration'
+            ? 45
+            : collection.id === 'medications-safety'
+              ? 75
+              : collection.id === 'renal-metabolic'
+                ? 55
+                : ['neuro_template', 'sepsis_septic_shock'].includes(
+                      collection.id
+                    )
+                  ? 25
+                  : 15) +
+            legacyRevisionQuestions.filter(
+              (q) => q.collectionId === collection.id
+            ).length
       )
     ).toBe(true)
     expect(
@@ -79,7 +89,8 @@ describe('unified practice library', () => {
     }
     for (const level of ['foundation', 'challenge', 'advanced'] as const)
       expect(practicePool('all', level)).toHaveLength(
-        level === 'foundation' ? 100 : 120
+        (level === 'foundation' ? 105 : 180) +
+          legacyRevisionQuestions.filter((q) => q.level === level).length
       )
     for (const collection of practiceCollections)
       for (const level of ['foundation', 'challenge', 'advanced'] as const)
@@ -87,13 +98,22 @@ describe('unified practice library', () => {
           practicePool(collection.id, level),
           `${collection.id}/${level}`
         ).toHaveLength(
-          collection.id === 'medications-safety' && level !== 'foundation'
-            ? 15
-            : ['neuro_template', 'sepsis_septic_shock'].includes(
-                  collection.id
-                ) && level !== 'foundation'
-              ? 10
-              : 5
+          (collection.id === 'cardiorespiratory-deterioration'
+            ? level === 'foundation'
+              ? 5
+              : 20
+            : collection.id === 'medications-safety' && level !== 'foundation'
+              ? 35
+              : collection.id === 'renal-metabolic' && level !== 'foundation'
+                ? 25
+                : ['neuro_template', 'sepsis_septic_shock'].includes(
+                      collection.id
+                    ) && level !== 'foundation'
+                  ? 10
+                  : 5) +
+            legacyRevisionQuestions.filter(
+              (q) => q.collectionId === collection.id && q.level === level
+            ).length
         )
   })
 

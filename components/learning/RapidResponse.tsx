@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { learningStorage as localStorage } from '@/lib/learning/storage'
 
 import Link from 'next/link'
@@ -96,19 +97,21 @@ function ResponseResults({
                 DECISION {index + 1}
                 {stage.critical ? ' · PRIORITY DECISION' : ''}
               </p>
-              <p>{stage.update}</p>
+              <p>{clinicalText(stage.update ?? '')}</p>
               <ul className="response-observations">
                 {stage.observations.map((value) => (
-                  <li key={value}>{value}</li>
+                  <li key={value}>{clinicalText(value)}</li>
                 ))}
               </ul>
               {stage.rhythmId ? (
                 <EcgStrip rhythmId={stage.rhythmId} concealLabel={false} />
               ) : null}
               {stage.pulseContext ? (
-                <p className="response-pulse-context">{stage.pulseContext}</p>
+                <p className="response-pulse-context">
+                  {clinicalText(stage.pulseContext)}
+                </p>
               ) : null}
-              <h3>{stage.question.prompt}</h3>
+              <h3>{clinicalText(stage.question.prompt ?? '')}</h3>
               <p className="quiet-label">
                 {answer
                   ? `Active decision time: ${formatResponseTime(answer.elapsedMs)}`
@@ -331,7 +334,7 @@ export default function RapidResponse({
               Recognize the change. Make the next move.
             </h1>
             <p>
-              Short cases for urgent decisions. Assess the patient, connect the
+              Short cases for urgent decisions. Assess the client, connect the
               clues and act on the priority.
             </p>
             <div className="response-hero-links">
@@ -359,9 +362,9 @@ export default function RapidResponse({
                 )
                 return (
                   <article key={entry.id} className="response-case-card">
-                    <p className="eyebrow">{entry.topic}</p>
-                    <h3>{entry.title}</h3>
-                    <p>{entry.summary}</p>
+                    <p className="eyebrow">{clinicalText(entry.topic ?? '')}</p>
+                    <h3>{clinicalText(entry.title ?? '')}</h3>
+                    <p>{clinicalText(entry.summary ?? '')}</p>
                     <div className="response-case-meta">
                       <span>{entry.stages.length} decisions</span>
                       <span>
@@ -390,16 +393,18 @@ export default function RapidResponse({
         </>
       ) : (
         <>
-          <p className="eyebrow">RAPID RESPONSE / {story.topic}</p>
+          <p className="eyebrow">
+            RAPID RESPONSE / {clinicalText(story.topic ?? '')}
+          </p>
           <h1 ref={heading} tabIndex={-1}>
-            {story.title}
+            {clinicalText(story.title ?? '')}
           </h1>
           <p className="review-note">
             Fictional adult practice case · Clinical review pending
           </p>
           {!session ? (
             <section aria-label="Response case setup">
-              <p>{story.summary}</p>
+              <p>{clinicalText(story.summary ?? '')}</p>
               {lastSaved ? (
                 <section
                   className="response-pause"
@@ -637,13 +642,13 @@ export default function RapidResponse({
                 <>
                   <section
                     className="response-current"
-                    aria-label="Current patient information"
+                    aria-label="Current client information"
                   >
-                    <h2>Current patient update</h2>
-                    <p>{stage.update}</p>
+                    <h2>Current client update</h2>
+                    <p>{clinicalText(stage.update ?? '')}</p>
                     <ul className="response-observations">
                       {stage.observations.map((value) => (
-                        <li key={value}>{value}</li>
+                        <li key={value}>{clinicalText(value)}</li>
                       ))}
                     </ul>
                     {stage.rhythmId ? (
@@ -651,7 +656,7 @@ export default function RapidResponse({
                     ) : null}
                     {stage.pulseContext ? (
                       <p className="response-pulse-context">
-                        {stage.pulseContext}
+                        {clinicalText(stage.pulseContext)}
                       </p>
                     ) : null}
                   </section>
@@ -750,7 +755,7 @@ export default function RapidResponse({
                         </label>
                       ) : null}
                       <p>
-                        A synthetic timing cue, not the patient’s heart rate. It
+                        A synthetic timing cue, not the client’s heart rate. It
                         stays quiet; the cadence may increase near the time
                         target. Sound is optional and resets to off after
                         leaving.
@@ -802,8 +807,8 @@ export default function RapidResponse({
             <summary>Sources & practice limits</summary>
             <p>
               Cases and ECGs are authored teaching examples. Scripted changes do
-              not predict real patient outcomes. A rhythm strip must be
-              considered with the patient’s pulse, perfusion and presentation.
+              not predict real client outcomes. A rhythm strip must be
+              considered with the client’s pulse, perfusion and presentation.
             </p>
             {story.references.map((reference) => (
               <p key={reference.url}>

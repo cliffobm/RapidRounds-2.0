@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { learningStorage as localStorage } from '@/lib/learning/storage'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
@@ -90,7 +91,7 @@ export default function StudyExperience({
           </h1>
           <p>
             Understand why. Work through a short lesson, check your thinking,
-            then carry the skill into a patient story.
+            then carry the skill into a client story.
           </p>
         </div>
         <div className="study-progress-card">
@@ -151,9 +152,11 @@ export default function StudyExperience({
                   </span>
                 )}
               </div>
-              <span className="topic-meta">{pillar.title}</span>
-              <h3>{entry.title}</h3>
-              <p>{entry.objective}</p>
+              <span className="topic-meta">
+                {clinicalText(pillar.title ?? '')}
+              </span>
+              <h3>{clinicalText(entry.title ?? '')}</h3>
+              <p>{clinicalText(entry.objective ?? '')}</p>
               <div className="study-card-bottom">
                 <span>
                   {result
@@ -196,8 +199,8 @@ export default function StudyExperience({
               <span className="topic-meta">
                 {topic.minutes} min · 3 applied checks
               </span>
-              <h3>{topic.title}</h3>
-              <p>{topic.objective}</p>
+              <h3>{clinicalText(topic.title ?? '')}</h3>
+              <p>{clinicalText(topic.objective ?? '')}</p>
               <span className="text-link">Explore lesson →</span>
             </Link>
           ))}
@@ -282,8 +285,8 @@ function StudySession({
       </button>
       <div className="round-heading">
         <div>
-          <p className="eyebrow">{pillar.title}</p>
-          <h1>{unit.title}</h1>
+          <p className="eyebrow">{clinicalText(pillar.title ?? '')}</p>
+          <h1>{clinicalText(unit.title ?? '')}</h1>
         </div>
       </div>
       <div className="study-phase">
@@ -375,14 +378,14 @@ function StudySession({
         <section className="lesson-reading">
           <div className="lesson-objective">
             <Target size={22} />
-            <p>{unit.objective}</p>
+            <p>{clinicalText(unit.objective ?? '')}</p>
           </div>
           {unit.sections.map((section, index) => (
             <article key={section.heading}>
               <span className="reading-number">0{index + 1}</span>
               <div>
-                <h2>{section.heading}</h2>
-                <p>{section.body}</p>
+                <h2>{clinicalText(section.heading)}</h2>
+                <p>{clinicalText(section.body ?? '')}</p>
               </div>
             </article>
           ))}
@@ -391,13 +394,13 @@ function StudySession({
             <div>
               <h2>Worked example: make the reasoning visible</h2>
               <h3>What you notice</h3>
-              <p>{workedExamples[unit.id].observation}</p>
+              <p>{clinicalText(workedExamples[unit.id].observation)}</p>
               <h3>Reasoning walkthrough</h3>
-              <p>{workedExamples[unit.id].reasoning}</p>
+              <p>{clinicalText(workedExamples[unit.id].reasoning)}</p>
               <h3>A common trap</h3>
-              <p>{workedExamples[unit.id].pitfall}</p>
+              <p>{clinicalText(workedExamples[unit.id].pitfall)}</p>
               <h3>Try it in a different situation</h3>
-              <p>{workedExamples[unit.id].transfer}</p>
+              <p>{clinicalText(workedExamples[unit.id].transfer)}</p>
               <p className="review-note">
                 Original fictional teaching example · Clinical review pending.
               </p>
@@ -405,7 +408,7 @@ function StudySession({
           </article>
           <div className="reflection-box">
             <p className="eyebrow">TRY SAYING IT OUT LOUD</p>
-            <p>{unit.reflection}</p>
+            <p>{clinicalText(unit.reflection ?? '')}</p>
           </div>
           <button
             className="rr-button"
@@ -451,7 +454,7 @@ function StudySession({
           </p>
           <div className="completion-actions">
             <Link href="/rr" className="rr-button">
-              Apply it in a patient story <ArrowRight size={17} />
+              Apply it in a client story <ArrowRight size={17} />
             </Link>
             <button onClick={onExit} className="rr-button-secondary">
               Explore another skill

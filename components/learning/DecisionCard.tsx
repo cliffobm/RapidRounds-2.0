@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useState } from 'react'
 import { ArrowRight, Check, CheckCircle2, Lightbulb } from 'lucide-react'
 import InlineReferenceText from './InlineReferenceText'
@@ -74,15 +75,15 @@ export default function DecisionCard({
             : ''}
         </p>
       )}
-      <fieldset aria-label={title}>
+      <fieldset aria-label={clinicalText(title)}>
         <legend>
           {enableReferences ? (
             <InlineReferenceText text={title} onLookup={lookup} />
           ) : (
-            title
+            clinicalText(title)
           )}
         </legend>
-        <p className="question-instruction">{label}</p>
+        <p className="question-instruction">{clinicalText(label ?? '')}</p>
         <div className="answer-list">
           {options.map((option, index) => (
             <label
@@ -100,7 +101,7 @@ export default function DecisionCard({
               <span className="answer-letter" aria-hidden="true">
                 {String.fromCharCode(65 + index)}
               </span>
-              <span>{option.text}</span>
+              <span>{clinicalText(option.text ?? '')}</span>
               {feedback?.correctId === option.id && (
                 <Check size={19} aria-label="Correct answer" />
               )}
@@ -126,15 +127,15 @@ export default function DecisionCard({
                 ? 'You connected the dots.'
                 : 'A useful learning moment.'}
             </h3>
-            <p>{feedback.rationale}</p>
+            <p>{clinicalText(feedback.rationale ?? '')}</p>
             {feedback.explanations && (
               <details className="option-explanations">
                 <summary>Why each option matters</summary>
                 <ul>
                   {options.map((option, index) => (
                     <li key={option.id}>
-                      <strong>{option.text}</strong>
-                      <p>{feedback.explanations![index]}</p>
+                      <strong>{clinicalText(option.text ?? '')}</strong>
+                      <p>{clinicalText(feedback.explanations![index] ?? '')}</p>
                     </li>
                   ))}
                 </ul>
@@ -150,12 +151,12 @@ export default function DecisionCard({
             disabled={!selected}
             onClick={() => onCommit(selected)}
           >
-            {commitLabel} <Check size={17} />
+            {clinicalText(commitLabel ?? '')} <Check size={17} />
           </button>
         ) : (
           onNext && (
             <button className="rr-button" onClick={onNext}>
-              {nextLabel}
+              {clinicalText(nextLabel ?? '')}
               <ArrowRight size={18} />
             </button>
           )

@@ -1,8 +1,10 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect } from '@playwright/test'
 import {
   practiceLibrary,
   getPracticeQuestion,
   NOVEMBER_PRACTICE_LIBRARY_REVISION,
+  PRACTICE_LIBRARY_REVISION,
 } from '../lib/learning/practice-library'
 import {
   createPracticeSession,
@@ -20,8 +22,21 @@ function marleySession(historical = false) {
     mode: 'guided',
     count: 5,
   })!
-  session.ids = [question.id, ...session.ids.filter((id) => id !== question.id)]
-  if (historical) session.revision = NOVEMBER_PRACTICE_LIBRARY_REVISION
+  session.revision = historical
+    ? NOVEMBER_PRACTICE_LIBRARY_REVISION
+    : PRACTICE_LIBRARY_REVISION
+  const otherIds = practiceLibrary
+    .filter(
+      (item) =>
+        item.id !== question.id &&
+        item.collectionId === question.collectionId &&
+        item.level === 'challenge' &&
+        getPracticeQuestion(item.id, session.revision)
+    )
+    .map((item) => item.id)
+  expect(otherIds.length).toBeGreaterThanOrEqual(4)
+  // Always five valid items, including for editions predating later additions.
+  session.ids = [question.id, ...otherIds.slice(0, 4)]
   return {
     session,
     question: getPracticeQuestion(question.id, session.revision)!,
@@ -43,25 +58,37 @@ for (const historical of [false, true])
       { key: PRACTICE_SESSIONS_KEY, value: session }
     )
     await page.goto(`/practice?session=${session.id}`)
-    await expect(page.getByText(question.prompt, { exact: true })).toBeVisible()
+    await expect(
+      page.getByText(clinicalText(question.prompt ?? ''), { exact: true })
+    ).toBeVisible()
     await expect(page.getByRole('radio')).toHaveCount(4)
     const correct = question.options.find((o) =>
       question.correct.includes(o.id)
     )!
-    await page.getByRole('radio', { name: correct.text, exact: true }).check()
+    await page
+      .getByRole('radio', {
+        name: clinicalText(correct.text ?? ''),
+        exact: true,
+      })
+      .check()
     await page
       .getByRole('button', { name: 'Submit answer', exact: true })
       .click()
     await expect(
-      page.getByText(correct.explanation, { exact: true })
+      page.getByText(clinicalText(correct.explanation ?? ''), { exact: true })
     ).toBeVisible()
     await page.reload()
-    await expect(page.getByText(question.prompt, { exact: true })).toBeVisible()
     await expect(
-      page.getByRole('radio', { name: correct.text, exact: true })
+      page.getByText(clinicalText(question.prompt ?? ''), { exact: true })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('radio', {
+        name: clinicalText(correct.text ?? ''),
+        exact: true,
+      })
     ).toBeChecked()
     await expect(
-      page.getByText(correct.explanation, { exact: true })
+      page.getByText(clinicalText(correct.explanation ?? ''), { exact: true })
     ).toBeVisible()
     expect(
       await page.evaluate(

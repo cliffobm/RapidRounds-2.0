@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useState } from 'react'
 import Link from 'next/link'
 import {
@@ -93,7 +94,7 @@ export function GlossaryBrowser({
               id={`term-${entry.id}`}
             >
               <h3>{entry.term}</h3>
-              <p>{entry.definition}</p>
+              <p>{clinicalText(entry.definition ?? '')}</p>
               <p>
                 <strong>Reasoning connection:</strong> {entry.reasoning}
               </p>
@@ -121,7 +122,7 @@ export function GlossaryBrowser({
       ) : (
         <>
           <p className="review-note">
-            Educational adult examples, not patient-specific targets or
+            Educational adult examples, not client-specific targets or
             critical-value thresholds. Use the reporting laboratory’s interval,
             measurement method, baseline and local clinical plan. Values vary by
             population and setting.
@@ -130,7 +131,7 @@ export function GlossaryBrowser({
             <article className="glossary-entry" key={value.id}>
               <h3>{value.name}</h3>
               <strong className="reference-value">{value.example}</strong>
-              <p>{value.context}</p>
+              <p>{clinicalText(value.context ?? '')}</p>
               <a
                 href={contentSources[value.source].url}
                 target="_blank"
@@ -207,7 +208,7 @@ export default function GlossaryExperience({
       </p>
       <p className="review-note">
         Original educational draft · Updated October 21, 2026 · Human clinical
-        review pending. Definitions and values are for learning outside patient
+        review pending. Definitions and values are for learning outside client
         care.
       </p>
       <GlossaryBrowser initialQuery={initialQuery} initialView={initialView} />

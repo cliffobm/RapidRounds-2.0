@@ -30,7 +30,7 @@ const user = () => ({
 })
 let token: string
 beforeEach(async () => {
-  vi.clearAllMocks()
+  vi.resetAllMocks()
   vi.stubGlobal(
     'Headers',
     new NextRequest('https://review.example').headers.constructor
@@ -83,6 +83,7 @@ function request(
     cookie?: string
     fetchSite?: string
     contentType?: string
+    omitOwner?: boolean
   } = {}
 ) {
   const headers: Record<string, string> = {
@@ -94,11 +95,29 @@ function request(
   return new NextRequest('https://review.example/api/tester-enroll', {
     method: 'POST',
     headers,
-    body: JSON.stringify(body),
+    body: JSON.stringify(
+      !options.omitOwner &&
+        body &&
+        typeof body === 'object' &&
+        !Array.isArray(body)
+        ? { expectedOwner: user().id, ...body }
+        : body
+    ),
   })
 }
 
 describe('authenticated invitation enrollment endpoint', () => {
+  it('requires an explicit valid owner and rejects a changed account before granting access', async () => {
+    expect((await POST(request({}, { omitOwner: true }))).status).toBe(400)
+    expect((await POST(request({ expectedOwner: 'invalid' }))).status).toBe(400)
+    const response = await POST(
+      request({ expectedOwner: '205d93d5-542a-4194-8a22-bc197a87513e' })
+    )
+    expect(response.status).toBe(403)
+    expect(response.headers.get('set-cookie')).toBeNull()
+    expect(mock.enroll).not.toHaveBeenCalled()
+    expect(mock.refresh).not.toHaveBeenCalled()
+  })
   it('requires same-origin requests before reading the identity or making enrollment calls', async () => {
     for (const input of [
       request({}, { origin: 'https://other.example' }),
@@ -236,6 +255,7 @@ describe('authenticated invitation enrollment endpoint', () => {
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({
       status: 'enrolled',
+      owner: user().id,
       redirectTo:
         '/evolving/case-room-neuro-deterioration?revision=2026-12-08.1-bloom',
     })
@@ -246,16 +266,32 @@ describe('authenticated invitation enrollment endpoint', () => {
     expect(response.headers.get('set-cookie')).toContain('HttpOnly')
     expect(response.headers.get('set-cookie')).toContain('Secure')
   })
-  it('keeps idempotent admission free of refresh writes and rejects external redirect targets', async () => {
+  it('refreshes and verifies even idempotent admission and rejects external redirect targets', async () => {
     mock.enroll.mockResolvedValue({ status: 'already-admitted' })
     const response = await POST(
       request({ redirectTo: 'https://attacker.example' })
     )
     expect(await response.json()).toEqual({
       status: 'already-admitted',
+      owner: user().id,
       redirectTo: '/home',
     })
-    expect(mock.refresh).not.toHaveBeenCalled()
+    expect(mock.refresh).toHaveBeenCalledOnce()
+    expect(mock.getUser).toHaveBeenCalledTimes(2)
+  })
+  it('does not clear the invitation or return success when the refreshed account changes', async () => {
+    mock.getUser
+      .mockResolvedValueOnce({ data: { user: user() }, error: null })
+      .mockResolvedValueOnce({
+        data: {
+          user: { ...user(), id: '205d93d5-542a-4194-8a22-bc197a87513e' },
+        },
+        error: null,
+      })
+    const response = await POST(request())
+    expect(response.status).toBe(503)
+    expect((await response.json()).code).toBe('session-refresh-required')
+    expect(response.headers.get('set-cookie')).toBeNull()
   })
   it('preserves safe failure statuses without clearing the cookie before a successful retry', async () => {
     mock.enroll.mockRejectedValueOnce(

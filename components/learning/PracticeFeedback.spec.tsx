@@ -8,8 +8,31 @@ import { QuestionExplanation } from './PracticeFeedback'
 import { compileQuestionV2 } from '@/lib/cjis/question-v2'
 import { questionV2ToPractice } from '@/lib/cjis/question-v2-runtime'
 import { geneticsQualityQuestions } from '@/lib/learning/quality-banks/genetics'
+import { clinicalText } from '@/lib/learning/clinical-language'
 
 describe('layered answer feedback', () => {
+  it('explains what the ECG assesses and its limits in the actual learner feedback', () => {
+    const question = getPracticeQuestion('v2-cv-ami-f1')!
+    const { container, rerender } = render(
+      <QuestionExplanation
+        question={question}
+        selected={question.correct}
+        variant="brief"
+      />
+    )
+    expect(container).toHaveTextContent('ST-segment and T-wave changes')
+    expect(container).toHaveTextContent(
+      'A normal first ECG does not exclude ACS'
+    )
+    expect(container).not.toHaveTextContent('needs early electrical assessment')
+    const wrong = question.options.find(
+      (o) => !question.correct.includes(o.id)
+    )!
+    rerender(<QuestionExplanation question={question} selected={[wrong.id]} />)
+    expect(
+      screen.getByRole('region', { name: 'Why your answer was incorrect' })
+    ).toHaveTextContent(wrong.explanation)
+  })
   it('keeps CJIS authoring evidence out of brief feedback and provides the complete debrief after submission', () => {
     const draft = geneticsQualityQuestions.find(
       (q) => q.id === 'v2-genetics-a-vus'
@@ -32,25 +55,27 @@ describe('layered answer feedback', () => {
     expect(
       screen.queryByRole('region', { name: 'Key cues' })
     ).not.toBeInTheDocument()
-    expect(screen.queryByText(question.review!.debrief)).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(clinicalText(question.review!.debrief))
+    ).not.toBeInTheDocument()
     view.rerender(
       <QuestionExplanation question={question} selected={[mistaken.id]} />
     )
     expect(screen.getByRole('region', { name: 'Key cues' })).toHaveTextContent(
-      question.review!.keyCues[0]!
+      clinicalText(question.review!.keyCues[0]!)
     )
     expect(
       screen.getByRole('region', { name: 'Clinical reasoning' })
-    ).toHaveTextContent(question.review!.reasoning[0]!)
+    ).toHaveTextContent(clinicalText(question.review!.reasoning[0]!))
     expect(
       screen.getByRole('region', { name: 'Why your answer was incorrect' })
-    ).toHaveTextContent(mistaken.explanation)
+    ).toHaveTextContent(clinicalText(mistaken.explanation))
     expect(
       screen.getByRole('region', { name: 'Reassessment and uncertainty' })
-    ).toHaveTextContent(question.review!.uncertainty!)
+    ).toHaveTextContent(clinicalText(question.review!.uncertainty!))
     expect(
       screen.getByRole('region', { name: 'Clinical judgment debrief' })
-    ).toHaveTextContent(question.review!.debrief)
+    ).toHaveTextContent(clinicalText(question.review!.debrief))
     expect(
       within(
         screen.getByRole('region', { name: 'Rationale references' })

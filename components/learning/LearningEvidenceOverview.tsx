@@ -1,52 +1,84 @@
 import Link from 'next/link'
-import FocusedReviewOverview from './FocusedReviewOverview'
 import type { AttemptRecord } from '@/lib/learning/attempt-history'
 import {
   learningEvidence,
   learningEvidenceRules,
 } from '@/lib/learning/learning-evidence'
+import { pillars } from '@/lib/learning/pillars'
+import {
+  PRACTICE_LIBRARY_REVISION,
+  practiceLibrary,
+} from '@/lib/learning/practice-library'
+import {
+  practiceCoverage,
+  topicProgressExplanation,
+  topicProgressLabel,
+  triedPracticeQuestions,
+} from '@/lib/learning/practice-coverage'
 
-const labels = {
-  insufficient: 'Not enough evidence',
-  improving: 'Improving',
-  maintaining: 'Maintaining',
-  'possible-decline': 'Possible decline',
-} as const
+const currentCoverage = practiceCoverage(
+  practiceLibrary,
+  PRACTICE_LIBRARY_REVISION
+)
 const credit = (value: number) => Number(value.toFixed(1))
+const comparisonSets = currentCoverage.topics.flatMap((topic) =>
+  topic.contexts
+    .filter((context) => context.eligible)
+    .map((context) => ({
+      ...context,
+      title: topic.title,
+      href: `/practice?collection=${topic.topicId === 'medication-safety' ? 'medications-safety' : encodeURIComponent(topic.topicId)}&mode=check&count=5&level=${context.level}&skill=${context.skill}`,
+    }))
+)
 
 export default function LearningEvidenceOverview({
   attempts,
+  showHeading = true,
 }: {
   attempts: AttemptRecord[]
+  showHeading?: boolean
 }) {
-  const topics = learningEvidence(attempts)
+  const topics = learningEvidence(attempts).map((topic) => {
+    const coverage = currentCoverage.topics.find(
+      (entry) => entry.topicId === topic.topicId
+    )
+    return {
+      ...topic,
+      coverage,
+      tried: coverage ? triedPracticeQuestions(attempts, coverage) : null,
+    }
+  })
 
   return (
     <section
       className="learning-evidence"
-      aria-labelledby="learning-pattern-heading"
+      aria-labelledby={showHeading ? 'learning-pattern-heading' : undefined}
+      aria-label={showHeading ? undefined : 'Topic practice patterns'}
     >
-      <div className="progress-section-heading">
-        <div>
-          <h2 id="learning-pattern-heading">Recorded practice patterns</h2>
-          <p>
-            See what your recorded practice shows and choose your next step.
-          </p>
+      {showHeading && (
+        <div className="progress-section-heading">
+          <div>
+            <h2 id="learning-pattern-heading">Topics &amp; skills</h2>
+            <p>See your results, questions tried and next step.</p>
+          </div>
         </div>
-      </div>
-      <FocusedReviewOverview attempts={attempts} />
+      )}
 
       {topics.length ? (
         <div className="learning-evidence-grid">
           {topics.map((topic) => (
-            <div className="learning-topic" key={topic.topicId}>
+            <div
+              className="learning-topic"
+              key={topic.topicId}
+              id={`progress-topic-${topic.topicId}`}
+            >
               <div className="learning-topic-heading">
                 <h3>{topic.title}</h3>
                 <span
                   className="learning-pattern-status"
                   data-pattern={topic.status}
                 >
-                  {labels[topic.status]}
+                  {topicProgressLabel(topic, topic.coverage)}
                 </span>
               </div>
               {topic.lastPracticedAt ? (
@@ -55,7 +87,12 @@ export default function LearningEvidenceOverview({
                   {new Date(topic.lastPracticedAt).toLocaleDateString()}.
                 </p>
               ) : null}
-              <p>{topic.explanation}</p>
+              {topic.status === 'insufficient' &&
+              !topic.comparison &&
+              topic.coverage &&
+              !topic.coverage.trendAvailable ? (
+                <p>Growth comparison unavailable for this topic.</p>
+              ) : null}
               {topic.status === 'insufficient' &&
               topic.independentCount === 0 &&
               topic.guidedCount > 0 ? (
@@ -65,33 +102,50 @@ export default function LearningEvidenceOverview({
                 </p>
               ) : null}
               <dl className="learning-evidence-counts">
+                {topic.coverage ? (
+                  <div>
+                    <dt>Practice questions tried</dt>
+                    <dd>
+                      {topic.tried} of {topic.coverage.questionIds.length}
+                    </dd>
+                  </div>
+                ) : null}
                 <div>
-                  <dt>New independent decisions</dt>
+                  <dt>New unassisted decisions</dt>
                   <dd>{topic.independentCount}</dd>
                 </div>
                 <div>
-                  <dt>Familiar decisions</dt>
-                  <dd>{topic.familiarCount}</dd>
-                </div>
-                <div>
-                  <dt>Guided or supported</dt>
-                  <dd>{topic.guidedCount}</dd>
+                  <dt>Repeated or supported</dt>
+                  <dd>{topic.familiarCount + topic.guidedCount}</dd>
                 </div>
               </dl>
               {topic.possible > 0 ? (
                 <p className="learning-credit">
-                  {credit(topic.earned)} / {credit(topic.possible)} credits
-                  earned on new independent decisions ({topic.percentage}%).
-                  This total includes different levels; it is not a competency
-                  grade.
+                  <strong>{topic.percentage}%</strong> on new unassisted
+                  decisions · {credit(topic.earned)} of {credit(topic.possible)}{' '}
+                  points. Includes different levels; not a competency grade.
                 </p>
               ) : null}
               <details>
                 <summary>Evidence and decision skills</summary>
+                <p>{topicProgressExplanation(topic, topic.coverage)}</p>
                 <p>
                   “New” means first recorded in the history currently available
                   here. Earlier exposure may not be recorded. {topic.sessions}{' '}
                   completed sessions contribute to this topic.
+                </p>
+                {topic.coverage ? (
+                  <p>
+                    Questions tried counts each currently available practice
+                    question once, including guided work and earlier versions.
+                    Case decisions are recorded separately. This is practice
+                    coverage, not evidence of improvement.
+                  </p>
+                ) : null}
+                <p>
+                  Repeated decisions: {topic.familiarCount}. Guided or supported
+                  decisions: {topic.guidedCount}. These remain separate from new
+                  unassisted results.
                 </p>
                 {topic.comparison ? (
                   <p>
@@ -143,14 +197,53 @@ export default function LearningEvidenceOverview({
         </div>
       ) : (
         <p className="learning-evidence-empty">
-          Finish a new question set or case to begin building this view. Older
-          summary scores stay in your history; they cannot establish
-          question-level trends.
+          Finish a question set or case to see your practice here. Older summary
+          scores stay in your history; they cannot establish question-level
+          trends.
         </p>
       )}
 
+      {comparisonSets.length > 0 ? (
+        <details className="progress-history-method">
+          <summary>Compare practice over time</summary>
+          <p>
+            Choose a five-question set below and return for separate sessions.
+            Four completed sessions can provide an earlier and recent comparison
+            when enough answers are new and unassisted. Questions you have
+            already seen, including in guided practice, stay separate.
+          </p>
+          <ul>
+            {comparisonSets.map((set) => (
+              <li key={`${set.topicId}:${set.level}:${set.skill}`}>
+                <Link href={set.href}>
+                  {set.title} ·{' '}
+                  {set.level === 'challenge'
+                    ? 'Challenge'
+                    : set.level === 'advanced'
+                      ? 'Advanced'
+                      : 'Foundation'}
+                  {' · '}
+                  {pillars.find((pillar) => pillar.id === set.skill)!.title} →
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p>
+            A comparison describes these practice decisions, not readiness for
+            independent clinical care. New question editions are kept separate
+            from earlier results.
+          </p>
+        </details>
+      ) : null}
+
       <details className="progress-history-method">
-        <summary>How practice patterns work</summary>
+        <summary>About coverage and growth comparisons</summary>
+        <p>
+          Coverage shows the practice questions you have tried. The current bank
+          has {currentCoverage.trendEligibleContextCount} topic, level and skill
+          combinations with enough distinct questions for a growth comparison.
+          Question totals and scores still build your practice history.
+        </p>
         <p>
           Patterns use independent checks on distinct questions, separated by
           recorded difficulty, decision skill, activity and content revision.
@@ -166,9 +259,9 @@ export default function LearningEvidenceOverview({
         <p>
           Guided work and repeated questions remain useful practice and are
           shown separately. Reference support never deducts points.
-          Accessibility settings do not lower a result. This browser retains
-          recent history, so these patterns describe available records, not a
-          complete learning history.
+          Accessibility settings do not lower a result. Comparisons describe the
+          records available here; missing or earlier exposure cannot be
+          reconstructed.
         </p>
       </details>
     </section>

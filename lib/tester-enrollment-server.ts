@@ -5,7 +5,6 @@ import {
   isVerifiedTesterIdentity,
   recordValue,
   testerAuthOrigin,
-  testerEnrollmentDurationMs,
 } from './tester-enrollment'
 import { verifyTesterInvitation } from './tester-invitations'
 
@@ -18,67 +17,54 @@ export class TesterEnrollmentError extends Error {
     this.name = 'TesterEnrollmentError'
   }
 }
+export type TesterEnrollmentResult = { status: 'enrolled' | 'already-admitted' }
 
-export type TesterEnrollmentResult = {
-  status: 'enrolled' | 'already-admitted'
-}
-
-async function authAdminUser(
-  id: string,
-  method: 'GET' | 'PUT',
-  entitlement?: { cohort: string; expires_at: string }
-): Promise<Record<string, unknown>> {
+/** The service credential reaches only these two isolated provisioning RPCs. */
+export async function testerProvisioningRpc(
+  operation: 'rr_tester_enroll' | 'rr_tester_signup_ticket',
+  input: Record<string, unknown>
+): Promise<unknown> {
   const origin = testerAuthOrigin()
-  if (
-    !enrollmentReady() ||
-    !origin ||
-    !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id)
-  )
-    throw new TesterEnrollmentError('Tester enrollment is unavailable.', 503)
+  if (!enrollmentReady() || !origin)
+    throw new TesterEnrollmentError(
+      'Tester registration is not available yet.',
+      503
+    )
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 8_000)
-  const adminKey = process.env.RR_REVIEW_AUTH_ADMIN_KEY!
+  const key = process.env.RR_REVIEW_AUTH_ADMIN_KEY!
   try {
-    // Deliberately no Supabase data client, arbitrary endpoint or redirect.
-    // This credential can reach only the isolated Auth user endpoint here.
-    const response = await fetch(`${origin}/auth/v1/admin/users/${id}`, {
-      method,
+    const response = await fetch(`${origin}/rest/v1/rpc/${operation}`, {
+      method: 'POST',
       cache: 'no-store',
       redirect: 'error',
       signal: controller.signal,
       headers: {
-        apikey: adminKey,
-        // Modern secret keys are not JWTs. Keep Bearer only for the legacy
-        // JWT service-role path; never ask Auth to parse sb_secret_ as a JWT.
-        ...(adminKey.startsWith('sb_secret_')
+        apikey: key,
+        ...(key.startsWith('sb_secret_')
           ? {}
-          : { Authorization: `Bearer ${adminKey}` }),
+          : { Authorization: `Bearer ${key}` }),
         'Content-Type': 'application/json',
       },
-      ...(method === 'PUT'
-        ? {
-            body: JSON.stringify({
-              app_metadata: { rapidrounds_tester: entitlement },
-            }),
-          }
-        : {}),
+      body: JSON.stringify(input),
     })
-    if (!response.ok)
+    if (!response.ok) {
+      const error = recordValue(await response.json().catch(() => null))
+      if (error?.code === '42501')
+        throw new TesterEnrollmentError(
+          'This invitation or account is no longer eligible. Ask your organizer for help.',
+          403
+        )
       throw new TesterEnrollmentError(
-        response.status === 404
-          ? 'We could not verify this account.'
-          : 'Tester enrollment is unavailable. Try again shortly.',
-        response.status === 404 ? 401 : 503
+        'Tester registration is unavailable. Try again shortly.',
+        503
       )
-    const body = recordValue(await response.json())
-    const user = recordValue(body?.user) ?? body
-    if (!user || user.id !== id)
-      throw new TesterEnrollmentError('We could not verify this account.', 401)
-    return user
+    }
+    return await response.json()
   } catch (error) {
     if (error instanceof TesterEnrollmentError) throw error
     throw new TesterEnrollmentError(
-      'Tester enrollment is unavailable. Try again shortly.',
+      'Tester registration is unavailable. Try again shortly.',
       503
     )
   } finally {
@@ -86,7 +72,7 @@ async function authAdminUser(
   }
 }
 
-/** Enroll only a server-verified identity; never accept a caller-selected role. */
+/** SQL locks the authoritative Auth row and grants learning membership atomically. */
 export async function enrollTrustedTester(
   identity: unknown,
   token: unknown,
@@ -103,39 +89,34 @@ export async function enrollTrustedTester(
       'Open a valid class invitation link before joining.',
       403
     )
-  if (!isVerifiedTesterIdentity(identity, now))
+  if (
+    !isVerifiedTesterIdentity(identity, now) ||
+    !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(identity.id)
+  )
     throw new TesterEnrollmentError(
       'Sign in with a verified email address before joining.',
       401
     )
-  if (isAdmittedTester(identity, now)) return { status: 'already-admitted' }
-  if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(identity.id))
-    throw new TesterEnrollmentError('We could not verify this account.', 401)
-  const current = await authAdminUser(identity.id, 'GET')
-  if (
-    !isVerifiedTesterIdentity(current, now) ||
-    current.email?.toLowerCase() !== identity.email?.toLowerCase()
+  // Existing explicit testers retain their admission and permanent manual rows.
+  const manualIds = (process.env.RR_TESTER_USER_IDS ?? '')
+    .split(',')
+    .map((id) => id.trim())
+  if (manualIds.includes(identity.id) && isAdmittedTester(identity, now))
+    return { status: 'already-admitted' }
+  const result = recordValue(
+    await testerProvisioningRpc('rr_tester_enroll', {
+      subject_id: identity.id,
+      expected_email: identity.email!.trim().toLowerCase(),
+      invited_cohort: invitation.cohort,
+    })
   )
-    throw new TesterEnrollmentError('We could not verify this account.', 401)
-  if (isAdmittedTester(current, now)) return { status: 'already-admitted' }
-  if (current.app_metadata !== undefined && !recordValue(current.app_metadata))
-    throw new TesterEnrollmentError(
-      'We could not verify this account configuration.',
-      503
-    )
-  const entitlement = {
-    cohort: invitation.cohort,
-    // Admission lasts thirty days from enrollment, independently of how soon
-    // this invitation expires. Cohort rotation revokes cohort admission.
-    expires_at: new Date(now + testerEnrollmentDurationMs).toISOString(),
-  }
-  // Auth merges individual app_metadata keys. Sending only this entitlement
-  // preserves other keys without replaying a stale global role from the GET.
-  const updated = await authAdminUser(identity.id, 'PUT', entitlement)
-  if (!isAdmittedTester(updated, now))
+  if (
+    result?.owner !== identity.id ||
+    (result.status !== 'enrolled' && result.status !== 'already-admitted')
+  )
     throw new TesterEnrollmentError(
       'We could not confirm tester access. Try signing in again.',
       503
     )
-  return { status: 'enrolled' }
+  return { status: result.status }
 }

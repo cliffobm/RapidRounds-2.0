@@ -78,6 +78,9 @@ export default function ReviewAccount({
           <Link href="/progress" className="rr-auth-text-link">
             View Progress →
           </Link>
+          <Link href="/settings/data" className="rr-auth-text-link">
+            Your data & saving →
+          </Link>
         </nav>
         <div className="rr-auth-signout">
           <button

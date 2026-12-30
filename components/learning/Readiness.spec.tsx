@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { GuidedRound } from './RoundsExperience'
 import LegacyPractice from '@/components/qbank/LegacyPractice'
 import { TransferExperience, PathwayExperience } from './PathwayExperience'
@@ -11,6 +11,26 @@ import {
   recordActivity,
   readActivities,
 } from '@/lib/learning/sessions'
+
+function expectPracticeCounts(
+  correct: number,
+  answered: number,
+  skipped: number
+) {
+  const result = screen.getByRole('region', { name: 'Practice result' })
+  expect(
+    within(result).getByText(`${correct} of ${answered} questions correct`)
+  ).toBeInTheDocument()
+  expect(
+    within(result).getByText('Correct', { exact: true }).nextElementSibling
+  ).toHaveTextContent(String(correct))
+  expect(
+    within(result).getByText('Incorrect', { exact: true }).nextElementSibling
+  ).toHaveTextContent(String(answered - correct))
+  expect(
+    within(result).getByText('Not answered', { exact: true }).nextElementSibling
+  ).toHaveTextContent(String(skipped))
+}
 
 beforeEach(() => localStorage.clear())
 afterEach(() => {
@@ -63,9 +83,7 @@ describe('learning continuity and evidence boundaries', () => {
       fireEvent.click(
         screen.getByRole('button', { name: 'Skip this question' })
       )
-    expect(
-      screen.getByText('0 correct · 0 answered · 5 skipped')
-    ).toBeInTheDocument()
+    expectPracticeCounts(0, 0, 5)
   })
   it('restores practice feedback and a completed round without duplicating a response', () => {
     let view = render(<LegacyPractice initialBank="acute_mi" />)
@@ -79,14 +97,10 @@ describe('learning continuity and evidence boundaries', () => {
       fireEvent.click(
         screen.getByRole('button', { name: 'Skip this question' })
       )
-    expect(
-      screen.getByText('1 correct · 1 answered · 4 skipped')
-    ).toBeInTheDocument()
+    expectPracticeCounts(1, 1, 4)
     view.unmount()
     render(<LegacyPractice initialBank="acute_mi" />)
-    expect(
-      screen.getByText('1 correct · 1 answered · 4 skipped')
-    ).toBeInTheDocument()
+    expectPracticeCounts(1, 1, 4)
     expect(readActivities(localStorage.getItem(activityKey))).toHaveLength(1)
   })
   it('continues learning when browser writes are blocked and reports the limit', () => {

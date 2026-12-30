@@ -1,4 +1,5 @@
 'use client'
+import { clinicalText } from '@/lib/learning/clinical-language'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import type { ResumeActivity } from '@/lib/learning/progress'
@@ -17,30 +18,32 @@ export default function ContinueLearning() {
       ).some(
         (key) =>
           key &&
-          ![
-            'rr.blueprint.rounds.v1',
-            'rr.round-completions.v1',
-            'rr.round-rotation.v1',
-            'rapidrounds-attempt-history-v1',
-          ].includes(key)
+          !['rr.round-rotation.v1', 'rapidrounds-attempt-history-v1'].includes(
+            key
+          )
       )
     const load = () => {
       try {
-        if (!hasOther()) return
-        void import('@/lib/learning/progress').then(({ readProgress }) => {
-          if (!active) return
-          refresh = () => {
-            const progress = readProgress()
-            if (active)
-              setSnapshot({
-                links: progress.unfinished.filter(
-                  (item) => item.kind !== 'rapid-round'
-                ),
-                unavailable: progress.storageUnavailable,
-              })
-          }
-          refresh()
-        })
+        if (!hasOther()) {
+          if (active) setSnapshot({ links: [], unavailable: false })
+          return
+        }
+        void import('@/lib/learning/progress')
+          .then(({ readProgress }) => {
+            if (!active) return
+            refresh = () => {
+              const progress = readProgress()
+              if (active)
+                setSnapshot({
+                  links: progress.unfinished,
+                  unavailable: progress.storageUnavailable,
+                })
+            }
+            refresh()
+          })
+          .catch(() => {
+            if (active) setSnapshot({ links: [], unavailable: true })
+          })
       } catch {
         if (active) setSnapshot({ links: [], unavailable: true })
       }
@@ -70,19 +73,18 @@ export default function ContinueLearning() {
       aria-label="Your next learning activity"
     >
       <div>
-        <p className="eyebrow">OTHER SAVED ACTIVITIES</p>
+        <p className="eyebrow">PICK UP WHERE YOU LEFT OFF</p>
         <h2>Continue learning</h2>
-        <p>Pick up where you left off.</p>
       </div>
       <div className="continue-links">
-        {snapshot.links.slice(0, 3).map((link) => (
+        {snapshot.links.slice(0, 1).map((link) => (
           <Link className="rr-button-secondary" key={link.id} href={link.href}>
-            Continue: {link.title} →
+            Continue: {clinicalText(link.title)} →
           </Link>
         ))}
         <Link className="text-link" href="/progress">
           View all progress
-          {snapshot.links.length > 3
+          {snapshot.links.length > 1
             ? ` (${snapshot.links.length} unfinished)`
             : ''}{' '}
           →

@@ -5,7 +5,9 @@ import type { ProgressSnapshot } from '@/lib/learning/progress'
 import ProgressExperience from './ProgressExperience'
 import { useAuth } from '@/store/useAuth'
 import { setLearnerScope } from '@/lib/learning/storage'
-vi.mock('@/lib/learning/review-cloud-flags', () => ({ REVIEW_LEARNING_SYNC_ENABLED: false }))
+vi.mock('@/lib/learning/review-cloud-flags', () => ({
+  REVIEW_LEARNING_SYNC_ENABLED: false,
+}))
 
 const { readProgressMock } = vi.hoisted(() => ({ readProgressMock: vi.fn() }))
 vi.mock('@/lib/learning/progress', () => ({ readProgress: readProgressMock }))
@@ -55,12 +57,16 @@ describe('ProgressExperience', () => {
       screen.getByRole('heading', { name: 'Progress', level: 1 })
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: 'Practice questions' })
-    ).toHaveAttribute('href', '/practice')
-    expect(screen.getByRole('link', { name: 'Choose a case' })).toHaveAttribute(
-      'href',
-      '/rr'
-    )
+      screen.getByRole('link', {
+        name: 'Start 5 questions: Start your next Rapid Round',
+      })
+    ).toHaveAttribute('href', '/rapid-rounds?count=5')
+    expect(
+      screen.getByRole('link', { name: 'View all topics →' })
+    ).toHaveAttribute('href', '/progress/topics')
+    expect(
+      screen.getByRole('link', { name: 'View history →' })
+    ).toHaveAttribute('href', '/progress/history')
     expect(
       screen.queryByRole('button', { name: 'Export progress' })
     ).not.toBeInTheDocument()
@@ -86,7 +92,7 @@ describe('ProgressExperience', () => {
         ],
       })
     )
-    render(<ProgressExperience />)
+    render(<ProgressExperience view="history" />)
     const cards = screen.getAllByRole('article')
     const repeat = cards.find((card) =>
       within(card).queryByText('Repeat practice · recorded attempt 2', {
@@ -135,7 +141,7 @@ describe('ProgressExperience', () => {
         ],
       })
     )
-    render(<ProgressExperience />)
+    render(<ProgressExperience view="history" />)
     const saved = within(
       screen.getByRole('region', {
         name: 'Earlier saved results · date unknown',
@@ -178,18 +184,15 @@ describe('ProgressExperience', () => {
         ],
       })
     )
-    render(<ProgressExperience />)
+    render(<ProgressExperience view="history" />)
     expect(
       screen.getByRole('link', { name: 'Resume Recognize cues →' })
     ).toHaveAttribute('href', '/study?pillar=recognize_cues')
     expect(
       screen.getByRole('link', { name: 'Resume The headache →' })
     ).toHaveAttribute('href', '/evolving/fever-neuro')
-    const completed = screen
-      .getByText('Completed practice attempts', { exact: true })
-      .closest('div')!
     expect(
-      within(completed).getByText('0', { exact: true })
+      screen.getByText(/0 completed attempts · 2 saved activities/)
     ).toBeInTheDocument()
   })
 
@@ -211,7 +214,7 @@ describe('ProgressExperience', () => {
         ],
       })
     )
-    render(<ProgressExperience />)
+    render(<ProgressExperience view="history" />)
     fireEvent.change(screen.getByRole('combobox', { name: 'Activity' }), {
       target: { value: 'quick-check' },
     })
@@ -253,7 +256,7 @@ describe('ProgressExperience', () => {
         ],
       })
     )
-    render(<ProgressExperience />)
+    render(<ProgressExperience view="history" />)
     const review = within(
       screen.getByRole('region', { name: 'Review from these results' })
     )
@@ -269,14 +272,20 @@ describe('ProgressExperience', () => {
   })
 
   it('refreshes after in-app progress events and cross-tab storage updates', () => {
-    render(<ProgressExperience />)
+    render(<ProgressExperience view="history" />)
     readProgressMock.mockReturnValue(snapshot({ attempts: [attempt()] }))
     fireEvent(window, new Event('rapidrounds-progress'))
     expect(
       screen.getByRole('heading', { name: 'Practice history' })
     ).toBeInTheDocument()
     readProgressMock.mockReturnValue(snapshot({ storageUnavailable: true }))
-    fireEvent(window, new StorageEvent('storage', { key: 'rapidrounds-attempt-history-v1', storageArea: localStorage }))
+    fireEvent(
+      window,
+      new StorageEvent('storage', {
+        key: 'rapidrounds-attempt-history-v1',
+        storageArea: localStorage,
+      })
+    )
     expect(screen.getByRole('status')).toHaveTextContent(
       'Saved progress is unavailable in this browser'
     )
@@ -311,7 +320,7 @@ describe('ProgressExperience', () => {
     vi.useFakeTimers()
 
     try {
-      render(<ProgressExperience />)
+      render(<ProgressExperience view="data" />)
       fireEvent.click(screen.getByRole('button', { name: 'Export progress' }))
 
       expect(create).toHaveBeenCalledWith(expect.any(Blob))

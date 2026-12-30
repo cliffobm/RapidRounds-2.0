@@ -31,10 +31,13 @@ describe('mobile practice flow', () => {
       fireEvent.click(
         screen.getByRole('button', { name: 'Skip this question' })
       )
+    expect(screen.getByText('1 of 1 questions correct')).toBeInTheDocument()
     expect(
-      screen.getByText('1 correct · 1 answered · 4 skipped')
+      screen.getByText(/does not establish clinical competence/)
     ).toBeInTheDocument()
-    expect(screen.getByText(/not a competency estimate/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Use updated practice →' })
+    ).toHaveAttribute('href', '/practice?collection=acute_mi')
     expect(readAttempts(localStorage.getItem(historyKey))).toMatchObject([
       {
         kind: 'legacy-practice',
@@ -56,12 +59,11 @@ describe('mobile practice flow', () => {
       fireEvent.click(
         screen.getByRole('button', { name: 'Skip this question' })
       )
-    expect(
-      screen.getByText('0 correct · 0 answered · 5 skipped')
-    ).toBeInTheDocument()
+    expect(screen.getByText('0 of 0 questions correct')).toBeInTheDocument()
     const recorded = readAttempts(localStorage.getItem(historyKey))
     expect(recorded).toHaveLength(1)
     expect(recorded[0]).toMatchObject({ correct: 0, answered: 0, skipped: 5 })
+    fireEvent.click(screen.getByText('Original practice options'))
     fireEvent.click(screen.getByRole('button', { name: /Continue this topic/ }))
     expect(
       screen.getByRole('group', {

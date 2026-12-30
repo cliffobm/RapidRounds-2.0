@@ -1,3 +1,4 @@
+import { clinicalText } from '@/lib/learning/clinical-language'
 import {
   matchesAnswer,
   type EvolvingQuestion,
@@ -5,58 +6,52 @@ import {
 import { summarizePractice } from '@/lib/learning/practice-result'
 import { getPracticeExplanation } from '@/lib/learning/practice-explanations'
 import InlineReferenceText from './InlineReferenceText'
+import LearningResultSummary from './LearningResultSummary'
 
 export function PracticeScore({
   result,
   noun = 'decisions',
+  label = 'PRACTICE SCORE',
+  mode,
 }: {
   result: ReturnType<typeof summarizePractice>
   noun?: 'decisions' | 'questions'
+  label?: string
+  mode?: string
 }) {
   return (
-    <section className="practice-score" aria-label="Practice result">
-      <div className="practice-score-main">
-        <p className="eyebrow">PRACTICE SCORE</p>
-        <strong className="practice-score-value">
-          {result.percentage === null
-            ? 'No scored decisions'
-            : `${result.percentage}%`}
-        </strong>
-        <p>
+    <LearningResultSummary
+      className="practice-score"
+      percentage={result.percentage}
+      label={clinicalText(label)}
+      {...(mode ? { mode } : {})}
+      detail={
+        <>
           {result.correct} of {result.answered} {noun} correct
-        </p>
-      </div>
-      <dl className="practice-score-counts">
-        <div>
-          <dt>Correct</dt>
-          <dd>{result.correct}</dd>
-        </div>
-        <div>
-          <dt>Incorrect</dt>
-          <dd>{result.incorrect}</dd>
-        </div>
-        <div>
-          <dt>Not answered</dt>
-          <dd>{result.unanswered}</dd>
-        </div>
-      </dl>
+        </>
+      }
+      stats={[
+        { label: 'Correct', value: result.correct },
+        { label: 'Incorrect', value: result.incorrect },
+        { label: 'Not answered', value: result.unanswered },
+      ]}
+    >
       {result.assisted > 0 && (
         <p>Reference support used: {result.assisted}. No points deducted.</p>
       )}
       <details className="score-method">
-        <summary>How your score is calculated</summary>
+        <summary>Score details</summary>
         <p>
-          Correct answers divided by answered {noun}, rounded to the nearest
-          percent. Each decision earns one point when all required responses are
-          correct. Unanswered handoff decisions are excluded. Reasoning notes
-          and confidence are not graded.
+          Correct answers ÷ answered {noun}, rounded. Each decision earns one
+          point when all required responses are correct. Unanswered handoff
+          decisions are excluded. Notes and confidence are not graded.
         </p>
         <p>
           This score describes this practice attempt; it does not establish
           clinical competence.
         </p>
       </details>
-    </section>
+    </LearningResultSummary>
   )
 }
 
@@ -107,7 +102,9 @@ export function QuestionExplanation({
               : 'Incorrect'}
         </h3>
         <p>
-          <strong>{correct.map((option) => option.text).join(' · ')}</strong>
+          <strong>
+            {clinicalText(correct.map((option) => option.text).join(' · '))}
+          </strong>
         </p>
         <p>
           <InlineReferenceText
@@ -139,7 +136,7 @@ export function QuestionExplanation({
         ) : (
           <ul>
             {chosen.map((option) => (
-              <li key={option.id}>{option.text}</li>
+              <li key={option.id}>{clinicalText(option.text ?? '')}</li>
             ))}
           </ul>
         )}
@@ -153,7 +150,7 @@ export function QuestionExplanation({
         {correct.map((option) => (
           <div key={option.id}>
             <p>
-              <strong>{option.text}</strong>
+              <strong>{clinicalText(option.text ?? '')}</strong>
             </p>
             <p>
               <InlineReferenceText text={explainOption(option)} />
@@ -178,7 +175,7 @@ export function QuestionExplanation({
                 {explanation.terms.map((entry) => (
                   <div key={entry.term}>
                     <dt>{entry.term}</dt>
-                    <dd>{entry.definition}</dd>
+                    <dd>{clinicalText(entry.definition ?? '')}</dd>
                   </div>
                 ))}
               </dl>
@@ -187,13 +184,13 @@ export function QuestionExplanation({
           {explanation.workedExample ? (
             <section className="rationale-example" aria-label="Worked example">
               <h4>Worked example</h4>
-              <p>{explanation.workedExample}</p>
+              <p>{clinicalText(explanation.workedExample)}</p>
             </section>
           ) : null}
           {explanation.caveat ? (
             <section aria-label="Context matters">
               <h4>Context matters</h4>
-              <p>{explanation.caveat}</p>
+              <p>{clinicalText(explanation.caveat)}</p>
             </section>
           ) : null}
         </>
@@ -259,7 +256,7 @@ export function QuestionExplanation({
           {other.map((option) => (
             <div key={option.id}>
               <p>
-                <strong>{option.text}</strong>
+                <strong>{clinicalText(option.text ?? '')}</strong>
               </p>
               <p>
                 <InlineReferenceText text={explainOption(option)} />
@@ -321,7 +318,7 @@ export function QuestionExplanation({
         </>
       ) : (
         <p className="feedback-reflection">
-          <strong>Reflection:</strong> {question.reflection}
+          <strong>Reflection:</strong> {clinicalText(question.reflection ?? '')}
         </p>
       )}
     </div>

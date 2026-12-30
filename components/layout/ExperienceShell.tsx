@@ -1,20 +1,29 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
+  CloseButton,
+  Popover,
+  PopoverButton,
+  PopoverPanel,
+} from '@headlessui/react'
+import {
   Home,
   Layers3,
+  Stethoscope,
   Zap,
-  BookOpen,
   ChartNoAxesCombined,
   Moon,
   Sun,
   UserRound,
   Settings,
   BookA,
+  Menu,
+  PlayCircle,
 } from 'lucide-react'
 import { Logo } from '@/components/ui/Logo'
+import BrandIntroduction from '@/components/brand/BrandIntroduction'
 import { useTheme } from '@/app/providers'
 import { useAuth } from '@/store/useAuth'
 import { DATABASE_CONFIGURED } from '@/lib/env'
@@ -23,7 +32,7 @@ const navigation = [
   { href: '/home', title: 'Home', icon: Home },
   { href: '/rapid-rounds', title: 'Rounds', icon: Layers3 },
   { href: '/practice', title: 'Practice', icon: Zap },
-  { href: '/study', title: 'Study', icon: BookOpen },
+  { href: '/case-room', title: 'Cases', icon: Stethoscope },
   { href: '/progress', title: 'Progress', icon: ChartNoAxesCombined },
 ]
 function NavigationLinks() {
@@ -43,13 +52,12 @@ function NavigationLinks() {
             (href === '/practice' &&
               (pathname?.startsWith('/quiz') ||
                 pathname?.startsWith('/quick-check'))) ||
-            (href === '/rapid-rounds' &&
+            (href === '/case-room' &&
               (pathname?.startsWith('/evolving') ||
                 pathname?.startsWith('/rapid-response') ||
-                pathname?.startsWith('/rr'))) ||
-            (href === '/study' &&
-              (pathname?.startsWith('/pathway') ||
-                pathname?.startsWith('/ecg'))))
+                pathname === '/rr' ||
+                pathname?.startsWith('/rr/') ||
+                pathname?.startsWith('/scenario'))))
         return (
           <Link
             key={href}
@@ -58,7 +66,16 @@ function NavigationLinks() {
             className={`rr-nav-item ${active ? 'is-active' : ''}`}
           >
             <Icon size={20} />
-            <span>{title}</span>
+            <span>
+              {title === 'Rounds' ? (
+                <>
+                  <span className="rr-nav-label-long">Rapid Rounds</span>
+                  <span className="rr-nav-label-short">Rounds</span>
+                </>
+              ) : (
+                title
+              )}
+            </span>
           </Link>
         )
       })}
@@ -72,43 +89,82 @@ function HeaderActions() {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
   return (
-    <div className="rr-header-actions">
-      <Link
-        href="/glossary"
-        className="rr-icon-button"
-        aria-label="Glossary"
-        title="Glossary"
+    <Popover key={pathname} className="rr-header-actions">
+      <PopoverButton
+        className="rr-icon-button rr-menu-toggle"
+        aria-label="App menu"
       >
-        <BookA size={20} />
-      </Link>
-      <Link
-        href="/settings"
-        className="rr-icon-button rr-settings-link"
-        aria-label="Settings"
-        aria-current={mounted && pathname === '/settings' ? 'page' : undefined}
+        <Menu size={22} aria-hidden="true" />
+      </PopoverButton>
+      <PopoverPanel
+        as="nav"
+        className="rr-header-dropdown"
+        aria-label="App options"
       >
-        <Settings size={20} />
-      </Link>
-      <span className="rr-review-badge">
-        <i /> Review edition
-      </span>
-      <button
-        className="rr-icon-button"
-        onClick={toggleTheme}
-        aria-label={isDark ? 'Use light theme' : 'Use dark theme'}
-      >
-        {isDark ? <Sun size={19} /> : <Moon size={19} />}
-      </button>
-      {DATABASE_CONFIGURED && (
-        <Link
-          className="rr-icon-button"
-          href={mounted && user ? '/account' : '/auth/sign-in'}
-          aria-label="Your account"
+        <CloseButton
+          as="a"
+          href="/glossary"
+          className="rr-header-menu-item"
+          aria-current={
+            mounted && pathname === '/glossary' ? 'page' : undefined
+          }
         >
-          <UserRound size={19} />
-        </Link>
-      )}
-    </div>
+          <BookA size={20} aria-hidden="true" />
+          <span>Glossary</span>
+        </CloseButton>
+        <CloseButton
+          as="a"
+          href="/settings"
+          className="rr-header-menu-item"
+          aria-current={
+            mounted && pathname?.startsWith('/settings') ? 'page' : undefined
+          }
+        >
+          <Settings size={20} aria-hidden="true" />
+          <span>Settings</span>
+        </CloseButton>
+        <CloseButton className="rr-header-menu-item" onClick={toggleTheme}>
+          {isDark ? (
+            <Sun size={20} aria-hidden="true" />
+          ) : (
+            <Moon size={20} aria-hidden="true" />
+          )}
+          <span>{isDark ? 'Use light theme' : 'Use dark theme'}</span>
+        </CloseButton>
+        {DATABASE_CONFIGURED && (
+          <CloseButton
+            as="a"
+            className="rr-header-menu-item"
+            href={mounted && user ? '/account' : '/auth/sign-in'}
+            aria-current={
+              mounted && pathname === '/account' ? 'page' : undefined
+            }
+          >
+            <UserRound size={20} aria-hidden="true" />
+            <span>Your account</span>
+          </CloseButton>
+        )}
+        <CloseButton
+          as="a"
+          href="/home?intro=replay"
+          className="rr-header-menu-item"
+        >
+          <PlayCircle size={20} aria-hidden="true" />
+          <span>Replay introduction</span>
+        </CloseButton>
+        <p className="rr-header-menu-note">Review edition</p>
+      </PopoverPanel>
+    </Popover>
+  )
+}
+// The welcome owns Home-only query, authentication and preference subscriptions.
+function HomeIntroduction() {
+  const pathname = usePathname()
+  if (pathname !== '/home') return null
+  return (
+    <Suspense fallback={null}>
+      <BrandIntroduction />
+    </Suspense>
   )
 }
 // Keep browser subscriptions inside the controls. Updating the header must not
@@ -137,7 +193,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
       <header className="rr-topbar">
         <div className="rr-topbar-inner">
-          <Link href="/" aria-label="Rapid Rounds home">
+          <Link
+            href="/home"
+            className="rr-brand-home"
+            aria-label="Rapid Rounds home"
+          >
             <Logo size="sm" />
           </Link>
           <nav className="rr-desktop-nav" aria-label="Main navigation">
@@ -147,6 +207,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       {children}
+      <HomeIntroduction />
       <nav className="rr-mobile-nav" aria-label="Mobile navigation">
         <NavigationLinks />
       </nav>

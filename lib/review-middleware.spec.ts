@@ -16,6 +16,11 @@ const mock = vi.hoisted(() => ({
   createClient: vi.fn(),
   getUser: vi.fn(),
   fetch: vi.fn(),
+  from: vi.fn(),
+  select: vi.fn(),
+  eq: vi.fn(),
+  abortSignal: vi.fn(),
+  maybeSingle: vi.fn(),
 }))
 
 vi.mock('@/lib/env', () => ({
@@ -29,10 +34,13 @@ vi.mock('@/lib/env', () => ({
   },
   supabaseFetch: mock.fetch,
 }))
-vi.mock('@/lib/learning/review-cloud-flags', () => ({reviewLearningSyncEnabled: () => mock.reviewEnabled}))
+vi.mock('@/lib/learning/review-cloud-flags', () => ({
+  reviewLearningSyncEnabled: () => mock.reviewEnabled,
+}))
 vi.mock('@supabase/ssr', () => ({ createServerClient: mock.createClient }))
 
 import { config, middleware } from '../middleware'
+import { middlewareSupabaseFetch } from './tester-live-membership'
 
 type CookieWrite = {
   name: string
@@ -50,15 +58,32 @@ beforeAll(() => {
   )
 })
 afterAll(() => vi.unstubAllGlobals())
-afterEach(() => vi.unstubAllEnvs())
+afterEach(() => {
+  vi.unstubAllEnvs()
+  vi.useRealTimers()
+})
 
 beforeEach(() => {
   vi.clearAllMocks()
   mock.reviewEnabled = false
   mock.configured = true
+  const query = {
+    select: mock.select,
+    eq: mock.eq,
+    abortSignal: mock.abortSignal,
+    maybeSingle: mock.maybeSingle,
+  }
+  mock.from.mockReturnValue(query)
+  mock.select.mockReturnValue(query)
+  mock.eq.mockReturnValue(query)
+  mock.abortSignal.mockReturnValue(query)
+  mock.maybeSingle.mockResolvedValue({
+    data: { user_id: 'tester', expires_at: null },
+    error: null,
+  })
   mock.createClient.mockImplementation((_url, _key, options) => {
     writeCookies = options.cookies.setAll
-    return { auth: { getUser: mock.getUser } }
+    return { auth: { getUser: mock.getUser }, from: mock.from }
   })
   mock.getUser.mockResolvedValue({
     data: { user: { id: 'tester' } },
@@ -67,16 +92,130 @@ beforeEach(() => {
 })
 
 describe('review account session middleware', () => {
+  const invitedId = '11111111-1111-4111-8111-111111111111'
+  function invited() {
+    vi.stubEnv('RR_REQUIRE_TESTER_LOGIN', 'true')
+    vi.stubEnv('RR_TESTER_USER_IDS', '')
+    vi.stubEnv(
+      'NEXT_PUBLIC_SUPABASE_URL',
+      'https://ztjudfbsvwqnmqqgkknn.supabase.co'
+    )
+    vi.stubEnv('RR_TESTER_ENROLLMENT_ENABLED', 'true')
+    vi.stubEnv('RR_TESTER_COHORT', 'middleware-review')
+    const expires = new Date(Date.now() + 86_400_000).toISOString()
+    mock.getUser.mockResolvedValue({
+      data: {
+        user: {
+          id: invitedId,
+          email: 'invited@example.test',
+          email_confirmed_at: '2026-01-01T00:00:00.000Z',
+          is_anonymous: false,
+          app_metadata: {
+            rapidrounds_tester: {
+              cohort: 'middleware-review',
+              expires_at: expires,
+            },
+          },
+        },
+      },
+      error: null,
+    })
+    mock.maybeSingle.mockResolvedValue({
+      data: { user_id: invitedId, expires_at: expires },
+      error: null,
+    })
+  }
+  it('checks an invited learner against same-owner live membership using the user client', async () => {
+    invited()
+    const response = await middleware(
+      new NextRequest('https://review.example/evolving/case-room-kidney-trend')
+    )
+    expect(response.status).toBe(200)
+    expect(mock.from).toHaveBeenCalledWith('rr_learning_members')
+    expect(mock.select).toHaveBeenCalledWith('user_id,expires_at')
+    expect(mock.eq).toHaveBeenCalledWith('user_id', invitedId)
+    expect(mock.abortSignal).toHaveBeenCalledWith(expect.any(AbortSignal))
+    expect(mock.createClient.mock.calls[0]![1]).toBe(
+      'sb_publishable_review_test'
+    )
+  })
+  it.each([
+    { data: null, error: null },
+    { data: { user_id: 'another-owner', expires_at: null }, error: null },
+    {
+      data: { user_id: invitedId, expires_at: '2020-01-01T00:00:00.000Z' },
+      error: null,
+    },
+    { data: { user_id: invitedId, expires_at: 'not-a-time' }, error: null },
+    { data: null, error: { message: 'private database error' } },
+  ])(
+    'denies a revoked, disabled, wrong-owner or unreadable membership: %o',
+    async (membership) => {
+      invited()
+      mock.maybeSingle.mockResolvedValue(membership)
+      const response = await middleware(
+        new NextRequest('https://review.example/home')
+      )
+      expect(
+        new URL(response.headers.get('location')!).searchParams.get('status')
+      ).toBe('tester-not-invited')
+      expect(response.headers.get('cache-control')).toContain('no-store')
+    }
+  )
+  it('fails closed when the live membership service throws or does not respond before its bound', async () => {
+    invited()
+    mock.maybeSingle.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    expect(
+      (
+        await middleware(
+          new NextRequest('https://review.example/api/learning-progress')
+        )
+      ).status
+    ).toBe(403)
+    vi.useFakeTimers()
+    mock.maybeSingle.mockImplementationOnce(() => new Promise(() => {}))
+    const pending = middleware(
+      new NextRequest('https://review.example/api/learning-progress')
+    )
+    await vi.advanceTimersByTimeAsync(2_500)
+    expect((await pending).status).toBe(403)
+    expect(mock.abortSignal.mock.calls.at(-1)![0].aborted).toBe(true)
+  })
+  it('keeps explicit manual testers and disabled enrollment on their existing admission paths', async () => {
+    invited()
+    vi.stubEnv('RR_TESTER_USER_IDS', ` ${invitedId} `)
+    expect(
+      (await middleware(new NextRequest('https://review.example/home'))).status
+    ).toBe(200)
+    expect(mock.from).not.toHaveBeenCalled()
+    vi.stubEnv('RR_TESTER_USER_IDS', '')
+    vi.stubEnv('RR_TESTER_ENROLLMENT_ENABLED', 'false')
+    const response = await middleware(
+      new NextRequest('https://review.example/home')
+    )
+    expect(
+      new URL(response.headers.get('location')!).searchParams.get('status')
+    ).toBe('tester-not-invited')
+    expect(mock.from).not.toHaveBeenCalled()
+  })
   it('keeps review sync behind its exact release route and tester identity', async () => {
-    vi.stubEnv('RR_REQUIRE_TESTER_LOGIN','true')
-    vi.stubEnv('RR_TESTER_USER_IDS','tester')
-    const request=()=>new NextRequest('https://review.example/api/review-progress')
+    vi.stubEnv('RR_REQUIRE_TESTER_LOGIN', 'true')
+    vi.stubEnv('RR_TESTER_USER_IDS', 'tester')
+    const request = () =>
+      new NextRequest('https://review.example/api/review-progress')
     expect((await middleware(request())).status).toBe(503)
-    mock.reviewEnabled=true
+    mock.reviewEnabled = true
     expect((await middleware(request())).status).toBe(200)
-    for (const path of ['/api/review-progress/extra','/api/review-progress-export','/api/challenge-benchmark'])
-      expect((await middleware(new NextRequest('https://review.example'+path))).status).toBe(503)
-    mock.getUser.mockResolvedValue({data:{user:null},error:null})
+    for (const path of [
+      '/api/review-progress/extra',
+      '/api/review-progress-export',
+      '/api/challenge-benchmark',
+    ])
+      expect(
+        (await middleware(new NextRequest('https://review.example' + path)))
+          .status
+      ).toBe(503)
+    mock.getUser.mockResolvedValue({ data: { user: null }, error: null })
     expect((await middleware(request())).status).toBe(401)
   })
 
@@ -201,7 +340,7 @@ describe('review account session middleware', () => {
     expect(mock.createClient).toHaveBeenCalledWith(
       'https://review-auth.example',
       'sb_publishable_review_test',
-      expect.objectContaining({ global: { fetch: mock.fetch } })
+      expect.objectContaining({ global: { fetch: middlewareSupabaseFetch } })
     )
     expect(mock.getUser).toHaveBeenCalledOnce()
     expect(request.cookies.get('sb-session')?.value).toBe('refreshed')

@@ -9,10 +9,18 @@ import {
 import { validateQuestionV2Json } from '@/lib/cjis/question-v2-json'
 import { questionV2ToPractice } from '@/lib/cjis/question-v2-runtime'
 import { medicationToxicityQuestions } from './quality-banks/medication-toxicity'
+import { qualityDrafts } from './quality-bank-authoring'
+import { december28ClinicalQuestionIds } from './quality-banks/independent-review-dec28'
+import {
+  december30BankTerminologyIds,
+  DECEMBER_30_BANK_TERMINOLOGY_REVISION,
+} from './quality-banks/terminology-bank-dec30'
 import { contentSources } from './sources'
 import { contentRevision } from './sessions'
+import publishedPractice from './archives/practice-2026-12-21.json'
 import {
   getPracticeQuestion,
+  DECEMBER_26_PRACTICE_LIBRARY_REVISION,
   NCJMM_PRACTICE_LIBRARY_REVISION,
   PRACTICE_LIBRARY_REVISION,
   practiceCollections,
@@ -184,19 +192,41 @@ describe('medication-toxicity authored practice pack', () => {
     expect(correctPositions).toEqual([5, 5, 5, 5])
   })
 
-  it('ships exactly the authored medication records with deeper rationale metadata in the generated learner bank', () => {
+  it('preserves the original medication pack and ships its explicitly revised current authoring records', () => {
     const collection = practiceCollections.find(
       (c) => c.id === 'medications-safety'
     )!
     const runtime = practiceLibrary.filter((q) => packIds.has(q.id))
     expect(runtime).toHaveLength(20)
     for (const draft of medicationToxicityQuestions) {
-      const expected = questionV2ToPractice(
+      const original = questionV2ToPractice(
         compileQuestionV2(draft),
         draft.sources,
         collection
       )
+      expect(
+        getPracticeQuestion(draft.id, DECEMBER_26_PRACTICE_LIBRARY_REVISION),
+        draft.id
+      ).toEqual(original)
+      const currentDraft = qualityDrafts.find((q) => q.id === draft.id)!
+      const expected = questionV2ToPractice(
+        compileQuestionV2(currentDraft),
+        currentDraft.sources,
+        collection
+      )
       expect(getPracticeQuestion(draft.id), draft.id).toEqual(expected)
+      if (
+        december28ClinicalQuestionIds.includes(draft.id) ||
+        december30BankTerminologyIds.includes(draft.id)
+      ) {
+        expect(expected.revision).toBe(
+          december30BankTerminologyIds.includes(draft.id)
+            ? `2.0:${DECEMBER_30_BANK_TERMINOLOGY_REVISION}`
+            : '2.0:2026-12-28.1'
+        )
+        expect(expected).not.toEqual(original)
+        expect(expected.correct).toEqual(original.correct)
+      } else expect(expected).toEqual(original)
       expect(expected.options.every((o) => o.explanation.length > 50)).toBe(
         true
       )
@@ -223,18 +253,18 @@ describe('medication-toxicity authored practice pack', () => {
     }
   })
 
-  it('expands the existing medication collection to 5/15/15 and supports focused ten-question practice at both higher levels', () => {
-    expect(practiceLibrary).toHaveLength(340)
+  it('expands the existing medication collection to 5/35/35 and supports focused ten-question practice at both higher levels', () => {
+    expect(practiceLibrary).toHaveLength(475)
     expect(
       practiceCollections.find((c) => c.id === 'medications-safety')?.count
-    ).toBe(35)
+    ).toBe(75)
     expect(
       ['foundation', 'challenge', 'advanced'].map(
         (level) =>
           practicePool('medications-safety').filter((q) => q.level === level)
             .length
       )
-    ).toEqual([5, 15, 15])
+    ).toEqual([5, 35, 35])
     for (const level of ['challenge', 'advanced'] as const) {
       const fresh = createPracticeSession({
         collectionId: 'medications-safety',
@@ -252,7 +282,9 @@ describe('medication-toxicity authored practice pack', () => {
             getPracticeQuestion(id)?.level === level
         )
       ).toBe(true)
-      expect(fresh.ids.some((id) => packIds.has(id))).toBe(true)
+      expect(
+        practicePool('medications-safety', level).some((q) => packIds.has(q.id))
+      ).toBe(true)
       expect(new Set(fresh.ids).size).toBe(10)
     }
   })
@@ -260,7 +292,7 @@ describe('medication-toxicity authored practice pack', () => {
 
 describe('published medication practice compatibility', () => {
   it('preserves the exact published 320-item prefix, definitions, keys, and old lookup boundary', () => {
-    const published = practiceLibrary.slice(0, 320)
+    const published = publishedPractice.slice(0, 320)
     expect(`practice-1:${contentRevision(published)}`).toBe(
       'practice-1:73e13ea1'
     )

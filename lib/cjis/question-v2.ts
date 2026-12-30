@@ -32,6 +32,8 @@ export type ChoiceDraftV2 = {
 /** Compact authoring input. The canonical exporter produces the versioned JSON contract. */
 export type QuestionDraftV2 = {
   id: string
+  /** A changed item can advance independently of unchanged published questions. */
+  revision?: string
   collectionId: string
   topic: string
   domain: ClinicalDomainV2
@@ -395,7 +397,7 @@ export function compileQuestionV2(draft: QuestionDraftV2): QuestionV2 {
   const q: QuestionV2 = {
     schema_version: '2.0',
     id: draft.id,
-    revision: QUESTION_V2_REVISION,
+    revision: draft.revision ?? QUESTION_V2_REVISION,
     collection_id: draft.collectionId,
     topic: draft.topic,
     clinical_domain: draft.domain,

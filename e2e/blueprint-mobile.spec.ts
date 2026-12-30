@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { rapidRounds } from '../lib/learning/rapid-rounds'
 
@@ -55,7 +56,7 @@ for (const width of [320, 393, 430]) {
         const story = rapidRounds.find(
           (r) => r.id === 'the-target-is-not-the-whole-story'
         )!
-        await page.goto(`/rapid-rounds?case=${story.id}&variant=v01`)
+        await page.goto(`/case-room/encounters?case=${story.id}&variant=v01`)
         if (mode === 'independent')
           await page.getByRole('radio', { name: /Independent round/ }).check()
         await page.getByRole('button', { name: `Start ${mode} round` }).click()
@@ -96,7 +97,10 @@ for (const width of [320, 393, 430]) {
             }
           } else {
             await page
-              .getByRole('group', { name: prompt.prompt, exact: true })
+              .getByRole('group', {
+                name: clinicalText(prompt.prompt ?? ''),
+                exact: true,
+              })
               .getByRole('radio')
               .first()
               .check()
@@ -109,7 +113,7 @@ for (const width of [320, 393, 430]) {
           await submit.click()
           if (mode === 'guided') {
             const next = page.getByRole('button', {
-              name: i === 3 ? 'Take your takeaway' : 'Next patient update',
+              name: i === 3 ? 'Take your takeaway' : 'Next client update',
               exact: true,
             })
             await expectReachable(next, page)
@@ -138,7 +142,9 @@ test('saving and leaving restores mobile navigation without losing the round', a
   page,
 }) => {
   await page.setViewportSize({ width: 393, height: 740 })
-  await page.goto('/rapid-rounds?case=a-change-in-breathing&variant=v01')
+  await page.goto(
+    '/case-room/encounters?case=a-change-in-breathing&variant=v01'
+  )
   const nav = page.getByRole('navigation', { name: 'Mobile navigation' })
   await expect(nav).toBeVisible()
   await page

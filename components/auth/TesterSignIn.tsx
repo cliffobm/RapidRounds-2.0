@@ -117,6 +117,10 @@ export default function TesterSignIn({
         <p id="tester-sign-in-description" className="rr-auth-description">
           Sign in with your tester account. No Vercel account is needed.
         </p>
+        <p className="rr-auth-help">
+          Try a short clinical question round, understand the reasoning, then
+          focus your practice.
+        </p>
         {!configured && (
           <div className="rr-auth-notice" role="status">
             <strong>Tester login is not connected yet.</strong>

@@ -13,6 +13,8 @@ export type CaseItemBase = {
   debrief: string
   bloomLevel?: BloomLevel
   objective?: string
+  /** An embedded decision requiring integration; it retains the same score weight. */
+  challenge?: boolean
 }
 export type PlanSlot = {
   id: string
@@ -70,6 +72,9 @@ export type ClinicalCase = {
     id: 'v01' | 'v02'
     label: string
     patient: string
+    /** A course can focus on a different clinical topic within the same family. */
+    practiceCollectionId?: string
+    topic?: string
     handoff: string
     items: CaseItem[]
   }[]

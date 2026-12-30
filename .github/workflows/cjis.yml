@@ -19,8 +19,9 @@ jobs:
       - run: npm run cjis:check
       - run: npx vitest run lib/cjis lib/learning lib/review-auth.spec.ts lib/review-middleware.spec.ts app/auth/ReviewSession.spec.tsx components/auth components/qbank/LegacyPractice.spec.tsx components/learning/Experience.spec.tsx components/learning/Readiness.spec.tsx components/learning/ContentExpansion.spec.tsx components/learning/InlineReferences.spec.tsx components/learning/Evolving.spec.tsx components/learning/CaseDebrief.spec.tsx components/learning/UnifiedPractice.spec.tsx components/learning/ProgressExperience.spec.tsx components/learning/StudyResume.spec.tsx components/learning/ClinicalStudy.spec.tsx components/settings/Settings.spec.tsx
       - run: npm run typecheck
-      - run: npx vitest run lib/feedback app/api/item-feedback app/api/learning-progress app/api/review-progress app/api/content-review components/learning/BlueprintRapidRounds.spec.tsx components/learning/LearnerDataProvider.spec.tsx
+      - run: npx vitest run lib/feedback lib/tester-enrollment-server.spec.ts lib/tester-enrollment-database.spec.ts lib/tester-live-membership.spec.ts app/api/tester-register app/api/tester-enroll app/api/item-feedback app/api/learning-progress app/api/review-progress app/api/content-review components/learning/BlueprintRapidRounds.spec.tsx components/learning/LearnerDataProvider.spec.tsx
       - run: npm run build
+        id: review_build
       # The original H.264 logo video needs a branded browser's media codecs.
       # GitHub's Ubuntu image includes Chrome; avoid unnecessary apt downloads.
       # Keep the installer fallback when that executable is not available.
@@ -32,13 +33,24 @@ jobs:
             npx playwright install --with-deps chrome
           fi
       - run: npx playwright test --config playwright.cjis.config.ts
+      - name: Save review UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapid-rounds-ui-review
+          path: test-results/review-ui/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - run: npx playwright test --config playwright.tester.config.ts
+        if: ${{ !cancelled() && steps.review_build.outcome == 'success' }}
       # Feature-on registration UI uses only intercepted Auth requests and fake
       # local credentials. It never provisions a hosted account or entitlement.
       - run: npx playwright test --config playwright.registration.config.ts
+        if: ${{ !cancelled() && steps.review_build.outcome == 'success' }}
       # This local feature-on dev server runs last: it uses the same Next build
       # directory as the preceding default-off production/browser checks.
       - run: npx playwright test --config playwright.benchmark.config.ts
+        if: ${{ !cancelled() && steps.review_build.outcome == 'success' }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import './experience.css'
 import './debrief.css'
@@ -8,6 +8,7 @@ import './rapid-response.css'
 import './challenge-benchmark.css'
 import './blueprint-rounds.css'
 import './clinical-case.css'
+import './clinical-glass.css'
 import { AppShell } from '@/components/layout/AppShell'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import Providers from './providers'
@@ -15,6 +16,13 @@ import BrowserPage from '@/components/layout/BrowserPage'
 import { rapidRoundsBrand as brand } from '@/lib/brand'
 
 export const dynamic = 'force-dynamic'
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
+}
 
 export const metadata: Metadata = {
   title: brand.title,

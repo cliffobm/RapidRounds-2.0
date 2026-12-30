@@ -24,10 +24,20 @@
 /* Safe area utilities and base styles */
 :root { 
   color-scheme: light dark; 
+  /* The safe area protects the home indicator; the extra room also lets
+     the final control scroll clear of a browser's floating bottom toolbar. */
+  --rr-mobile-bottom-clearance: calc(112px + env(safe-area-inset-bottom, 0px));
 }
 
 html, body { 
   height: 100%; 
+}
+
+@media (max-width: 760px) {
+  html {
+    scroll-padding-block-start: calc(88px + env(safe-area-inset-top, 0px));
+    scroll-padding-block-end: var(--rr-mobile-bottom-clearance);
+  }
 }
 
 @supports (padding: max(0px)) {

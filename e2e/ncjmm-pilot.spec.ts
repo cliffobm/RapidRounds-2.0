@@ -1,3 +1,4 @@
+import { clinicalText } from '../lib/learning/clinical-language'
 import { test, expect, type Page } from '@playwright/test'
 import { clinicalCases } from '../lib/learning/clinical-cases'
 import { clinicalCaseSessionId } from '../lib/learning/clinical-case-session'
@@ -13,8 +14,11 @@ async function answer(page: Page, item: CaseItem, partial = false) {
         partial && index === 2 ? c.id !== row.correct : c.id === row.correct
       )!
       await page
-        .getByRole('group', { name: row.text, exact: true })
-        .getByRole('radio', { name: column.text, exact: true })
+        .getByRole('group', { name: clinicalText(row.text ?? ''), exact: true })
+        .getByRole('radio', {
+          name: clinicalText(column.text ?? ''),
+          exact: true,
+        })
         .check()
     }
   } else {
@@ -30,7 +34,7 @@ async function answer(page: Page, item: CaseItem, partial = false) {
     for (const id of ids)
       await page
         .getByRole(item.format === 'single' ? 'radio' : 'checkbox', {
-          name: item.options.find((o) => o.id === id)!.text,
+          name: clinicalText(item.options.find((o) => o.id === id)!.text ?? ''),
           exact: true,
         })
         .check()
@@ -67,21 +71,30 @@ for (const story of clinicalCases)
         .click()
       for (const [index, item] of variant.items.entries()) {
         await expect(
-          page.getByRole('heading', { name: item.prompt, exact: true })
+          page.getByRole('heading', {
+            name: clinicalText(item.prompt ?? ''),
+            exact: true,
+          })
         ).toBeVisible()
         await expect(
-          page.getByText(item.reasoning, { exact: true })
+          page.getByText(clinicalText(item.reasoning ?? ''), { exact: true })
         ).toHaveCount(0)
         if (index < 5)
           await expect(
-            page.getByText(variant.items[index + 1]!.update, { exact: true })
+            page.getByText(
+              clinicalText(variant.items[index + 1]!.update ?? ''),
+              { exact: true }
+            )
           ).toHaveCount(0)
         await answer(page, item, index < 2)
         if (index === 1) {
           const before = await page.locator('input:checked').count()
           await page.reload()
           await expect(
-            page.getByRole('heading', { name: item.prompt, exact: true })
+            page.getByRole('heading', {
+              name: clinicalText(item.prompt ?? ''),
+              exact: true,
+            })
           ).toBeVisible()
           await expect(page.locator('input:checked')).toHaveCount(before)
           await expect(
@@ -173,6 +186,7 @@ for (const story of clinicalCases)
           await page.evaluate((key) => localStorage.getItem(key), historyKey)
         )
       ).toHaveLength(1)
+      await page.getByText('More learning options', { exact: true }).click()
       await expect(
         page.getByRole('link', { name: 'Practice this topic →', exact: true })
       ).toHaveAttribute(
@@ -208,7 +222,7 @@ test('guided feedback survives reload and the next case version starts a separat
   await page.goto(`/evolving/${story.id}`)
   await page
     .getByRole('radio', {
-      name: 'Guided · Explanation after each decision',
+      name: 'Explain each answer · Feedback after each decision',
       exact: true,
     })
     .check()
@@ -217,9 +231,13 @@ test('guided feedback survives reload and the next case version starts a separat
   await page
     .getByRole('button', { name: 'Confirm decision', exact: true })
     .click()
-  await expect(page.getByText(item.reasoning, { exact: true })).toBeVisible()
+  await expect(
+    page.getByText(clinicalText(item.reasoning ?? ''), { exact: true })
+  ).toBeVisible()
   await page.reload()
-  await expect(page.getByText(item.reasoning, { exact: true })).toBeVisible()
+  await expect(
+    page.getByText(clinicalText(item.reasoning ?? ''), { exact: true })
+  ).toBeVisible()
   for (const checkbox of await page.getByRole('checkbox').all())
     await expect(checkbox).toBeDisabled()
   for (let index = 0; index < 6; index++) {
@@ -239,6 +257,7 @@ test('guided feedback survives reload and the next case version starts a separat
   await expect(
     page.getByRole('heading', { name: '100% · Case score', exact: true })
   ).toBeVisible()
+  await page.getByText('More learning options', { exact: true }).click()
   await page
     .getByRole('button', { name: 'Try the other case version', exact: true })
     .click()
@@ -259,22 +278,29 @@ test('guided feedback survives reload and the next case version starts a separat
   ).toBe(6)
 })
 
-test('Rounds exposes unfolding cases and a malformed saved case recovers safely', async ({
+test('Case Room exposes unfolding cases and a malformed saved case recovers safely', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/rr')
-  await page.getByText('Focused six-decision cases', { exact: true }).click()
+  await page.goto('/case-room')
+  await page
+    .getByText('Earlier cases and other formats', { exact: true })
+    .click()
   for (const story of clinicalCases)
     await expect(
       page
         .locator('details')
         .filter({
-          has: page.getByText('Focused six-decision cases', { exact: true }),
+          has: page.getByText('Earlier cases and other formats', {
+            exact: true,
+          }),
         })
         .getByRole('link')
         .filter({
-          has: page.getByRole('heading', { name: story.title, exact: true }),
+          has: page.getByRole('heading', {
+            name: clinicalText(story.title ?? ''),
+            exact: true,
+          }),
         })
     ).toBeVisible()
   const story = clinicalCases[0]!
