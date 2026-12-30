@@ -14,6 +14,10 @@ async function noHorizontalOverflow(page: Page) {
 }
 
 async function aboveObstruction(page: Page, target: Locator) {
+  // Desktop automation leaves a mouse behind after checking a radio. Keep it
+  // away while scrolling: at the bottom edge of a button, its hover lift can
+  // otherwise alternate under/away from the stationary pointer indefinitely.
+  await page.mouse.move(0, 0)
   await target.evaluate((element) =>
     element.scrollIntoView({ block: 'end', inline: 'nearest' })
   )
@@ -72,7 +76,8 @@ for (const viewport of [
     await page.setViewportSize(viewport)
     await openPractice(page)
     const lastChoice = page.getByRole('radio').last()
-    await aboveObstruction(page, lastChoice)
+    // Check the visible choice, not the transparent 1px native input inside it.
+    await aboveObstruction(page, lastChoice.locator('..'))
     await lastChoice.check()
     const submit = page.getByRole('button', {
       name: 'Submit answer',

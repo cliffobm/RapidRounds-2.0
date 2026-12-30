@@ -48,8 +48,8 @@ for (const historical of [false, true]) {
       selected: '',
       assisted: false,
       complete: false,
-      startedAt: '2026-12-30T12:00:00.000Z',
-      updatedAt: '2026-12-30T12:00:00.000Z',
+      startedAt: '2026-12-29T12:00:00.000Z',
+      updatedAt: '2026-12-29T12:00:00.000Z',
     }
     await page.addInitScript(
       ({ key, value }) => {
@@ -77,6 +77,29 @@ for (const historical of [false, true]) {
       await expect(panel.locator('.brief-answer')).toContainText(
         clinicalText(correct.explanation)
       )
+      await expect
+        .poll(() =>
+          page.evaluate(
+            ({ key, id }) => {
+              const saved = (
+                JSON.parse(
+                  localStorage.getItem(key) ?? '[]'
+                ) as UnifiedPracticeSession[]
+              ).find((entry) => entry.id === id)
+              return {
+                answers: saved?.answers.length,
+                index: saved?.index,
+                selected: saved?.selected,
+              }
+            },
+            { key: PRACTICE_SESSIONS_KEY, id: session.id }
+          )
+        )
+        .toEqual({
+          answers: i + 1,
+          index: i,
+          selected: correct.id,
+        })
       if (i === 0) {
         await page.reload()
         await expect(panel).toContainText(clinicalText(question.context))
